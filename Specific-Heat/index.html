@@ -30,24 +30,26 @@ button,select{font:inherit;color:var(--tx);background:var(--card);border:1px sol
 button:hover,select:hover{border-color:var(--ac)}
 button.on{background:color-mix(in srgb,var(--ac) 20%,var(--card));border-color:var(--ac);font-weight:600}
 button.heat-on{background:color-mix(in srgb,#ef4444 22%,var(--card));border-color:#ef4444;color:#ef4444;font-weight:700}
+button.loss-on{background:color-mix(in srgb,var(--ac) 18%,var(--card));border-color:var(--ac);color:var(--ac);font-weight:600}
 button.danger{color:var(--mut);font-size:13px;padding:4px 8px}
 select{width:100%;margin-top:4px}
 label{cursor:pointer}
-.sl{display:grid;grid-template-columns:112px 1fr 88px;gap:8px;align-items:center;margin:6px 0}
+.sl{display:grid;grid-template-columns:126px 1fr 90px;gap:8px;align-items:center;margin:6px 0}
 .sl input{width:100%;accent-color:var(--ac)}
 .sl output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .note{color:var(--mut);font-size:13px;margin:8px 0 0}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
 .stat{background:color-mix(in srgb,var(--grid) 45%,var(--card));border-radius:8px;padding:7px 9px}
 .stat span{display:block;font-size:12px;color:var(--mut)}
-.stat b{font-size:14px;font-variant-numeric:tabular-nums}
+.stat b{font-size:13px;font-variant-numeric:tabular-nums}
 .eq-card{margin-top:12px}
 .eq-card h2{font-size:16px;margin:0 0 10px}
-.eq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
-.eq-box{border:1px solid var(--bd);border-radius:9px;padding:10px 12px;background:color-mix(in srgb,var(--grid) 24%,var(--card))}
-.eq-box .lbl{font-size:12px;color:var(--mut);margin-bottom:4px;font-weight:600}
-.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 16px;font-size:14px;border-top:1px solid var(--bd);padding-top:10px}
-@media(max-width:960px){.top-grid{grid-template-columns:minmax(0,1fr)}.objects-wrap.two{grid-template-columns:minmax(0,1fr)}}
+.eq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:10px;margin-bottom:14px}
+.eq-box{border:1px solid var(--bd);border-radius:9px;padding:10px 12px;background:color-mix(in srgb,var(--grid) 24%,var(--card));overflow-x:auto}
+.eq-box .lbl{font-size:12px;color:var(--mut);margin-bottom:6px;font-weight:600}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:8px 18px;font-size:14px;border-top:1px solid var(--bd);padding-top:12px}
+.def-item{padding:2px 0;line-height:1.5}
+@media(max-width:960px){.top-grid{grid-template-columns:minmax(0,1fr)}.objects-wrap.two{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -56,11 +58,9 @@ label{cursor:pointer}
   <h1>Specific Heat &amp; Solid Lattice <small>KleinLessons</small></h1>
 
   <div class="top-grid">
-    <!-- Left Column: Solid Lattice Cubes + Mercury Thermometers + Heater & Room Controls -->
     <div class="col">
       <section class="card">
         <div class="objects-wrap" id="objectsWrap">
-          <!-- Object 1 -->
           <div class="obj-panel" id="panel0">
             <div class="obj-head">
               <span class="badge"><i class="dot" style="background:var(--c1)"></i>Object A</span>
@@ -68,7 +68,7 @@ label{cursor:pointer}
             </div>
             <canvas id="lat0"></canvas>
             <div style="margin-top:8px">
-              <label style="font-size:13px;color:var(--mut)" for="mat0">Material Preset (Specific Heat &amp; Cooling)</label>
+              <label style="font-size:13px;color:var(--mut)" for="mat0">Material Preset (Specific Heat)</label>
               <select id="mat0"></select>
             </div>
             <div class="sl">
@@ -78,7 +78,6 @@ label{cursor:pointer}
             </div>
           </div>
 
-          <!-- Object 2 (Hidden until "+ Add Second Object" is clicked) -->
           <div class="obj-panel" id="panel1" hidden>
             <div class="obj-head">
               <span class="badge"><i class="dot" style="background:var(--c2)"></i>Object B</span>
@@ -89,7 +88,7 @@ label{cursor:pointer}
             </div>
             <canvas id="lat1"></canvas>
             <div style="margin-top:8px">
-              <label style="font-size:13px;color:var(--mut)" for="mat1">Material Preset (Specific Heat &amp; Cooling)</label>
+              <label style="font-size:13px;color:var(--mut)" for="mat1">Material Preset (Specific Heat)</label>
               <select id="mat1"></select>
             </div>
             <div class="sl">
@@ -103,6 +102,7 @@ label{cursor:pointer}
         <div class="row" style="justify-content:space-between;margin-top:10px">
           <div class="row" style="margin-top:0">
             <button id="heatToggle" class="heat-on">🔥 Heat: ON</button>
+            <button id="lossToggle" class="loss-on">Heat Loss: ON</button>
             <button id="pauseBtn">Pause</button>
             <button id="resetBtn">Reset</button>
           </div>
@@ -116,6 +116,12 @@ label{cursor:pointer}
         </div>
 
         <div class="sl">
+          <label for="area">Surface Area (A)</label>
+          <input type="range" id="area" min="0.01" max="0.15" step="0.01" value="0.04">
+          <output id="oarea">0.04 m²</output>
+        </div>
+
+        <div class="sl">
           <label for="roomTemp">Room Temp (T<sub>room</sub>)</label>
           <input type="range" id="roomTemp" min="-20" max="80" step="1" value="20">
           <output id="oroomTemp">20.0 °C</output>
@@ -123,31 +129,30 @@ label{cursor:pointer}
 
         <div class="stats">
           <div class="stat"><span>Elapsed Time (t)</span><b id="st_t">0.0 s</b></div>
-          <div class="stat"><span>Heater In / Net Env (A)</span><b id="st_q">+0.00 / 0.00 kJ</b></div>
-          <div class="stat"><span>ΔT Comparison</span><b id="st_dt">ΔTₐ = 0.0 °C</b></div>
+          <div class="stat"><span>Heat Loss Coeff (h<sub>eff</sub>)</span><b id="st_h">34 W/(m²·°C)</b></div>
+          <div class="stat"><span>Heater / Env (A)</span><b id="st_q">+0.00 / 0.00 kJ</b></div>
+          <div class="stat"><span>Temp Change (A)</span><b id="st_dt">ΔTₐ = 0.0 °C</b></div>
         </div>
-        <p class="note">Each block exchanges heat with the room ($T_{\text{room}}$) at rate $h_{\text{eff}} A (T_{\text{room}} - T)$ while receiving heater power $P$ when on.</p>
+        <p class="note">Toggle <b>Heat Loss</b> on or off to compare idealized heating ($Q = mc\Delta T$) against realistic heat exchange with the room ($T_{\text{room}}$).</p>
       </section>
     </div>
 
-    <!-- Right Column: Temperature vs. Time Graph -->
     <div class="col">
       <section class="card">
         <div class="row" style="margin-top:0;justify-content:space-between">
           <b>Temperature vs. Time</b>
           <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:13px">
             <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:3px;background:var(--c1);display:inline-block"></i>Object A</span>
-            <span id="legB" hidden style="display:none;align-items:center;gap:5px"><i style="width:14px;height:3px;background:var(--c2);display:inline-block"></i>Object B</span>
+            <span id="legB" style="display:none;align-items:center;gap:5px"><i style="width:14px;height:3px;background:var(--c2);display:inline-block"></i>Object B</span>
             <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:0;border-top:2px dashed var(--c4);display:inline-block"></i>Room Temp</span>
           </div>
         </div>
         <canvas id="graph"></canvas>
-        <p class="note" id="slopeNote">The dashed amber line tracks <b>Room Temp ($T_{\text{room}}$)</b> over time. Without heater power, each object approaches $T_{\text{room}}$.</p>
+        <p class="note">The dashed amber line tracks <b>Room Temp ($T_{\text{room}}$)</b> over time. When a second object is added, both Object A and Object B plot together.</p>
       </section>
     </div>
   </div>
 
-  <!-- Bottom Card: LaTeX Formulations & Definitions -->
   <section class="card eq-card" id="mathSection">
     <h2>Specific Heat &amp; Heat Transfer — All Formulations &amp; Definitions</h2>
     <div class="eq-grid">
@@ -165,7 +170,7 @@ label{cursor:pointer}
       </div>
       <div class="eq-box">
         <div class="lbl">4. Temperature Change &amp; Final Temp</div>
-        <div>$$\Delta T = \frac{Q}{m c}, \qquad T_f = T_i + \frac{Q}{m c}$$</div>
+        <div>$$\Delta T = \frac{Q}{m c}, \quad T_f = T_i + \frac{Q}{m c}$$</div>
       </div>
       <div class="eq-box">
         <div class="lbl">5. Net Heat &amp; Room Exchange</div>
@@ -173,12 +178,16 @@ label{cursor:pointer}
       </div>
     </div>
     <div class="defs">
-      <div>$Q \equiv \text{heat energy transferred } (\text{J})$</div>
-      <div>$m \equiv \text{mass of the substance } (\text{kg})$</div>
-      <div>$c \equiv \text{specific heat capacity } (\text{J}/(\text{kg}\cdot^\circ\text{C}) \text{ or } \text{J}/(\text{kg}\cdot\text{K}))$</div>
-      <div>$\Delta T \equiv T_f - T_i \equiv \text{change in temperature } (^\circ\text{C} \text{ or } \text{K})$</div>
-      <div>$T_{\text{room}} \equiv \text{ambient room temperature } (^\circ\text{C} \text{ or } \text{K}), \quad T \equiv \text{object temperature } (^\circ\text{C} \text{ or } \text{K})$</div>
-      <div>$h_{\text{eff}} \equiv \text{effective surface heat-loss coefficient } (\text{W}/(\text{m}^2\cdot\text{K})), \quad A \equiv \text{effective surface area } (\text{m}^2)$</div>
+      <div class="def-item">$Q \equiv \text{heat energy transferred } (\text{J})$</div>
+      <div class="def-item">$m \equiv \text{mass of the substance } (\text{kg})$</div>
+      <div class="def-item">$c \equiv \text{specific heat capacity } (\text{J}/(\text{kg}\cdot^\circ\text{C}))$</div>
+      <div class="def-item">$\Delta T \equiv T_f - T_i \equiv \text{temperature change } (^\circ\text{C})$</div>
+      <div class="def-item">$T_i \equiv \text{initial temperature } (^\circ\text{C})$</div>
+      <div class="def-item">$T_f \equiv \text{final temperature } (^\circ\text{C})$</div>
+      <div class="def-item">$T \equiv \text{current object temperature } (^\circ\text{C})$</div>
+      <div class="def-item">$T_{\text{room}} \equiv \text{ambient room temperature } (^\circ\text{C})$</div>
+      <div class="def-item">$A \equiv \text{exposed surface area } (\text{m}^2)$</div>
+      <div class="def-item">$h_{\text{eff}} \equiv \text{surface heat-loss coefficient } (\text{W}/(\text{m}^2\cdot^\circ\text{C}))$</div>
     </div>
   </section>
 </div>
@@ -199,23 +208,24 @@ const MATERIALS = [
 ];
 
 const T_MAX_THERM = 200.0;
-const BASE_AREA = 0.04;
 
-let roomTemp = 20.0;   // Slideable room temperature (°C)
+let roomTemp = 20.0;
+let surfaceArea = 0.04;
 let heatOn = true;
+let heatLossOn = true;
 let paused = false;
 let hasSecond = false;
-let power = 800;       // Watts (J/s)
+let power = 800;
 let simTime = 0;
 let lastTs = 0;
 let hist = [];
 let recAcc = 0;
+let visualPhase = 0;
 
 function makeAtoms() {
   const atoms = [];
-  const rows = 6, cols = 6;
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 6; c++) {
       atoms.push({
         r, c,
         px: Math.random() * Math.PI * 2,
@@ -237,7 +247,7 @@ function populateSelects() {
   [0, 1].forEach(idx => {
     const sel = $('mat' + idx);
     sel.innerHTML = MATERIALS.map((m, i) =>
-      `<option value="${i}">${m.name} — c = ${m.c} J/(kg·°C) · loss ${m.hEff}</option>`
+      `<option value="${i}">${m.name} — c = ${m.c} J/(kg·°C)</option>`
     ).join('');
     sel.value = objects[idx].matIdx;
     sel.addEventListener('change', () => {
@@ -268,17 +278,19 @@ function resetSim() {
 
 function updateReadouts() {
   const o0 = objects[0], o1 = objects[1];
+  const h0 = MATERIALS[o0.matIdx].hEff;
+  const h1 = MATERIALS[o1.matIdx].hEff;
   const dT0 = o0.temp - roomTemp;
-  const dT1 = o1.temp - roomTemp;
+
   $('oroomTemp').textContent = `${roomTemp.toFixed(1)} °C`;
+  $('oarea').textContent = `${surfaceArea.toFixed(2)} m²`;
   $('readout0').textContent = `${o0.temp.toFixed(1)} °C (${(o0.temp + 273.15).toFixed(1)} K)`;
   $('readout1').textContent = `${o1.temp.toFixed(1)} °C (${(o1.temp + 273.15).toFixed(1)} K)`;
   $('st_t').textContent = `${simTime.toFixed(1)} s`;
+  $('st_h').textContent = hasSecond ? `A: ${h0} · B: ${h1}` : `${h0} W/(m²·°C)`;
   const envSign = o0.qEnv >= 0 ? '+' : '';
   $('st_q').textContent = `+${(o0.qIn / 1000).toFixed(2)} / ${envSign}${(o0.qEnv / 1000).toFixed(2)} kJ`;
-  $('st_dt').textContent = hasSecond
-    ? `Tₐ-Tᵣ = ${dT0 >= 0 ? '+' : ''}${dT0.toFixed(1)}° · Tᵦ-Tᵣ = ${dT1 >= 0 ? '+' : ''}${dT1.toFixed(1)}°`
-    : `Tₐ − Tᵣ = ${dT0 >= 0 ? '+' : ''}${dT0.toFixed(1)} °C`;
+  $('st_dt').textContent = `ΔTₐ = ${dT0 >= 0 ? '+' : ''}${dT0.toFixed(1)} °C`;
 }
 
 function tempColor(tempC) {
@@ -320,9 +332,10 @@ function drawLatticeAndThermometer(idx, phaseTime) {
 
   const thermAreaW = 78;
   const cubeAreaW = w - thermAreaW;
-  const cubeSize = Math.min(146, cubeAreaW - 24);
+  const areaFactor = 0.8 + 0.35 * ((surfaceArea - 0.01) / 0.14);
+  const cubeSize = Math.min(152, (cubeAreaW - 24) * areaFactor);
   const cubeX = (cubeAreaW - cubeSize) / 2;
-  const cubeY = 16;
+  const cubeY = 14;
 
   ctx.fillStyle = colorMixBg(obj.temp);
   ctx.strokeStyle = col('--bd');
@@ -417,10 +430,9 @@ function drawLatticeAndThermometer(idx, phaseTime) {
   } else {
     ctx.fillStyle = col('--mut');
     ctx.font = '11px system-ui, sans-serif';
-    ctx.fillText(heatOn ? 'Flame paused' : `Heat OFF (Tᵣ=${roomTemp.toFixed(0)}°)`, centerX, burnerY - 16);
+    ctx.fillText(heatOn ? 'Flame paused' : 'Heat OFF', centerX, burnerY - 16);
   }
 
-  // Mercury thermometer
   const tx = cubeAreaW + 24;
   const topY = 20;
   const botY = h - 42;
@@ -530,7 +542,6 @@ function drawGraph() {
   ctx.rect(m.l, m.t, pw, ph);
   ctx.clip();
 
-  // Room temperature history line (dashed c4)
   if (hist.length) {
     ctx.strokeStyle = col('--c4');
     ctx.lineWidth = 2;
@@ -589,17 +600,13 @@ function drawGraph() {
 function stepObject(obj, dt) {
   const mat = MATERIALS[obj.matIdx];
   const qInRate = heatOn ? power : 0;
-  const area = BASE_AREA * Math.pow(obj.mass, 2 / 3);
-  // Positive when roomTemp > obj.temp (warming from room), negative when obj.temp > roomTemp (cooling to room)
-  const qEnvRate = mat.hEff * area * (roomTemp - obj.temp);
+  const qEnvRate = heatLossOn ? mat.hEff * surfaceArea * (roomTemp - obj.temp) : 0;
   const dQ = (qInRate + qEnvRate) * dt;
 
   obj.qIn += qInRate * dt;
   obj.qEnv += qEnvRate * dt;
   obj.temp += dQ / (obj.mass * mat.c);
 }
-
-let visualPhase = 0;
 
 function loop(ts) {
   if (!lastTs) lastTs = ts;
@@ -628,6 +635,11 @@ function loop(ts) {
   requestAnimationFrame(loop);
 }
 
+$('area').addEventListener('input', e => {
+  surfaceArea = +e.target.value;
+  updateReadouts();
+});
+
 $('roomTemp').addEventListener('input', e => {
   roomTemp = +e.target.value;
   updateReadouts();
@@ -642,6 +654,13 @@ $('heatToggle').addEventListener('click', () => {
   const btn = $('heatToggle');
   btn.textContent = heatOn ? '🔥 Heat: ON' : '❄️ Heat: OFF';
   btn.classList.toggle('heat-on', heatOn);
+});
+
+$('lossToggle').addEventListener('click', () => {
+  heatLossOn = !heatLossOn;
+  const btn = $('lossToggle');
+  btn.textContent = heatLossOn ? 'Heat Loss: ON' : 'Heat Loss: OFF';
+  btn.classList.toggle('loss-on', heatLossOn);
 });
 
 $('power').addEventListener('input', e => {
@@ -672,7 +691,7 @@ function setSecondObject(show) {
 $('addSecond').addEventListener('click', () => setSecondObject(true));
 $('removeSecond').addEventListener('click', () => setSecondObject(false));
 
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('load', () => {
   if (window.renderMathInElement) {
     renderMathInElement(document.body, {
       delimiters: [
