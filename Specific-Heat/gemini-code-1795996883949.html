@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Specific Heat &amp; Solid Lattice · KleinLessons</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:#f6f6f3;--card:#fff;--tx:#1d2129;--mut:#5b6472;--bd:#d9dbe0;--ac:#2563eb;--c1:#2563eb;--c2:#dc2626;--c4:#d97706;--grid:#e5e7eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--card:#1d2026;--tx:#e8eaee;--mut:#9aa3b2;--bd:#2f343d;--ac:#60a5fa;--c1:#60a5fa;--c2:#f87171;--c4:#fbbf24;--grid:#2a2e36}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14161a;--card:#1d2026;--tx:#e8eaee;--mut:#9aa3b2;--bd:#2f343d;--ac:#60a5fa;--c1:#60a5fa;--c2:#f87171;--c4:#fbbf24;--grid:#2a2e36}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:0 0 12px}h1 small{font-weight:400;color:var(--mut);font-size:14px;margin-left:8px}
+.top-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+.col{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.objects-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.objects-wrap.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.obj-panel{border:1px solid var(--bd);border-radius:10px;padding:10px;background:color-mix(in srgb,var(--grid) 22%,var(--card))}
+.obj-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+canvas{display:block;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+button,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer}
+button:hover,select:hover{border-color:var(--ac)}
+button.on{background:color-mix(in srgb,var(--ac) 20%,var(--card));border-color:var(--ac);font-weight:600}
+button.heat-on{background:color-mix(in srgb,#ef4444 22%,var(--card));border-color:#ef4444;color:#ef4444;font-weight:700}
+button.danger{color:var(--mut);font-size:13px;padding:4px 8px}
+select{width:100%;margin-top:4px}
+label{cursor:pointer}
+.sl{display:grid;grid-template-columns:96px 1fr 86px;gap:8px;align-items:center;margin:6px 0}
+.sl input{width:100%;accent-color:var(--ac)}
+.sl output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.note{color:var(--mut);font-size:13px;margin:8px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.stat{background:color-mix(in srgb,var(--grid) 45%,var(--card));border-radius:8px;padding:7px 9px}
+.stat span{display:block;font-size:12px;color:var(--mut)}
+.stat b{font-size:14px;font-variant-numeric:tabular-nums}
+.eq-card{margin-top:12px}
+.eq-card h2{font-size:16px;margin:0 0 10px}
+.eq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}
+.eq-box{border:1px solid var(--bd);border-radius:9px;padding:10px 12px;background:color-mix(in srgb,var(--grid) 24%,var(--card))}
+.eq-box .lbl{font-size:12px;color:var(--mut);margin-bottom:4px;font-weight:600}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 16px;font-size:14px;border-top:1px solid var(--bd);padding-top:10px}
+@media(max-width:960px){.top-grid{grid-template-columns:minmax(0,1fr)}.objects-wrap.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p style="margin:0 0 6px"><a href="../" style="color:var(--ac);text-decoration:none;font-size:14px;font-weight:600">← KleinLessons Home</a></p>
+  <h1>Specific Heat &amp; Solid Lattice <small>KleinLessons</small></h1>
+
+  <div class="top-grid">
+    <!-- Left Column: Solid Lattice Cubes + Mercury Thermometers + Heater Controls -->
+    <div class="col">
+      <section class="card">
+        <div class="objects-wrap" id="objectsWrap">
+          <!-- Object 1 -->
+          <div class="obj-panel" id="panel0">
+            <div class="obj-head">
+              <span class="badge"><i class="dot" style="background:var(--c1)"></i>Object A</span>
+              <span style="font-size:13px;color:var(--mut)" id="readout0">20.0 °C</span>
+            </div>
+            <canvas id="lat0"></canvas>
+            <div style="margin-top:8px">
+              <label style="font-size:13px;color:var(--mut)" for="mat0">Material Preset (Specific Heat)</label>
+              <select id="mat0"></select>
+            </div>
+            <div class="sl">
+              <label for="mass0">Mass (m)</label>
+              <input type="range" id="mass0" min="0.5" max="5.0" step="0.5" value="1.0">
+              <output id="omass0">1.0 kg</output>
+            </div>
+          </div>
+
+          <!-- Object 2 (Hidden until "+ Add Second Object" is clicked) -->
+          <div class="obj-panel" id="panel1" hidden>
+            <div class="obj-head">
+              <span class="badge"><i class="dot" style="background:var(--c2)"></i>Object B</span>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:13px;color:var(--mut)" id="readout1">20.0 °C</span>
+                <button class="danger" id="removeSecond" title="Remove Object B">✕</button>
+              </div>
+            </div>
+            <canvas id="lat1"></canvas>
+            <div style="margin-top:8px">
+              <label style="font-size:13px;color:var(--mut)" for="mat1">Material Preset (Specific Heat)</label>
+              <select id="mat1"></select>
+            </div>
+            <div class="sl">
+              <label for="mass1">Mass (m)</label>
+              <input type="range" id="mass1" min="0.5" max="5.0" step="0.5" value="1.0">
+              <output id="omass1">1.0 kg</output>
+            </div>
+          </div>
+        </div>
+
+        <div class="row" style="justify-content:space-between;margin-top:10px">
+          <div class="row" style="margin-top:0">
+            <button id="heatToggle" class="heat-on">🔥 Heat: ON</button>
+            <button id="pauseBtn">Pause</button>
+            <button id="resetBtn">Reset</button>
+          </div>
+          <button id="addSecond">+ Add Second Object</button>
+        </div>
+
+        <div class="sl" style="margin-top:10px">
+          <label for="power">Heat Power</label>
+          <input type="range" id="power" min="100" max="2000" step="50" value="800">
+          <output id="opower">800 W</output>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span>Elapsed Time (t)</span><b id="st_t">0.0 s</b></div>
+          <div class="stat"><span>Heat Added Each (Q)</span><b id="st_q">0.00 kJ</b></div>
+          <div class="stat"><span>ΔT Comparison</span><b id="st_dt">ΔTₐ = 0.0 °C</b></div>
+        </div>
+        <p class="note">Both objects receive the exact same heat input ($Q = P \cdot t$). Watch how materials with a lower specific heat ($c$) vibrate more intensely and warm up faster per joule of heat added.</p>
+      </section>
+    </div>
+
+    <!-- Right Column: Temperature vs. Time Graph -->
+    <div class="col">
+      <section class="card">
+        <div class="row" style="margin-top:0;justify-content:space-between">
+          <b>Temperature vs. Time</b>
+          <div style="display:flex;gap:12px;font-size:13px">
+            <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:3px;background:var(--c1);display:inline-block"></i>Object A</span>
+            <span id="legB" hidden style="display:none;align-items:center;gap:5px"><i style="width:14px;height:3px;background:var(--c2);display:inline-block"></i>Object B</span>
+          </div>
+        </div>
+        <canvas id="graph"></canvas>
+        <p class="note" id="slopeNote">Slope of the line: $\frac{\Delta T}{\Delta t} = \frac{P}{m c}$. Steep lines indicate low thermal inertia ($mc$); shallow lines indicate high thermal inertia.</p>
+      </section>
+    </div>
+  </div>
+
+  <!-- Bottom Card: LaTeX Formulations & Definitions -->
+  <section class="card eq-card" id="mathSection">
+    <h2>Specific Heat Equation — All Formulations &amp; Definitions</h2>
+    <div class="eq-grid">
+      <div class="eq-box">
+        <div class="lbl">1. Heat Energy Transferred</div>
+        <div>$$Q = m c \Delta T$$</div>
+      </div>
+      <div class="eq-box">
+        <div class="lbl">2. Specific Heat Capacity</div>
+        <div>$$c = \frac{Q}{m \Delta T}$$</div>
+      </div>
+      <div class="eq-box">
+        <div class="lbl">3. Mass of the Object</div>
+        <div>$$m = \frac{Q}{c \Delta T}$$</div>
+      </div>
+      <div class="eq-box">
+        <div class="lbl">4. Temperature Change &amp; Final Temp</div>
+        <div>$$\Delta T = \frac{Q}{m c}, \qquad T_f = T_i + \frac{Q}{m c}$$</div>
+      </div>
+    </div>
+    <div class="defs">
+      <div>$Q \equiv \text{heat energy transferred } (\text{J})$</div>
+      <div>$m \equiv \text{mass of the substance } (\text{kg})$</div>
+      <div>$c \equiv \text{specific heat capacity } (\text{J}/(\text{kg}\cdot^\circ\text{C}) \text{ or } \text{J}/(\text{kg}\cdot\text{K}))$</div>
+      <div>$\Delta T \equiv T_f - T_i \equiv \text{change in temperature } (^\circ\text{C} \text{ or } \text{K})$</div>
+      <div>$T_i \equiv \text{initial temperature } (^\circ\text{C} \text{ or } \text{K})$</div>
+      <div>$T_f \equiv \text{final temperature } (^\circ\text{C} \text{ or } \text{K})$</div>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const col = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// Common presets with real specific heat capacities in J/(kg·K)
+const MATERIALS = [
+  { id: 'gold',     name: 'Gold (Au)',       c: 129,  tint: '#eab308' },
+  { id: 'lead',     name: 'Lead (Pb)',       c: 128,  tint: '#64748b' },
+  { id: 'copper',   name: 'Copper (Cu)',     c: 385,  tint: '#d97706' },
+  { id: 'iron',     name: 'Iron / Steel',    c: 449,  tint: '#71717a' },
+  { id: 'glass',    name: 'Glass (Crown)',   c: 840,  tint: '#06b6d4' },
+  { id: 'aluminum', name: 'Aluminum (Al)',   c: 897,  tint: '#94a3b8' },
+  { id: 'wood',     name: 'Oak Wood',        c: 1700, tint: '#a16207' },
+  { id: 'water',    name: 'Water (Liquid)',  c: 4184, tint: '#2563eb' }
+];
+
+const T_INIT = 20.0;   // °C
+const T_MAX_THERM = 200.0; // Thermometer scale ceiling (°C)
+
+let heatOn = true;
+let paused = false;
+let hasSecond = false;
+let power = 800;       // Watts (J/s)
+let simTime = 0;       // seconds
+let heatAdded = 0;     // Joules delivered to each active block
+let lastTs = 0;
+let hist = [];
+let recAcc = 0;
+
+// Build lattice atom equilibrium grid (6x6) with random phases
+function makeAtoms() {
+  const atoms = [];
+  const rows = 6, cols = 6;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      atoms.push({
+        r, c,
+        px: Math.random() * Math.PI * 2,
+        py: Math.random() * Math.PI * 2,
+        wx: 14 + Math.random() * 6,
+        wy: 14 + Math.random() * 6
+      });
+    }
+  }
+  return atoms;
+}
+
+const objects = [
+  { matIdx: 2, mass: 1.0, temp: T_INIT, atoms: makeAtoms() }, // Copper default
+  { matIdx: 7, mass: 1.0, temp: T_INIT, atoms: makeAtoms() }  // Water default for dramatic contrast
+];
+
+// Populate material dropdowns
+function populateSelects() {
+  [0, 1].forEach(idx => {
+    const sel = $('mat' + idx);
+    sel.innerHTML = MATERIALS.map((m, i) =>
+      `<option value="${i}">${m.name} — c = ${m.c} J/(kg·°C)</option>`
+    ).join('');
+    sel.value = objects[idx].matIdx;
+    sel.addEventListener('change', () => {
+      objects[idx].matIdx = +sel.value;
+      resetSim();
+    });
+
+    const massSlider = $('mass' + idx);
+    massSlider.addEventListener('input', () => {
+      objects[idx].mass = +massSlider.value;
+      $('omass' + idx).textContent = objects[idx].mass.toFixed(1) + ' kg';
+      resetSim();
+    });
+  });
+}
+
+function resetSim() {
+  simTime = 0;
+  heatAdded = 0;
+  recAcc = 0;
+  objects[0].temp = T_INIT;
+  objects[1].temp = T_INIT;
+  hist = [{ t: 0, T0: T_INIT, T1: T_INIT }];
+  updateReadouts();
+}
+
+function updateReadouts() {
+  const dT0 = objects[0].temp - T_INIT;
+  const dT1 = objects[1].temp - T_INIT;
+  $('readout0').textContent = `${objects[0].temp.toFixed(1)} °C (${(objects[0].temp + 273.15).toFixed(1)} K)`;
+  $('readout1').textContent = `${objects[1].temp.toFixed(1)} °C (${(objects[1].temp + 273.15).toFixed(1)} K)`;
+  $('st_t').textContent = `${simTime.toFixed(1)} s`;
+  $('st_q').textContent = `${(heatAdded / 1000).toFixed(2)} kJ`;
+  $('st_dt').textContent = hasSecond
+    ? `ΔTₐ = ${dT0.toFixed(1)}°C · ΔTᵦ = ${dT1.toFixed(1)}°C`
+    : `ΔTₐ = ${dT0.toFixed(1)} °C`;
+}
+
+// Color interpolation from cold blue (20 °C) to glowing hot red (200+ °C)
+function tempColor(tempC) {
+  const t = Math.max(0, Math.min(1, (tempC - 15) / 185));
+  const stops = [
+    [37, 99, 235],   // Cool blue
+    [14, 165, 233],  // Sky cyan
+    [245, 158, 11],  // Warm amber
+    [239, 68, 68],   // Hot red
+    [253, 224, 71]   // White-yellow incandescence
+  ];
+  const s = t * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(s));
+  const f = s - i;
+  const r = Math.round(stops[i][0] + f * (stops[i + 1][0] - stops[i][0]));
+  const g = Math.round(stops[i][1] + f * (stops[i + 1][1] - stops[i][1]));
+  const b = Math.round(stops[i][2] + f * (stops[i + 1][2] - stops[i][2]));
+  return `rgb(${r},${g},${b})`;
+}
+
+function setupCanvas(c, h) {
+  const dpr = devicePixelRatio || 1;
+  const w = c.clientWidth || 260;
+  c.style.height = h + 'px';
+  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+  }
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return [ctx, w, h];
+}
+
+// Draw solid lattice cube + animated flame underneath + mercury thermometer beside it
+function drawLatticeAndThermometer(idx, phaseTime) {
+  const obj = objects[idx];
+  const mat = MATERIALS[obj.matIdx];
+  const [ctx, w, h] = setupCanvas($('lat' + idx), 255);
+
+  // Layout zones: Lattice Cube on left/center, Mercury Thermometer on right
+  const thermAreaW = 78;
+  const cubeAreaW = w - thermAreaW;
+  const cubeSize = Math.min(146, cubeAreaW - 24);
+  const cubeX = (cubeAreaW - cubeSize) / 2;
+  const cubeY = 16;
+
+  // 1. Cube background & border
+  ctx.fillStyle = colorMixBg(obj.temp);
+  ctx.strokeStyle = col('--bd');
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(cubeX, cubeY, cubeSize, cubeSize, 10);
+  ctx.fill();
+  ctx.stroke();
+
+  // 2. Compute atom positions with thermal vibration amplitude & frequency proportional to sqrt(T_K)
+  const rows = 6, cols = 6;
+  const pad = 18;
+  const stepX = (cubeSize - 2 * pad) / (cols - 1);
+  const stepY = (cubeSize - 2 * pad) / (rows - 1);
+
+  // Vibration amplitude (px) and angular frequency scale smoothly with temperature
+  const tempNorm = Math.max(0, obj.temp - 10);
+  const amp = Math.min(stepX * 0.36, 1.1 + 0.42 * Math.sqrt(tempNorm));
+  const freqMult = 0.7 + 0.14 * Math.sqrt(tempNorm);
+
+  const pos = obj.atoms.map(a => {
+    const bx = cubeX + pad + a.c * stepX;
+    const by = cubeY + pad + a.r * stepY;
+    const dx = amp * Math.sin(a.wx * freqMult * phaseTime + a.px);
+    const dy = amp * Math.cos(a.wy * freqMult * phaseTime + a.py);
+    return { x: bx + dx, y: by + dy, r: a.r, c: a.c };
+  });
+
+  // 3. Draw solid lattice bonds (springs) between neighboring atoms
+  ctx.strokeStyle = col('--mut');
+  ctx.globalAlpha = 0.45;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const i = r * cols + c;
+      if (c + 1 < cols) {
+        const right = r * cols + (c + 1);
+        ctx.moveTo(pos[i].x, pos[i].y);
+        ctx.lineTo(pos[right].x, pos[right].y);
+      }
+      if (r + 1 < rows) {
+        const down = (r + 1) * cols + c;
+        ctx.moveTo(pos[i].x, pos[i].y);
+        ctx.lineTo(pos[down].x, pos[down].y);
+      }
+    }
+  }
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // 4. Draw vibrating lattice atoms
+  const atomFill = tempColor(obj.temp);
+  const atomR = Math.max(4.5, Math.min(6.8, cubeSize / 24));
+  for (const p of pos) {
+    ctx.fillStyle = atomFill;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, atomR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // Material & specific heat tag inside top-left
+  ctx.fillStyle = col('--tx');
+  ctx.font = '600 11px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${mat.name} (c = ${mat.c})`, cubeX + cubeSize / 2, cubeY + cubeSize + 14);
+
+  // 5. Bunsen burner / Flame underneath the cube
+  const burnerY = h - 14;
+  const centerX = cubeX + cubeSize / 2;
+  ctx.fillStyle = col('--mut');
+  ctx.fillRect(centerX - 28, burnerY, 56, 8);
+  ctx.fillRect(centerX - 8, burnerY - 10, 16, 10);
+
+  if (heatOn && !paused) {
+    const pScale = 0.45 + 0.75 * (power / 2000);
+    const flicker1 = Math.sin(phaseTime * 22 + idx) * 3;
+    const flicker2 = Math.cos(phaseTime * 29 + idx * 2) * 2.5;
+    const flameH = 38 * pScale + flicker1;
+    const flameW = 20 * pScale;
+
+    // Outer orange-red flame
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.85)';
+    ctx.beginPath();
+    ctx.moveTo(centerX - flameW, burnerY - 10);
+    ctx.quadraticCurveTo(centerX - flameW * 1.1, burnerY - 10 - flameH * 0.55, centerX + flicker2, burnerY - 10 - flameH);
+    ctx.quadraticCurveTo(centerX + flameW * 1.1, burnerY - 10 - flameH * 0.55, centerX + flameW, burnerY - 10);
+    ctx.closePath();
+    ctx.fill();
+
+    // Inner bright yellow-amber core
+    ctx.fillStyle = 'rgba(251, 191, 36, 0.95)';
+    ctx.beginPath();
+    ctx.moveTo(centerX - flameW * 0.55, burnerY - 10);
+    ctx.quadraticCurveTo(centerX - flameW * 0.5, burnerY - 10 - flameH * 0.35, centerX - flicker2 * 0.6, burnerY - 10 - flameH * 0.62);
+    ctx.quadraticCurveTo(centerX + flameW * 0.5, burnerY - 10 - flameH * 0.35, centerX + flameW * 0.55, burnerY - 10);
+    ctx.closePath();
+    ctx.fill();
+  } else if (heatOn && paused) {
+    ctx.fillStyle = col('--mut');
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.fillText('Flame paused', centerX, burnerY - 16);
+  } else {
+    ctx.fillStyle = col('--mut');
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.fillText('Heat OFF', centerX, burnerY - 16);
+  }
+
+  // 6. Mercury Thermometer next to the cube
+  const tx = cubeAreaW + 24;
+  const topY = 20;
+  const botY = h - 42;
+  const tubeW = 12;
+  const bulbR = 14;
+  const tubeH = botY - topY;
+
+  // Glass stem background
+  ctx.fillStyle = col('--card');
+  ctx.strokeStyle = col('--mut');
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.roundRect(tx - tubeW / 2, topY, tubeW, tubeH + 6, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  // Mercury level (0 °C to 200 °C)
+  const frac = Math.max(0, Math.min(1, obj.temp / T_MAX_THERM));
+  const fillH = frac * (tubeH - 6);
+  const mercY = botY - fillH;
+
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(tx - tubeW / 2 + 2.5, mercY, tubeW - 5, fillH + 6);
+
+  // Mercury bulb at bottom
+  ctx.beginPath();
+  ctx.arc(tx, botY + 10, bulbR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = col('--mut');
+  ctx.stroke();
+
+  // Gloss highlight on mercury bulb
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.beginPath();
+  ctx.arc(tx - 4, botY + 6, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Tick marks & numeric scale (0, 50, 100, 150, 200 °C)
+  ctx.fillStyle = col('--mut');
+  ctx.font = '10px system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  for (let tTick = 0; tTick <= 200; tTick += 50) {
+    const yTick = botY - (tTick / T_MAX_THERM) * (tubeH - 6);
+    ctx.strokeStyle = col('--mut');
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(tx + tubeW / 2 + 2, yTick);
+    ctx.lineTo(tx + tubeW / 2 + 7, yTick);
+    ctx.stroke();
+    ctx.fillText(`${tTick}°`, tx + tubeW / 2 + 9, yTick);
+  }
+
+  // Digital temperature pill below thermometer bulb
+  ctx.fillStyle = col('--tx');
+  ctx.font = 'bold 12px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${obj.temp.toFixed(1)}°C`, tx, h - 8);
+}
+
+function colorMixBg(tempC) {
+  const t = Math.max(0, Math.min(1, (tempC - 20) / 180));
+  const r = Math.round(37 + t * (239 - 37));
+  const g = Math.round(99 + t * (68 - 99));
+  const b = Math.round(235 + t * (68 - 235));
+  return `rgba(${r},${g},${b},0.10)`;
+}
+
+function drawGraph() {
+  const [ctx, w, h] = setupCanvas($('graph'), 360);
+  const m = { l: 54, r: 18, t: 18, b: 42 };
+  const pw = w - m.l - m.r;
+  const ph = h - m.t - m.b;
+
+  const maxT_time = Math.max(15, Math.ceil(simTime / 5) * 5);
+  const peakTemp = Math.max(100, objects[0].temp + 15, hasSecond ? objects[1].temp + 15 : 0);
+  const yMax = Math.ceil(peakTemp / 20) * 20;
+  const yMin = 0;
+
+  const sx = t => m.l + (t / maxT_time) * pw;
+  const sy = temp => m.t + ph - ((temp - yMin) / (yMax - yMin)) * ph;
+
+  // Grid lines
+  ctx.font = '12px system-ui, sans-serif';
+  ctx.strokeStyle = col('--grid');
+  ctx.fillStyle = col('--mut');
+  ctx.lineWidth = 1;
+
+  const xStep = maxT_time <= 30 ? 5 : maxT_time <= 60 ? 10 : 20;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  for (let t = 0; t <= maxT_time; t += xStep) {
+    const x = sx(t);
+    ctx.beginPath(); ctx.moveTo(x, m.t); ctx.lineTo(x, m.t + ph); ctx.stroke();
+    ctx.fillText(t + 's', x, m.t + ph + 6);
+  }
+
+  const yStep = yMax <= 120 ? 20 : yMax <= 240 ? 40 : 50;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for (let temp = yMin; temp <= yMax; temp += yStep) {
+    const y = sy(temp);
+    ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(m.l + pw, y); ctx.stroke();
+    ctx.fillText(temp + '°', m.l - 6, y);
+  }
+
+  // Plot lines
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(m.l, m.t, pw, ph);
+  ctx.clip();
+
+  const drawSeries = (key, color) => {
+    if (!hist.length) return;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    hist.forEach((pt, i) => {
+      const x = sx(pt.t), y = sy(pt[key]);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    const last = hist[hist.length - 1];
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(sx(last.t), sy(last[key]), 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  };
+
+  drawSeries('T0', col('--c1'));
+  if (hasSecond) drawSeries('T1', col('--c2'));
+
+  ctx.restore();
+
+  // Border & Axis Titles
+  ctx.strokeStyle = col('--mut');
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(m.l, m.t, pw, ph);
+
+  ctx.fillStyle = col('--tx');
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText('Time (s)', m.l + pw / 2, h - 4);
+
+  ctx.save();
+  ctx.translate(14, m.t + ph / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Temperature (°C)', 0, 0);
+  ctx.restore();
+}
+
+let visualPhase = 0;
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+
+  if (!paused) {
+    visualPhase += dt;
+    simTime += dt;
+    if (heatOn) {
+      const dQ = power * dt; // Joules added to each block
+      heatAdded += dQ;
+      objects[0].temp += dQ / (objects[0].mass * MATERIALS[objects[0].matIdx].c);
+      if (hasSecond) {
+        objects[1].temp += dQ / (objects[1].mass * MATERIALS[objects[1].matIdx].c);
+      }
+    }
+    recAcc += dt;
+    if (recAcc >= 0.08) {
+      recAcc = 0;
+      hist.push({ t: simTime, T0: objects[0].temp, T1: objects[1].temp });
+      if (hist.length > 2500) hist.splice(0, 400);
+    }
+    updateReadouts();
+  }
+
+  drawLatticeAndThermometer(0, visualPhase);
+  if (hasSecond) drawLatticeAndThermometer(1, visualPhase);
+  drawGraph();
+
+  requestAnimationFrame(loop);
+}
+
+// Controls
+$('heatToggle').addEventListener('click', () => {
+  heatOn = !heatOn;
+  const btn = $('heatToggle');
+  btn.textContent = heatOn ? '🔥 Heat: ON' : '❄️ Heat: OFF';
+  btn.classList.toggle('heat-on', heatOn);
+});
+
+$('power').addEventListener('input', e => {
+  power = +e.target.value;
+  $('opower').textContent = power + ' W';
+});
+
+$('pauseBtn').addEventListener('click', () => {
+  paused = !paused;
+  $('pauseBtn').textContent = paused ? 'Play' : 'Pause';
+});
+
+$('resetBtn').addEventListener('click', () => {
+  resetSim();
+  paused = false;
+  $('pauseBtn').textContent = 'Pause';
+});
+
+function setSecondObject(show) {
+  hasSecond = show;
+  $('panel1').hidden = !show;
+  $('objectsWrap').classList.toggle('two', show);
+  $('addSecond').hidden = show;
+  $('legB').style.display = show ? 'inline-flex' : 'none';
+  resetSim();
+}
+
+$('addSecond').addEventListener('click', () => setSecondObject(true));
+$('removeSecond').addEventListener('click', () => setSecondObject(false));
+
+// Render KaTeX formulas once loaded
+window.addEventListener('DOMContentLoaded', () => {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ]
+    });
+  }
+});
+
+populateSelects();
+resetSim();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
