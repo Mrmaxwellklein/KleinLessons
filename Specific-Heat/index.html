@@ -33,7 +33,7 @@ button.heat-on{background:color-mix(in srgb,#ef4444 22%,var(--card));border-colo
 button.danger{color:var(--mut);font-size:13px;padding:4px 8px}
 select{width:100%;margin-top:4px}
 label{cursor:pointer}
-.sl{display:grid;grid-template-columns:96px 1fr 86px;gap:8px;align-items:center;margin:6px 0}
+.sl{display:grid;grid-template-columns:112px 1fr 88px;gap:8px;align-items:center;margin:6px 0}
 .sl input{width:100%;accent-color:var(--ac)}
 .sl output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .note{color:var(--mut);font-size:13px;margin:8px 0 0}
@@ -56,7 +56,7 @@ label{cursor:pointer}
   <h1>Specific Heat &amp; Solid Lattice <small>KleinLessons</small></h1>
 
   <div class="top-grid">
-    <!-- Left Column: Solid Lattice Cubes + Mercury Thermometers + Heater Controls -->
+    <!-- Left Column: Solid Lattice Cubes + Mercury Thermometers + Heater & Room Controls -->
     <div class="col">
       <section class="card">
         <div class="objects-wrap" id="objectsWrap">
@@ -115,12 +115,18 @@ label{cursor:pointer}
           <output id="opower">800 W</output>
         </div>
 
+        <div class="sl">
+          <label for="roomTemp">Room Temp (T<sub>room</sub>)</label>
+          <input type="range" id="roomTemp" min="-20" max="80" step="1" value="20">
+          <output id="oroomTemp">20.0 °C</output>
+        </div>
+
         <div class="stats">
           <div class="stat"><span>Elapsed Time (t)</span><b id="st_t">0.0 s</b></div>
-          <div class="stat"><span>Heat In / Lost (A)</span><b id="st_q">+0.00 / -0.00 kJ</b></div>
+          <div class="stat"><span>Heater In / Net Env (A)</span><b id="st_q">+0.00 / 0.00 kJ</b></div>
           <div class="stat"><span>ΔT Comparison</span><b id="st_dt">ΔTₐ = 0.0 °C</b></div>
         </div>
-        <p class="note">Heater supplies $P$ to each block while surface heat loss cools hotter blocks toward $20.0^\circ\text{C}$ at a rate set by each material's surface loss factor ($h_{\text{eff}}$) and specific heat ($c$).</p>
+        <p class="note">Each block exchanges heat with the room ($T_{\text{room}}$) at rate $h_{\text{eff}} A (T_{\text{room}} - T)$ while receiving heater power $P$ when on.</p>
       </section>
     </div>
 
@@ -129,13 +135,14 @@ label{cursor:pointer}
       <section class="card">
         <div class="row" style="margin-top:0;justify-content:space-between">
           <b>Temperature vs. Time</b>
-          <div style="display:flex;gap:12px;font-size:13px">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:13px">
             <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:3px;background:var(--c1);display:inline-block"></i>Object A</span>
             <span id="legB" hidden style="display:none;align-items:center;gap:5px"><i style="width:14px;height:3px;background:var(--c2);display:inline-block"></i>Object B</span>
+            <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:0;border-top:2px dashed var(--c4);display:inline-block"></i>Room Temp</span>
           </div>
         </div>
         <canvas id="graph"></canvas>
-        <p class="note" id="slopeNote">Net temperature change: $\frac{dT}{dt} = \frac{P_{\text{in}} - P_{\text{loss}}}{m c}$. Turn heat off to watch each material cool back toward $20.0^\circ\text{C}$.</p>
+        <p class="note" id="slopeNote">The dashed amber line tracks <b>Room Temp ($T_{\text{room}}$)</b> over time. Without heater power, each object approaches $T_{\text{room}}$.</p>
       </section>
     </div>
   </div>
@@ -161,8 +168,8 @@ label{cursor:pointer}
         <div>$$\Delta T = \frac{Q}{m c}, \qquad T_f = T_i + \frac{Q}{m c}$$</div>
       </div>
       <div class="eq-box">
-        <div class="lbl">5. Net Heat &amp; Material Cooling Loss</div>
-        <div>$$\dot{Q}_{\text{net}} = \dot{Q}_{\text{in}} - h_{\text{eff}} A (T - T_{\text{amb}})$$</div>
+        <div class="lbl">5. Net Heat &amp; Room Exchange</div>
+        <div>$$\dot{Q}_{\text{net}} = \dot{Q}_{\text{in}} + h_{\text{eff}} A (T_{\text{room}} - T)$$</div>
       </div>
     </div>
     <div class="defs">
@@ -170,7 +177,7 @@ label{cursor:pointer}
       <div>$m \equiv \text{mass of the substance } (\text{kg})$</div>
       <div>$c \equiv \text{specific heat capacity } (\text{J}/(\text{kg}\cdot^\circ\text{C}) \text{ or } \text{J}/(\text{kg}\cdot\text{K}))$</div>
       <div>$\Delta T \equiv T_f - T_i \equiv \text{change in temperature } (^\circ\text{C} \text{ or } \text{K})$</div>
-      <div>$T_i \equiv \text{initial temperature } (^\circ\text{C} \text{ or } \text{K}), \quad T_f \equiv \text{final temperature } (^\circ\text{C} \text{ or } \text{K})$</div>
+      <div>$T_{\text{room}} \equiv \text{ambient room temperature } (^\circ\text{C} \text{ or } \text{K}), \quad T \equiv \text{object temperature } (^\circ\text{C} \text{ or } \text{K})$</div>
       <div>$h_{\text{eff}} \equiv \text{effective surface heat-loss coefficient } (\text{W}/(\text{m}^2\cdot\text{K})), \quad A \equiv \text{effective surface area } (\text{m}^2)$</div>
     </div>
   </section>
@@ -180,7 +187,6 @@ label{cursor:pointer}
 const $ = id => document.getElementById(id);
 const col = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
-// Material presets: c in J/(kg·K), h_eff in W/(m^2·K) governing surface heat loss to surroundings
 const MATERIALS = [
   { id: 'gold',     name: 'Gold (Au)',       c: 129,  hEff: 28 },
   { id: 'lead',     name: 'Lead (Pb)',       c: 128,  hEff: 22 },
@@ -192,15 +198,15 @@ const MATERIALS = [
   { id: 'water',    name: 'Water (Liquid)',  c: 4184, hEff: 16 }
 ];
 
-const T_AMB = 20.0;      // Ambient room temperature (°C)
 const T_MAX_THERM = 200.0;
-const BASE_AREA = 0.04;  // Effective surface area scale for 1.0 kg (m^2)
+const BASE_AREA = 0.04;
 
+let roomTemp = 20.0;   // Slideable room temperature (°C)
 let heatOn = true;
 let paused = false;
 let hasSecond = false;
 let power = 800;       // Watts (J/s)
-let simTime = 0;       // seconds
+let simTime = 0;
 let lastTs = 0;
 let hist = [];
 let recAcc = 0;
@@ -223,8 +229,8 @@ function makeAtoms() {
 }
 
 const objects = [
-  { matIdx: 2, mass: 1.0, temp: T_AMB, qIn: 0, qLost: 0, atoms: makeAtoms() },
-  { matIdx: 7, mass: 1.0, temp: T_AMB, qIn: 0, qLost: 0, atoms: makeAtoms() }
+  { matIdx: 2, mass: 1.0, temp: roomTemp, qIn: 0, qEnv: 0, atoms: makeAtoms() },
+  { matIdx: 7, mass: 1.0, temp: roomTemp, qIn: 0, qEnv: 0, atoms: makeAtoms() }
 ];
 
 function populateSelects() {
@@ -252,29 +258,31 @@ function resetSim() {
   simTime = 0;
   recAcc = 0;
   objects.forEach(o => {
-    o.temp = T_AMB;
+    o.temp = roomTemp;
     o.qIn = 0;
-    o.qLost = 0;
+    o.qEnv = 0;
   });
-  hist = [{ t: 0, T0: T_AMB, T1: T_AMB }];
+  hist = [{ t: 0, T0: roomTemp, T1: roomTemp, Troom: roomTemp }];
   updateReadouts();
 }
 
 function updateReadouts() {
   const o0 = objects[0], o1 = objects[1];
-  const dT0 = o0.temp - T_AMB;
-  const dT1 = o1.temp - T_AMB;
+  const dT0 = o0.temp - roomTemp;
+  const dT1 = o1.temp - roomTemp;
+  $('oroomTemp').textContent = `${roomTemp.toFixed(1)} °C`;
   $('readout0').textContent = `${o0.temp.toFixed(1)} °C (${(o0.temp + 273.15).toFixed(1)} K)`;
   $('readout1').textContent = `${o1.temp.toFixed(1)} °C (${(o1.temp + 273.15).toFixed(1)} K)`;
   $('st_t').textContent = `${simTime.toFixed(1)} s`;
-  $('st_q').textContent = `+${(o0.qIn / 1000).toFixed(2)} / -${(o0.qLost / 1000).toFixed(2)} kJ`;
+  const envSign = o0.qEnv >= 0 ? '+' : '';
+  $('st_q').textContent = `+${(o0.qIn / 1000).toFixed(2)} / ${envSign}${(o0.qEnv / 1000).toFixed(2)} kJ`;
   $('st_dt').textContent = hasSecond
-    ? `ΔTₐ = ${dT0.toFixed(1)}°C · ΔTᵦ = ${dT1.toFixed(1)}°C`
-    : `ΔTₐ = ${dT0.toFixed(1)} °C`;
+    ? `Tₐ-Tᵣ = ${dT0 >= 0 ? '+' : ''}${dT0.toFixed(1)}° · Tᵦ-Tᵣ = ${dT1 >= 0 ? '+' : ''}${dT1.toFixed(1)}°`
+    : `Tₐ − Tᵣ = ${dT0 >= 0 ? '+' : ''}${dT0.toFixed(1)} °C`;
 }
 
 function tempColor(tempC) {
-  const t = Math.max(0, Math.min(1, (tempC - 15) / 185));
+  const t = Math.max(0, Math.min(1, (tempC + 10) / 210));
   const stops = [
     [37, 99, 235],
     [14, 165, 233],
@@ -329,9 +337,9 @@ function drawLatticeAndThermometer(idx, phaseTime) {
   const stepX = (cubeSize - 2 * pad) / (cols - 1);
   const stepY = (cubeSize - 2 * pad) / (rows - 1);
 
-  const tempNorm = Math.max(0, obj.temp - 10);
-  const amp = Math.min(stepX * 0.36, 1.1 + 0.42 * Math.sqrt(tempNorm));
-  const freqMult = 0.7 + 0.14 * Math.sqrt(tempNorm);
+  const tempNorm = Math.max(0, obj.temp + 20);
+  const amp = Math.min(stepX * 0.36, 0.8 + 0.38 * Math.sqrt(tempNorm));
+  const freqMult = 0.65 + 0.13 * Math.sqrt(tempNorm);
 
   const pos = obj.atoms.map(a => {
     const bx = cubeX + pad + a.c * stepX;
@@ -409,7 +417,7 @@ function drawLatticeAndThermometer(idx, phaseTime) {
   } else {
     ctx.fillStyle = col('--mut');
     ctx.font = '11px system-ui, sans-serif';
-    ctx.fillText(heatOn ? 'Flame paused' : 'Heat OFF (cooling)', centerX, burnerY - 16);
+    ctx.fillText(heatOn ? 'Flame paused' : `Heat OFF (Tᵣ=${roomTemp.toFixed(0)}°)`, centerX, burnerY - 16);
   }
 
   // Mercury thermometer
@@ -468,7 +476,7 @@ function drawLatticeAndThermometer(idx, phaseTime) {
 }
 
 function colorMixBg(tempC) {
-  const t = Math.max(0, Math.min(1, (tempC - 20) / 180));
+  const t = Math.max(0, Math.min(1, (tempC + 10) / 210));
   const r = Math.round(37 + t * (239 - 37));
   const g = Math.round(99 + t * (68 - 99));
   const b = Math.round(235 + t * (68 - 235));
@@ -482,9 +490,13 @@ function drawGraph() {
   const ph = h - m.t - m.b;
 
   const maxT_time = Math.max(15, Math.ceil(simTime / 5) * 5);
-  const peakTemp = Math.max(100, objects[0].temp + 15, hasSecond ? objects[1].temp + 15 : 0);
-  const yMax = Math.ceil(peakTemp / 20) * 20;
-  const yMin = 0;
+  let minObserved = roomTemp, maxObserved = roomTemp;
+  for (const pt of hist) {
+    minObserved = Math.min(minObserved, pt.T0, hasSecond ? pt.T1 : pt.T0, pt.Troom);
+    maxObserved = Math.max(maxObserved, pt.T0, hasSecond ? pt.T1 : pt.T0, pt.Troom);
+  }
+  const yMin = Math.min(-20, Math.floor((minObserved - 10) / 20) * 20);
+  const yMax = Math.max(100, Math.ceil((maxObserved + 15) / 20) * 20);
 
   const sx = t => m.l + (t / maxT_time) * pw;
   const sy = temp => m.t + ph - ((temp - yMin) / (yMax - yMin)) * ph;
@@ -503,7 +515,8 @@ function drawGraph() {
     ctx.fillText(t + 's', x, m.t + ph + 6);
   }
 
-  const yStep = yMax <= 120 ? 20 : yMax <= 240 ? 40 : 50;
+  const span = yMax - yMin;
+  const yStep = span <= 140 ? 20 : span <= 260 ? 40 : 50;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   for (let temp = yMin; temp <= yMax; temp += yStep) {
@@ -516,6 +529,21 @@ function drawGraph() {
   ctx.beginPath();
   ctx.rect(m.l, m.t, pw, ph);
   ctx.clip();
+
+  // Room temperature history line (dashed c4)
+  if (hist.length) {
+    ctx.strokeStyle = col('--c4');
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    hist.forEach((pt, i) => {
+      const x = sx(pt.t), y = sy(pt.Troom);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
 
   const drawSeries = (key, color) => {
     if (!hist.length) return;
@@ -561,15 +589,14 @@ function drawGraph() {
 function stepObject(obj, dt) {
   const mat = MATERIALS[obj.matIdx];
   const qInRate = heatOn ? power : 0;
-  // Surface area scales with m^(2/3); heat loss occurs when warmer than ambient
   const area = BASE_AREA * Math.pow(obj.mass, 2 / 3);
-  const qLossRate = obj.temp > T_AMB ? mat.hEff * area * (obj.temp - T_AMB) : 0;
-  const qNetRate = qInRate - qLossRate;
+  // Positive when roomTemp > obj.temp (warming from room), negative when obj.temp > roomTemp (cooling to room)
+  const qEnvRate = mat.hEff * area * (roomTemp - obj.temp);
+  const dQ = (qInRate + qEnvRate) * dt;
 
-  const dQ = qNetRate * dt;
   obj.qIn += qInRate * dt;
-  obj.qLost += qLossRate * dt;
-  obj.temp = Math.max(T_AMB, obj.temp + dQ / (obj.mass * mat.c));
+  obj.qEnv += qEnvRate * dt;
+  obj.temp += dQ / (obj.mass * mat.c);
 }
 
 let visualPhase = 0;
@@ -588,7 +615,7 @@ function loop(ts) {
     recAcc += dt;
     if (recAcc >= 0.08) {
       recAcc = 0;
-      hist.push({ t: simTime, T0: objects[0].temp, T1: objects[1].temp });
+      hist.push({ t: simTime, T0: objects[0].temp, T1: objects[1].temp, Troom: roomTemp });
       if (hist.length > 2500) hist.splice(0, 400);
     }
     updateReadouts();
@@ -600,6 +627,15 @@ function loop(ts) {
 
   requestAnimationFrame(loop);
 }
+
+$('roomTemp').addEventListener('input', e => {
+  roomTemp = +e.target.value;
+  updateReadouts();
+  if (hist.length) {
+    hist[hist.length - 1].Troom = roomTemp;
+  }
+  drawGraph();
+});
 
 $('heatToggle').addEventListener('click', () => {
   heatOn = !heatOn;
