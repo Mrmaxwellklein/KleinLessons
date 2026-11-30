@@ -133,7 +133,7 @@ label{cursor:pointer}
           <div class="stat"><span>Heater / Env (A)</span><b id="st_q">+0.00 / 0.00 kJ</b></div>
           <div class="stat"><span>Temp Change (A)</span><b id="st_dt">ΔTₐ = 0.0 °C</b></div>
         </div>
-        <p class="note">Toggle <b>Heat Loss</b> on or off to compare idealized heating ($Q = mc\Delta T$) against realistic heat exchange with the room ($T_{\text{room}}$).</p>
+        <p class="note">Atomic vibration speed and amplitude reflect the object's current temperature ($T$), staying identical at a given temperature whether heat is ON or OFF.</p>
       </section>
     </div>
 
@@ -220,7 +220,7 @@ let simTime = 0;
 let lastTs = 0;
 let hist = [];
 let recAcc = 0;
-let visualPhase = 0;
+let flamePhase = 0;
 
 function makeAtoms() {
   const atoms = [];
@@ -228,10 +228,8 @@ function makeAtoms() {
     for (let c = 0; c < 6; c++) {
       atoms.push({
         r, c,
-        px: Math.random() * Math.PI * 2,
-        py: Math.random() * Math.PI * 2,
-        wx: 14 + Math.random() * 6,
-        wy: 14 + Math.random() * 6
+        phase: Math.random() * Math.PI * 2,
+        freqRatio: 0.85 + Math.random() * 0.3
       });
     }
   }
@@ -239,8 +237,8 @@ function makeAtoms() {
 }
 
 const objects = [
-  { matIdx: 2, mass: 1.0, temp: roomTemp, qIn: 0, qEnv: 0, atoms: makeAtoms() },
-  { matIdx: 7, mass: 1.0, temp: roomTemp, qIn: 0, qEnv: 0, atoms: makeAtoms() }
+  { matIdx: 2, mass: 1.0, temp: roomTemp, qIn: 0, qEnv: 0, vibPhase: 0, atoms: makeAtoms() },
+  { matIdx: 7, mass: 1.0, temp: roomTemp, qIn: 0, qEnv: 0, vibPhase: 0, atoms: makeAtoms() }
 ];
 
 function populateSelects() {
@@ -271,6 +269,7 @@ function resetSim() {
     o.temp = roomTemp;
     o.qIn = 0;
     o.qEnv = 0;
+    o.vibPhase = 0;
   });
   hist = [{ t: 0, T0: roomTemp, T1: roomTemp, Troom: roomTemp }];
   updateReadouts();
@@ -325,7 +324,7 @@ function setupCanvas(c, h) {
   return [ctx, w, h];
 }
 
-function drawLatticeAndThermometer(idx, phaseTime) {
+function drawLatticeAndThermometer(idx) {
   const obj = objects[idx];
   const mat = MATERIALS[obj.matIdx];
   const [ctx, w, h] = setupCanvas($('lat' + idx), 255);
@@ -350,15 +349,16 @@ function drawLatticeAndThermometer(idx, phaseTime) {
   const stepX = (cubeSize - 2 * pad) / (cols - 1);
   const stepY = (cubeSize - 2 * pad) / (rows - 1);
 
-  const tempNorm = Math.max(0, obj.temp + 20);
-  const amp = Math.min(stepX * 0.36, 0.8 + 0.38 * Math.sqrt(tempNorm));
-  const freqMult = 0.65 + 0.13 * Math.sqrt(tempNorm);
+  // Vibration amplitude depends strictly on current temperature T (K)
+  const tempK = Math.max(10, obj.temp + 273.15);
+  const amp = Math.min(stepX * 0.34, 0.7 + 0.22 * Math.sqrt(tempK));
 
   const pos = obj.atoms.map(a => {
     const bx = cubeX + pad + a.c * stepX;
     const by = cubeY + pad + a.r * stepY;
-    const dx = amp * Math.sin(a.wx * freqMult * phaseTime + a.px);
-    const dy = amp * Math.cos(a.wy * freqMult * phaseTime + a.py);
+    const ang = obj.vibPhase * a.freqRatio + a.phase;
+    const dx = amp * Math.sin(ang);
+    const dy = amp * Math.cos(ang * 1.13 + 0.7);
     return { x: bx + dx, y: by + dy };
   });
 
@@ -407,9 +407,9 @@ function drawLatticeAndThermometer(idx, phaseTime) {
 
   if (heatOn && !paused) {
     const pScale = 0.45 + 0.75 * (power / 2000);
-    const flicker1 = Math.sin(phaseTime * 22 + idx) * 3;
-    const flicker2 = Math.cos(phaseTime * 29 + idx * 2) * 2.5;
-    const flameH = 38 * pScale + flicker1;
+    const flicker1 = Math.sin(flamePhase * 18 + idx) * 2.5;
+    const flicker2 = Math.cos(flamePhase * 23 + idx * 2) * 2.0;
+    const flameH = 36 * pScale + flicker1;
     const flameW = 20 * pScale;
 
     ctx.fillStyle = 'rgba(239, 68, 68, 0.85)';
@@ -424,287 +424,4 @@ function drawLatticeAndThermometer(idx, phaseTime) {
     ctx.beginPath();
     ctx.moveTo(centerX - flameW * 0.55, burnerY - 10);
     ctx.quadraticCurveTo(centerX - flameW * 0.5, burnerY - 10 - flameH * 0.35, centerX - flicker2 * 0.6, burnerY - 10 - flameH * 0.62);
-    ctx.quadraticCurveTo(centerX + flameW * 0.5, burnerY - 10 - flameH * 0.35, centerX + flameW * 0.55, burnerY - 10);
-    ctx.closePath();
-    ctx.fill();
-  } else {
-    ctx.fillStyle = col('--mut');
-    ctx.font = '11px system-ui, sans-serif';
-    ctx.fillText(heatOn ? 'Flame paused' : 'Heat OFF', centerX, burnerY - 16);
-  }
-
-  const tx = cubeAreaW + 24;
-  const topY = 20;
-  const botY = h - 42;
-  const tubeW = 12;
-  const bulbR = 14;
-  const tubeH = botY - topY;
-
-  ctx.fillStyle = col('--card');
-  ctx.strokeStyle = col('--mut');
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.roundRect(tx - tubeW / 2, topY, tubeW, tubeH + 6, 6);
-  ctx.fill();
-  ctx.stroke();
-
-  const frac = Math.max(0, Math.min(1, obj.temp / T_MAX_THERM));
-  const fillH = frac * (tubeH - 6);
-  const mercY = botY - fillH;
-
-  ctx.fillStyle = '#dc2626';
-  ctx.fillRect(tx - tubeW / 2 + 2.5, mercY, tubeW - 5, fillH + 6);
-
-  ctx.beginPath();
-  ctx.arc(tx, botY + 10, bulbR, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = col('--mut');
-  ctx.stroke();
-
-  ctx.fillStyle = 'rgba(255,255,255,0.45)';
-  ctx.beginPath();
-  ctx.arc(tx - 4, botY + 6, 3.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = col('--mut');
-  ctx.font = '10px system-ui, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  for (let tTick = 0; tTick <= 200; tTick += 50) {
-    const yTick = botY - (tTick / T_MAX_THERM) * (tubeH - 6);
-    ctx.strokeStyle = col('--mut');
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(tx + tubeW / 2 + 2, yTick);
-    ctx.lineTo(tx + tubeW / 2 + 7, yTick);
-    ctx.stroke();
-    ctx.fillText(`${tTick}°`, tx + tubeW / 2 + 9, yTick);
-  }
-
-  ctx.fillStyle = col('--tx');
-  ctx.font = 'bold 12px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(`${obj.temp.toFixed(1)}°C`, tx, h - 8);
-}
-
-function colorMixBg(tempC) {
-  const t = Math.max(0, Math.min(1, (tempC + 10) / 210));
-  const r = Math.round(37 + t * (239 - 37));
-  const g = Math.round(99 + t * (68 - 99));
-  const b = Math.round(235 + t * (68 - 235));
-  return `rgba(${r},${g},${b},0.10)`;
-}
-
-function drawGraph() {
-  const [ctx, w, h] = setupCanvas($('graph'), 360);
-  const m = { l: 54, r: 18, t: 18, b: 42 };
-  const pw = w - m.l - m.r;
-  const ph = h - m.t - m.b;
-
-  const maxT_time = Math.max(15, Math.ceil(simTime / 5) * 5);
-  let minObserved = roomTemp, maxObserved = roomTemp;
-  for (const pt of hist) {
-    minObserved = Math.min(minObserved, pt.T0, hasSecond ? pt.T1 : pt.T0, pt.Troom);
-    maxObserved = Math.max(maxObserved, pt.T0, hasSecond ? pt.T1 : pt.T0, pt.Troom);
-  }
-  const yMin = Math.min(-20, Math.floor((minObserved - 10) / 20) * 20);
-  const yMax = Math.max(100, Math.ceil((maxObserved + 15) / 20) * 20);
-
-  const sx = t => m.l + (t / maxT_time) * pw;
-  const sy = temp => m.t + ph - ((temp - yMin) / (yMax - yMin)) * ph;
-
-  ctx.font = '12px system-ui, sans-serif';
-  ctx.strokeStyle = col('--grid');
-  ctx.fillStyle = col('--mut');
-  ctx.lineWidth = 1;
-
-  const xStep = maxT_time <= 30 ? 5 : maxT_time <= 60 ? 10 : 20;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  for (let t = 0; t <= maxT_time; t += xStep) {
-    const x = sx(t);
-    ctx.beginPath(); ctx.moveTo(x, m.t); ctx.lineTo(x, m.t + ph); ctx.stroke();
-    ctx.fillText(t + 's', x, m.t + ph + 6);
-  }
-
-  const span = yMax - yMin;
-  const yStep = span <= 140 ? 20 : span <= 260 ? 40 : 50;
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'middle';
-  for (let temp = yMin; temp <= yMax; temp += yStep) {
-    const y = sy(temp);
-    ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(m.l + pw, y); ctx.stroke();
-    ctx.fillText(temp + '°', m.l - 6, y);
-  }
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(m.l, m.t, pw, ph);
-  ctx.clip();
-
-  if (hist.length) {
-    ctx.strokeStyle = col('--c4');
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 4]);
-    ctx.beginPath();
-    hist.forEach((pt, i) => {
-      const x = sx(pt.t), y = sy(pt.Troom);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  const drawSeries = (key, color) => {
-    if (!hist.length) return;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    hist.forEach((pt, i) => {
-      const x = sx(pt.t), y = sy(pt[key]);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-
-    const last = hist[hist.length - 1];
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(sx(last.t), sy(last[key]), 4.5, 0, Math.PI * 2);
-    ctx.fill();
-  };
-
-  drawSeries('T0', col('--c1'));
-  if (hasSecond) drawSeries('T1', col('--c2'));
-
-  ctx.restore();
-
-  ctx.strokeStyle = col('--mut');
-  ctx.lineWidth = 1.2;
-  ctx.strokeRect(m.l, m.t, pw, ph);
-
-  ctx.fillStyle = col('--tx');
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'bottom';
-  ctx.fillText('Time (s)', m.l + pw / 2, h - 4);
-
-  ctx.save();
-  ctx.translate(14, m.t + ph / 2);
-  ctx.rotate(-Math.PI / 2);
-  ctx.textBaseline = 'middle';
-  ctx.fillText('Temperature (°C)', 0, 0);
-  ctx.restore();
-}
-
-function stepObject(obj, dt) {
-  const mat = MATERIALS[obj.matIdx];
-  const qInRate = heatOn ? power : 0;
-  const qEnvRate = heatLossOn ? mat.hEff * surfaceArea * (roomTemp - obj.temp) : 0;
-  const dQ = (qInRate + qEnvRate) * dt;
-
-  obj.qIn += qInRate * dt;
-  obj.qEnv += qEnvRate * dt;
-  obj.temp += dQ / (obj.mass * mat.c);
-}
-
-function loop(ts) {
-  if (!lastTs) lastTs = ts;
-  const dt = Math.min(0.05, (ts - lastTs) / 1000);
-  lastTs = ts;
-
-  if (!paused) {
-    visualPhase += dt;
-    simTime += dt;
-    stepObject(objects[0], dt);
-    if (hasSecond) stepObject(objects[1], dt);
-
-    recAcc += dt;
-    if (recAcc >= 0.08) {
-      recAcc = 0;
-      hist.push({ t: simTime, T0: objects[0].temp, T1: objects[1].temp, Troom: roomTemp });
-      if (hist.length > 2500) hist.splice(0, 400);
-    }
-    updateReadouts();
-  }
-
-  drawLatticeAndThermometer(0, visualPhase);
-  if (hasSecond) drawLatticeAndThermometer(1, visualPhase);
-  drawGraph();
-
-  requestAnimationFrame(loop);
-}
-
-$('area').addEventListener('input', e => {
-  surfaceArea = +e.target.value;
-  updateReadouts();
-});
-
-$('roomTemp').addEventListener('input', e => {
-  roomTemp = +e.target.value;
-  updateReadouts();
-  if (hist.length) {
-    hist[hist.length - 1].Troom = roomTemp;
-  }
-  drawGraph();
-});
-
-$('heatToggle').addEventListener('click', () => {
-  heatOn = !heatOn;
-  const btn = $('heatToggle');
-  btn.textContent = heatOn ? '🔥 Heat: ON' : '❄️ Heat: OFF';
-  btn.classList.toggle('heat-on', heatOn);
-});
-
-$('lossToggle').addEventListener('click', () => {
-  heatLossOn = !heatLossOn;
-  const btn = $('lossToggle');
-  btn.textContent = heatLossOn ? 'Heat Loss: ON' : 'Heat Loss: OFF';
-  btn.classList.toggle('loss-on', heatLossOn);
-});
-
-$('power').addEventListener('input', e => {
-  power = +e.target.value;
-  $('opower').textContent = power + ' W';
-});
-
-$('pauseBtn').addEventListener('click', () => {
-  paused = !paused;
-  $('pauseBtn').textContent = paused ? 'Play' : 'Pause';
-});
-
-$('resetBtn').addEventListener('click', () => {
-  resetSim();
-  paused = false;
-  $('pauseBtn').textContent = 'Pause';
-});
-
-function setSecondObject(show) {
-  hasSecond = show;
-  $('panel1').hidden = !show;
-  $('objectsWrap').classList.toggle('two', show);
-  $('addSecond').hidden = show;
-  $('legB').style.display = show ? 'inline-flex' : 'none';
-  resetSim();
-}
-
-$('addSecond').addEventListener('click', () => setSecondObject(true));
-$('removeSecond').addEventListener('click', () => setSecondObject(false));
-
-window.addEventListener('load', () => {
-  if (window.renderMathInElement) {
-    renderMathInElement(document.body, {
-      delimiters: [
-        { left: '$$', right: '$$', display: true },
-        { left: '$', right: '$', display: false }
-      ]
-    });
-  }
-});
-
-populateSelects();
-resetSim();
-requestAnimationFrame(loop);
-</script>
-</body>
-</html>
+    ctx.quadraticCurveTo
