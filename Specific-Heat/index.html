@@ -43,10 +43,10 @@ label{cursor:pointer}
 .stat b{font-size:14px;font-variant-numeric:tabular-nums}
 .eq-card{margin-top:12px}
 .eq-card h2{font-size:16px;margin:0 0 10px}
-.eq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}
+.eq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
 .eq-box{border:1px solid var(--bd);border-radius:9px;padding:10px 12px;background:color-mix(in srgb,var(--grid) 24%,var(--card))}
 .eq-box .lbl{font-size:12px;color:var(--mut);margin-bottom:4px;font-weight:600}
-.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 16px;font-size:14px;border-top:1px solid var(--bd);padding-top:10px}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 16px;font-size:14px;border-top:1px solid var(--bd);padding-top:10px}
 @media(max-width:960px){.top-grid{grid-template-columns:minmax(0,1fr)}.objects-wrap.two{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -68,7 +68,7 @@ label{cursor:pointer}
             </div>
             <canvas id="lat0"></canvas>
             <div style="margin-top:8px">
-              <label style="font-size:13px;color:var(--mut)" for="mat0">Material Preset (Specific Heat)</label>
+              <label style="font-size:13px;color:var(--mut)" for="mat0">Material Preset (Specific Heat &amp; Cooling)</label>
               <select id="mat0"></select>
             </div>
             <div class="sl">
@@ -89,7 +89,7 @@ label{cursor:pointer}
             </div>
             <canvas id="lat1"></canvas>
             <div style="margin-top:8px">
-              <label style="font-size:13px;color:var(--mut)" for="mat1">Material Preset (Specific Heat)</label>
+              <label style="font-size:13px;color:var(--mut)" for="mat1">Material Preset (Specific Heat &amp; Cooling)</label>
               <select id="mat1"></select>
             </div>
             <div class="sl">
@@ -117,10 +117,10 @@ label{cursor:pointer}
 
         <div class="stats">
           <div class="stat"><span>Elapsed Time (t)</span><b id="st_t">0.0 s</b></div>
-          <div class="stat"><span>Heat Added Each (Q)</span><b id="st_q">0.00 kJ</b></div>
+          <div class="stat"><span>Heat In / Lost (A)</span><b id="st_q">+0.00 / -0.00 kJ</b></div>
           <div class="stat"><span>ΔT Comparison</span><b id="st_dt">ΔTₐ = 0.0 °C</b></div>
         </div>
-        <p class="note">Both objects receive the exact same heat input ($Q = P \cdot t$). Watch how materials with a lower specific heat ($c$) vibrate more intensely and warm up faster per joule of heat added.</p>
+        <p class="note">Heater supplies $P$ to each block while surface heat loss cools hotter blocks toward $20.0^\circ\text{C}$ at a rate set by each material's surface loss factor ($h_{\text{eff}}$) and specific heat ($c$).</p>
       </section>
     </div>
 
@@ -135,14 +135,14 @@ label{cursor:pointer}
           </div>
         </div>
         <canvas id="graph"></canvas>
-        <p class="note" id="slopeNote">Slope of the line: $\frac{\Delta T}{\Delta t} = \frac{P}{m c}$. Steep lines indicate low thermal inertia ($mc$); shallow lines indicate high thermal inertia.</p>
+        <p class="note" id="slopeNote">Net temperature change: $\frac{dT}{dt} = \frac{P_{\text{in}} - P_{\text{loss}}}{m c}$. Turn heat off to watch each material cool back toward $20.0^\circ\text{C}$.</p>
       </section>
     </div>
   </div>
 
   <!-- Bottom Card: LaTeX Formulations & Definitions -->
   <section class="card eq-card" id="mathSection">
-    <h2>Specific Heat Equation — All Formulations &amp; Definitions</h2>
+    <h2>Specific Heat &amp; Heat Transfer — All Formulations &amp; Definitions</h2>
     <div class="eq-grid">
       <div class="eq-box">
         <div class="lbl">1. Heat Energy Transferred</div>
@@ -160,14 +160,18 @@ label{cursor:pointer}
         <div class="lbl">4. Temperature Change &amp; Final Temp</div>
         <div>$$\Delta T = \frac{Q}{m c}, \qquad T_f = T_i + \frac{Q}{m c}$$</div>
       </div>
+      <div class="eq-box">
+        <div class="lbl">5. Net Heat &amp; Material Cooling Loss</div>
+        <div>$$\dot{Q}_{\text{net}} = \dot{Q}_{\text{in}} - h_{\text{eff}} A (T - T_{\text{amb}})$$</div>
+      </div>
     </div>
     <div class="defs">
       <div>$Q \equiv \text{heat energy transferred } (\text{J})$</div>
       <div>$m \equiv \text{mass of the substance } (\text{kg})$</div>
       <div>$c \equiv \text{specific heat capacity } (\text{J}/(\text{kg}\cdot^\circ\text{C}) \text{ or } \text{J}/(\text{kg}\cdot\text{K}))$</div>
       <div>$\Delta T \equiv T_f - T_i \equiv \text{change in temperature } (^\circ\text{C} \text{ or } \text{K})$</div>
-      <div>$T_i \equiv \text{initial temperature } (^\circ\text{C} \text{ or } \text{K})$</div>
-      <div>$T_f \equiv \text{final temperature } (^\circ\text{C} \text{ or } \text{K})$</div>
+      <div>$T_i \equiv \text{initial temperature } (^\circ\text{C} \text{ or } \text{K}), \quad T_f \equiv \text{final temperature } (^\circ\text{C} \text{ or } \text{K})$</div>
+      <div>$h_{\text{eff}} \equiv \text{effective surface heat-loss coefficient } (\text{W}/(\text{m}^2\cdot\text{K})), \quad A \equiv \text{effective surface area } (\text{m}^2)$</div>
     </div>
   </section>
 </div>
@@ -176,32 +180,31 @@ label{cursor:pointer}
 const $ = id => document.getElementById(id);
 const col = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
-// Common presets with real specific heat capacities in J/(kg·K)
+// Material presets: c in J/(kg·K), h_eff in W/(m^2·K) governing surface heat loss to surroundings
 const MATERIALS = [
-  { id: 'gold',     name: 'Gold (Au)',       c: 129,  tint: '#eab308' },
-  { id: 'lead',     name: 'Lead (Pb)',       c: 128,  tint: '#64748b' },
-  { id: 'copper',   name: 'Copper (Cu)',     c: 385,  tint: '#d97706' },
-  { id: 'iron',     name: 'Iron / Steel',    c: 449,  tint: '#71717a' },
-  { id: 'glass',    name: 'Glass (Crown)',   c: 840,  tint: '#06b6d4' },
-  { id: 'aluminum', name: 'Aluminum (Al)',   c: 897,  tint: '#94a3b8' },
-  { id: 'wood',     name: 'Oak Wood',        c: 1700, tint: '#a16207' },
-  { id: 'water',    name: 'Water (Liquid)',  c: 4184, tint: '#2563eb' }
+  { id: 'gold',     name: 'Gold (Au)',       c: 129,  hEff: 28 },
+  { id: 'lead',     name: 'Lead (Pb)',       c: 128,  hEff: 22 },
+  { id: 'copper',   name: 'Copper (Cu)',     c: 385,  hEff: 34 },
+  { id: 'iron',     name: 'Iron / Steel',    c: 449,  hEff: 24 },
+  { id: 'glass',    name: 'Glass (Crown)',   c: 840,  hEff: 12 },
+  { id: 'aluminum', name: 'Aluminum (Al)',   c: 897,  hEff: 30 },
+  { id: 'wood',     name: 'Oak Wood',        c: 1700, hEff: 8  },
+  { id: 'water',    name: 'Water (Liquid)',  c: 4184, hEff: 16 }
 ];
 
-const T_INIT = 20.0;   // °C
-const T_MAX_THERM = 200.0; // Thermometer scale ceiling (°C)
+const T_AMB = 20.0;      // Ambient room temperature (°C)
+const T_MAX_THERM = 200.0;
+const BASE_AREA = 0.04;  // Effective surface area scale for 1.0 kg (m^2)
 
 let heatOn = true;
 let paused = false;
 let hasSecond = false;
 let power = 800;       // Watts (J/s)
 let simTime = 0;       // seconds
-let heatAdded = 0;     // Joules delivered to each active block
 let lastTs = 0;
 let hist = [];
 let recAcc = 0;
 
-// Build lattice atom equilibrium grid (6x6) with random phases
 function makeAtoms() {
   const atoms = [];
   const rows = 6, cols = 6;
@@ -220,16 +223,15 @@ function makeAtoms() {
 }
 
 const objects = [
-  { matIdx: 2, mass: 1.0, temp: T_INIT, atoms: makeAtoms() }, // Copper default
-  { matIdx: 7, mass: 1.0, temp: T_INIT, atoms: makeAtoms() }  // Water default for dramatic contrast
+  { matIdx: 2, mass: 1.0, temp: T_AMB, qIn: 0, qLost: 0, atoms: makeAtoms() },
+  { matIdx: 7, mass: 1.0, temp: T_AMB, qIn: 0, qLost: 0, atoms: makeAtoms() }
 ];
 
-// Populate material dropdowns
 function populateSelects() {
   [0, 1].forEach(idx => {
     const sel = $('mat' + idx);
     sel.innerHTML = MATERIALS.map((m, i) =>
-      `<option value="${i}">${m.name} — c = ${m.c} J/(kg·°C)</option>`
+      `<option value="${i}">${m.name} — c = ${m.c} J/(kg·°C) · loss ${m.hEff}</option>`
     ).join('');
     sel.value = objects[idx].matIdx;
     sel.addEventListener('change', () => {
@@ -248,35 +250,37 @@ function populateSelects() {
 
 function resetSim() {
   simTime = 0;
-  heatAdded = 0;
   recAcc = 0;
-  objects[0].temp = T_INIT;
-  objects[1].temp = T_INIT;
-  hist = [{ t: 0, T0: T_INIT, T1: T_INIT }];
+  objects.forEach(o => {
+    o.temp = T_AMB;
+    o.qIn = 0;
+    o.qLost = 0;
+  });
+  hist = [{ t: 0, T0: T_AMB, T1: T_AMB }];
   updateReadouts();
 }
 
 function updateReadouts() {
-  const dT0 = objects[0].temp - T_INIT;
-  const dT1 = objects[1].temp - T_INIT;
-  $('readout0').textContent = `${objects[0].temp.toFixed(1)} °C (${(objects[0].temp + 273.15).toFixed(1)} K)`;
-  $('readout1').textContent = `${objects[1].temp.toFixed(1)} °C (${(objects[1].temp + 273.15).toFixed(1)} K)`;
+  const o0 = objects[0], o1 = objects[1];
+  const dT0 = o0.temp - T_AMB;
+  const dT1 = o1.temp - T_AMB;
+  $('readout0').textContent = `${o0.temp.toFixed(1)} °C (${(o0.temp + 273.15).toFixed(1)} K)`;
+  $('readout1').textContent = `${o1.temp.toFixed(1)} °C (${(o1.temp + 273.15).toFixed(1)} K)`;
   $('st_t').textContent = `${simTime.toFixed(1)} s`;
-  $('st_q').textContent = `${(heatAdded / 1000).toFixed(2)} kJ`;
+  $('st_q').textContent = `+${(o0.qIn / 1000).toFixed(2)} / -${(o0.qLost / 1000).toFixed(2)} kJ`;
   $('st_dt').textContent = hasSecond
     ? `ΔTₐ = ${dT0.toFixed(1)}°C · ΔTᵦ = ${dT1.toFixed(1)}°C`
     : `ΔTₐ = ${dT0.toFixed(1)} °C`;
 }
 
-// Color interpolation from cold blue (20 °C) to glowing hot red (200+ °C)
 function tempColor(tempC) {
   const t = Math.max(0, Math.min(1, (tempC - 15) / 185));
   const stops = [
-    [37, 99, 235],   // Cool blue
-    [14, 165, 233],  // Sky cyan
-    [245, 158, 11],  // Warm amber
-    [239, 68, 68],   // Hot red
-    [253, 224, 71]   // White-yellow incandescence
+    [37, 99, 235],
+    [14, 165, 233],
+    [245, 158, 11],
+    [239, 68, 68],
+    [253, 224, 71]
   ];
   const s = t * (stops.length - 1);
   const i = Math.min(stops.length - 2, Math.floor(s));
@@ -301,20 +305,17 @@ function setupCanvas(c, h) {
   return [ctx, w, h];
 }
 
-// Draw solid lattice cube + animated flame underneath + mercury thermometer beside it
 function drawLatticeAndThermometer(idx, phaseTime) {
   const obj = objects[idx];
   const mat = MATERIALS[obj.matIdx];
   const [ctx, w, h] = setupCanvas($('lat' + idx), 255);
 
-  // Layout zones: Lattice Cube on left/center, Mercury Thermometer on right
   const thermAreaW = 78;
   const cubeAreaW = w - thermAreaW;
   const cubeSize = Math.min(146, cubeAreaW - 24);
   const cubeX = (cubeAreaW - cubeSize) / 2;
   const cubeY = 16;
 
-  // 1. Cube background & border
   ctx.fillStyle = colorMixBg(obj.temp);
   ctx.strokeStyle = col('--bd');
   ctx.lineWidth = 2;
@@ -323,13 +324,11 @@ function drawLatticeAndThermometer(idx, phaseTime) {
   ctx.fill();
   ctx.stroke();
 
-  // 2. Compute atom positions with thermal vibration amplitude & frequency proportional to sqrt(T_K)
   const rows = 6, cols = 6;
   const pad = 18;
   const stepX = (cubeSize - 2 * pad) / (cols - 1);
   const stepY = (cubeSize - 2 * pad) / (rows - 1);
 
-  // Vibration amplitude (px) and angular frequency scale smoothly with temperature
   const tempNorm = Math.max(0, obj.temp - 10);
   const amp = Math.min(stepX * 0.36, 1.1 + 0.42 * Math.sqrt(tempNorm));
   const freqMult = 0.7 + 0.14 * Math.sqrt(tempNorm);
@@ -339,10 +338,9 @@ function drawLatticeAndThermometer(idx, phaseTime) {
     const by = cubeY + pad + a.r * stepY;
     const dx = amp * Math.sin(a.wx * freqMult * phaseTime + a.px);
     const dy = amp * Math.cos(a.wy * freqMult * phaseTime + a.py);
-    return { x: bx + dx, y: by + dy, r: a.r, c: a.c };
+    return { x: bx + dx, y: by + dy };
   });
 
-  // 3. Draw solid lattice bonds (springs) between neighboring atoms
   ctx.strokeStyle = col('--mut');
   ctx.globalAlpha = 0.45;
   ctx.lineWidth = 1.4;
@@ -351,21 +349,18 @@ function drawLatticeAndThermometer(idx, phaseTime) {
     for (let c = 0; c < cols; c++) {
       const i = r * cols + c;
       if (c + 1 < cols) {
-        const right = r * cols + (c + 1);
         ctx.moveTo(pos[i].x, pos[i].y);
-        ctx.lineTo(pos[right].x, pos[right].y);
+        ctx.lineTo(pos[r * cols + (c + 1)].x, pos[r * cols + (c + 1)].y);
       }
       if (r + 1 < rows) {
-        const down = (r + 1) * cols + c;
         ctx.moveTo(pos[i].x, pos[i].y);
-        ctx.lineTo(pos[down].x, pos[down].y);
+        ctx.lineTo(pos[(r + 1) * cols + c].x, pos[(r + 1) * cols + c].y);
       }
     }
   }
   ctx.stroke();
   ctx.globalAlpha = 1;
 
-  // 4. Draw vibrating lattice atoms
   const atomFill = tempColor(obj.temp);
   const atomR = Math.max(4.5, Math.min(6.8, cubeSize / 24));
   for (const p of pos) {
@@ -378,13 +373,11 @@ function drawLatticeAndThermometer(idx, phaseTime) {
     ctx.stroke();
   }
 
-  // Material & specific heat tag inside top-left
   ctx.fillStyle = col('--tx');
   ctx.font = '600 11px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(`${mat.name} (c = ${mat.c})`, cubeX + cubeSize / 2, cubeY + cubeSize + 14);
 
-  // 5. Bunsen burner / Flame underneath the cube
   const burnerY = h - 14;
   const centerX = cubeX + cubeSize / 2;
   ctx.fillStyle = col('--mut');
@@ -398,7 +391,6 @@ function drawLatticeAndThermometer(idx, phaseTime) {
     const flameH = 38 * pScale + flicker1;
     const flameW = 20 * pScale;
 
-    // Outer orange-red flame
     ctx.fillStyle = 'rgba(239, 68, 68, 0.85)';
     ctx.beginPath();
     ctx.moveTo(centerX - flameW, burnerY - 10);
@@ -407,7 +399,6 @@ function drawLatticeAndThermometer(idx, phaseTime) {
     ctx.closePath();
     ctx.fill();
 
-    // Inner bright yellow-amber core
     ctx.fillStyle = 'rgba(251, 191, 36, 0.95)';
     ctx.beginPath();
     ctx.moveTo(centerX - flameW * 0.55, burnerY - 10);
@@ -415,17 +406,13 @@ function drawLatticeAndThermometer(idx, phaseTime) {
     ctx.quadraticCurveTo(centerX + flameW * 0.5, burnerY - 10 - flameH * 0.35, centerX + flameW * 0.55, burnerY - 10);
     ctx.closePath();
     ctx.fill();
-  } else if (heatOn && paused) {
-    ctx.fillStyle = col('--mut');
-    ctx.font = '11px system-ui, sans-serif';
-    ctx.fillText('Flame paused', centerX, burnerY - 16);
   } else {
     ctx.fillStyle = col('--mut');
     ctx.font = '11px system-ui, sans-serif';
-    ctx.fillText('Heat OFF', centerX, burnerY - 16);
+    ctx.fillText(heatOn ? 'Flame paused' : 'Heat OFF (cooling)', centerX, burnerY - 16);
   }
 
-  // 6. Mercury Thermometer next to the cube
+  // Mercury thermometer
   const tx = cubeAreaW + 24;
   const topY = 20;
   const botY = h - 42;
@@ -433,7 +420,6 @@ function drawLatticeAndThermometer(idx, phaseTime) {
   const bulbR = 14;
   const tubeH = botY - topY;
 
-  // Glass stem background
   ctx.fillStyle = col('--card');
   ctx.strokeStyle = col('--mut');
   ctx.lineWidth = 1.6;
@@ -442,7 +428,6 @@ function drawLatticeAndThermometer(idx, phaseTime) {
   ctx.fill();
   ctx.stroke();
 
-  // Mercury level (0 °C to 200 °C)
   const frac = Math.max(0, Math.min(1, obj.temp / T_MAX_THERM));
   const fillH = frac * (tubeH - 6);
   const mercY = botY - fillH;
@@ -450,20 +435,17 @@ function drawLatticeAndThermometer(idx, phaseTime) {
   ctx.fillStyle = '#dc2626';
   ctx.fillRect(tx - tubeW / 2 + 2.5, mercY, tubeW - 5, fillH + 6);
 
-  // Mercury bulb at bottom
   ctx.beginPath();
   ctx.arc(tx, botY + 10, bulbR, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = col('--mut');
   ctx.stroke();
 
-  // Gloss highlight on mercury bulb
   ctx.fillStyle = 'rgba(255,255,255,0.45)';
   ctx.beginPath();
   ctx.arc(tx - 4, botY + 6, 3.5, 0, Math.PI * 2);
   ctx.fill();
 
-  // Tick marks & numeric scale (0, 50, 100, 150, 200 °C)
   ctx.fillStyle = col('--mut');
   ctx.font = '10px system-ui, sans-serif';
   ctx.textAlign = 'left';
@@ -479,7 +461,6 @@ function drawLatticeAndThermometer(idx, phaseTime) {
     ctx.fillText(`${tTick}°`, tx + tubeW / 2 + 9, yTick);
   }
 
-  // Digital temperature pill below thermometer bulb
   ctx.fillStyle = col('--tx');
   ctx.font = 'bold 12px system-ui, sans-serif';
   ctx.textAlign = 'center';
@@ -508,7 +489,6 @@ function drawGraph() {
   const sx = t => m.l + (t / maxT_time) * pw;
   const sy = temp => m.t + ph - ((temp - yMin) / (yMax - yMin)) * ph;
 
-  // Grid lines
   ctx.font = '12px system-ui, sans-serif';
   ctx.strokeStyle = col('--grid');
   ctx.fillStyle = col('--mut');
@@ -532,7 +512,6 @@ function drawGraph() {
     ctx.fillText(temp + '°', m.l - 6, y);
   }
 
-  // Plot lines
   ctx.save();
   ctx.beginPath();
   ctx.rect(m.l, m.t, pw, ph);
@@ -562,7 +541,6 @@ function drawGraph() {
 
   ctx.restore();
 
-  // Border & Axis Titles
   ctx.strokeStyle = col('--mut');
   ctx.lineWidth = 1.2;
   ctx.strokeRect(m.l, m.t, pw, ph);
@@ -580,6 +558,20 @@ function drawGraph() {
   ctx.restore();
 }
 
+function stepObject(obj, dt) {
+  const mat = MATERIALS[obj.matIdx];
+  const qInRate = heatOn ? power : 0;
+  // Surface area scales with m^(2/3); heat loss occurs when warmer than ambient
+  const area = BASE_AREA * Math.pow(obj.mass, 2 / 3);
+  const qLossRate = obj.temp > T_AMB ? mat.hEff * area * (obj.temp - T_AMB) : 0;
+  const qNetRate = qInRate - qLossRate;
+
+  const dQ = qNetRate * dt;
+  obj.qIn += qInRate * dt;
+  obj.qLost += qLossRate * dt;
+  obj.temp = Math.max(T_AMB, obj.temp + dQ / (obj.mass * mat.c));
+}
+
 let visualPhase = 0;
 
 function loop(ts) {
@@ -590,14 +582,9 @@ function loop(ts) {
   if (!paused) {
     visualPhase += dt;
     simTime += dt;
-    if (heatOn) {
-      const dQ = power * dt; // Joules added to each block
-      heatAdded += dQ;
-      objects[0].temp += dQ / (objects[0].mass * MATERIALS[objects[0].matIdx].c);
-      if (hasSecond) {
-        objects[1].temp += dQ / (objects[1].mass * MATERIALS[objects[1].matIdx].c);
-      }
-    }
+    stepObject(objects[0], dt);
+    if (hasSecond) stepObject(objects[1], dt);
+
     recAcc += dt;
     if (recAcc >= 0.08) {
       recAcc = 0;
@@ -614,7 +601,6 @@ function loop(ts) {
   requestAnimationFrame(loop);
 }
 
-// Controls
 $('heatToggle').addEventListener('click', () => {
   heatOn = !heatOn;
   const btn = $('heatToggle');
@@ -650,7 +636,6 @@ function setSecondObject(show) {
 $('addSecond').addEventListener('click', () => setSecondObject(true));
 $('removeSecond').addEventListener('click', () => setSecondObject(false));
 
-// Render KaTeX formulas once loaded
 window.addEventListener('DOMContentLoaded', () => {
   if (window.renderMathInElement) {
     renderMathInElement(document.body, {
