@@ -6,55 +6,139 @@
   <title>VarLab: Physics & Chemistry Variable Quest</title>
   <!-- Tailwind CSS for clean responsive layout and utility styling -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Firebase Cloud Sync for Real-Time Global Leaderboard -->
+  <!-- Global Cross-Player Leaderboard Sync (Supports both hosted Firebase and static GitHub Pages) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    window.__varlabCloud = { ready: false, db: null, auth: null, appId: 'default-app-id', doc, setDoc, collection, onSnapshot };
+    const SHARED_KV_URL = 'https://kvdb.io/8vQ9nK4mP2xL7rT5wZ1cB3/kleinlessons_varlab_leaderboard_v1';
+
+    window.__varlabCloud = {
+      ready: false,
+      mode: 'connecting',
+      db: null,
+      auth: null,
+      appId: 'default-app-id',
+      doc,
+      setDoc,
+      collection,
+      onSnapshot,
+      pushRemoteScore: async function (entry) {
+        if (this.ready && this.db) {
+          const docId = entry.name.toLowerCase().replace(/[^a-z0-9]/g, '_');
+          await this.setDoc(
+            this.doc(this.db, 'artifacts', this.appId, 'public', 'data', 'varlab_leaderboard', docId),
+            { name: entry.name, score: entry.score, badge: entry.badge, updatedAt: Date.now() },
+            { merge: true }
+          );
+          return true;
+        }
+        // Static GitHub Pages shared global store fallback
+        try {
+          let current = [];
+          const getRes = await fetch(SHARED_KV_URL, { cache: 'no-store' });
+          if (getRes.ok) {
+            const parsed = await getRes.json();
+            if (Array.isArray(parsed)) current = parsed;
+          }
+          const map = new Map();
+          current.forEach(item => {
+            if (item && typeof item.name === 'string' && typeof item.score === 'number') {
+              map.set(item.name.toLowerCase(), item);
+            }
+          });
+          const key = entry.name.toLowerCase();
+          const prev = map.get(key);
+          if (!prev || entry.score >= prev.score) {
+            map.set(key, { name: entry.name, score: entry.score, badge: entry.badge || '🧑‍🔬', updatedAt: Date.now() });
+          }
+          const updatedList = Array.from(map.values()).sort((a, b) => b.score - a.score).slice(0, 25);
+          const putRes = await fetch(SHARED_KV_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatedList)
+          });
+          if (putRes.ok && typeof window.__onRemoteLeaderboardUpdate === 'function') {
+            window.__onRemoteLeaderboardUpdate(updatedList);
+            return true;
+          }
+        } catch (err) {
+          console.warn('Shared KV write failed:', err);
+        }
+        return false;
+      },
+      fetchRemoteScores: async function () {
+        if (this.ready && this.db) return;
+        try {
+          const res = await fetch(SHARED_KV_URL, { cache: 'no-store' });
+          if (res.ok) {
+            const list = await res.json();
+            if (Array.isArray(list) && typeof window.__onRemoteLeaderboardUpdate === 'function') {
+              this.mode = 'global-kv';
+              window.__onRemoteLeaderboardUpdate(list);
+            }
+          }
+        } catch (err) {
+          console.warn('Shared KV fetch failed:', err);
+        }
+      }
+    };
 
     (async function initCloudLeaderboard() {
       try {
-        if (typeof __firebase_config === 'undefined') return;
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+        if (typeof __firebase_config !== 'undefined') {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+          const app = initializeApp(firebaseConfig);
+          const auth = getAuth(app);
+          const db = getFirestore(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        if (!auth.currentUser) return;
-        window.__varlabCloud = { ready: true, db, auth, appId, doc, setDoc, collection, onSnapshot };
-
-        const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'varlab_leaderboard');
-        onSnapshot(lbCol, (snapshot) => {
-          const remoteEntries = [];
-          snapshot.forEach((docSnap) => {
-            const data = docSnap.data();
-            if (data && typeof data.name === 'string' && typeof data.score === 'number') {
-              remoteEntries.push({
-                id: docSnap.id,
-                name: data.name,
-                score: data.score,
-                badge: data.badge || '⭐'
-              });
-            }
-          });
-          if (typeof window.__onRemoteLeaderboardUpdate === 'function') {
-            window.__onRemoteLeaderboardUpdate(remoteEntries);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
           }
-        }, (err) => {
-          console.warn('Leaderboard sync listener error:', err);
-        });
+
+          if (auth.currentUser) {
+            window.__varlabCloud.ready = true;
+            window.__varlabCloud.mode = 'firebase';
+            window.__varlabCloud.db = db;
+            window.__varlabCloud.auth = auth;
+            window.__varlabCloud.appId = appId;
+
+            const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'varlab_leaderboard');
+            onSnapshot(lbCol, (snapshot) => {
+              const remoteEntries = [];
+              snapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                if (data && typeof data.name === 'string' && typeof data.score === 'number') {
+                  remoteEntries.push({
+                    id: docSnap.id,
+                    name: data.name,
+                    score: data.score,
+                    badge: data.badge || '🧑‍🔬'
+                  });
+                }
+              });
+              if (typeof window.__onRemoteLeaderboardUpdate === 'function') {
+                window.__onRemoteLeaderboardUpdate(remoteEntries);
+              }
+            }, (err) => {
+              console.warn('Leaderboard sync listener error:', err);
+            });
+            return;
+          }
+        }
       } catch (e) {
-        console.warn('Cloud leaderboard unavailable, using local fallback:', e);
+        console.warn('Firebase not configured, switching to GitHub Pages shared global store:', e);
       }
+
+      // Initialize shared global store for GitHub Pages and poll every 6 seconds
+      await window.__varlabCloud.fetchRemoteScores();
+      setInterval(() => {
+        window.__varlabCloud.fetchRemoteScores();
+      }, 6000);
     })();
   </script>
   <!-- Google Fonts: Inter & JetBrains Mono for crisp variables and math -->
@@ -3741,8 +3825,82 @@
       const input = document.getElementById('lb-name-input');
       if (input && state.playerName) input.value = state.playerName;
       document.getElementById('lb-filter-notice').classList.add('hidden');
+      if (window.__varlabCloud && typeof window.__varlabCloud.fetchRemoteScores === 'function') {
+        window.__varlabCloud.fetchRemoteScores();
+      }
       renderLeaderboard();
       document.getElementById('leaderboard-modal').classList.remove('hidden');
+    }
+
+    function closeLeaderboardModal() {
+      document.getElementById('leaderboard-modal').classList.add('hidden');
+    }
+
+    window.__onRemoteLeaderboardUpdate = function (remoteEntries) {
+      const validRemote = remoteEntries.filter(e => sanitizePlayerName(e.name).valid);
+      const mergedMap = new Map();
+
+      DEFAULT_LEADERBOARD.forEach(d => {
+        mergedMap.set(d.name.toLowerCase(), { ...d });
+      });
+      validRemote.forEach(r => {
+        const key = r.name.toLowerCase();
+        const existing = mergedMap.get(key);
+        if (!existing || r.score >= existing.score) {
+          mergedMap.set(key, { name: r.name, score: r.score, badge: r.badge || '🧑‍🔬' });
+        }
+      });
+
+      const sorted = Array.from(mergedMap.values()).sort((a, b) => b.score - a.score).slice(0, 15);
+      state.leaderboardEntries = sorted;
+      saveScores();
+      const lbModal = document.getElementById('leaderboard-modal');
+      if (lbModal && !lbModal.classList.contains('hidden')) {
+        renderLeaderboard();
+      }
+    };
+
+    async function submitLeaderboardName() {
+      const input = document.getElementById('lb-name-input');
+      const notice = document.getElementById('lb-filter-notice');
+      const check = sanitizePlayerName(input ? input.value : '');
+
+      if (!check.valid) {
+        if (check.reason === 'profanity') {
+          notice.classList.remove('hidden');
+          sfx.playBuzz();
+        } else {
+          showToast(state.lang === 'es' ? 'Ingresa un nombre válido.' : 'Please enter a display name.');
+        }
+        return;
+      }
+
+      notice.classList.add('hidden');
+      state.playerName = check.cleanName;
+
+      const avatarIcon = (COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.avatar) || { icon: '🧑‍🔬' }).icon;
+      const others = state.leaderboardEntries.filter(
+        e => e.name.toLowerCase() !== state.playerName.toLowerCase()
+      );
+      others.push({ name: state.playerName, score: state.totalScore, badge: avatarIcon, isPlayer: true });
+      others.sort((a, b) => b.score - a.score);
+      state.leaderboardEntries = others.slice(0, 15);
+
+      sfx.playPurchase();
+      saveScores();
+      renderLeaderboard();
+
+      // Push score to shared global backend so all other players see it
+      if (window.__varlabCloud && typeof window.__varlabCloud.pushRemoteScore === 'function') {
+        const synced = await window.__varlabCloud.pushRemoteScore({
+          name: state.playerName,
+          score: state.totalScore,
+          badge: avatarIcon
+        });
+        if (synced) {
+          showToast(state.lang === 'es' ? '🌐 ¡Puntuación publicada globalmente!' : '🌐 Score synced to Global Leaderboard!');
+        }
+      }
     }
 
     function closeLeaderboardModal() {
