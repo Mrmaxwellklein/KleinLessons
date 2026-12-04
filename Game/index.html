@@ -3026,18 +3026,18 @@
       { name: 'Violet', color: '#a855f7', glow: 'rgba(168, 85, 247, 0.95)', coins: 17, highTier: true },
       { name: 'Solar',  color: '#f43f5e', glow: 'rgba(244, 63, 94, 1.0)',   coins: 22, highTier: true }
     ];
-
-    // Returns the repeating rainbow zone and balanced coin value for any infinite distance x
+    // Returns the repeating rainbow zone and +1 per zone coin value for any infinite distance x
     function getZoneAtX(x) {
       const idx = Math.max(0, Math.floor((x - TRACK_START_X) / ZONE_WIDTH));
       const cycle = Math.floor(idx / RAINBOW_ZONES.length);
       const baseZone = RAINBOW_ZONES[idx % RAINBOW_ZONES.length];
-      const cycleBoost = Math.pow(1.12, cycle);
+      // Each zone farther to the right increases by +1 coin, scaled so a good shot earns ~1 upgrade
+      const coinsForZone = (idx + 1) * 15;
       return {
         ...baseZone,
         idx,
         cycle,
-        coins: Math.max(1, Math.round(baseZone.coins * cycleBoost)),
+        coins: coinsForZone,
         labelName: cycle > 0 ? `${baseZone.name} +${cycle}` : baseZone.name
       };
     }
