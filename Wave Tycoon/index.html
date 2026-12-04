@@ -73,6 +73,14 @@
       animation: padPulse 1.4s infinite ease-in-out;
     }
 
+    @keyframes crateGlow {
+      0%, 100% { box-shadow: 0 0 16px rgba(168, 85, 247, 0.45); }
+      50% { box-shadow: 0 0 30px rgba(250, 204, 21, 0.85); }
+    }
+    .crate-card-glow {
+      animation: crateGlow 2.2s infinite ease-in-out;
+    }
+
     /* Floating Cash Popups */
     @keyframes floatUp {
       0% { opacity: 1; transform: translateY(0) scale(0.95); }
@@ -156,8 +164,8 @@
 
       <!-- Right: Aura Crates, Rebirth Shop, Mute -->
       <div class="flex items-center gap-2">
-        <button onclick="openAuraCrateModal()" class="rbx-btn px-3 py-1.5 rounded-xl bg-purple-600 border-purple-900 text-white font-bold text-xs sm:text-sm flex items-center gap-1">
-          <span>✨</span><span>Aura Crates</span>
+        <button onclick="openAuraCrateModal()" class="rbx-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 border-purple-950 text-white font-bold text-xs sm:text-sm flex items-center gap-1 shadow">
+          <span>🎁</span><span>Lootboxes</span>
         </button>
 
         <button onclick="openRebirthModal()" class="rbx-btn px-3 py-1.5 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1">
@@ -288,62 +296,74 @@
     </section>
   </main>
 
-  <!-- ==================== AURA CRATES MODAL (ROBLOX RNG COSMETICS) ==================== -->
-  <div id="aura-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="rbx-card max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto border-purple-500/60">
-      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+  <!-- ==================== LOOTBOX CRATES MODAL (ROBLOX SLOT REEL COSMETICS) ==================== -->
+  <div id="aura-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="rbx-card max-w-4xl w-full p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto border-purple-500/60 my-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-3">
         <div>
-          <h2 class="text-xl font-extrabold text-purple-300">✨ Roblox Aura Crates &amp; Multipliers</h2>
-          <p class="text-xs text-slate-300">Roll for rare Roblox character auras that boost your Tycoon Cash multiplier!</p>
+          <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/50 text-purple-300 text-[10px] font-extrabold uppercase tracking-wider">
+            Roblox RNG Vault • 0.1% Mythic Drops
+          </span>
+          <h2 class="text-xl font-extrabold text-white mt-1">🎁 Cosmetic Lootboxes &amp; Cash Multipliers</h2>
+          <p class="text-xs text-slate-300">Spin the slot reel to unlock rare Vehicles, Observer Outfits, and Character Auras that boost your Tycoon Cash!</p>
         </div>
-        <button onclick="closeModal('aura-modal')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">✕ Close</button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="bg-slate-950/90 border-2 border-cyan-500/50 rounded-2xl p-4 text-center space-y-2">
-          <div class="text-4xl">🎲</div>
-          <h3 class="font-extrabold text-white text-base">Standard Wave Crate</h3>
-          <p class="text-[11px] text-slate-300">60% Common • 28% Rare • 10% Epic • 2% Mythic</p>
-          <button onclick="rollAuraCrate(150, false)" class="rbx-btn w-full py-2 rounded-xl bg-cyan-400 border-cyan-600 text-slate-950 font-extrabold text-xs">
-            Roll Crate ($150)
-          </button>
-        </div>
-
-        <div class="bg-slate-950/90 border-2 border-amber-400/60 rounded-2xl p-4 text-center space-y-2">
-          <div class="text-4xl">👑</div>
-          <h3 class="font-extrabold text-amber-300 text-base">Supernova Mythic Crate</h3>
-          <p class="text-[11px] text-slate-300">No Commons • 45% Rare • 38% Epic • 17% Mythic</p>
-          <button onclick="rollAuraCrate(600, true)" class="rbx-btn w-full py-2 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">
-            Roll Mythic ($600)
-          </button>
+        <div class="flex items-center gap-3">
+          <div class="bg-slate-950 border border-emerald-500/40 rounded-xl px-3.5 py-1.5 text-right">
+            <div class="text-[10px] uppercase font-bold text-emerald-400">Cash Balance</div>
+            <div id="lootbox-cash-balance" class="text-base font-mono-tech font-extrabold text-emerald-300">$0</div>
+          </div>
+          <button onclick="closeModal('aura-modal')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">✕ Close</button>
         </div>
       </div>
 
-      <div id="aura-roll-banner" class="hidden bg-slate-950 border-2 border-purple-400 rounded-2xl p-3 text-center">
-        <div id="aura-roll-result" class="text-sm font-extrabold text-white"></div>
+      <!-- 3 Lootbox Crate Tiers -->
+      <div id="tycoon-crate-tiers" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+
+      <!-- Horizontal Rolling Slot Reel (Just like Variable Quest!) -->
+      <div id="tycoon-crate-reveal" class="hidden bg-slate-950 border-2 border-purple-400/70 rounded-2xl p-4 text-center space-y-2.5 overflow-hidden shadow-inner">
+        <div id="tycoon-spin-label" class="text-xs font-mono-tech uppercase tracking-widest text-purple-300 font-bold">🎰 Rolling Lootbox Reel...</div>
+        <div id="tycoon-slot-window" class="relative max-w-lg mx-auto h-24 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden">
+          <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-1 bg-amber-400 z-20 shadow-[0_0_12px_#facc15]"></div>
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 text-[10px] text-amber-300 font-extrabold z-20 leading-none">▼</div>
+          <div class="absolute bottom-0 left-1/2 -translate-x-1/2 text-[10px] text-amber-300 font-extrabold z-20 leading-none">▲</div>
+          <div class="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-slate-950 to-transparent z-10"></div>
+          <div class="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-slate-950 to-transparent z-10"></div>
+          <div id="tycoon-slot-track" class="flex items-center h-full will-change-transform"></div>
+        </div>
+        <div id="tycoon-reward-details" class="hidden space-y-1 pt-1">
+          <div id="tycoon-reward-icon" class="text-4xl">👑</div>
+          <div id="tycoon-reward-rarity" class="inline-block px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider">MYTHIC</div>
+          <h3 id="tycoon-reward-name" class="text-lg font-extrabold text-white">Item Name</h3>
+          <p id="tycoon-reward-desc" class="text-xs text-slate-300"></p>
+        </div>
       </div>
 
-      <div id="aura-locker-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      <!-- Cosmetic Wardrobe Grid -->
+      <div class="space-y-2 pt-2 border-t border-slate-800">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-white">Cosmetic Wardrobe (Click to Equip)</h3>
+          <span id="tycoon-wardrobe-count" class="text-xs font-mono-tech text-purple-300 font-bold">3 / 18 Unlocked</span>
+        </div>
+        <div id="aura-locker-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
     </div>
   </div>
 
   <!-- ==================== REBIRTH MODAL ==================== -->
   <div id="rebirth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="rbx-card max-w-md w-full p-5 sm:p-6 space-y-4 text-center border-amber-400/60">
-      <div class="text-5xl">⚡</div>
+    <div class="rbx-card max-w-md w-full p-5 sm:p-6 space-y-4 border-amber-400/60 text-center">
+      <div class="text-4xl">⚡</div>
       <h2 class="text-xl font-extrabold text-amber-300">Tycoon Rebirth</h2>
-      <p class="text-xs sm:text-sm text-slate-300">
-        Reset your Tycoon Cash and Factory Pads to gain a permanent <strong class="text-emerald-300">+0.5x Cash Multiplier</strong> on all droppers and physics questions!
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Reset your Tycoon Cash and Floor Pads to gain a permanent <strong class="text-amber-300">+0.5x Cash Multiplier</strong>! (Your unlocked Lootbox cosmetics and Exam Mastery badges stay forever.)
       </p>
-      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono-tech text-xs space-y-1">
-        <div>Current Rebirth: <strong id="reb-cur" class="text-white">0</strong> (<span id="reb-cur-mult">1.0x</span>)</div>
-        <div>Next Rebirth Cost: <strong id="reb-cost" class="text-amber-300">$2,500</strong></div>
+      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-xs font-mono-tech space-y-1">
+        <div>Current Rebirths: <strong id="reb-cur" class="text-white">0</strong> (<span id="reb-cur-mult" class="text-emerald-400">1.0x</span>)</div>
+        <div>Rebirth Cost: <strong id="reb-cost" class="text-amber-300">$2,500</strong></div>
       </div>
-      <div class="flex gap-2 justify-center">
-        <button onclick="closeModal('rebirth-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">Cancel</button>
-        <button id="confirm-rebirth-btn" onclick="performRebirth()" class="rbx-btn px-5 py-2 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">
-          ⚡ Rebirth Now!
-        </button>
+      <div class="flex gap-2 justify-center pt-1">
+        <button onclick="closeModal('rebirth-modal')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">Cancel</button>
+        <button onclick="performRebirth()" class="rbx-btn px-5 py-2 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">⚡ Rebirth Now!</button>
       </div>
     </div>
   </div>
@@ -425,9 +445,28 @@
         osc.start(now);
         osc.stop(now + 0.25);
       }
+      playSlotTick(speedRatio = 1) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const freq = 500 + (1 - speedRatio) * 320;
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.035);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      }
     }
 
     const sfx = new TycoonAudio();
+
     function toggleMute() {
       sfx.muted = !sfx.muted;
       document.getElementById('mute-icon').textContent = sfx.muted ? '🔇' : '🔊';
@@ -589,11 +628,74 @@
     ];
 
     const AURA_CATALOG = [
-      { id: 'aura_spark',   name: 'Starter Spark Aura', rarity: 'COMMON', mult: 1.0, icon: '✨', color: '#38bdf8' },
-      { id: 'aura_emerald', name: 'Robux Emerald Aura', rarity: 'RARE',   mult: 1.25,icon: '💚', color: '#10b981' },
-      { id: 'aura_plasma',  name: 'Doppler Shock Aura', rarity: 'EPIC',   mult: 1.6, icon: '⚡', color: '#c084fc' },
-      { id: 'aura_omega',   name: 'Dominus Solar Aura', rarity: 'MYTHIC', mult: 2.5, icon: '👑', color: '#facc15' }
+      // Auras (Character & Observer Halos)
+      { id: 'aura_spark',    slot: 'aura',    name: 'Starter Spark Aura',   rarity: 'COMMON', mult: 1.0,  icon: '✨', color: '#38bdf8', desc: 'Default classroom aura.' },
+      { id: 'aura_emerald',  slot: 'aura',    name: 'Robux Emerald Aura',   rarity: 'RARE',   mult: 1.25, icon: '💚', color: '#10b981', desc: '+25% Cash boost on all waves.' },
+      { id: 'aura_frost',    slot: 'aura',    name: 'Blizzard Cryo Aura',   rarity: 'RARE',   mult: 1.30, icon: '❄️', color: '#7dd3fc', desc: '+30% Cash boost in cold fronts.' },
+      { id: 'aura_plasma',   slot: 'aura',    name: 'Doppler Shock Aura',   rarity: 'EPIC',   mult: 1.65, icon: '⚡', color: '#c084fc', desc: '+65% Cash boost with electric arcs.' },
+      { id: 'aura_supernova',slot: 'aura',    name: 'Supernova Vortex',     rarity: 'EPIC',   mult: 1.85, icon: '🌀', color: '#f472b6', desc: '+85% Cash boost from cosmic spin.' },
+      { id: 'aura_omega',    slot: 'aura',    name: 'Dominus Solar Aura',   rarity: 'MYTHIC', mult: 3.00, icon: '👑', color: '#facc15', desc: '0.1% MYTHIC — 3.0x Cash multiplier!' },
+
+      // Vehicles (Lead Doppler Emitter Fleet)
+      { id: 'veh_amb',       slot: 'vehicle', name: 'City Ambulance',       rarity: 'COMMON', mult: 1.0,  icon: '🚑', color: '#f8fafc', desc: 'Standard emergency siren emitter.' },
+      { id: 'veh_taxi',      slot: 'vehicle', name: 'Metro Yellow Cab',     rarity: 'COMMON', mult: 1.05, icon: '🚕', color: '#facc15', desc: '+5% Cash • Classic city horn.' },
+      { id: 'veh_bus',       slot: 'vehicle', name: 'Transit Shuttle Bus',  rarity: 'COMMON', mult: 1.08, icon: '🚌', color: '#38bdf8', desc: '+8% Cash • Low-frequency diesel hum.' },
+      { id: 'veh_police',    slot: 'vehicle', name: 'Interceptor Cruiser',  rarity: 'RARE',   mult: 1.20, icon: '🚓', color: '#3b82f6', desc: '+20% Cash • Twin strobe siren.' },
+      { id: 'veh_fire',      slot: 'vehicle', name: 'Heavy Fire Engine',    rarity: 'RARE',   mult: 1.25, icon: '🚒', color: '#ef4444', desc: '+25% Cash • Deep brass airhorn.' },
+      { id: 'veh_moto',      slot: 'vehicle', name: 'Nitro Sportbike',      rarity: 'RARE',   mult: 1.30, icon: '🏍️', color: '#22c55e', desc: '+30% Cash • High-pitched exhaust note.' },
+      { id: 'veh_f1',        slot: 'vehicle', name: 'Hyperion Formula Car', rarity: 'EPIC',   mult: 1.55, icon: '🏎️', color: '#f97316', desc: '+55% Cash • High-RPM V10 whine.' },
+      { id: 'veh_heli',      slot: 'vehicle', name: 'Vortex Chopper',       rarity: 'EPIC',   mult: 1.65, icon: '🚁', color: '#14b8a6', desc: '+65% Cash • Dual-rotor thump.' },
+      { id: 'veh_jet',       slot: 'vehicle', name: 'Mach-2 Raptor Jet',    rarity: 'EPIC',   mult: 1.75, icon: '✈️', color: '#38bdf8', desc: '+75% Cash • Afterburner shock cone.' },
+      { id: 'veh_ufo',       slot: 'vehicle', name: 'Area-51 Saucer',       rarity: 'MYTHIC', mult: 2.75, icon: '🛸', color: '#a855f7', desc: '0.1% MYTHIC — 2.75x Cash alien hum!' },
+
+      // Observer Avatars (Single Sidewalk Listener Character)
+      { id: 'obs_citizen',   slot: 'observer',name: 'Street Pedestrian',    rarity: 'COMMON', mult: 1.0,  icon: '🧍', color: '#cbd5e1', desc: 'Standard sidewalk listener.' },
+      { id: 'obs_student',   slot: 'observer',name: 'Physics Scholar',      rarity: 'COMMON', mult: 1.05, icon: '🧑‍🎓', color: '#60a5fa', desc: '+5% Cash • Honors wave student.' },
+      { id: 'obs_scientist', slot: 'observer',name: 'Acoustic Physicist',   rarity: 'RARE',   mult: 1.20, icon: '👩‍🔬', color: '#22d3ee', desc: '+20% Cash • Calibrated ear sensors.' },
+      { id: 'obs_bot',       slot: 'observer',name: 'Sonar Android R-9',    rarity: 'RARE',   mult: 1.30, icon: '🤖', color: '#60a5fa', desc: '+30% Cash • Digital FFT analyzer.' },
+      { id: 'obs_astro',     slot: 'observer',name: 'Orbital Astronaut',    rarity: 'RARE',   mult: 1.35, icon: '🧑‍🚀', color: '#f8fafc', desc: '+35% Cash • Deep-space telemetry suit.' },
+      { id: 'obs_ninja',     slot: 'observer',name: 'Shadow Listener',      rarity: 'EPIC',   mult: 1.55, icon: '🥷', color: '#94a3b8', desc: '+55% Cash • Stealth acoustic focus.' },
+      { id: 'obs_wizard',    slot: 'observer',name: 'Wave Sorcerer',        rarity: 'EPIC',   mult: 1.60, icon: '🧙‍♂️', color: '#c084fc', desc: '+60% Cash • Bends harmonic fields.' },
+      { id: 'obs_alien',     slot: 'observer',name: 'Xenon Observer',       rarity: 'EPIC',   mult: 1.80, icon: '👽', color: '#4ade80', desc: '+80% Cash • Hears ultrasonic bands.' },
+      { id: 'obs_dragon',    slot: 'observer',name: 'Chrono Dragon',        rarity: 'MYTHIC', mult: 2.80, icon: '🐉', color: '#f43f5e', desc: '0.1% MYTHIC — 2.80x Cash resonance!' }
     ];
+
+    const TYCOON_CRATES = [
+      {
+        id: 'tcrate_std',
+        name: 'Street Wave Crate',
+        icon: '📦',
+        cost: 180,
+        odds: '60% Common • 29.9% Rare • 10% Epic • 0.1% Mythic',
+        accent: 'border-cyan-500/50 bg-slate-950/90',
+        weights: { COMMON: 60, RARE: 29.9, EPIC: 10, MYTHIC: 0.1 }
+      },
+      {
+        id: 'tcrate_fleet',
+        name: 'Fleet & Avatar Box',
+        icon: '🏎️',
+        cost: 420,
+        odds: '35% Common • 44.9% Rare • 20% Epic • 0.1% Mythic',
+        accent: 'border-purple-500/60 bg-purple-950/20',
+        weights: { COMMON: 35, RARE: 44.9, EPIC: 20, MYTHIC: 0.1 }
+      },
+      {
+        id: 'tcrate_dominus',
+        name: 'Dominus Mythic Vault',
+        icon: '👑',
+        cost: 1200,
+        odds: 'No Commons • 55% Rare • 44.9% Epic • 0.1% Mythic',
+        accent: 'border-amber-400/70 bg-amber-950/25 crate-card-glow',
+        weights: { COMMON: 0, RARE: 55, EPIC: 44.9, MYTHIC: 0.1 }
+      }
+    ];
+
+    const WEATHER_PRESETS = {
+      clear:   { name: 'Clear (20°C)',     icon: '☀️', vSound: 343, skyTop: '#0b1528', skyBot: '#162847' },
+      rain:    { name: 'Rainstorm',        icon: '🌧️', vSound: 346, skyTop: '#070d19', skyBot: '#132036' },
+      snow:    { name: 'Blizzard (-10°C)', icon: '❄️', vSound: 325, skyTop: '#0f172a', skyBot: '#1e293b' },
+      thunder: { name: 'Heat Lightning',   icon: '⚡', vSound: 352, skyTop: '#160d29', skyBot: '#24143d' }
+    };
 
     const tycoon = {
       cash: 0,
@@ -602,13 +704,27 @@
       wrongStreak: 0,
       padLevels: {},
       masteredTopics: new Set(),
-      unlockedAuras: new Set(['aura_spark']),
-      equippedAura: 'aura_spark',
+      unlockedAuras: new Set(['aura_spark', 'veh_amb', 'obs_citizen']),
+      equippedCosmetics: {
+        aura: 'aura_spark',
+        vehicle: 'veh_amb',
+        observer: 'obs_citizen'
+      },
       activeLab: 'doppler',
       qIdx: 0,
       hintShown: false,
       // Interactive Lab Parameters
-      dopplerX: 60,
+      weather: 'clear',
+      weatherParticles: Array.from({ length: 48 }, (_, i) => ({
+        x: (i * 73) % 700,
+        y: (i * 41) % 360,
+        speed: 3 + (i % 4) * 1.5,
+        drift: (i % 3) - 1
+      })),
+      trafficCars: [
+        { id: 'lead', lane: 0, dir: 1,  x: 60,  speedMult: 1.0,  freqOffset: 0,    customIcon: null, ringColor: '56, 189, 248' }
+      ],
+      observerPos: { xRatio: 0.50, yRatio: 0.76 },
       dopplerSpeed: 35,
       dopplerFreq: 440,
       incidentAngle: 35,
@@ -618,19 +734,21 @@
     };
 
     function getTotalMultiplier() {
-      const auraObj = AURA_CATALOG.find(a => a.id === tycoon.equippedAura) || AURA_CATALOG[0];
+      const auraObj = AURA_CATALOG.find(a => a.id === tycoon.equippedCosmetics.aura) || AURA_CATALOG[0];
+      const vehObj = AURA_CATALOG.find(a => a.id === tycoon.equippedCosmetics.vehicle) || AURA_CATALOG[6];
+      const obsObj = AURA_CATALOG.find(a => a.id === tycoon.equippedCosmetics.observer) || AURA_CATALOG[12];
       const rebirthMult = 1 + tycoon.rebirths * 0.5;
       const masteryBonus = 1 + tycoon.masteredTopics.size * 0.05;
-      return rebirthMult * auraObj.mult * masteryBonus;
+      return rebirthMult * auraObj.mult * vehObj.mult * obsObj.mult * masteryBonus;
     }
 
     function getCashPerSec() {
       let base = 0;
       TYCOON_PADS.forEach(p => {
         const lvl = tycoon.padLevels[p.id] || 0;
-        base += lvl * p.cps;
+        base += p.cps * lvl;
       });
-      return Math.floor(base * getTotalMultiplier());
+      return Math.round(base * getTotalMultiplier());
     }
 
     // Passive Tycoon Dropper Income every second
@@ -650,9 +768,10 @@
       document.getElementById('hud-mult').textContent = `${getTotalMultiplier().toFixed(2)}x`;
       document.getElementById('hud-streak').textContent = `🔥 ${tycoon.streak}`;
 
-      const auraObj = AURA_CATALOG.find(a => a.id === tycoon.equippedAura) || AURA_CATALOG[0];
-      document.getElementById('canvas-aura-icon').textContent = auraObj.icon;
-      document.getElementById('canvas-aura-name').textContent = `${auraObj.name} (${auraObj.mult}x)`;
+      const auraObj = AURA_CATALOG.find(a => a.id === tycoon.equippedCosmetics.aura) || AURA_CATALOG[0];
+      const vehObj = AURA_CATALOG.find(a => a.id === tycoon.equippedCosmetics.vehicle) || AURA_CATALOG[6];
+      document.getElementById('canvas-aura-icon').textContent = `${auraObj.icon}${vehObj.icon}`;
+      document.getElementById('canvas-aura-name').textContent = `${auraObj.name} (${getTotalMultiplier().toFixed(2)}x)`;
     }
 
     function renderTycoonPads() {
@@ -720,9 +839,11 @@
       if (!panel) return;
 
       if (tycoon.activeLab === 'doppler') {
-        const fAhead = Math.round(tycoon.dopplerFreq * (343 / (343 - tycoon.dopplerSpeed)));
-        const fBehind = Math.round(tycoon.dopplerFreq * (343 / (343 + tycoon.dopplerSpeed)));
-        const lambda = (343 / tycoon.dopplerFreq).toFixed(2);
+        const wInfo = WEATHER_PRESETS[tycoon.weather] || WEATHER_PRESETS.clear;
+        const vSnd = wInfo.vSound;
+        const fAhead = Math.round(tycoon.dopplerFreq * (vSnd / (vSnd - tycoon.dopplerSpeed)));
+        const fBehind = Math.round(tycoon.dopplerFreq * (vSnd / (vSnd + tycoon.dopplerSpeed)));
+        const lambda = (vSnd / tycoon.dopplerFreq).toFixed(2);
         const soundBtnClass = sfx.dopplerAudioOn
           ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
           : 'bg-slate-800 border-slate-600 text-slate-400';
@@ -731,7 +852,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
               <div class="flex justify-between items-center font-bold mb-1">
-                <span class="text-amber-300">Source Velocity (<span class="latex-math" data-tex="v_s"></span>):</span>
+                <span class="text-amber-300">Traffic Velocity (<span class="latex-math" data-tex="v_s"></span>):</span>
                 <span id="doppler-vs-val" class="font-mono-tech text-white">${tycoon.dopplerSpeed} m/s</span>
               </div>
               <input type="range" min="0" max="140" value="${tycoon.dopplerSpeed}" class="w-full"
@@ -739,20 +860,42 @@
             </div>
             <div>
               <div class="flex justify-between items-center font-bold mb-1">
-                <span class="text-cyan-300">Source Pitch (<span class="latex-math" data-tex="f_0"></span>):</span>
+                <span class="text-cyan-300">Lead Siren Pitch (<span class="latex-math" data-tex="f_0"></span>):</span>
                 <span id="doppler-f0-val" class="font-mono-tech text-white">${tycoon.dopplerFreq} Hz (<span class="latex-math" data-tex="\\lambda"></span> = ${lambda} m)</span>
               </div>
               <input type="range" min="220" max="880" step="20" value="${tycoon.dopplerFreq}" class="w-full"
                 oninput="updateDopplerSlider('freq', this.value)" />
             </div>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-800 text-xs font-mono-tech">
+
+          <!-- Weather & Observer Audio Selector Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-800 text-[11px]">
+            <div class="flex flex-wrap items-center gap-1">
+              <span class="text-slate-400 font-bold mr-1">Weather (<span class="latex-math" data-tex="v"></span>=${vSnd} m/s):</span>
+              ${Object.entries(WEATHER_PRESETS).map(([k, wp]) => `
+                <button type="button" onclick="setTycoonWeather('${k}')"
+                  class="px-2 py-0.5 rounded-md font-bold border transition ${tycoon.weather === k ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                  ${wp.icon} ${wp.name.split(' ')[0]}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="openAuraCrateModal()"
+                class="px-2.5 py-1 rounded-lg border border-purple-400/50 bg-purple-500/15 text-purple-200 font-bold transition">
+                🎁 Unlock Cars &amp; Avatars
+              </button>
+              <button type="button" onclick="toggleDopplerSound()"
+                class="px-2.5 py-1 rounded-lg border font-bold transition ${soundBtnClass}">
+                ${sfx.dopplerAudioOn ? '🔊 Audio: ON' : '🔇 Audio: OFF'}
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-800/80 text-xs font-mono-tech">
             <span class="text-sky-300">Ahead (Approaching): <strong id="doppler-fahead-val">${fAhead} Hz</strong></span>
             <span class="text-rose-300">Behind (Receding): <strong id="doppler-fbehind-val">${fBehind} Hz</strong></span>
-            <button type="button" onclick="toggleDopplerSound()"
-              class="px-2.5 py-1 rounded-lg border font-bold text-[11px] transition ${soundBtnClass}">
-              ${sfx.dopplerAudioOn ? '🔊 Observer Sound: ON' : '🔇 Observer Sound: OFF'}
-            </button>
+            <span class="text-slate-400 text-[10px]">Open Lootboxes to unlock new Vehicles &amp; Observer Avatars!</span>
           </div>
         `;
         renderLatexIn(panel);
@@ -816,9 +959,11 @@
       } else if (kind === 'freq') {
         tycoon.dopplerFreq = parseInt(rawVal, 10);
       }
-      const fAhead = Math.round(tycoon.dopplerFreq * (343 / (343 - tycoon.dopplerSpeed)));
-      const fBehind = Math.round(tycoon.dopplerFreq * (343 / (343 + tycoon.dopplerSpeed)));
-      const lambda = (343 / tycoon.dopplerFreq).toFixed(2);
+      const wInfo = WEATHER_PRESETS[tycoon.weather] || WEATHER_PRESETS.clear;
+      const vSnd = wInfo.vSound;
+      const fAhead = Math.round(tycoon.dopplerFreq * (vSnd / (vSnd - tycoon.dopplerSpeed)));
+      const fBehind = Math.round(tycoon.dopplerFreq * (vSnd / (vSnd + tycoon.dopplerSpeed)));
+      const lambda = (vSnd / tycoon.dopplerFreq).toFixed(2);
 
       const vsEl = document.getElementById('doppler-vs-val');
       const f0El = document.getElementById('doppler-f0-val');
@@ -832,6 +977,11 @@
       }
       if (faEl) faEl.textContent = `${fAhead} Hz`;
       if (fbEl) fbEl.textContent = `${fBehind} Hz`;
+    }
+
+    function setTycoonWeather(wKey) {
+      tycoon.weather = wKey;
+      renderLabControls();
     }
 
     let animTick = 0;
@@ -851,100 +1001,157 @@
       ctx.clearRect(0, 0, w, h);
 
       if (tycoon.activeLab === 'doppler') {
-        // Roadway & Observer Setup
-        const roadY = h * 0.56;
-        const obsX = w * 0.54;
-        const obsY = roadY + 46;
+        const wInfo = WEATHER_PRESETS[tycoon.weather] || WEATHER_PRESETS.clear;
+        const vSnd = wInfo.vSound;
 
-        // Advance ambulance position continuously (no jump when velocity changes!)
-        const pxPerFrame = tycoon.dopplerSpeed * 0.045;
-        tycoon.dopplerX += pxPerFrame;
-        if (tycoon.dopplerX > w + 70) {
-          tycoon.dopplerX = -70;
-        }
-        const srcX = tycoon.dopplerX;
-        const srcY = roadY - 8;
+        // Sky & Sidewalk Backdrop
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+        skyGrad.addColorStop(0, wInfo.skyTop);
+        skyGrad.addColorStop(1, wInfo.skyBot);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h);
 
-        // Draw Road & Dashed Lane Markings
+        // Single-Lane Roadway
+        const roadTop = h * 0.40;
+        const roadH = h * 0.22;
         ctx.fillStyle = '#0f172a';
-        ctx.fillRect(0, roadY - 26, w, 46);
-        ctx.strokeStyle = '#475569';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(0, roadY - 26);
-        ctx.lineTo(w, roadY - 26);
-        ctx.moveTo(0, roadY + 20);
-        ctx.lineTo(w, roadY + 20);
-        ctx.stroke();
+        ctx.fillRect(0, roadTop, w, roadH);
 
+        // Sidewalk curbs
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(0, roadTop - 6, w, 6);
+        ctx.fillRect(0, roadTop + roadH, w, 6);
+
+        // Dashed Center Road Line
         ctx.save();
-        ctx.setLineDash([16, 14]);
+        ctx.setLineDash([18, 16]);
         ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+        ctx.lineWidth = 2;
+        const centerLineY = roadTop + roadH / 2;
         ctx.beginPath();
-        ctx.moveTo(0, roadY - 3);
-        ctx.lineTo(w, roadY - 3);
+        ctx.moveTo(0, centerLineY);
+        ctx.lineTo(w, centerLineY);
         ctx.stroke();
         ctx.restore();
 
-        // Concentric Sound Wavefronts (compressed ahead, stretched behind)
-        const ringCount = 9;
-        for (let i = 1; i <= ringCount; i++) {
-          const age = (animTick * 0.85 + i * 15) % 135;
-          const cx = srcX - (tycoon.dopplerSpeed * 0.014) * age;
-          ctx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0, 1 - age / 135) * 0.65})`;
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.arc(cx, srcY, age * 1.45, 0, Math.PI * 2);
-          ctx.stroke();
-        }
+        // Active Observer Coordinates (Single Equipped Observer Character)
+        const obsX = w * tycoon.observerPos.xRatio;
+        const obsY = h * tycoon.observerPos.yRatio;
 
-        // Compute exact radial velocity toward stationary observer for live audio & HUD readout
-        const dxObs = obsX - srcX;
-        const dyObs = obsY - srcY;
-        const distObs = Math.hypot(dxObs, dyObs) || 1;
-        const vRadial = tycoon.dopplerSpeed * (dxObs / distObs); // positive when approaching observer, negative when receding
-        const fHeard = Math.round(tycoon.dopplerFreq * (343 / (343 - vRadial)));
-        const isApproaching = dxObs >= 0;
+        const eqVehicle = AURA_CATALOG.find(a => a.id === tycoon.equippedCosmetics.vehicle) || AURA_CATALOG[6];
+        const eqObserver = AURA_CATALOG.find(a => a.id === tycoon.equippedCosmetics.observer) || AURA_CATALOG[16];
+        const eqAura = AURA_CATALOG.find(a => a.id === tycoon.equippedCosmetics.aura) || AURA_CATALOG[0];
 
-        // Update live Doppler audio pitch heard by the observer
-        sfx.updateDopplerTone(fHeard, true);
+        let leadHeardFreq = tycoon.dopplerFreq;
+        let leadApproaching = true;
 
-        // Draw Observer & Acoustic Ear Waves
+        // Update & Render the Single Doppler Vehicle & Its Wavefronts
+        tycoon.trafficCars.forEach(car => {
+          const carSpeed = tycoon.dopplerSpeed * car.speedMult;
+          const pxPerFrame = carSpeed * 0.045 * car.dir;
+          car.x += pxPerFrame;
+          if (car.dir === 1 && car.x > w + 80) car.x = -80;
+          if (car.dir === -1 && car.x < -80) car.x = w + 80;
+
+          const carY = roadTop + roadH / 2;
+          const carF0 = Math.max(180, tycoon.dopplerFreq + car.freqOffset);
+
+          // Concentric Doppler Sound Rings
+          const ringCount = 8;
+          const maxAge = 135;
+          for (let i = 1; i <= ringCount; i++) {
+            const age = (animTick * 0.85 + i * (maxAge / ringCount)) % maxAge;
+            const cx = car.x - car.dir * (carSpeed * 0.013) * age;
+            const alpha = Math.max(0, 1 - age / maxAge) * 0.68;
+            ctx.strokeStyle = `rgba(${car.ringColor}, ${alpha})`;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(cx, carY, age * 1.35, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Compute Doppler frequency relative to Single Equipped Observer
+          const dxObs = obsX - car.x;
+          const dyObs = obsY - carY;
+          const distObs = Math.hypot(dxObs, dyObs) || 1;
+          const vRadial = (carSpeed * car.dir) * (dxObs / distObs);
+          const fHeard = Math.round(carF0 * (vSnd / (vSnd - vRadial)));
+
+          leadHeardFreq = fHeard;
+          leadApproaching = (dxObs * car.dir) >= 0;
+          sfx.updateDopplerTone(fHeard, true);
+
+          // Draw Vehicle Sprite facing direction of motion
+          const icon = eqVehicle.icon;
+          ctx.save();
+          ctx.translate(car.x, carY);
+          if (car.dir === 1) ctx.scale(-1, 1);
+          ctx.font = '34px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(icon, 0, 0);
+          ctx.restore();
+        });
+
+        // Draw Single Equipped Observer Character & Aura Halo
         ctx.save();
-        ctx.strokeStyle = isApproaching ? 'rgba(56, 189, 248, 0.55)' : 'rgba(244, 63, 94, 0.55)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = eqAura.color;
+        ctx.lineWidth = 2.5;
+        ctx.shadowColor = eqAura.color;
+        ctx.shadowBlur = 14;
         ctx.beginPath();
-        ctx.arc(obsX, obsY - 12, 22 + Math.sin(animTick * 0.2) * 3, 0, Math.PI * 2);
+        ctx.arc(obsX, obsY - 4, 20 + Math.sin(animTick * 0.18) * 3, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.shadowBlur = 0;
 
-        ctx.font = '30px sans-serif';
+        ctx.font = '28px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('🧍', obsX, obsY - 8);
+        ctx.fillText(eqObserver.icon, obsX, obsY - 2);
 
-        // Observer Heard Pitch Badge
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-        ctx.strokeStyle = isApproaching ? '#38bdf8' : '#f43f5e';
+        const boxY = obsY + 18;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+        ctx.strokeStyle = leadApproaching ? '#38bdf8' : '#f43f5e';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.roundRect(obsX - 88, obsY + 14, 176, 26, 8);
+        ctx.roundRect(obsX - 102, boxY, 204, 24, 8);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = isApproaching ? '#7dd3fc' : '#fda4af';
+        ctx.fillStyle = leadApproaching ? '#7dd3fc' : '#fda4af';
         ctx.font = 'bold 11px "JetBrains Mono", monospace';
-        ctx.fillText(`Observer Hears: ${fHeard} Hz`, obsX, obsY + 28);
+        ctx.fillText(`Observer Hears: ${leadHeardFreq} Hz`, obsX, boxY + 12);
         ctx.restore();
 
-        // Draw Ambulance Facing Right (direction of travel)
-        ctx.save();
-        ctx.translate(srcX, srcY);
-        ctx.scale(-1, 1);
-        ctx.font = '34px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('🚑', 0, 0);
-        ctx.restore();
+        // Render Weather Effects (Raindrops, Snowflakes, Lightning Flash)
+        if (tycoon.weather !== 'clear') {
+          if (tycoon.weather === 'thunder' && animTick % 140 < 4) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+            ctx.fillRect(0, 0, w, h);
+          }
+          tycoon.weatherParticles.forEach(wp => {
+            if (tycoon.weather === 'rain' || tycoon.weather === 'thunder') {
+              wp.y += wp.speed * 2.4;
+              wp.x -= 2.2;
+              if (wp.y > h) { wp.y = -10; wp.x = Math.random() * w; }
+              if (wp.x < 0) wp.x = w;
+              ctx.strokeStyle = 'rgba(125, 211, 252, 0.45)';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(wp.x, wp.y);
+              ctx.lineTo(wp.x - 4, wp.y + 12);
+              ctx.stroke();
+            } else if (tycoon.weather === 'snow') {
+              wp.y += wp.speed * 0.55;
+              wp.x += Math.sin(animTick * 0.03 + wp.y * 0.05) * 0.9;
+              if (wp.y > h) { wp.y = -6; wp.x = Math.random() * w; }
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+              ctx.beginPath();
+              ctx.arc(wp.x, wp.y, 2.6, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+        }
       } else if (tycoon.activeLab === 'reflection') {
         sfx.updateDopplerTone(440, false);
         const cx = w / 2;
@@ -1036,43 +1243,83 @@
         // Solid / Liquid / Gas pulse visualizer
         const speed = tycoon.matterPhase === 'solid' ? 9.5 : tycoon.matterPhase === 'liquid' ? 4.2 : 1.7;
         const pulseX = 30 + ((animTick * speed) % (w - 60));
-        const cols = tycoon.matterPhase === 'solid' ? 16 : tycoon.matterPhase === 'liquid' ? 12 : 8;
-        const rows = tycoon.matterPhase === 'solid' ? 5 : tycoon.matterPhase === 'liquid' ? 4 : 3;
 
-        for (let r = 0; r < rows; r++) {
-          for (let col = 0; col < cols; col++) {
-            const x = 40 + col * ((w - 80) / cols);
-            const y = 45 + r * ((h - 90) / rows);
-            const dist = Math.abs(x - pulseX);
-            const shift = dist < 35 ? Math.cos((dist / 35) * Math.PI * 0.5) * 10 : 0;
-            ctx.fillStyle = shift > 1 ? '#34d399' : '#64748b';
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(14, h / 2 - 28, 12, 56);
+
+        if (tycoon.matterPhase === 'solid') {
+          const cols = 16;
+          const rows = 5;
+          const gapX = (w - 80) / cols;
+          const gapY = (h - 70) / rows;
+          for (let r = 0; r < rows; r++) {
+            for (let col = 0; col < cols; col++) {
+              const bx = 46 + col * gapX;
+              const by = 42 + r * gapY;
+              const dist = Math.abs(bx - pulseX);
+              const disp = dist < 34 ? Math.cos((dist / 34) * Math.PI * 0.5) * 9 : 0;
+              ctx.fillStyle = disp > 1 ? '#34d399' : '#64748b';
+              ctx.beginPath();
+              ctx.arc(bx + disp, by, 7, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        } else if (tycoon.matterPhase === 'liquid') {
+          for (let i = 0; i < 45; i++) {
+            const bx = 45 + (i % 15) * ((w - 80) / 15) + Math.sin(animTick * 0.04 + i) * 5;
+            const by = 45 + Math.floor(i / 15) * 85 + Math.cos(animTick * 0.04 + i) * 5;
+            const dist = Math.abs(bx - pulseX);
+            const disp = dist < 38 ? Math.cos((dist / 38) * Math.PI * 0.5) * 10 : 0;
+            ctx.fillStyle = disp > 1 ? '#38bdf8' : '#475569';
             ctx.beginPath();
-            ctx.arc(x + shift, y, 7, 0, Math.PI * 2);
+            ctx.arc(bx + disp, by, 7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          for (let i = 0; i < 20; i++) {
+            const bx = 55 + (i % 10) * ((w - 90) / 10) + Math.sin(animTick * 0.05 + i * 2) * 14;
+            const by = 75 + Math.floor(i / 10) * 140 + Math.cos(animTick * 0.05 + i * 2) * 14;
+            const dist = Math.abs(bx - pulseX);
+            const disp = dist < 44 ? Math.cos((dist / 44) * Math.PI * 0.5) * 12 : 0;
+            ctx.fillStyle = disp > 1 ? '#facc15' : '#475569';
+            ctx.beginPath();
+            ctx.arc(bx + disp, by, 7, 0, Math.PI * 2);
             ctx.fill();
           }
         }
+
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.6)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(pulseX, 20);
+        ctx.lineTo(pulseX, h - 20);
+        ctx.stroke();
       }
 
       requestAnimationFrame(renderLabCanvas);
     }
 
     /* =========================================================================
-       5. QUESTION ENGINE, MASTERY TRACKER, AURA CRATES & REBIRTHS
+       5. EXAM BLUEPRINT CHALLENGES & CONCEPT MASTERY TRACKER
        ========================================================================= */
     function renderCurrentQuestion() {
       const q = QUESTION_POOL[tycoon.qIdx % QUESTION_POOL.length];
+      if (!q) return;
       tycoon.hintShown = false;
+
       document.getElementById('q-category-pill').textContent = q.category;
       document.getElementById('q-text').textContent = q.prompt;
-      const reward = Math.round((150 + tycoon.streak * 25) * getTotalMultiplier());
-      document.getElementById('q-reward-label').textContent = `+$${reward.toLocaleString()}`;
+
+      const baseReward = 150 + tycoon.streak * 25;
+      const scaledReward = Math.round(baseReward * getTotalMultiplier());
+      document.getElementById('q-reward-label').textContent = `+$${scaledReward.toLocaleString()}`;
 
       const hintBox = document.getElementById('q-hint-box');
       hintBox.textContent = q.hint;
       hintBox.classList.add('hidden');
 
-      const fb = document.getElementById('q-feedback-panel');
-      fb.classList.add('hidden');
+      const fbPanel = document.getElementById('q-feedback-panel');
+      fbPanel.classList.add('hidden');
 
       const grid = document.getElementById('q-choices-grid');
       grid.innerHTML = '';
@@ -1080,7 +1327,7 @@
       const shuffled = [...q.options].sort(() => Math.random() - 0.5);
       shuffled.forEach(opt => {
         const btn = document.createElement('button');
-        btn.className = 'rbx-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-950/90 border-2 border-slate-700 hover:border-cyan-400 text-xs font-bold text-slate-100';
+        btn.className = 'rbx-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-950/90 border-2 border-slate-700 hover:border-cyan-400 text-xs font-bold text-slate-100 transition';
         btn.textContent = opt.text;
 
         btn.onclick = () => {
@@ -1089,41 +1336,41 @@
             btn.classList.remove('border-slate-700');
             btn.classList.add('border-emerald-400', 'bg-emerald-500/20', 'text-emerald-200');
 
-            const earned = Math.round((150 + tycoon.streak * 25) * getTotalMultiplier());
-            tycoon.cash += earned;
-            tycoon.streak += 1;
             tycoon.wrongStreak = 0;
+            tycoon.streak += 1;
             tycoon.masteredTopics.add(q.topicId);
+            const payout = Math.round((150 + (tycoon.streak - 1) * 25) * getTotalMultiplier());
+            tycoon.cash += payout;
 
             sfx.playCash();
-            spawnFloat(`+$${earned.toLocaleString()}!`, '#34d399');
+            spawnFloat(`+$${payout.toLocaleString()} Tycoon Cash!`, '#34d399');
             updateHUD();
             renderTycoonPads();
             renderMasteryBadges();
 
-            fb.className = 'p-3 rounded-xl text-xs leading-relaxed space-y-2 bg-emerald-500/15 border border-emerald-400/50 text-emerald-200';
-            document.getElementById('q-feedback-msg').textContent = `✓ +$${earned.toLocaleString()}! ${q.explain}`;
-            fb.classList.remove('hidden');
+            fbPanel.className = 'p-3 rounded-xl text-xs leading-relaxed space-y-2 bg-emerald-500/15 border border-emerald-400/50 text-emerald-200';
+            document.getElementById('q-feedback-msg').textContent = `✓ +$${payout.toLocaleString()}! ${q.explain}`;
+            fbPanel.classList.remove('hidden');
           } else {
             btn.disabled = true;
+            btn.classList.remove('border-slate-700');
             btn.classList.add('border-rose-500', 'bg-rose-500/20', 'text-rose-200');
+
             tycoon.streak = 0;
             tycoon.wrongStreak += 1;
-
             const rawPenalty = 60 * tycoon.wrongStreak;
             const actualLost = Math.min(tycoon.cash, rawPenalty);
             tycoon.cash = Math.max(0, tycoon.cash - rawPenalty);
 
             sfx.playWrong();
-            spawnFloat(actualLost > 0 ? `-$${actualLost.toLocaleString()} (${tycoon.wrongStreak}x Wrong!)` : 'Streak Lost! ($0 floor)', '#f87171');
+            spawnFloat(`-$${actualLost.toLocaleString()} Penalty (${tycoon.wrongStreak}x Wrong)`, '#f87171');
             updateHUD();
             renderTycoonPads();
 
-            fb.className = 'p-2.5 rounded-xl text-xs bg-rose-500/15 border border-rose-400/50 text-rose-200';
-            document.getElementById('q-feedback-msg').textContent = actualLost > 0
-              ? `✗ Wrong (${tycoon.wrongStreak} in a row)! Lost -$${actualLost.toLocaleString()} and reset your streak. Check the formula hint!`
-              : `✗ Wrong (${tycoon.wrongStreak} in a row)! Streak reset (cash cannot drop below $0). Check the formula hint!`;
-            fb.classList.remove('hidden');
+            fbPanel.className = 'p-3 rounded-xl text-xs leading-relaxed bg-rose-500/15 border border-rose-400/50 text-rose-200';
+            document.getElementById('q-feedback-msg').textContent =
+              `✗ Wrong guess #${tycoon.wrongStreak} in a row! Lost $${actualLost.toLocaleString()} (floor $0). Check the hint and try again!`;
+            fbPanel.classList.remove('hidden');
           }
         };
 
@@ -1143,85 +1390,214 @@
 
     function renderMasteryBadges() {
       const grid = document.getElementById('mastery-badges-grid');
-      const countEl = document.getElementById('mastery-count-badge');
+      const countBadge = document.getElementById('mastery-count-badge');
       if (!grid) return;
       grid.innerHTML = '';
-      countEl.textContent = `${tycoon.masteredTopics.size} / ${EXAM_TOPICS.length} Mastered`;
+
+      if (countBadge) {
+        countBadge.textContent = `${tycoon.masteredTopics.size} / ${EXAM_TOPICS.length} Mastered`;
+      }
 
       EXAM_TOPICS.forEach(t => {
         const done = tycoon.masteredTopics.has(t.id);
         const pill = document.createElement('div');
-        pill.className = `px-2.5 py-1.5 rounded-xl border font-bold flex items-center gap-1.5 ${
+        pill.className = `px-2.5 py-1.5 rounded-xl border font-bold text-[11px] flex items-center gap-1.5 ${
           done
             ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
-            : 'bg-slate-950/70 border-slate-800 text-slate-400'
+            : 'bg-slate-950/80 border-slate-800 text-slate-400'
         }`;
         pill.innerHTML = `<span>${done ? '✅' : '⬜'}</span><span class="truncate">${t.label}</span>`;
         grid.appendChild(pill);
       });
     }
 
+    let tycoonCrateSpinning = false;
+
     function openAuraCrateModal() {
+      document.getElementById('lootbox-cash-balance').textContent = `$${Math.floor(tycoon.cash).toLocaleString()}`;
+      renderTycoonCrateTiers();
       renderAuraLocker();
-      document.getElementById('aura-roll-banner').classList.add('hidden');
+      document.getElementById('tycoon-crate-reveal').classList.add('hidden');
       document.getElementById('aura-modal').classList.remove('hidden');
     }
 
-    function rollAuraCrate(cost, isMythicBox) {
-      if (tycoon.cash < cost) {
-        sfx.playWrong();
-        spawnFloat(`Need $${cost}!`, '#f87171');
-        return;
-      }
-      tycoon.cash -= cost;
-      const r = Math.random() * 100;
-      let chosen = AURA_CATALOG[0];
-      if (isMythicBox) {
-        if (r < 17) chosen = AURA_CATALOG[3];
-        else if (r < 55) chosen = AURA_CATALOG[2];
-        else chosen = AURA_CATALOG[1];
-      } else {
-        if (r < 2) chosen = AURA_CATALOG[3];
-        else if (r < 12) chosen = AURA_CATALOG[2];
-        else if (r < 40) chosen = AURA_CATALOG[1];
-        else chosen = AURA_CATALOG[0];
-      }
+    function renderTycoonCrateTiers() {
+      const grid = document.getElementById('tycoon-crate-tiers');
+      if (!grid) return;
+      grid.innerHTML = '';
 
-      tycoon.unlockedAuras.add(chosen.id);
-      tycoon.equippedAura = chosen.id;
-      sfx.playCash();
+      TYCOON_CRATES.forEach(crate => {
+        const canAfford = tycoon.cash >= crate.cost && !tycoonCrateSpinning;
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border-2 p-4 text-center flex flex-col justify-between gap-2.5 ${crate.accent}`;
+        card.innerHTML = `
+          <div class="space-y-1">
+            <div class="text-3xl">${crate.icon}</div>
+            <h3 class="font-extrabold text-white text-sm">${crate.name}</h3>
+            <p class="text-[10px] text-slate-300 leading-snug">${crate.odds}</p>
+          </div>
+          <button type="button" ${canAfford ? '' : 'disabled'}
+            class="rbx-btn w-full py-2 rounded-xl font-extrabold text-xs transition ${
+              canAfford
+                ? 'bg-gradient-to-r from-purple-500 to-pink-500 border-purple-800 text-white cursor-pointer'
+                : 'bg-slate-800 border-slate-950 text-slate-500 cursor-not-allowed'
+            }">
+            ${tycoonCrateSpinning ? 'Spinning...' : `Spin • $${crate.cost.toLocaleString()}`}
+          </button>
+        `;
+        if (canAfford) {
+          card.querySelector('button').onclick = () => spinTycoonLootbox(crate);
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    function spinTycoonLootbox(crate) {
+      if (tycoon.cash < crate.cost || tycoonCrateSpinning) return;
+      tycoonCrateSpinning = true;
+      tycoon.cash -= crate.cost;
       updateHUD();
-      renderTycoonPads();
-      renderAuraLocker();
+      document.getElementById('lootbox-cash-balance').textContent = `$${Math.floor(tycoon.cash).toLocaleString()}`;
+      renderTycoonCrateTiers();
 
-      const banner = document.getElementById('aura-roll-banner');
-      const res = document.getElementById('aura-roll-result');
-      res.textContent = `🎉 Unlocked & Equipped: ${chosen.icon} ${chosen.name} (${chosen.rarity} • ${chosen.mult}x Cash)!`;
-      banner.classList.remove('hidden');
+      const roll = Math.random() * 100;
+      let rarity = 'COMMON';
+      if (roll < crate.weights.MYTHIC) rarity = 'MYTHIC';
+      else if (roll < crate.weights.MYTHIC + crate.weights.EPIC) rarity = 'EPIC';
+      else if (roll < crate.weights.MYTHIC + crate.weights.EPIC + crate.weights.RARE) rarity = 'RARE';
+
+      const pool = AURA_CATALOG.filter(a => a.rarity === rarity);
+      const activePool = pool.length > 0 ? pool : AURA_CATALOG;
+      const reward = activePool[Math.floor(Math.random() * activePool.length)];
+
+      // Build 36-tile horizontal slot reel with winning item at index 30
+      const TOTAL_TILES = 36;
+      const WIN_INDEX = 30;
+      const TILE_W = 92;
+      const track = document.getElementById('tycoon-slot-track');
+      const winEl = document.getElementById('tycoon-slot-window');
+      const revealBox = document.getElementById('tycoon-crate-reveal');
+      const detailsBox = document.getElementById('tycoon-reward-details');
+
+      revealBox.classList.remove('hidden');
+      detailsBox.classList.add('hidden');
+      document.getElementById('tycoon-spin-label').textContent = '🎰 Spinning Lootbox Reel...';
+      track.innerHTML = '';
+      track.style.transform = 'translateX(0px)';
+
+      const borderMap = {
+        COMMON: 'border-slate-600 bg-slate-800/85',
+        RARE:   'border-sky-400 bg-sky-950/75',
+        EPIC:   'border-purple-400 bg-purple-950/75',
+        MYTHIC: 'border-amber-400 bg-amber-950/85'
+      };
+
+      for (let i = 0; i < TOTAL_TILES; i++) {
+        const item = i === WIN_INDEX ? reward : AURA_CATALOG[Math.floor(Math.random() * AURA_CATALOG.length)];
+        const tile = document.createElement('div');
+        tile.style.width = `${TILE_W - 8}px`;
+        tile.style.margin = '0 4px';
+        tile.className = `h-20 shrink-0 rounded-xl border-2 ${borderMap[item.rarity] || borderMap.COMMON} flex flex-col items-center justify-center p-1 text-center`;
+        tile.innerHTML = `
+          <span class="text-2xl leading-none">${item.icon}</span>
+          <span class="text-[9px] font-bold text-slate-200 truncate w-full mt-1">${item.name.split(' ')[0]}</span>
+          <span class="text-[8px] font-mono-tech text-amber-300">${item.mult}x</span>
+        `;
+        track.appendChild(tile);
+      }
+
+      const winW = winEl.clientWidth || 440;
+      const jitter = (Math.random() - 0.5) * (TILE_W * 0.35);
+      const targetOffset = (WIN_INDEX * TILE_W) + (TILE_W / 2) - (winW / 2) + jitter;
+      const startTime = performance.now();
+      const durationMs = 3200;
+      let lastIdx = -1;
+
+      function animateReel(now) {
+        const progress = Math.min(1, (now - startTime) / durationMs);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        const curX = eased * targetOffset;
+        track.style.transform = `translateX(${-curX}px)`;
+
+        const curIdx = Math.floor((curX + winW / 2) / TILE_W);
+        if (curIdx !== lastIdx) {
+          lastIdx = curIdx;
+          sfx.playSlotTick(1 - progress);
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animateReel);
+        } else {
+          tycoonCrateSpinning = false;
+          const isDup = tycoon.unlockedAuras.has(reward.id);
+          const refund = Math.round(crate.cost * 0.4);
+          if (isDup) {
+            tycoon.cash += refund;
+          } else {
+            tycoon.unlockedAuras.add(reward.id);
+            tycoon.equippedCosmetics[reward.slot] = reward.id;
+          }
+          sfx.playCash();
+          updateHUD();
+          renderTycoonPads();
+          renderTycoonCrateTiers();
+          renderAuraLocker();
+
+          detailsBox.classList.remove('hidden');
+          document.getElementById('tycoon-spin-label').textContent = isDup
+            ? `Duplicate! Refunded +$${refund.toLocaleString()}`
+            : '✨ NEW COSMETIC UNLOCKED & EQUIPPED!';
+          document.getElementById('tycoon-reward-icon').textContent = reward.icon;
+          const badge = document.getElementById('tycoon-reward-rarity');
+          badge.textContent = `${reward.rarity} • ${reward.slot.toUpperCase()}`;
+          badge.className = `inline-block px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
+            reward.rarity === 'MYTHIC' ? 'bg-amber-500/25 text-amber-300 border border-amber-400' :
+            reward.rarity === 'EPIC' ? 'bg-purple-500/25 text-purple-300 border border-purple-400' :
+            reward.rarity === 'RARE' ? 'bg-sky-500/25 text-sky-300 border border-sky-400' :
+            'bg-slate-700 text-slate-200'
+          }`;
+          document.getElementById('tycoon-reward-name').textContent = `${reward.name} (${reward.mult}x Cash)`;
+          document.getElementById('tycoon-reward-desc').textContent = reward.desc;
+        }
+      }
+      requestAnimationFrame(animateReel);
     }
 
     function renderAuraLocker() {
       const list = document.getElementById('aura-locker-list');
+      const countEl = document.getElementById('tycoon-wardrobe-count');
       if (!list) return;
       list.innerHTML = '';
+      if (countEl) {
+        countEl.textContent = `${tycoon.unlockedAuras.size} / ${AURA_CATALOG.length} Unlocked`;
+      }
       AURA_CATALOG.forEach(a => {
         const unlocked = tycoon.unlockedAuras.has(a.id);
-        const eq = tycoon.equippedAura === a.id;
+        const eq = tycoon.equippedCosmetics[a.slot] === a.id;
         const btn = document.createElement('button');
         btn.disabled = !unlocked;
-        btn.className = `p-2.5 rounded-xl border text-left ${
-          eq ? 'bg-purple-500/25 border-purple-400' : unlocked ? 'bg-slate-950 border-slate-700' : 'bg-slate-950/40 border-slate-800 opacity-50'
+        btn.className = `p-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition ${
+          eq ? 'bg-purple-500/25 border-purple-400' : unlocked ? 'bg-slate-950 border-slate-700 hover:border-purple-400 cursor-pointer' : 'bg-slate-950/40 border-slate-800 opacity-50 cursor-not-allowed'
         }`;
         btn.innerHTML = `
-          <div class="text-xl">${unlocked ? a.icon : '🔒'}</div>
-          <div class="text-xs font-extrabold text-white mt-1">${a.name}</div>
-          <div class="text-[10px] font-mono-tech text-amber-300">${a.mult}x Cash • ${eq ? 'Equipped' : unlocked ? 'Tap to Equip' : 'Locked'}</div>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-2xl shrink-0">${unlocked ? a.icon : '🔒'}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">${a.name}</div>
+              <div class="text-[10px] font-mono-tech text-amber-300">${a.rarity} • ${a.mult}x</div>
+            </div>
+          </div>
+          <span class="text-[10px] font-mono-tech font-bold shrink-0 ${eq ? 'text-emerald-300' : 'text-slate-400'}">
+            ${eq ? '✓ Equipped' : unlocked ? 'Equip' : 'Locked'}
+          </span>
         `;
         if (unlocked && !eq) {
           btn.onclick = () => {
-            tycoon.equippedAura = a.id;
+            tycoon.equippedCosmetics[a.slot] = a.id;
             updateHUD();
+            renderTycoonPads();
             renderAuraLocker();
+            sfx.playCash();
           };
         }
         list.appendChild(btn);
