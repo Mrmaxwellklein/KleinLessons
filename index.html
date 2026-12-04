@@ -3,479 +3,499 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STEM Lab Portal • Interactive Science &amp; Physics</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-
+  <title>KleinLessons | Interactive High School Physics Simulations</title>
   <style>
+    :root {
+      --bg-dark: #0b1120;
+      --bg-card: #131c31;
+      --bg-card-hover: #192540;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-emerald: #10b981;
+      --accent-cyan: #06b6d4;
+      --accent-amber: #f59e0b;
+      --accent-violet: #8b5cf6;
+      --accent-rose: #f43f5e;
+    }
+
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      font-family: 'Inter', sans-serif;
-      background: radial-gradient(circle at top right, #16223b 0%, #090d16 65%);
-      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top center, #16223d 0%, var(--bg-dark) 65%);
+      color: var(--text-main);
       min-height: 100vh;
-      margin: 0;
-      overflow-x: hidden;
+      line-height: 1.5;
     }
 
-    .font-mono-tech {
-      font-family: 'JetBrains Mono', monospace;
+    /* Sticky Top Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.75rem 1.5rem;
     }
 
-    /* Glowing animated gradient border and shimmer for the Physics Game button */
-    @keyframes gradientShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
+    .nav-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
     }
 
-    @keyframes pulseHalo {
-      0%, 100% { box-shadow: 0 0 18px rgba(34, 197, 94, 0.45), 0 0 36px rgba(56, 189, 248, 0.25); }
-      50% { box-shadow: 0 0 28px rgba(34, 197, 94, 0.85), 0 0 54px rgba(250, 204, 21, 0.45); }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--text-main);
+      text-decoration: none;
     }
 
-    .physics-cta-btn {
-      background: linear-gradient(120deg, #10b981, #06b6d4, #f59e0b, #10b981);
-      background-size: 250% 250%;
-      animation: gradientShift 4.5s ease infinite, pulseHalo 2.6s ease-in-out infinite;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-emerald));
+      color: #06281e;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      font-weight: 900;
+      font-size: 0.95rem;
     }
 
-    .physics-cta-btn:hover {
-      transform: translateY(-2px) scale(1.03);
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
     }
 
-    .physics-cta-btn:active {
-      transform: scale(0.98);
+    .nav-link {
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
     }
 
-    /* Live Cannon Preview Canvas */
-    #cannonPreviewCanvas {
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .nav-link-game {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #041f18;
+      font-weight: 800;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.4);
+    }
+
+    .nav-link-game:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.65);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+    }
+
+    .page-intro {
+      margin-bottom: 1.5rem;
+    }
+
+    .page-intro h1 {
+      font-size: clamp(1.65rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .page-intro p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-top: 0.25rem;
+    }
+
+    /* Section Labels */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 1.75rem 0 0.9rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #cbd5e1;
+    }
+
+    /* Featured Game Banner */
+    .featured-game {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.5rem;
+      background: linear-gradient(145deg, #132238 0%, #0f172a 100%);
+      border: 2px solid rgba(16, 185, 129, 0.45);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .featured-game {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pill-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
+    }
+
+    .pill-emerald {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .featured-game h3 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .featured-game p {
+      color: var(--text-muted);
+      margin-bottom: 1.15rem;
+      font-size: 0.96rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, var(--accent-emerald), var(--accent-cyan));
+      color: #032219;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 0.75rem 1.35rem;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    .preview-box {
+      display: block;
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #070d19;
+      text-decoration: none;
+    }
+
+    .preview-box canvas {
       display: block;
       width: 100%;
-      height: 100%;
-      border-radius: 1rem;
-      background: linear-gradient(180deg, #070b14 0%, #0f172a 68%, #1e1b4b 100%);
+      height: 175px;
+    }
+
+    .preview-caption {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      background: rgba(11, 17, 32, 0.85);
+      color: #e2e8f0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* 3-Column Interactive Simulations Grid */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 900px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sim-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 1.35rem;
+      border: 2px solid var(--border-subtle);
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .sim-card:hover {
+      transform: translateY(-3px);
+      background: var(--bg-card-hover);
+    }
+
+    .sim-card.pendulum { border-color: rgba(6, 182, 212, 0.45); }
+    .sim-card.pendulum:hover { border-color: var(--accent-cyan); }
+
+    .sim-card.boltzmann { border-color: rgba(139, 92, 246, 0.45); }
+    .sim-card.boltzmann:hover { border-color: var(--accent-violet); }
+
+    .sim-card.specific-heat { border-color: rgba(244, 63, 94, 0.45); }
+    .sim-card.specific-heat:hover { border-color: var(--accent-rose); }
+
+    .sim-icon {
+      font-size: 1.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .sim-card h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+      color: var(--text-main);
+    }
+
+    .sim-card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .sim-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: filter 0.15s ease;
+    }
+
+    .sim-btn:hover {
+      filter: brightness(1.12);
+    }
+
+    .btn-cyan { background: var(--accent-cyan); color: #042127; }
+    .btn-violet { background: var(--accent-violet); color: #ffffff; }
+    .btn-rose { background: var(--accent-rose); color: #ffffff; }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 1.5rem;
+      border-top: 1px solid var(--border-subtle);
     }
   </style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body>
 
-  <!-- ==================== TOP NAVIGATION WITH ATTRACTIVE PHYSICS GAME BUTTON ==================== -->
-  <header class="w-full bg-slate-900/90 backdrop-blur-md border-b border-slate-800/90 sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-      <!-- Site Brand -->
-      <a href="#" class="flex items-center gap-2.5 group">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-extrabold text-sm shadow-lg">
-          Σv
-        </div>
-        <div>
-          <span class="font-extrabold text-base sm:text-lg tracking-tight text-white block leading-none">ScienceHub</span>
-          <span class="text-[11px] font-mono-tech text-slate-400">HS Physics &amp; Chemistry</span>
-        </div>
+  <header>
+    <div class="nav-inner">
+      <a href="./" class="brand">
+        <span class="brand-badge">Σv</span>
+        <span>KleinLessons Physics</span>
       </a>
-
-      <!-- Center Nav Links (Desktop) -->
-      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-300">
-        <a href="#featured-game" class="hover:text-emerald-400 transition">Interactive Labs</a>
-        <a href="#curriculum" class="hover:text-cyan-400 transition">Study Guides</a>
-        <a href="#formula-sheet" class="hover:text-amber-300 transition">Formula Sheet</a>
+      <nav class="nav-links" aria-label="Simulations Navigation">
+        <a href="./Game/" class="nav-link nav-link-game">🚀 VarLab Game</a>
+        <a href="./pendulum.html" class="nav-link">⏱️ Pendulum</a>
+        <a href="./boltzmann.html" class="nav-link">⚛️ 2D Boltzmann</a>
+        <a href="./specific-heat.html" class="nav-link">🔥 Specific Heat</a>
       </nav>
-
-      <!-- Attractive Top "Physics Game" CTA Button linking to /Game/varlab_game.html -->
-      <a href="/Game/varlab_game.html"
-        class="physics-cta-btn px-4 sm:px-6 py-2.5 rounded-xl text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-xl">
-        <span class="text-base sm:text-lg">🚀</span>
-        <span>Physics Game</span>
-        <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-md bg-slate-950/20 text-[10px] font-mono-tech uppercase tracking-wider">
-          Play Now
-        </span>
-      </a>
     </div>
   </header>
 
-  <!-- ==================== HERO SECTION WITH LIVE CANNON PREVIEW ==================== -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+  <main>
+    <div class="page-intro">
+      <h1>Interactive Physics Simulations &amp; Practice Labs</h1>
+      <p>Select any simulation or classroom lab below to launch immediately in your browser.</p>
+    </div>
 
-    <section id="featured-game" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-slate-900/75 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
-      <!-- Left Column: Pitch & Launch Button -->
-      <div class="lg:col-span-5 space-y-5">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          <span>300+ Problems • EN / ES • Upgrade Shop</span>
+    <!-- Interactive Physics Simulations (All 3 Clearly Visible) -->
+    <div class="section-header">
+      <h2>Interactive Classroom Simulations (3)</h2>
+    </div>
+
+    <section class="sim-grid" aria-label="Classroom Physics Simulations">
+      <!-- Simulation 1: Pendulum -->
+      <article class="sim-card pendulum">
+        <div>
+          <div class="sim-icon">⏱️</div>
+          <h3>Pendulum Simulation</h3>
+          <p>Explore simple harmonic motion, period, length, mass, and gravitational acceleration in real time.</p>
         </div>
+        <a href="./pendulum.html" class="sim-btn btn-cyan">Open Pendulum Simulation →</a>
+      </article>
 
-        <h1 class="text-3xl sm:text-4xl font-black text-white leading-tight">
-          Master Variables, Fire the <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-300 to-amber-300">Rainbow Coin Cannon</span>.
-        </h1>
-
-        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-          Spot given values and hidden conditions like <code class="text-emerald-300 font-mono-tech">"from rest"</code> or <code class="text-purple-300 font-mono-tech">"copper"</code>, match symbols, pick the right equation, and blast your round energy across moving <strong class="text-amber-300">x2</strong>, <strong class="text-pink-400">x3</strong>, and <strong class="text-purple-400">x4</strong> targets!
-        </p>
-
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <a href="/Game/varlab_game.html"
-            class="physics-cta-btn w-full sm:w-auto justify-center px-7 py-3.5 rounded-2xl text-slate-950 font-black text-sm sm:text-base flex items-center gap-2.5">
-            <span>🔥 Launch Physics Game</span>
-            <span>→</span>
-          </a>
+      <!-- Simulation 2: 2D Boltzmann -->
+      <article class="sim-card boltzmann">
+        <div>
+          <div class="sim-icon">⚛️</div>
+          <h3>2D Boltzmann Kinetic Energy</h3>
+          <p>Observe elastic particle collisions, temperature changes, and speed distribution histograms.</p>
         </div>
+        <a href="./boltzmann.html" class="sim-btn btn-violet">Open Boltzmann Simulation →</a>
+      </article>
 
-        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-center">
-          <div class="p-2 rounded-xl bg-slate-950/70">
-            <div class="font-mono-tech font-extrabold text-emerald-400 text-sm">302 Qs</div>
-            <div class="text-[11px] text-slate-400">Mech, E&amp;M, Chem</div>
-          </div>
-          <div class="p-2 rounded-xl bg-slate-950/70">
-            <div class="font-mono-tech font-extrabold text-amber-300 text-sm">x2 • x3 • x4</div>
-            <div class="text-[11px] text-slate-400">Moving Targets</div>
-          </div>
-          <div class="p-2 rounded-xl bg-slate-950/70">
-            <div class="font-mono-tech font-extrabold text-cyan-300 text-sm">8 Upgrades</div>
-            <div class="text-[11px] text-slate-400">&amp; Idle Coin Mine</div>
-          </div>
+      <!-- Simulation 3: Specific Heat -->
+      <article class="sim-card specific-heat">
+        <div>
+          <div class="sim-icon">🔥</div>
+          <h3>Specific Heat Solid Lattice</h3>
+          <p>Visualize atomic vibrational energy transfer, thermal equilibrium, and heat capacity across materials.</p>
         </div>
-      </div>
-
-      <!-- Right Column: Live Interactive/Animated Rainbow Cannon Preview Card -->
-      <div class="lg:col-span-7">
-        <a href="/Game/varlab_game.html" class="block group relative rounded-2xl border-2 border-slate-700/90 hover:border-emerald-400/80 transition overflow-hidden shadow-2xl">
-          <!-- Top Preview Header Bar -->
-          <div class="bg-slate-950/95 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-              <span class="ml-2 text-xs font-mono-tech font-bold text-slate-300">LIVE PREVIEW • /Game/varlab_game.html</span>
-            </div>
-            <span class="text-xs font-bold text-emerald-400 group-hover:translate-x-1 transition-transform">
-              Click to Play →
-            </span>
-          </div>
-
-          <!-- Animated Cannon Canvas -->
-          <div class="relative w-full h-[270px] sm:h-[310px]">
-            <canvas id="cannonPreviewCanvas"></canvas>
-
-            <!-- Subtle Bottom Hover Overlay -->
-            <div class="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/25 transition flex items-center justify-center pointer-events-none">
-              <span class="opacity-0 group-hover:opacity-100 transition-opacity px-5 py-2.5 rounded-xl bg-slate-900/95 border border-emerald-400 text-emerald-300 font-extrabold text-sm shadow-2xl">
-                🎮 Enter VarLab Cannon Range
-              </span>
-            </div>
-          </div>
-        </a>
-      </div>
+        <a href="./specific-heat.html" class="sim-btn btn-rose">Open Specific Heat Simulation →</a>
+      </article>
     </section>
 
-    <!-- ==================== HOMEPAGE SUBJECT CARDS ==================== -->
-    <section id="curriculum" class="grid grid-cols-1 md:grid-cols-3 gap-5">
-      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-2">
-        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-300 font-extrabold">
-          F=ma
-        </div>
-        <h2 class="text-lg font-extrabold text-white">Kinematics &amp; Mechanics</h2>
-        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-          Practice identifying hidden initial/final velocities (<code class="text-emerald-300">at rest</code>, <code class="text-emerald-300">dropped</code>, <code class="text-emerald-300">complete stop</code>) across 102 problems.
-        </p>
+    <!-- Featured Review Game -->
+    <div class="section-header">
+      <h2>Variable &amp; Equation Practice Game</h2>
+    </div>
+
+    <section class="featured-game" aria-label="VarLab Physics Game">
+      <div>
+        <span class="pill-tag pill-emerald">300+ Problems • EN / ES • Cannon Finale</span>
+        <h3>VarLab: Physics &amp; Chemistry Variable Quest</h3>
+        <p>Identify given variables and hidden conditions, match symbols, select solving equations, and launch coins down an infinite rainbow track.</p>
+        <a href="./Game/" class="btn-primary">🚀 Play VarLab Physics Game →</a>
       </div>
 
-      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-2">
-        <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-cyan-300 font-extrabold">
-          V=IR
-        </div>
-        <h2 class="text-lg font-extrabold text-white">Electromagnetism</h2>
-        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-          Decode circuits, Coulomb’s law, capacitors, and magnetic forces with instant symbol matching and equation selection.
-        </p>
-      </div>
-
-      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-2">
-        <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/40 flex items-center justify-center text-purple-300 font-extrabold">
-          PV=nRT
-        </div>
-        <h2 class="text-lg font-extrabold text-white">Thermochemistry &amp; Gases</h2>
-        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-          Recognize material-specific constants (<code class="text-purple-300">copper</code>, <code class="text-purple-300">water</code>) and <code class="text-purple-300">STP</code> conditions in seconds.
-        </p>
-      </div>
+      <a href="./Game/" class="preview-box" aria-label="Preview of VarLab Rainbow Cannon">
+        <canvas id="cannonPreview" width="460" height="175"></canvas>
+        <span class="preview-caption">Click to Launch Game →</span>
+      </a>
     </section>
-
   </main>
 
-  <!-- ==================== FOOTER ==================== -->
-  <footer id="formula-sheet" class="w-full border-t border-slate-800/80 py-6 px-4 text-center text-xs text-slate-500">
-    ScienceHub Interactive Portal • Game located at <code class="text-slate-400">/Game/varlab_game.html</code>
+  <footer>
+    KleinLessons • High School Physics Interactive Lab Suite
   </footer>
 
-  <!-- ==================== LIVE RAINBOW CANNON PREVIEW ANIMATION SCRIPT ==================== -->
   <script>
-    (function initCannonPreview() {
-      const canvas = document.getElementById('cannonPreviewCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
+    // Live Mini Cannon Preview Animation
+    const canvas = document.getElementById("cannonPreview");
+    const ctx = canvas.getContext("2d");
+    const rainbow = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7"];
+    let t = 0;
 
-      const RAINBOW = [
-        { color: '#ef4444', glow: 'rgba(239, 68, 68, 0.7)',   coins: '20' },
-        { color: '#f97316', glow: 'rgba(249, 115, 22, 0.7)',  coins: '45' },
-        { color: '#eab308', glow: 'rgba(234, 179, 8, 0.75)',  coins: '80' },
-        { color: '#22c55e', glow: 'rgba(34, 197, 94, 0.8)',   coins: '130' },
-        { color: '#06b6d4', glow: 'rgba(6, 182, 212, 0.85)',  coins: '210' },
-        { color: '#3b82f6', glow: 'rgba(59, 130, 246, 0.9)',  coins: '350' },
-        { color: '#a855f7', glow: 'rgba(168, 85, 247, 0.95)', coins: '600' }
-      ];
+    function drawPreview() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
 
-      function resizeCanvas() {
-        const parent = canvas.parentElement;
-        if (parent) {
-          canvas.width = parent.clientWidth;
-          canvas.height = parent.clientHeight;
-        }
-      }
+      // Sky gradient
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, "#090f1e");
+      sky.addColorStop(1, "#162442");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
 
-      window.addEventListener('resize', resizeCanvas);
-      resizeCanvas();
+      // Rainbow track segments
+      const segW = w / rainbow.length;
+      rainbow.forEach((color, i) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(i * segW, h - 18, segW + 1, 18);
+      });
 
-      let tick = 0;
-      let ball = null;
-      let particles = [];
-      let hitIds = new Set();
+      // Moving x2 and x3 target squares
+      const y2 = 45 + Math.sin(t * 0.05) * 28;
+      const y3 = 65 + Math.cos(t * 0.065) * 32;
 
-      const targets = [
-        { id: 't2', label: 'x2', xRatio: 0.36, size: 42, color: '#facc15', phase: 0,   speed: 0.045 },
-        { id: 't3', label: 'x3', xRatio: 0.58, size: 34, color: '#f472b6', phase: 1.8, speed: 0.055 },
-        { id: 't4', label: 'x4', xRatio: 0.80, size: 28, color: '#c084fc', phase: 3.4, speed: 0.065 }
-      ];
+      ctx.fillStyle = "rgba(16, 185, 129, 0.25)";
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 2;
+      ctx.fillRect(230, y2, 34, 34);
+      ctx.strokeRect(230, y2, 34, 34);
+      ctx.fillStyle = "#ecfdf5";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText("x2", 240, y2 + 22);
 
-      function resetDemoShot() {
-        const w = canvas.width;
-        const h = canvas.height;
-        const groundY = h - 34;
-        const angle = (36 + Math.random() * 14) * (Math.PI / 180);
-        const speed = Math.max(8.5, w * 0.0145);
+      ctx.fillStyle = "rgba(245, 158, 11, 0.25)";
+      ctx.strokeStyle = "#f59e0b";
+      ctx.fillRect(345, y3, 28, 28);
+      ctx.strokeRect(345, y3, 28, 28);
+      ctx.fillStyle = "#fffbeb";
+      ctx.fillText("x3", 352, y3 + 19);
 
-        hitIds.clear();
-        ball = {
-          x: 68,
-          y: groundY - 28,
-          vx: Math.cos(angle) * speed,
-          vy: -Math.sin(angle) * speed,
-          r: 9,
-          trail: [],
-          cooldown: 0
-        };
+      // Cannon base & barrel
+      ctx.save();
+      ctx.translate(42, h - 26);
+      ctx.rotate(-0.62);
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(0, -8, 34, 16);
+      ctx.restore();
 
-        // Muzzle burst
-        for (let i = 0; i < 16; i++) {
-          particles.push({
-            x: ball.x,
-            y: ball.y,
-            vx: Math.cos(angle + (Math.random() - 0.5) * 0.6) * (2 + Math.random() * 4),
-            vy: -Math.sin(angle + (Math.random() - 0.5) * 0.6) * (2 + Math.random() * 4),
-            life: 1,
-            decay: 0.04,
-            size: 4 + Math.random() * 4,
-            color: i % 2 === 0 ? '#f97316' : '#facc15'
-          });
-        }
-      }
+      ctx.beginPath();
+      ctx.arc(42, h - 22, 13, 0, Math.PI * 2);
+      ctx.fillStyle = "#334155";
+      ctx.fill();
 
-      function loop() {
-        const w = canvas.width;
-        const h = canvas.height;
-        const groundY = h - 34;
-        tick++;
+      // Projectile with flame trail
+      const cycle = (t % 120) / 120;
+      const bx = 65 + cycle * (w - 85);
+      const bounce = Math.abs(Math.sin(cycle * Math.PI * 2.5)) * (1 - cycle * 0.45);
+      const by = (h - 26) - bounce * 105;
 
-        if (!ball || ball.cooldown > 55) {
-          resetDemoShot();
-        }
-
-        ctx.clearRect(0, 0, w, h);
-
-        // Background stars
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        for (let i = 0; i < 24; i++) {
-          ctx.fillRect((i * 137) % w, (i * 73) % (groundY - 30), 2, 2);
-        }
-
-        // Draw Rainbow Track
-        const trackStartX = 115;
-        const zoneW = (w - trackStartX - 12) / RAINBOW.length;
-        RAINBOW.forEach((z, idx) => {
-          const zx = trackStartX + idx * zoneW;
-          ctx.save();
-          ctx.fillStyle = z.color;
-          ctx.shadowColor = z.glow;
-          ctx.shadowBlur = idx >= 5 ? 16 : 6;
-          ctx.fillRect(zx, groundY, zoneW - 2, 22);
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 10px "JetBrains Mono", monospace';
-          ctx.textAlign = 'center';
-          ctx.fillText(z.coins, zx + zoneW / 2, groundY + 14);
-          ctx.restore();
-        });
-
-        // Cannon platform
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(10, groundY, trackStartX - 10, 22);
-
-        // Update & draw moving multiplier targets
-        targets.forEach(t => {
-          t.phase += t.speed;
-          const tx = w * t.xRatio;
-          const ty = (groundY * 0.48) + Math.sin(t.phase) * (groundY * 0.24);
-          t.currX = tx;
-          t.currY = ty;
-
-          const hit = hitIds.has(t.id);
-          ctx.save();
-          ctx.translate(tx, ty);
-          ctx.fillStyle = hit ? 'rgba(34, 197, 94, 0.25)' : 'rgba(15, 23, 42, 0.9)';
-          ctx.strokeStyle = hit ? '#22c55e' : t.color;
-          ctx.lineWidth = 2.5;
-          ctx.shadowColor = hit ? '#22c55e' : t.color;
-          ctx.shadowBlur = 12;
-
-          const half = t.size / 2;
-          ctx.beginPath();
-          ctx.roundRect(-half, -half, t.size, t.size, 8);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = hit ? '#86efac' : '#ffffff';
-          ctx.font = '800 12px "JetBrains Mono", monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(hit ? '✓' : t.label, 0, 1);
-          ctx.restore();
-        });
-
-        // Update Ball & Flame Trail
-        if (ball) {
-          ball.trail.push({ x: ball.x, y: ball.y });
-          if (ball.trail.length > 22) ball.trail.shift();
-
-          // Flame particles
-          particles.push({
-            x: ball.x + (Math.random() - 0.5) * 4,
-            y: ball.y + (Math.random() - 0.5) * 4,
-            vx: -ball.vx * 0.12,
-            vy: -ball.vy * 0.12 - 0.4,
-            life: 1,
-            decay: 0.055,
-            size: 5 + Math.random() * 3,
-            color: tick % 2 === 0 ? '#f97316' : '#fde047'
-          });
-
-          ball.vy += 0.26;
-          ball.x += ball.vx;
-          ball.y += ball.vy;
-
-          // Target hit check
-          targets.forEach(t => {
-            if (!hitIds.has(t.id) && Math.hypot(ball.x - t.currX, ball.y - t.currY) < t.size * 0.65) {
-              hitIds.add(t.id);
-              for (let k = 0; k < 14; k++) {
-                particles.push({
-                  x: t.currX,
-                  y: t.currY,
-                  vx: (Math.random() - 0.5) * 5,
-                  vy: (Math.random() - 0.5) * 5,
-                  life: 1,
-                  decay: 0.04,
-                  size: 3.5,
-                  color: t.color
-                });
-              }
-            }
-          });
-
-          // Bounce on rainbow track
-          if (ball.y + ball.r >= groundY) {
-            ball.y = groundY - ball.r;
-            if (Math.abs(ball.vy) > 1.2) {
-              ball.vy = -Math.abs(ball.vy) * 0.62;
-              ball.vx *= 0.85;
-            } else {
-              ball.vy = 0;
-              ball.vx *= 0.88;
-              ball.cooldown++;
-            }
-          }
-
-          if (ball.x > w - 16) {
-            ball.x = w - 16;
-            ball.vx *= -0.4;
-            ball.cooldown += 15;
-          }
-        }
-
-        // Draw Cannon Barrel
-        const pivotX = 48;
-        const pivotY = groundY - 16;
-        const aimAngle = ball ? Math.max(0.35, Math.min(0.95, Math.atan2(pivotY - ball.y, ball.x - pivotX))) : 0.72;
-        ctx.save();
-        ctx.translate(pivotX, pivotY);
-        ctx.rotate(-aimAngle);
-        ctx.fillStyle = '#94a3b8';
+      for (let i = 5; i >= 1; i--) {
         ctx.beginPath();
-        ctx.roundRect(-6, -9, 38, 18, 5);
+        ctx.arc(bx - i * 6, by + i * 1.5, 7 - i * 0.9, 0, Math.PI * 2);
+        ctx.fillStyle = i % 2 === 0 ? "rgba(249, 115, 22, 0.45)" : "rgba(250, 204, 21, 0.35)";
         ctx.fill();
-        ctx.restore();
-
-        ctx.fillStyle = '#0f172a';
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(pivotX, groundY - 9, 13, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Draw Particles & Ball
-        particles = particles.filter(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.life -= p.decay;
-          if (p.life <= 0) return false;
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, p.life);
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-          return true;
-        });
-
-        if (ball) {
-          ctx.save();
-          ctx.fillStyle = '#ffffff';
-          ctx.shadowColor = '#f97316';
-          ctx.shadowBlur = 14;
-          ctx.beginPath();
-          ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        requestAnimationFrame(loop);
       }
 
-      window.onload = function () {
-        resizeCanvas();
-        resetDemoShot();
-        loop();
-      };
-    })();
+      ctx.beginPath();
+      ctx.arc(bx, by, 7, 0, Math.PI * 2);
+      ctx.fillStyle = "#fbbf24";
+      ctx.fill();
+
+      t++;
+      requestAnimationFrame(drawPreview);
+    }
+
+    drawPreview();
   </script>
 </body>
 </html>
