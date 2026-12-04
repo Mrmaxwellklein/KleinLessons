@@ -1399,7 +1399,8 @@
       common:    { label: 'COMMON',    badge: 'bg-slate-700 text-slate-200 border border-slate-500' },
       rare:      { label: 'RARE',      badge: 'bg-sky-500/25 text-sky-300 border border-sky-400' },
       epic:      { label: 'EPIC',      badge: 'bg-purple-500/25 text-purple-300 border border-purple-400' },
-      legendary: { label: 'LEGENDARY', badge: 'bg-amber-500/25 text-amber-300 border border-amber-400' }
+      legendary: { label: 'LEGENDARY', badge: 'bg-amber-500/25 text-amber-300 border border-amber-400' },
+      mythic:    { label: 'MYTHIC',    badge: 'bg-rose-500/25 text-rose-300 border border-rose-400' }
     };
 
     const COSMETICS_CATALOG = [
@@ -4176,7 +4177,7 @@
       COSMETICS_CATALOG.forEach(item => {
         const unlocked = state.unlockedCosmetics.has(item.id);
         const equipped = state.equippedCosmetics[item.slot] === item.id;
-        const rStyle = RARITY_STYLES[item.rarity];
+        const rStyle = RARITY_STYLES[(item.rarity || 'common').toLowerCase()] || RARITY_STYLES.common;
 
         const card = document.createElement('button');
         card.type = 'button';
