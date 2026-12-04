@@ -482,8 +482,14 @@
 
         <!-- Row 1: Brand, Horizontal Subject Toggles, Lang, Ranks, Coins, Shop & Mute -->
         <div class="flex items-center justify-between gap-1.5">
-          <!-- Brand + Equipped Avatar + Subject Pills -->
+          <!-- Brand + Home Link + Equipped Avatar + Subject Pills -->
           <div class="flex items-center gap-1.5 min-w-0">
+            <a href="../" title="Back to KleinLessons Home"
+              class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-[11px] sm:text-xs flex items-center gap-1 shrink-0 transition active:scale-95">
+              <span>🏠</span>
+              <span class="hidden sm:inline" data-i18n="homeBtn">Home</span>
+            </a>
+
             <button onclick="openLootboxModal()" title="Change Equipped Avatar"
               class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-extrabold text-sm shrink-0 shadow ring-1 ring-white/30 hover:scale-105 transition">
               <span id="hud-avatar-icon">🧑‍🔬</span>
@@ -698,6 +704,12 @@
 
           <div id="equations-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <!-- Equation buttons injected via JS -->
+          </div>
+
+          <!-- Wrong Equation Diagnostic Feedback Banner -->
+          <div id="wrong-equation-feedback" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-400/50 text-rose-200 text-xs sm:text-sm font-medium flex items-start gap-2">
+            <span class="text-base shrink-0">⚠️</span>
+            <span id="wrong-equation-text"></span>
           </div>
 
           <!-- Post-Question Feedback & Next Button -->
@@ -990,12 +1002,28 @@
       </div>
 
       <!-- Crate Opening Animation / Reveal Stage -->
-      <div id="crate-reveal-box" class="hidden bg-slate-950 border-2 border-purple-400/60 rounded-2xl p-5 text-center space-y-3 shadow-inner">
+      <div id="crate-reveal-box" class="hidden bg-slate-950 border-2 border-purple-400/60 rounded-2xl p-5 text-center space-y-3 shadow-inner overflow-hidden">
         <div id="crate-spin-label" class="text-xs font-mono-tech uppercase tracking-widest text-purple-300 font-bold">Opening Crate...</div>
-        <div id="crate-reward-icon" class="text-5xl py-1">🎁</div>
-        <div id="crate-reward-rarity" class="inline-block px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider">RARE</div>
-        <h3 id="crate-reward-name" class="text-xl font-extrabold text-white">Prize Name</h3>
-        <p id="crate-reward-desc" class="text-xs text-slate-300 max-w-md mx-auto"></p>
+
+        <!-- Horizontal Rolling Slot Reel -->
+        <div id="crate-slot-window" class="relative max-w-lg mx-auto h-24 rounded-xl bg-slate-900/95 border border-slate-700 overflow-hidden shadow-inner">
+          <!-- Center Winning Needle Indicator -->
+          <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-1 bg-amber-400 z-20 shadow-[0_0_12px_#facc15]"></div>
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 text-[10px] text-amber-300 font-extrabold z-20 leading-none">▼</div>
+          <div class="absolute bottom-0 left-1/2 -translate-x-1/2 text-[10px] text-amber-300 font-extrabold z-20 leading-none">▲</div>
+          <!-- Edge Fade Masks -->
+          <div class="pointer-events-none absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-slate-950 to-transparent z-10"></div>
+          <div class="pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-slate-950 to-transparent z-10"></div>
+          <!-- Sliding Track -->
+          <div id="crate-slot-track" class="flex items-center h-full will-change-transform"></div>
+        </div>
+
+        <div id="crate-result-details" class="hidden space-y-2 pt-1">
+          <div id="crate-reward-icon" class="text-5xl py-1">🎁</div>
+          <div id="crate-reward-rarity" class="inline-block px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider">RARE</div>
+          <h3 id="crate-reward-name" class="text-xl font-extrabold text-white">Prize Name</h3>
+          <p id="crate-reward-desc" class="text-xs text-slate-300 max-w-md mx-auto"></p>
+        </div>
       </div>
 
       <!-- Unlocked Cosmetics Wardrobe -->
@@ -1127,6 +1155,51 @@
         osc.stop(now + 0.06);
       }
 
+      playSlotTick(speedRatio = 1) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const freq = 520 + (1 - speedRatio) * 340;
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.035);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      }
+
+      playCrateWin(rarity = 'common') {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const chords = {
+          common:    [523.25, 659.25, 783.99],
+          rare:      [587.33, 739.99, 880.00, 1174.66],
+          epic:      [659.25, 830.61, 987.77, 1318.51],
+          legendary: [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98]
+        };
+        const notes = chords[rarity] || chords.common;
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = rarity === 'legendary' || rarity === 'epic' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+          gain.gain.setValueAtTime(0.18, now + idx * 0.065);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.065 + 0.38);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.065);
+          osc.stop(now + idx * 0.065 + 0.4);
+        });
+      }
+
       playPurchase() {
         if (this.muted) return;
         this.init();
@@ -1234,6 +1307,7 @@
        ========================================================================= */
     const I18N = {
       en: {
+        homeBtn: 'Home',
         cratesBtn: 'Crates',
         ranksBtn: 'Ranks',
         shopBtn: 'Shop',
@@ -1287,6 +1361,7 @@
         subjShort: { mechanics: 'Mech', em: 'E&M', chem: 'Chem' }
       },
       es: {
+        homeBtn: 'Inicio',
         cratesBtn: 'Cofres',
         ranksBtn: 'Ranking',
         shopBtn: 'Tienda',
@@ -1377,9 +1452,27 @@
         esHint: 'Fíjate en la pista oculta "del reposo": eso indica velocidad inicial vᵢ = 0 m/s.',
         equations: [
           { html: 'Δx = vᵢt + ½at²', solvedHtml: 'Δx = vᵢt + ½at²', correct: true },
-          { html: 'F_net = m · a', solvedHtml: 'Δx = <span class="frac"><span>F_net</span><span>m</span></span>', correct: false },
-          { html: 'KE = ½mv²', solvedHtml: 'Δx = <span class="frac"><span>2 · KE</span><span>m</span></span>', correct: false },
-          { html: 'p = m · v', solvedHtml: 'Δx = <span class="frac"><span>p</span><span>m</span></span>', correct: false }
+          {
+            html: 'Δx = <span class="frac"><span>F_net</span><span>m</span></span>',
+            solvedHtml: 'Δx = <span class="frac"><span>F_net</span><span>m</span></span>',
+            correct: false,
+            whyWrong: 'F_net / m calculates acceleration (a), not displacement (Δx), and ignores time t.',
+            esWhyWrong: 'F_net / m calcula la aceleración (a), no el desplazamiento (Δx), e ignora el tiempo t.'
+          },
+          {
+            html: 'Δx = ½ · m · vᵢ²',
+            solvedHtml: 'Δx = ½ · m · vᵢ²',
+            correct: false,
+            whyWrong: '½mv² is kinetic energy in Joules, not displacement in meters.',
+            esWhyWrong: '½mv² es energía cinética en Joules, no desplazamiento en metros.'
+          },
+          {
+            html: 'Δx = vᵢ + a · t',
+            solvedHtml: 'Δx = vᵢ + a · t',
+            correct: false,
+            whyWrong: 'vᵢ + at solves for final velocity (v_f), not displacement (Δx).',
+            esWhyWrong: 'vᵢ + at calcula la velocidad final (v_f), no el desplazamiento (Δx).'
+          }
         ],
         explanation: 'Δx = vᵢt + ½at² connects displacement with initial velocity (0), acceleration, and time.',
         esExplanation: 'Δx = vᵢt + ½at² relaciona el desplazamiento con la velocidad inicial (0), la aceleración y el tiempo.'
@@ -1415,9 +1508,27 @@
         esHint: '"Deja caer" significa velocidad inicial vᵢ = 0 m/s, y la gravedad g = 9.8 m/s² es conocida.',
         equations: [
           { html: 'v_f² = vᵢ² + 2gΔy', solvedHtml: 'v_f = √<span class="radicand">vᵢ² + 2gΔy</span>', correct: true },
-          { html: 'W = F · d · cos(θ)', solvedHtml: 'v_f = <span class="frac"><span>W</span><span>m · g</span></span>', correct: false },
-          { html: 'P = <span class="frac"><span>W</span><span>t</span></span>', solvedHtml: 'v_f = <span class="frac"><span>P · Δy</span><span>m</span></span>', correct: false },
-          { html: 'J = F · Δt', solvedHtml: 'v_f = <span class="frac"><span>J</span><span>m</span></span>', correct: false }
+          {
+            html: 'v_f = m · g · Δy',
+            solvedHtml: 'v_f = m · g · Δy',
+            correct: false,
+            whyWrong: 'm·g·Δy gives gravitational potential energy in Joules, not final speed v_f.',
+            esWhyWrong: 'm·g·Δy calcula la energía potencial gravitacional, no la rapidez final v_f.'
+          },
+          {
+            html: 'v_f = vᵢ + g · Δy',
+            solvedHtml: 'v_f = vᵢ + g · Δy',
+            correct: false,
+            whyWrong: 'You cannot add velocity (m/s) directly to g·Δy (m²/s²); v_f must be squared or under a square root.',
+            esWhyWrong: 'No puedes sumar velocidad directamente con g·Δy; falta el exponente cuadrado o la raíz cuadrada.'
+          },
+          {
+            html: 'v_f = <span class="frac"><span>Δy</span><span>m</span></span>',
+            solvedHtml: 'v_f = <span class="frac"><span>Δy</span><span>m</span></span>',
+            correct: false,
+            whyWrong: 'Dividing height by mass does not yield speed and ignores gravity g.',
+            esWhyWrong: 'Dividir altura entre masa no da rapidez e ignora la aceleración de gravedad g.'
+          }
         ],
         explanation: 'v_f² = vᵢ² + 2gΔy solves for final speed without needing time t.',
         esExplanation: 'v_f² = vᵢ² + 2gΔy calcula la rapidez final sin necesitar el tiempo t.'
@@ -1450,12 +1561,30 @@
           { en: 'Heat of Vaporization (ΔH_vap)', es: 'Calor de vaporización (ΔH_vap)', correct: false }
         ],
         hint: 'Naming the substance "copper" identifies its specific heat capacity c_p = 0.385 J/g°C!',
-        esHint: 'Nombrar la sustancia "cobre" identifica su calor específico c_p = 0.385 J/g°C.',
+        esHint: 'Nombrar la sustancia "cobre" identifica su capacidad calorífica específica c_p = 0.385 J/g°C.',
         equations: [
           { html: 'q = m · c_p · ΔT', solvedHtml: 'ΔT = <span class="frac"><span>q</span><span>m · c_p</span></span>', correct: true },
-          { html: 'P · V = n · R · T', solvedHtml: 'ΔT = <span class="frac"><span>P · V</span><span>n · R</span></span>', correct: false },
-          { html: 'M = <span class="frac"><span>n</span><span>V</span></span>', solvedHtml: 'ΔT = <span class="frac"><span>q · m</span><span>c_p</span></span>', correct: false },
-          { html: 'q = m · ΔH_vap', solvedHtml: 'ΔT = <span class="frac"><span>q</span><span>ΔH_vap</span></span>', correct: false }
+          {
+            html: 'ΔT = q · m · c_p',
+            solvedHtml: 'ΔT = q · m · c_p',
+            correct: false,
+            whyWrong: 'Multiplying q, m, and c_p instead of dividing makes ΔT way too large and gives wrong units.',
+            esWhyWrong: 'Multiplicar q, m y c_p en vez de dividir da unidades incorrectas y un ΔT erróneo.'
+          },
+          {
+            html: 'ΔT = <span class="frac"><span>m · c_p</span><span>q</span></span>',
+            solvedHtml: 'ΔT = <span class="frac"><span>m · c_p</span><span>q</span></span>',
+            correct: false,
+            whyWrong: 'This fraction is inverted—it computes 1/ΔT instead of ΔT.',
+            esWhyWrong: 'Esta fracción está invertida: calcula 1/ΔT en lugar de ΔT.'
+          },
+          {
+            html: 'P · V = n · R · ΔT',
+            solvedHtml: 'ΔT = <span class="frac"><span>P · V</span><span>n · R</span></span>',
+            correct: false,
+            whyWrong: 'The Ideal Gas Law applies to gases with pressure P and volume V, not solid copper calorimetry.',
+            esWhyWrong: 'La Ley de Gases Ideales aplica a gases con P y V, no a calorimetría de cobre sólido.'
+          }
         ],
         explanation: 'q = m · c_p · ΔT links heat energy, mass, copper’s specific heat, and ΔT.',
         esExplanation: 'q = m · c_p · ΔT relaciona el calor, la masa, el calor específico del cobre y ΔT.'
@@ -1473,7 +1602,7 @@
         ],
         esSegments: [
           { t: 'Calcula el volumen ocupado por' },
-          { t: '2.50 mol', v: 'n', sym: 'n', desc: 'Moles of gas (2.50 mol)', esDesc: 'Moles de gas (2.50 mol)' },
+          { t: '2.50 mol', v: 'n', sym: 'n', desc: 'Moles de gas (2.50 mol)', esDesc: 'Moles de gas (2.50 mol)' },
           { t: 'de' },
           { t: 'gas helio', v: 'R', sym: 'R', desc: 'Ideal gas constant (0.0821 L·atm/mol·K)', esDesc: 'Constante de gases (0.0821 L·atm/mol·K)' },
           { t: 'en condiciones' },
@@ -1489,9 +1618,27 @@
         esHint: '"CNPT" proporciona P = 1.00 atm y T = 273.15 K, y "gas" usa la constante R.',
         equations: [
           { html: 'P · V = n · R · T', solvedHtml: 'V = <span class="frac"><span>n · R · T</span><span>P</span></span>', correct: true },
-          { html: 'M₁V₁ = M₂V₂', solvedHtml: 'V = <span class="frac"><span>P · n</span><span>R · T</span></span>', correct: false },
-          { html: 'q = m · c_p · ΔT', solvedHtml: 'V = <span class="frac"><span>n · T</span><span>P · R</span></span>', correct: false },
-          { html: 'pH = -log[H⁺]', solvedHtml: 'V = n · R · T · P', correct: false }
+          {
+            html: 'V = <span class="frac"><span>P · n</span><span>R · T</span></span>',
+            solvedHtml: 'V = <span class="frac"><span>P · n</span><span>R · T</span></span>',
+            correct: false,
+            whyWrong: 'Volume is inversely proportional to pressure P, so P must be in the denominator, not numerator.',
+            esWhyWrong: 'El volumen es inversamente proporcional a la presión P; P debe ir en el denominador.'
+          },
+          {
+            html: 'V = n · R · T · P',
+            solvedHtml: 'V = n · R · T · P',
+            correct: false,
+            whyWrong: 'Multiplying by pressure P instead of dividing violates PV = nRT.',
+            esWhyWrong: 'Multiplicar por la presión P en lugar de dividir incumple PV = nRT.'
+          },
+          {
+            html: 'M₁V₁ = M₂V₂',
+            solvedHtml: 'V = <span class="frac"><span>M₁ · V₁</span><span>M₂</span></span>',
+            correct: false,
+            whyWrong: 'M₁V₁ = M₂V₂ is for liquid solution dilutions, not ideal gases at STP.',
+            esWhyWrong: 'M₁V₁ = M₂V₂ es para diluciones de soluciones líquidas, no para gases ideales.'
+          }
         ],
         explanation: 'The Ideal Gas Law (PV = nRT) relates moles, pressure, temperature, and volume.',
         esExplanation: 'La Ley de los Gases Ideales (PV = nRT) relaciona moles, presión, temperatura y volumen.'
@@ -1527,9 +1674,27 @@
         esHint: 'Busca el voltaje en voltios (V), la corriente en amperios (A) y el componente resistivo.',
         equations: [
           { html: 'V = I · R', solvedHtml: 'R = <span class="frac"><span>V</span><span>I</span></span>', correct: true },
-          { html: 'F_e = k · <span class="frac"><span>|q₁q₂|</span><span>r²</span></span>', solvedHtml: 'R = I · V', correct: false },
-          { html: 'F_B = q · v · B', solvedHtml: 'R = <span class="frac"><span>I</span><span>V</span></span>', correct: false },
-          { html: 'C = <span class="frac"><span>Q</span><span>V</span></span>', solvedHtml: 'R = <span class="frac"><span>V²</span><span>I</span></span>', correct: false }
+          {
+            html: 'R = I · V',
+            solvedHtml: 'R = I · V',
+            correct: false,
+            whyWrong: 'I · V calculates electrical power (P) in Watts, not resistance (R) in Ohms.',
+            esWhyWrong: 'I · V calcula la potencia eléctrica (P) en vatios, no la resistencia (R) en ohmios.'
+          },
+          {
+            html: 'R = <span class="frac"><span>I</span><span>V</span></span>',
+            solvedHtml: 'R = <span class="frac"><span>I</span><span>V</span></span>',
+            correct: false,
+            whyWrong: 'I / V is electrical conductance (1/R), the reciprocal of resistance.',
+            esWhyWrong: 'I / V es la conductancia (1/R), el inverso de la resistencia.'
+          },
+          {
+            html: 'R = <span class="frac"><span>V²</span><span>I</span></span>',
+            solvedHtml: 'R = <span class="frac"><span>V²</span><span>I</span></span>',
+            correct: false,
+            whyWrong: 'Voltage should not be squared when dividing by current I (V²/P gives R, not V²/I).',
+            esWhyWrong: 'El voltaje no va al cuadrado al dividir entre I (R = V/I, no V²/I).'
+          }
         ],
         explanation: 'Ohm’s Law (V = I · R) directly solves for electrical resistance R = V / I.',
         esExplanation: 'La Ley de Ohm (V = I · R) permite calcular directamente la resistencia R = V / I.'
@@ -1567,9 +1732,27 @@
         esHint: 'El medio ("aire" / vacío) aporta la constante de Coulomb k ≈ 8.99 × 10⁹ N·m²/C².',
         equations: [
           { html: 'F_e = k · <span class="frac"><span>|q₁q₂|</span><span>r²</span></span>', solvedHtml: 'F_e = k · <span class="frac"><span>|q₁q₂|</span><span>r²</span></span>', correct: true },
-          { html: 'P = I² · R', solvedHtml: 'F_e = k · <span class="frac"><span>|q₁q₂|</span><span>r</span></span>', correct: false },
-          { html: 'E = <span class="frac"><span>V</span><span>d</span></span>', solvedHtml: 'F_e = <span class="frac"><span>r²</span><span>k · |q₁q₂|</span></span>', correct: false },
-          { html: 'Φ_B = B · A · cos(θ)', solvedHtml: 'F_e = k · |q₁q₂| · r²', correct: false }
+          {
+            html: 'F_e = k · <span class="frac"><span>|q₁q₂|</span><span>r</span></span>',
+            solvedHtml: 'F_e = k · <span class="frac"><span>|q₁q₂|</span><span>r</span></span>',
+            correct: false,
+            whyWrong: 'Coulomb’s Law follows an inverse-square relationship—distance r must be squared (r²).',
+            esWhyWrong: 'La Ley de Coulomb sigue el inverso del cuadrado: la distancia r debe ir al cuadrado (r²).'
+          },
+          {
+            html: 'F_e = <span class="frac"><span>r²</span><span>k · |q₁q₂|</span></span>',
+            solvedHtml: 'F_e = <span class="frac"><span>r²</span><span>k · |q₁q₂|</span></span>',
+            correct: false,
+            whyWrong: 'This fraction is upside down—force increases with charge, not distance squared.',
+            esWhyWrong: 'Esta fracción está invertida: la fuerza aumenta con la carga, no con r².'
+          },
+          {
+            html: 'F_e = k · |q₁q₂| · r²',
+            solvedHtml: 'F_e = k · |q₁q₂| · r²',
+            correct: false,
+            whyWrong: 'Electrostatic force weakens as charges move farther apart, so divide by r² instead of multiplying.',
+            esWhyWrong: 'La fuerza electrostática disminuye al alejarse las cargas; se divide entre r², no se multiplica.'
+          }
         ],
         explanation: 'Coulomb’s Law calculates electrostatic force between two point charges separated by r.',
         esExplanation: 'La Ley de Coulomb calcula la fuerza electrostática entre dos cargas separadas por r.'
@@ -1577,10 +1760,13 @@
     ];
 
     // Procedurally builds 100+ distinct, physically accurate problems per subject (300+ total)
+    // Ensures every variable appears across at least 3 distinct question templates, includes "frictionless" (μ_k = 0),
+    // includes target variables in distractors, and explains why wrong equations fail.
     function buildFullQuestionBank() {
       const bank = [...CURATED_QUESTIONS];
 
-      // 1. MECHANICS GENERATOR (100 additional questions -> 102 total)
+      // 1. MECHANICS GENERATOR (120 additional questions across 12 distinct physics templates -> 122 total)
+      // Every mechanics variable (m, vi, vf, a, t, dy, h, F, d, theta, mu, r, k_s) appears in >= 3 question types!
       const mechVehicles = [
         { en: 'sports car', es: 'auto deportivo', m: '1,450 kg' },
         { en: 'freight train', es: 'tren de carga', m: '45,000 kg' },
@@ -1596,13 +1782,14 @@
       const mechAccels = ['1.8 m/s²', '2.4 m/s²', '3.2 m/s²', '4.5 m/s²', '5.0 m/s²', '6.2 m/s²', '7.5 m/s²', '8.0 m/s²', '2.9 m/s²', '4.1 m/s²'];
       const mechTimes = ['3.0 s', '4.5 s', '5.0 s', '6.5 s', '8.0 s', '10 s', '12 s', '7.2 s', '9.0 s', '11 s'];
 
-      for (let i = 0; i < 100; i++) {
+      for (let i = 0; i < 120; i++) {
         const veh = mechVehicles[i % mechVehicles.length];
         const acc = mechAccels[Math.floor(i / 10) % mechAccels.length];
         const tim = mechTimes[(i * 3) % mechTimes.length];
-        const mode = i % 4;
+        const mode = i % 12;
 
         if (mode === 0) {
+          // Template 1: Kinematics v_f = v_i + a*t
           bank.push({
             id: `mech-gen-${i}`,
             subject: 'mechanics',
@@ -1638,14 +1825,33 @@
             esHint: '"Del reposo" indica vᵢ = 0 m/s. Combínalo con la aceleración a y el tiempo t.',
             equations: [
               { html: 'v_f = vᵢ + a · t', solvedHtml: 'v_f = vᵢ + a · t', correct: true },
-              { html: 'F_net = m · a', solvedHtml: 'v_f = vᵢ + <span class="frac"><span>a</span><span>t</span></span>', correct: false },
-              { html: 'KE = ½mv²', solvedHtml: 'v_f = <span class="frac"><span>t</span><span>a</span></span> - vᵢ', correct: false },
-              { html: 'P = <span class="frac"><span>W</span><span>t</span></span>', solvedHtml: 'v_f = ½ · a · t²', correct: false }
+              {
+                html: 'v_f = vᵢ + <span class="frac"><span>a</span><span>t</span></span>',
+                solvedHtml: 'v_f = vᵢ + <span class="frac"><span>a</span><span>t</span></span>',
+                correct: false,
+                whyWrong: 'Velocity change is a · t, not a / t (dividing acceleration by time gives jerk, not speed).',
+                esWhyWrong: 'El cambio de velocidad es a · t, no a / t.'
+              },
+              {
+                html: 'v_f = ½ · a · t²',
+                solvedHtml: 'v_f = ½ · a · t²',
+                correct: false,
+                whyWrong: '½at² calculates displacement (Δx) from rest, not final velocity (v_f).',
+                esWhyWrong: '½at² calcula el desplazamiento (Δx) desde el reposo, no la velocidad final (v_f).'
+              },
+              {
+                html: 'v_f = m · a · t',
+                solvedHtml: 'v_f = m · a · t',
+                correct: false,
+                whyWrong: 'm · a · t calculates impulse/momentum (kg·m/s), not velocity (m/s).',
+                esWhyWrong: 'm · a · t calcula el impulso/momento lineal (kg·m/s), no la velocidad (m/s).'
+              }
             ],
             explanation: 'v_f = vᵢ + at finds final velocity from initial velocity, acceleration, and time.',
             esExplanation: 'v_f = vᵢ + at calcula la velocidad final a partir de vᵢ, aceleración y tiempo.'
           });
         } else if (mode === 1) {
+          // Template 2: Impulse-Momentum F*dt = m(vf - vi)
           const v0 = `${14 + (i % 15)} m/s`;
           bank.push({
             id: `mech-gen-${i}`,
@@ -1682,14 +1888,33 @@
             esHint: '"Detenerse por completo" significa velocidad final v_f = 0 m/s.',
             equations: [
               { html: 'F · Δt = m(v_f - vᵢ)', solvedHtml: 'F = <span class="frac"><span>m(v_f - vᵢ)</span><span>Δt</span></span>', correct: true },
-              { html: 'Δx = vᵢt + ½at²', solvedHtml: 'F = m · Δt · (v_f - vᵢ)', correct: false },
-              { html: 'PE_g = m · g · h', solvedHtml: 'F = <span class="frac"><span>Δt</span><span>m(v_f - vᵢ)</span></span>', correct: false },
-              { html: 'τ = r · F · sin(θ)', solvedHtml: 'F = ½m(v_f² - vᵢ²)', correct: false }
+              {
+                html: 'F = m · Δt · (v_f - vᵢ)',
+                solvedHtml: 'F = m · Δt · (v_f - vᵢ)',
+                correct: false,
+                whyWrong: 'Acceleration is Δv / Δt, so you must divide by Δt rather than multiplying by it.',
+                esWhyWrong: 'La aceleración es Δv / Δt, por lo que debes dividir entre Δt en vez de multiplicar.'
+              },
+              {
+                html: 'F = ½m(v_f² - vᵢ²)',
+                solvedHtml: 'F = ½m(v_f² - vᵢ²)',
+                correct: false,
+                whyWrong: '½m(v_f² - vᵢ²) is change in kinetic energy (Work in Joules), not Force in Newtons.',
+                esWhyWrong: '½m(v_f² - vᵢ²) es el cambio de energía cinética (Trabajo en Joules), no Fuerza.'
+              },
+              {
+                html: 'F = <span class="frac"><span>Δt</span><span>m(v_f - vᵢ)</span></span>',
+                solvedHtml: 'F = <span class="frac"><span>Δt</span><span>m(v_f - vᵢ)</span></span>',
+                correct: false,
+                whyWrong: 'This fraction is inverted—larger mass or velocity change requires more force, not less.',
+                esWhyWrong: 'Esta fracción está invertida: mayor masa o cambio de velocidad requiere más fuerza.'
+              }
             ],
             explanation: 'Impulse-Momentum (F·Δt = mΔv) directly connects force, time, mass, and velocity change.',
             esExplanation: 'Impulso y momento (F·Δt = mΔv) relaciona fuerza, tiempo, masa y cambio de velocidad.'
           });
         } else if (mode === 2) {
+          // Template 3: Energy Conservation on Frictionless Ramp (includes "frictionless" variable!)
           const height = `${12 + (i % 35)} m`;
           bank.push({
             id: `mech-gen-${i}`,
@@ -1701,35 +1926,57 @@
               { t: 'from rest', v: 'vi', sym: 'vᵢ', desc: 'Initial velocity (0 m/s)', esDesc: 'Velocidad inicial (0 m/s)' },
               { t: 'at the top of a' },
               { t: height, v: 'h', sym: 'h', desc: `Height (${height})`, esDesc: `Altura (${height})` },
-              { t: 'frictionless ramp. Find its speed at the bottom.' }
+              { t: 'frictionless', v: 'mu', sym: 'μ_k', desc: 'Frictionless (μ_k = 0)', esDesc: 'Sin fricción (μ_k = 0)' },
+              { t: 'ramp. Find its speed at the bottom.' }
             ],
             esSegments: [
               { t: `Un ${veh.es} de` },
               { t: veh.m, v: 'm', sym: 'm', desc: `Mass (${veh.m})`, esDesc: `Masa (${veh.m})` },
               { t: 'parte' },
               { t: 'del reposo', v: 'vi', sym: 'vᵢ', desc: 'Initial velocity (0 m/s)', esDesc: 'Velocidad inicial (0 m/s)' },
-              { t: 'en lo alto de una rampa de' },
+              { t: 'en lo alto de una rampa' },
+              { t: 'sin fricción', v: 'mu', sym: 'μ_k', desc: 'Frictionless (μ_k = 0)', esDesc: 'Sin fricción (μ_k = 0)' },
+              { t: 'de' },
               { t: height, v: 'h', sym: 'h', desc: `Height (${height})`, esDesc: `Altura (${height})` },
-              { t: 'sin fricción. Halla su rapidez abajo.' }
+              { t: 'Halla su rapidez abajo.' }
             ],
             unknownOptions: [
-              { en: 'Speed at Bottom (v)', es: 'Rapidez abajo (v)', correct: true },
+              { en: 'Speed at Bottom (v_f)', es: 'Rapidez abajo (v_f)', correct: true },
               { en: 'Spring Constant (k)', es: 'Constante del resorte (k)', correct: false },
               { en: 'Wavelength (λ)', es: 'Longitud de onda (λ)', correct: false },
               { en: 'Linear Momentum (p)', es: 'Momento lineal (p)', correct: false }
             ],
-            hint: 'Conservation of mechanical energy converts gravitational potential energy mgh into ½mv².',
-            esHint: 'La conservación de energía convierte la energía potencial mgh en cinética ½mv².',
+            hint: '"Frictionless" means μ_k = 0 (no thermal energy loss), so mgh converts completely into ½mv_f²!',
+            esHint: '"Sin fricción" indica μ_k = 0 (sin pérdida de calor), convirtiendo mgh en ½mv_f².',
             equations: [
-              { html: 'm · g · h = ½ · m · v²', solvedHtml: 'v = √<span class="radicand">2 · g · h</span>', correct: true },
-              { html: 'p = m · v', solvedHtml: 'v = 2 · g · h', correct: false },
-              { html: 'F_s = -k · x', solvedHtml: 'v = √<span class="radicand">g · h</span>', correct: false },
-              { html: 'v = f · λ', solvedHtml: 'v = <span class="frac"><span>g · h</span><span>2</span></span>', correct: false }
+              { html: 'm · g · h = ½ · m · v_f²', solvedHtml: 'v_f = √<span class="radicand">2 · g · h</span>', correct: true },
+              {
+                html: 'v_f = 2 · g · h',
+                solvedHtml: 'v_f = 2 · g · h',
+                correct: false,
+                whyWrong: '2gh equals v_f², so you must take the square root to get speed v_f.',
+                esWhyWrong: '2gh es igual a v_f²; debes sacar la raíz cuadrada para obtener v_f.'
+              },
+              {
+                html: 'v_f = √<span class="radicand">g · h</span>',
+                solvedHtml: 'v_f = √<span class="radicand">g · h</span>',
+                correct: false,
+                whyWrong: 'Missing the factor of 2 from kinetic energy (½mv_f² = mgh → v_f² = 2gh).',
+                esWhyWrong: 'Falta el factor 2 de la energía cinética (½mv_f² = mgh → v_f² = 2gh).'
+              },
+              {
+                html: 'v_f = <span class="frac"><span>m · g · h</span><span>2</span></span>',
+                solvedHtml: 'v_f = <span class="frac"><span>m · g · h</span><span>2</span></span>',
+                correct: false,
+                whyWrong: 'Mass cancels out in free-fall energy conservation and v_f requires a square root.',
+                esWhyWrong: 'La masa se cancela en la conservación de energía y v_f requiere raíz cuadrada.'
+              }
             ],
-            explanation: 'Conservation of energy (mgh = ½mv²) solves for bottom speed from initial height h.',
-            esExplanation: 'La conservación de la energía (mgh = ½mv²) obtiene la rapidez final desde la altura h.'
+            explanation: 'Conservation of energy (mgh = ½mv_f²) on a frictionless slope solves for bottom speed.',
+            esExplanation: 'La conservación de energía (mgh = ½mv_f²) sin fricción obtiene la rapidez final.'
           });
-        } else {
+        } else if (mode === 3) {
+          // Template 4: Mechanical Work W = F * d * cos(theta)
           const force = `${120 + i * 15} N`;
           const dist = `${8 + (i % 20)} m`;
           bank.push({
@@ -1767,12 +2014,527 @@
             esHint: '"Horizontal" indica que la fuerza es paralela al desplazamiento (θ = 0°, cos 0° = 1).',
             equations: [
               { html: 'W = F · d · cos(θ)', solvedHtml: 'W = F · d · cos(θ)', correct: true },
-              { html: 'P = F · v', solvedHtml: 'W = <span class="frac"><span>F · cos(θ)</span><span>d</span></span>', correct: false },
-              { html: 'a_c = <span class="frac"><span>v²</span><span>r</span></span>', solvedHtml: 'W = F · d · sin(θ)', correct: false },
-              { html: 'F_g = G · <span class="frac"><span>m₁m₂</span><span>r²</span></span>', solvedHtml: 'W = <span class="frac"><span>d</span><span>F · cos(θ)</span></span>', correct: false }
+              {
+                html: 'W = <span class="frac"><span>F · cos(θ)</span><span>d</span></span>',
+                solvedHtml: 'W = <span class="frac"><span>F · cos(θ)</span><span>d</span></span>',
+                correct: false,
+                whyWrong: 'Work increases with displacement d, so you must multiply by d instead of dividing.',
+                esWhyWrong: 'El trabajo aumenta con el desplazamiento d; debes multiplicar por d en vez de dividir.'
+              },
+              {
+                html: 'W = F · d · sin(θ)',
+                solvedHtml: 'W = F · d · sin(θ)',
+                correct: false,
+                whyWrong: 'sin(0°) = 0 would give zero work; parallel force uses cos(θ), whereas torque uses sin(θ).',
+                esWhyWrong: 'sin(0°) = 0 daría trabajo cero; el trabajo paralelo usa cos(θ), no sin(θ).'
+              },
+              {
+                html: 'W = m · g · d',
+                solvedHtml: 'W = m · g · d',
+                correct: false,
+                whyWrong: 'The crate is pushed horizontally, not lifted vertically against gravity g.',
+                esWhyWrong: 'La caja se empuja horizontalmente, no se levanta verticalmente contra la gravedad g.'
+              }
             ],
             explanation: 'Mechanical work W = F · d · cos(θ) uses force, displacement, and angle θ.',
             esExplanation: 'El trabajo mecánico W = F · d · cos(θ) usa fuerza, desplazamiento y ángulo θ.'
+          });
+        } else if (mode === 4) {
+          // Template 5: Frictionless Acceleration (F_net = m * a with frictionless clue)
+          const force = `${85 + (i % 25) * 10} N`;
+          bank.push({
+            id: `mech-gen-${i}`,
+            subject: 'mechanics',
+            segments: [
+              { t: 'A' },
+              { t: force, v: 'F', sym: 'F', desc: `Applied force (${force})`, esDesc: `Fuerza aplicada (${force})` },
+              { t: 'horizontal pull accelerates a' },
+              { t: veh.m, v: 'm', sym: 'm', desc: `Mass (${veh.m})`, esDesc: `Masa (${veh.m})` },
+              { t: 'sled across a' },
+              { t: 'frictionless', v: 'mu', sym: 'μ_k', desc: 'Frictionless (μ_k = 0)', esDesc: 'Sin fricción (μ_k = 0)' },
+              { t: 'ice sheet. Find its acceleration.' }
+            ],
+            esSegments: [
+              { t: 'Un tirón horizontal de' },
+              { t: force, v: 'F', sym: 'F', desc: `Applied force (${force})`, esDesc: `Fuerza aplicada (${force})` },
+              { t: 'acelera un trineo de' },
+              { t: veh.m, v: 'm', sym: 'm', desc: `Mass (${veh.m})`, esDesc: `Masa (${veh.m})` },
+              { t: 'sobre hielo' },
+              { t: 'sin fricción.', v: 'mu', sym: 'μ_k', desc: 'Frictionless (μ_k = 0)', esDesc: 'Sin fricción (μ_k = 0)' },
+              { t: 'Halla su aceleración.' }
+            ],
+            unknownOptions: [
+              { en: 'Horizontal Acceleration (a)', es: 'Aceleración horizontal (a)', correct: true },
+              { en: 'Impulse (J)', es: 'Impulso (J)', correct: false },
+              { en: 'Vertical Height (Δy)', es: 'Altura vertical (Δy)', correct: false },
+              { en: 'Angular Speed (ω)', es: 'Rapidez angular (ω)', correct: false }
+            ],
+            hint: '"Frictionless" means μ_k = 0, so F_net equals the applied pull F directly!',
+            esHint: '"Sin fricción" significa μ_k = 0, así que F_net es igual a la fuerza aplicada F.',
+            equations: [
+              { html: 'F_net = m · a', solvedHtml: 'a = <span class="frac"><span>F</span><span>m</span></span>', correct: true },
+              {
+                html: 'a = F · m',
+                solvedHtml: 'a = F · m',
+                correct: false,
+                whyWrong: 'Heavier mass reduces acceleration for a given force, so divide by m instead of multiplying.',
+                esWhyWrong: 'Mayor masa reduce la aceleración para una misma fuerza; divide entre m en vez de multiplicar.'
+              },
+              {
+                html: 'a = <span class="frac"><span>m</span><span>F</span></span>',
+                solvedHtml: 'a = <span class="frac"><span>m</span><span>F</span></span>',
+                correct: false,
+                whyWrong: 'This ratio is inverted (m/F gives kg/N, which is 1/a).',
+                esWhyWrong: 'Esta razón está invertida (m/F es el inverso de la aceleración).'
+              },
+              {
+                html: 'a = F - m · g',
+                solvedHtml: 'a = F - m · g',
+                correct: false,
+                whyWrong: 'Gravity acts vertically and is balanced by the normal force on a flat horizontal surface.',
+                esWhyWrong: 'La gravedad actúa verticalmente y se equilibra con la normal en una superficie horizontal.'
+              }
+            ],
+            explanation: 'With zero friction (μ_k = 0), Newton’s Second Law simplifies to a = F / m.',
+            esExplanation: 'Sin fricción (μ_k = 0), la Segunda Ley de Newton da a = F / m.'
+          });
+        } else if (mode === 5) {
+          // Template 6: Frictionless Work-Energy Theorem (F * d = 1/2 m v_f^2)
+          const force = `${60 + (i % 20) * 12} N`;
+          const dist = `${5 + (i % 15)} m`;
+          bank.push({
+            id: `mech-gen-${i}`,
+            subject: 'mechanics',
+            segments: [
+              { t: 'Starting' },
+              { t: 'from rest,', v: 'vi', sym: 'vᵢ', desc: 'Initial velocity (0 m/s)', esDesc: 'Velocidad inicial (0 m/s)' },
+              { t: 'a' },
+              { t: veh.m, v: 'm', sym: 'm', desc: `Mass (${veh.m})`, esDesc: `Masa (${veh.m})` },
+              { t: 'cart is pushed with' },
+              { t: force, v: 'F', sym: 'F', desc: `Applied force (${force})`, esDesc: `Fuerza aplicada (${force})` },
+              { t: 'for' },
+              { t: dist, v: 'd', sym: 'd', desc: `Distance (${dist})`, esDesc: `Distancia (${dist})` },
+              { t: 'along a' },
+              { t: 'frictionless', v: 'mu', sym: 'μ_k', desc: 'Frictionless (μ_k = 0)', esDesc: 'Sin fricción (μ_k = 0)' },
+              { t: 'track. Find its final speed.' }
+            ],
+            esSegments: [
+              { t: 'Partiendo' },
+              { t: 'del reposo,', v: 'vi', sym: 'vᵢ', desc: 'Initial velocity (0 m/s)', esDesc: 'Velocidad inicial (0 m/s)' },
+              { t: 'un carro de' },
+              { t: veh.m, v: 'm', sym: 'm', desc: `Mass (${veh.m})`, esDesc: `Masa (${veh.m})` },
+              { t: 'es empujado con' },
+              { t: force, v: 'F', sym: 'F', desc: `Applied force (${force})`, esDesc: `Fuerza aplicada (${force})` },
+              { t: 'durante' },
+              { t: dist, v: 'd', sym: 'd', desc: `Distance (${dist})`, esDesc: `Distancia (${dist})` },
+              { t: 'en una pista' },
+              { t: 'sin fricción.', v: 'mu', sym: 'μ_k', desc: 'Frictionless (μ_k = 0)', esDesc: 'Sin fricción (μ_k = 0)' },
+              { t: 'Halla su rapidez final.' }
+            ],
+            unknownOptions: [
+              { en: 'Final Speed (v_f)', es: 'Rapidez final (v_f)', correct: true },
+              { en: 'Elapsed Time (t)', es: 'Tiempo transcurrido (t)', correct: false },
+              { en: 'Gravitational Potential Energy (PE_g)', es: 'Energía potencial (PE_g)', correct: false },
+              { en: 'Spring Compression (x)', es: 'Compresión de resorte (x)', correct: false }
+            ],
+            hint: 'Use the Work-Energy Theorem: W_net = F · d = ½mv_f² on a frictionless track!',
+            esHint: 'Usa el Teorema Trabajo-Energía: W_net = F · d = ½mv_f² en una pista sin fricción.',
+            equations: [
+              { html: 'F · d = ½ · m · v_f²', solvedHtml: 'v_f = √<span class="radicand"><span class="frac"><span>2 · F · d</span><span>m</span></span></span>', correct: true },
+              {
+                html: 'v_f = <span class="frac"><span>2 · F · d</span><span>m</span></span>',
+                solvedHtml: 'v_f = <span class="frac"><span>2 · F · d</span><span>m</span></span>',
+                correct: false,
+                whyWrong: '2Fd/m equals v_f², so you forgot to take the square root for final speed.',
+                esWhyWrong: '2Fd/m es igual a v_f²; falta sacar la raíz cuadrada para obtener v_f.'
+              },
+              {
+                html: 'v_f = <span class="frac"><span>F · d</span><span>m</span></span>',
+                solvedHtml: 'v_f = <span class="frac"><span>F · d</span><span>m</span></span>',
+                correct: false,
+                whyWrong: 'Missing both the factor of 2 from kinetic energy (½mv_f²) and the square root.',
+                esWhyWrong: 'Falta el factor 2 de la energía cinética (½mv_f²) y la raíz cuadrada.'
+              },
+              {
+                html: 'v_f = √<span class="radicand">2 · F · m · d</span>',
+                solvedHtml: 'v_f = √<span class="radicand">2 · F · m · d</span>',
+                correct: false,
+                whyWrong: 'Mass m should be in the denominator (smaller mass reaches higher speed), not numerator.',
+                esWhyWrong: 'La masa m debe ir en el denominador (menor masa alcanza mayor rapidez), no arriba.'
+              }
+            ],
+            explanation: 'Work-Energy Theorem (F·d = ½mv_f²) finds speed directly from force, distance, and mass.',
+            esExplanation: 'El Teorema Trabajo-Energía (F·d = ½mv_f²) halla la rapidez desde fuerza, distancia y masa.'
+          });
+        } else if (mode === 6) {
+          // Template 7: Centripetal Acceleration a_c = v^2 / r
+          const speed = `${12 + (i % 18)} m/s`;
+          const rad = `${25 + (i % 30)} m`;
+          bank.push({
+            id: `mech-gen-${i}`,
+            subject: 'mechanics',
+            segments: [
+              { t: 'A' },
+              { t: veh.m, v: 'm', sym: 'm', desc: `Mass (${veh.m})`, esDesc: `Masa (${veh.m})` },
+              { t: `${veh.en} rounds a` },
+              { t: 'flat', v: 'theta', sym: 'θ', desc: 'Bank angle (θ = 0°)', esDesc: 'Ángulo de peralte (θ = 0°)' },
+              { t: 'circular curve of radius' },
+              { t: rad, v: 'r', sym: 'r', desc: `Curve radius (${rad})`, esDesc: `Radio de curva (${rad})` },
+              { t: 'at' },
+              { t: speed, v: 'v', sym: 'v', desc: `Tangential speed (${speed})`, esDesc: `Rapidez tangencial (${speed})` },
+              { t: 'Find its centripetal acceleration.' }
+            ],
+            esSegments: [
+              { t: `Un ${veh.es} de` },
+              { t: veh.m, v: 'm', sym: 'm', desc: `Mass (${veh.m})`, esDesc: `Masa (${veh.m})` },
+              { t: 'toma una curva' },
+              { t: 'plana', v: 'theta', sym: 'θ', desc: 'Bank angle (θ = 0°)', esDesc: 'Ángulo de peralte (θ = 0°)' },
+              { t: 'de radio' },
+              { t: rad, v: 'r', sym: 'r', desc: `Curve radius (${rad})`, esDesc: `Radio de curva (${rad})` },
+              { t: 'a' },
+              { t: speed, v: 'v', sym: 'v', desc: `Tangential speed (${speed})`, esDesc: `Rapidez tangencial (${speed})` },
+              { t: 'Halla su aceleración centrípeta.' }
+            ],
+            unknownOptions: [
+              { en: 'Centripetal Acceleration (a_c)', es: 'Aceleración centrípeta (a_c)', correct: true },
+              { en: 'Gravitational Potential Energy (PE_g)', es: 'Energía potencial (PE_g)', correct: false },
+              { en: 'Spring Force (F_s)', es: 'Fuerza del resorte (F_s)', correct: false },
+              { en: 'Linear Impulse (J)', es: 'Impulso lineal (J)', correct: false }
+            ],
+            hint: 'Centripetal acceleration depends on tangential speed squared divided by the turn radius r.',
+            esHint: 'La aceleración centrípeta depende de la rapidez al cuadrado dividida entre el radio r.',
+            equations: [
+              { html: 'a_c = <span class="frac"><span>v²</span><span>r</span></span>', solvedHtml: 'a_c = <span class="frac"><span>v²</span><span>r</span></span>', correct: true },
+              {
+                html: 'a_c = <span class="frac"><span>v</span><span>r</span></span>',
+                solvedHtml: 'a_c = <span class="frac"><span>v</span><span>r</span></span>',
+                correct: false,
+                whyWrong: 'v / r calculates angular velocity (ω), not centripetal acceleration (v² / r).',
+                esWhyWrong: 'v / r calcula la velocidad angular (ω), no la aceleración centrípeta (v² / r).'
+              },
+              {
+                html: 'a_c = <span class="frac"><span>m · v²</span><span>r</span></span>',
+                solvedHtml: 'a_c = <span class="frac"><span>m · v²</span><span>r</span></span>',
+                correct: false,
+                whyWrong: 'mv² / r is centripetal FORCE (F_c), not centripetal acceleration (a_c).',
+                esWhyWrong: 'mv² / r es la FUERZA centrípeta (F_c), no la aceleración centrípeta (a_c).'
+              },
+              {
+                html: 'a_c = v² · r',
+                solvedHtml: 'a_c = v² · r',
+                correct: false,
+                whyWrong: 'Tighter curves (smaller radius r) produce larger acceleration, so divide by r.',
+                esWhyWrong: 'Curvas más cerradas (menor radio r) producen mayor aceleración; divide entre r.'
+              }
+            ],
+            explanation: 'a_c = v² / r determines inward centripetal acceleration around a curve of radius r.',
+            esExplanation: 'a_c = v² / r determina la aceleración centrípeta hacia el centro de la curva.'
+          });
+        } else if (mode === 7) {
+          // Template 8: Centripetal Force F_c = m * v^2 / r
+          const speed = `${10 + (i % 14)} m/s`;
+          const rad = `${15 + (i % 25)} m`;
+          bank.push({
+            id: `mech-gen-${i}`,
+            subject: 'mechanics',
+            segments: [
+              { t: 'Find the centripetal force keeping a' },
+              { t: veh.m, v: 'm', sym: 'm', desc: `Mass (${veh.m})`, esDesc: `Masa (${veh.m})` },
+              { t: `${veh.en} in a` },
+              { t: 'horizontal', v: 'theta', sym: 'θ', desc: 'Horizontal plane (θ = 0°)', esDesc: 'Plano horizontal (θ = 0°)' },
+              { t: 'circle of radius' },
+              { t: rad, v: 'r', sym: 'r', desc: `Radius (${rad})`, esDesc: `Radio (${rad})` },
+              { t: 'at' },
+              { t: speed, v: 'v', sym: 'v', desc: `Speed (${speed})`, esDesc: `Rapidez (${speed})` }
+            ],
+            esSegments: [
+              { t: 'Halla la fuerza centrípeta sobre un' },
+              { t: veh.es, v: 'm', sym: 'm', desc: `Mass (${veh.m})`, esDesc: `Masa (${veh.m})` },
+              { t: 'en un círculo' },
+              { t: 'horizontal', v: 'theta', sym: 'θ', desc: 'Horizontal plane (θ = 0°)', esDesc: 'Plano horizontal (θ = 0°)' },
+              { t: 'de radio' },
+              { t: rad, v: 'r', sym: 'r', desc: `Radius (${rad})`, esDesc: `Radio (${rad})` },
+              { t: 'a' },
+              { t: speed, v: 'v', sym: 'v', desc: `Speed (${speed})`, esDesc: `Rapidez (${speed})` }
+            ],
+            unknownOptions: [
+              { en: 'Centripetal Force (F_c)', es: 'Fuerza centrípeta (F_c)', correct: true },
+              { en: 'Kinetic Energy (KE)', es: 'Energía cinética (KE)', correct: false },
+              { en: 'Angular Momentum (L)', es: 'Momento angular (L)', correct: false },
+              { en: 'Mechanical Work (W)', es: 'Trabajo mecánico (W)', correct: false }
+            ],
+            hint: 'Combine Newton’s Second Law (F = ma) with centripetal acceleration (a_c = v²/r).',
+            esHint: 'Combina la Segunda Ley de Newton (F = ma) con la aceleración centrípeta (a_c = v²/r).',
+            equations: [
+              { html: 'F_c = <span class="frac"><span>m · v²</span><span>r</span></span>', solvedHtml: 'F_c = <span class="frac"><span>m · v²</span><span>r</span></span>', correct: true },
+              {
+                html: 'F_c = <span class="frac"><span>v²</span><span>r</span></span>',
+                solvedHtml: 'F_c = <span class="frac"><span>v²</span><span>r</span></span>',
+                correct: false,
+                whyWrong: 'v² / r is centripetal acceleration (m/s²); multiply by mass m to get force (N).',
+                esWhyWrong: 'v² / r es aceleración centrípeta (m/s²); multiplica por la masa m para obtener fuerza (N).'
+              },
+              {
+                html: 'F_c = ½ · m · v²',
+                solvedHtml: 'F_c = ½ · m · v²',
+                correct: false,
+                whyWrong: '½mv² is kinetic energy in Joules and ignores the circle radius r.',
+                esWhyWrong: '½mv² es energía cinética en Joules e ignora el radio r del círculo.'
+              },
+              {
+                html: 'F_c = <span class="frac"><span>m · v</span><span>r²</span></span>',
+                solvedHtml: 'F_c = <span class="frac"><span>m · v</span><span>r²</span></span>',
+                correct: false,
+                whyWrong: 'Velocity v should be squared (v²), while radius r is to the first power.',
+                esWhyWrong: 'La velocidad v debe ir al cuadrado (v²), mientras que el radio r va a la primera potencia.'
+              }
+            ],
+            explanation: 'F_c = mv² / r gives the net inward force required for circular motion.',
+            esExplanation: 'F_c = mv² / r da la fuerza neta hacia el centro necesaria para el movimiento circular.'
+          });
+        } else if (mode === 8) {
+          // Template 9: Hooke's Law F_s = k * x
+          const kVal = `${150 + (i % 20) * 25} N/m`;
+          const stretch = `${(0.12 + (i % 10) * 0.04).toFixed(2)} m`;
+          bank.push({
+            id: `mech-gen-${i}`,
+            subject: 'mechanics',
+            segments: [
+              { t: 'A' },
+              { t: kVal, v: 'k_s', sym: 'k', desc: `Spring constant (${kVal})`, esDesc: `Constante de resorte (${kVal})` },
+              { t: 'spring is stretched' },
+              { t: stretch, v: 'x', sym: 'x', desc: `Displacement (${stretch})`, esDesc: `Elongación (${stretch})` },
+              { t: 'from' },
+              { t: 'equilibrium.', v: 'x0', sym: 'x₀', desc: 'Equilibrium position (0 m)', esDesc: 'Posición de equilibrio (0 m)' },
+              { t: 'Find the restoring force.' }
+            ],
+            esSegments: [
+              { t: 'Un resorte de' },
+              { t: kVal, v: 'k_s', sym: 'k', desc: `Spring constant (${kVal})`, esDesc: `Constante de resorte (${kVal})` },
+              { t: 'se estira' },
+              { t: stretch, v: 'x', sym: 'x', desc: `Displacement (${stretch})`, esDesc: `Elongación (${stretch})` },
+              { t: 'desde el' },
+              { t: 'equilibrio.', v: 'x0', sym: 'x₀', desc: 'Equilibrium position (0 m)', esDesc: 'Posición de equilibrio (0 m)' },
+              { t: 'Halla la fuerza restauradora.' }
+            ],
+            unknownOptions: [
+              { en: 'Spring Restoring Force (F_s)', es: 'Fuerza restauradora (F_s)', correct: true },
+              { en: 'Elastic Potential Energy (PE_s)', es: 'Energía potencial elástica (PE_s)', correct: false },
+              { en: 'Oscillation Period (T)', es: 'Periodo de oscilación (T)', correct: false },
+              { en: 'Centripetal Acceleration (a_c)', es: 'Aceleración centrípeta (a_c)', correct: false }
+            ],
+            hint: 'Hooke’s Law relates spring stiffness k and stretch distance x directly to restoring force.',
+            esHint: 'La Ley de Hooke relaciona la rigidez k y el estiramiento x con la fuerza restauradora.',
+            equations: [
+              { html: 'F_s = k · x', solvedHtml: 'F_s = k · x', correct: true },
+              {
+                html: 'F_s = ½ · k · x²',
+                solvedHtml: 'F_s = ½ · k · x²',
+                correct: false,
+                whyWrong: '½kx² is elastic potential energy (PE_s) in Joules, not spring force in Newtons.',
+                esWhyWrong: '½kx² es energía potencial elástica (PE_s) en Joules, no fuerza en Newtons.'
+              },
+              {
+                html: 'F_s = <span class="frac"><span>k</span><span>x</span></span>',
+                solvedHtml: 'F_s = <span class="frac"><span>k</span><span>x</span></span>',
+                correct: false,
+                whyWrong: 'Stretching a spring farther increases restoring force, so multiply k · x rather than dividing.',
+                esWhyWrong: 'Estirar más un resorte aumenta la fuerza; multiplica k · x en vez de dividir.'
+              },
+              {
+                html: 'F_s = <span class="frac"><span>x</span><span>k</span></span>',
+                solvedHtml: 'F_s = <span class="frac"><span>x</span><span>k</span></span>',
+                correct: false,
+                whyWrong: 'x / k gives meters squared per Newton, which is not a unit of force.',
+                esWhyWrong: 'x / k no produce unidades de fuerza (Newtons).'
+              }
+            ],
+            explanation: 'Hooke’s Law (F_s = kx) gives the linear restoring force of an ideal spring.',
+            esExplanation: 'La Ley de Hooke (F_s = kx) calcula la fuerza restauradora de un resorte ideal.'
+          });
+        } else if (mode === 9) {
+          // Template 10: Elastic Potential Energy PE_s = 1/2 k x^2
+          const kVal = `${200 + (i % 15) * 30} N/m`;
+          const comp = `${(0.15 + (i % 8) * 0.05).toFixed(2)} m`;
+          bank.push({
+            id: `mech-gen-${i}`,
+            subject: 'mechanics',
+            segments: [
+              { t: 'Calculate the energy stored in a' },
+              { t: kVal, v: 'k_s', sym: 'k', desc: `Spring constant (${kVal})`, esDesc: `Constante de resorte (${kVal})` },
+              { t: 'spring compressed' },
+              { t: comp, v: 'x', sym: 'x', desc: `Compression (${comp})`, esDesc: `Compresión (${comp})` },
+              { t: 'from its' },
+              { t: 'relaxed length.', v: 'x0', sym: 'x₀', desc: 'Unstretched position (0 m)', esDesc: 'Longitud relajada (0 m)' }
+            ],
+            esSegments: [
+              { t: 'Calcula la energía almacenada en un resorte de' },
+              { t: kVal, v: 'k_s', sym: 'k', desc: `Spring constant (${kVal})`, esDesc: `Constante de resorte (${kVal})` },
+              { t: 'comprimido' },
+              { t: comp, v: 'x', sym: 'x', desc: `Compression (${comp})`, esDesc: `Compresión (${comp})` },
+              { t: 'desde su' },
+              { t: 'longitud relajada.', v: 'x0', sym: 'x₀', desc: 'Unstretched position (0 m)', esDesc: 'Longitud relajada (0 m)' }
+            ],
+            unknownOptions: [
+              { en: 'Elastic Potential Energy (PE_s)', es: 'Energía potencial elástica (PE_s)', correct: true },
+              { en: 'Spring Force (F_s)', es: 'Fuerza del resorte (F_s)', correct: false },
+              { en: 'Kinetic Energy (KE)', es: 'Energía cinética (KE)', correct: false },
+              { en: 'Mechanical Power (P)', es: 'Potencia mecánica (P)', correct: false }
+            ],
+            hint: 'Elastic potential energy depends on ½, spring constant k, and compression x squared.',
+            esHint: 'La energía potencial elástica depende de ½, la constante k y la compresión x al cuadrado.',
+            equations: [
+              { html: 'PE_s = ½ · k · x²', solvedHtml: 'PE_s = ½ · k · x²', correct: true },
+              {
+                html: 'PE_s = k · x',
+                solvedHtml: 'PE_s = k · x',
+                correct: false,
+                whyWrong: 'k · x computes spring force (Newtons), not stored energy (Joules).',
+                esWhyWrong: 'k · x calcula fuerza (Newtons), no energía almacenada (Joules).'
+              },
+              {
+                html: 'PE_s = k · x²',
+                solvedHtml: 'PE_s = k · x²',
+                correct: false,
+                whyWrong: 'Missing the ½ factor from integrating average spring force over compression x.',
+                esWhyWrong: 'Falta el factor ½ proveniente de la fuerza promedio del resorte.'
+              },
+              {
+                html: 'PE_s = ½ · k² · x',
+                solvedHtml: 'PE_s = ½ · k² · x',
+                correct: false,
+                whyWrong: 'Displacement x is squared (x²), not the spring constant k.',
+                esWhyWrong: 'El desplazamiento x es el que va al cuadrado (x²), no la constante k.'
+              }
+            ],
+            explanation: 'PE_s = ½kx² calculates elastic potential energy stored in a compressed or stretched spring.',
+            esExplanation: 'PE_s = ½kx² calcula la energía potencial elástica almacenada en un resorte.'
+          });
+        } else if (mode === 10) {
+          // Template 11: Mechanical Power P = W / t
+          const workJ = `${2400 + i * 150} J`;
+          bank.push({
+            id: `mech-gen-${i}`,
+            subject: 'mechanics',
+            segments: [
+              { t: 'A crane performs' },
+              { t: workJ, v: 'W', sym: 'W', desc: `Mechanical work (${workJ})`, esDesc: `Trabajo mecánico (${workJ})` },
+              { t: 'of work lifting a' },
+              { t: veh.m, v: 'm', sym: 'm', desc: `Load mass (${veh.m})`, esDesc: `Masa de carga (${veh.m})` },
+              { t: 'beam at' },
+              { t: 'constant speed', v: 'a0', sym: 'a', desc: 'Zero acceleration (a = 0)', esDesc: 'Rapidez constante (a = 0)' },
+              { t: 'in' },
+              { t: tim, v: 't', sym: 't', desc: `Time interval (${tim})`, esDesc: `Intervalo de tiempo (${tim})` },
+              { t: 'Find the power output.' }
+            ],
+            esSegments: [
+              { t: 'Una grúa realiza' },
+              { t: workJ, v: 'W', sym: 'W', desc: `Mechanical work (${workJ})`, esDesc: `Trabajo mecánico (${workJ})` },
+              { t: 'de trabajo elevando una carga de' },
+              { t: veh.m, v: 'm', sym: 'm', desc: `Load mass (${veh.m})`, esDesc: `Masa de carga (${veh.m})` },
+              { t: 'a' },
+              { t: 'rapidez constante', v: 'a0', sym: 'a', desc: 'Zero acceleration (a = 0)', esDesc: 'Rapidez constante (a = 0)' },
+              { t: 'en' },
+              { t: tim, v: 't', sym: 't', desc: `Time interval (${tim})`, esDesc: `Intervalo de tiempo (${tim})` },
+              { t: 'Halla la potencia.' }
+            ],
+            unknownOptions: [
+              { en: 'Mechanical Power (P)', es: 'Potencia mecánica (P)', correct: true },
+              { en: 'Net Force (F_net)', es: 'Fuerza neta (F_net)', correct: false },
+              { en: 'Kinetic Energy (KE)', es: 'Energía cinética (KE)', correct: false },
+              { en: 'Momentum (p)', es: 'Momento lineal (p)', correct: false }
+            ],
+            hint: 'Power is the rate at which work W is done over time t.',
+            esHint: 'La potencia es la rapidez con la que se realiza trabajo W en el tiempo t.',
+            equations: [
+              { html: 'P = <span class="frac"><span>W</span><span>t</span></span>', solvedHtml: 'P = <span class="frac"><span>W</span><span>t</span></span>', correct: true },
+              {
+                html: 'P = W · t',
+                solvedHtml: 'P = W · t',
+                correct: false,
+                whyWrong: 'Doing the same work in less time means higher power, so divide by t instead of multiplying.',
+                esWhyWrong: 'Hacer el mismo trabajo en menos tiempo significa mayor potencia; divide entre t.'
+              },
+              {
+                html: 'P = <span class="frac"><span>t</span><span>W</span></span>',
+                solvedHtml: 'P = <span class="frac"><span>t</span><span>W</span></span>',
+                correct: false,
+                whyWrong: 't / W gives seconds per Joule (1/P), the reciprocal of power.',
+                esWhyWrong: 't / W es el inverso de la potencia (1/P).'
+              },
+              {
+                html: 'P = <span class="frac"><span>m · W</span><span>t</span></span>',
+                solvedHtml: 'P = <span class="frac"><span>m · W</span><span>t</span></span>',
+                correct: false,
+                whyWrong: 'Mass m is already accounted for inside the work W (Joules); multiplying by m again is incorrect.',
+                esWhyWrong: 'La masa m ya está incluida dentro del trabajo W; volver a multiplicar por m es erróneo.'
+              }
+            ],
+            explanation: 'P = W / t measures power in Watts (Joules per second).',
+            esExplanation: 'P = W / t mide la potencia en Watts (Joules por segundo).'
+          });
+        } else {
+          // Template 12: Kinematic Displacement from Velocity & Acceleration v_f^2 = v_i^2 + 2aΔx
+          const vFinal = `${22 + (i % 16)} m/s`;
+          bank.push({
+            id: `mech-gen-${i}`,
+            subject: 'mechanics',
+            segments: [
+              { t: 'Starting' },
+              { t: 'from rest,', v: 'vi', sym: 'vᵢ', desc: 'Initial velocity (0 m/s)', esDesc: 'Velocidad inicial (0 m/s)' },
+              { t: 'a' },
+              { t: veh.m, v: 'm', sym: 'm', desc: `Mass (${veh.m})`, esDesc: `Masa (${veh.m})` },
+              { t: `${veh.en} accelerates at` },
+              { t: acc, v: 'a', sym: 'a', desc: `Acceleration (${acc})`, esDesc: `Aceleración (${acc})` },
+              { t: 'until reaching' },
+              { t: vFinal, v: 'vf', sym: 'v_f', desc: `Final velocity (${vFinal})`, esDesc: `Velocidad final (${vFinal})` },
+              { t: 'How far did it travel?' }
+            ],
+            esSegments: [
+              { t: 'Partiendo' },
+              { t: 'del reposo,', v: 'vi', sym: 'vᵢ', desc: 'Initial velocity (0 m/s)', esDesc: 'Velocidad inicial (0 m/s)' },
+              { t: `un ${veh.es} de` },
+              { t: veh.m, v: 'm', sym: 'm', desc: `Mass (${veh.m})`, esDesc: `Masa (${veh.m})` },
+              { t: 'acelera a' },
+              { t: acc, v: 'a', sym: 'a', desc: `Acceleration (${acc})`, esDesc: `Aceleración (${acc})` },
+              { t: 'hasta alcanzar' },
+              { t: vFinal, v: 'vf', sym: 'v_f', desc: `Final velocity (${vFinal})`, esDesc: `Velocidad final (${vFinal})` },
+              { t: '¿Qué distancia recorrió?' }
+            ],
+            unknownOptions: [
+              { en: 'Displacement (Δx)', es: 'Desplazamiento (Δx)', correct: true },
+              { en: 'Elapsed Time (t)', es: 'Tiempo transcurrido (t)', correct: false },
+              { en: 'Centripetal Force (F_c)', es: 'Fuerza centrípeta (F_c)', correct: false },
+              { en: 'Spring Constant (k)', es: 'Constante de resorte (k)', correct: false }
+            ],
+            hint: 'Time t is not given—use the timeless kinematics equation v_f² = vᵢ² + 2aΔx!',
+            esHint: 'No se da el tiempo t; usa la ecuación cinemática sin tiempo v_f² = vᵢ² + 2aΔx.',
+            equations: [
+              { html: 'v_f² = vᵢ² + 2aΔx', solvedHtml: 'Δx = <span class="frac"><span>v_f² - vᵢ²</span><span>2 · a</span></span>', correct: true },
+              {
+                html: 'Δx = <span class="frac"><span>v_f - vᵢ</span><span>2 · a</span></span>',
+                solvedHtml: 'Δx = <span class="frac"><span>v_f - vᵢ</span><span>2 · a</span></span>',
+                correct: false,
+                whyWrong: 'Both velocities must be squared (v_f² - vᵢ²) in the timeless kinematics equation.',
+                esWhyWrong: 'Ambas velocidades deben ir al cuadrado (v_f² - vᵢ²) en la ecuación sin tiempo.'
+              },
+              {
+                html: 'Δx = <span class="frac"><span>v_f² - vᵢ²</span><span>a</span></span>',
+                solvedHtml: 'Δx = <span class="frac"><span>v_f² - vᵢ²</span><span>a</span></span>',
+                correct: false,
+                whyWrong: 'Missing the factor of 2 in the denominator (2a).',
+                esWhyWrong: 'Falta el factor 2 en el denominador (2a).'
+              },
+              {
+                html: 'Δx = 2 · a · (v_f² - vᵢ²)',
+                solvedHtml: 'Δx = 2 · a · (v_f² - vᵢ²)',
+                correct: false,
+                whyWrong: 'Higher acceleration reaches v_f in a shorter distance, so divide by 2a instead of multiplying.',
+                esWhyWrong: 'Mayor aceleración alcanza v_f en menor distancia; divide entre 2a en vez de multiplicar.'
+              }
+            ],
+            explanation: 'v_f² = vᵢ² + 2aΔx solves for displacement Δx without needing time t.',
+            esExplanation: 'v_f² = vᵢ² + 2aΔx calcula el desplazamiento Δx sin necesitar el tiempo t.'
           });
         }
       }
@@ -1818,12 +2580,30 @@
             hint: 'Use Ohm’s Law relating voltage V, resistance R, and current I.',
             esHint: 'Usa la Ley de Ohm que relaciona voltaje V, resistencia R y corriente I.',
             equations: [
-              { html: 'V = I · R', solvedHtml: 'I = <span class="frac"><span>V</span><span>R</span></span>', correct: true },
-              { html: 'C = <span class="frac"><span>Q</span><span>V</span></span>', solvedHtml: 'I = V · R', correct: false },
-              { html: 'F_B = B · I · L', solvedHtml: 'I = <span class="frac"><span>R</span><span>V</span></span>', correct: false },
-              { html: 'E = k · <span class="frac"><span>|q|</span><span>r²</span></span>', solvedHtml: 'I = V² · R', correct: false }
-            ],
-            explanation: 'Ohm’s Law (V = I · R) determines current I = V / R.',
+            { html: 'V = I · R', solvedHtml: 'I = <span class="frac"><span>V</span><span>R</span></span>', correct: true },
+            {
+              html: 'I = V · R',
+              solvedHtml: 'I = V · R',
+              correct: false,
+              whyWrong: 'Higher resistance reduces current for a fixed voltage, so divide V by R instead of multiplying.',
+              esWhyWrong: 'Mayor resistencia reduce la corriente; divide V entre R en vez de multiplicar.'
+            },
+            {
+              html: 'I = <span class="frac"><span>R</span><span>V</span></span>',
+              solvedHtml: 'I = <span class="frac"><span>R</span><span>V</span></span>',
+              correct: false,
+              whyWrong: 'R / V is the reciprocal of current (1/I); Ohm’s Law gives I = V / R.',
+              esWhyWrong: 'R / V es el inverso de la corriente (1/I); la Ley de Ohm da I = V / R.'
+            },
+            {
+              html: 'I = V² · R',
+              solvedHtml: 'I = V² · R',
+              correct: false,
+              whyWrong: 'Voltage is not squared in Ohm’s Law, and R belongs in the denominator.',
+              esWhyWrong: 'El voltaje no va al cuadrado en la Ley de Ohm y R va en el denominador.'
+            }
+          ],
+          explanation: 'Ohm’s Law (V = I · R) determines current I = V / R.',
             esExplanation: 'La Ley de Ohm (V = I · R) determina la corriente I = V / R.'
           });
         } else if (mode === 1) {
@@ -1858,12 +2638,30 @@
             hint: 'Electrical power P equals current I multiplied by potential difference V.',
             esHint: 'La potencia eléctrica P es igual a la corriente I por el voltaje V.',
             equations: [
-              { html: 'P = I · V', solvedHtml: 'P = I · V', correct: true },
-              { html: 'Q = I · t', solvedHtml: 'P = <span class="frac"><span>V</span><span>I</span></span>', correct: false },
-              { html: 'V = I · R', solvedHtml: 'P = <span class="frac"><span>I</span><span>V</span></span>', correct: false },
-              { html: 'U_C = ½ · C · V²', solvedHtml: 'P = I · V · t', correct: false }
-            ],
-            explanation: 'Electrical power P = I · V calculates energy transfer rate in watts.',
+            { html: 'P = I · V', solvedHtml: 'P = I · V', correct: true },
+            {
+              html: 'P = <span class="frac"><span>V</span><span>I</span></span>',
+              solvedHtml: 'P = <span class="frac"><span>V</span><span>I</span></span>',
+              correct: false,
+              whyWrong: 'V / I calculates electrical resistance (R), not power (P).',
+              esWhyWrong: 'V / I calcula la resistencia eléctrica (R), no la potencia (P).'
+            },
+            {
+              html: 'P = <span class="frac"><span>I</span><span>V</span></span>',
+              solvedHtml: 'P = <span class="frac"><span>I</span><span>V</span></span>',
+              correct: false,
+              whyWrong: 'Power increases with both voltage and current, so multiply I · V rather than dividing.',
+              esWhyWrong: 'La potencia aumenta con voltaje y corriente; multiplica I · V en vez de dividir.'
+            },
+            {
+              html: 'P = I · V · t',
+              solvedHtml: 'P = I · V · t',
+              correct: false,
+              whyWrong: 'I · V · t calculates total electrical ENERGY (Joules), not Power (Watts).',
+              esWhyWrong: 'I · V · t calcula la ENERGÍA eléctrica total (Joules), no la Potencia (Watts).'
+            }
+          ],
+          explanation: 'Electrical power P = I · V calculates energy transfer rate in watts.',
             esExplanation: 'La potencia eléctrica P = I · V calcula la tasa de energía en vatios.'
           });
         } else if (mode === 2) {
@@ -1904,12 +2702,30 @@
             hint: '"Perpendicular" gives θ = 90°, maximizing magnetic force F_B = B · I · L · sin(θ).',
             esHint: '"Perpendicular" indica θ = 90°, maximizando la fuerza magnética F_B = B · I · L · sin(θ).',
             equations: [
-              { html: 'F_B = B · I · L · sin(θ)', solvedHtml: 'F_B = B · I · L · sin(θ)', correct: true },
-              { html: 'V = I · R', solvedHtml: 'F_B = <span class="frac"><span>B · I</span><span>L · sin(θ)</span></span>', correct: false },
-              { html: 'F_e = q · E', solvedHtml: 'F_B = B · I · L · cos(θ)', correct: false },
-              { html: 'ε = -N · <span class="frac"><span>ΔΦ</span><span>Δt</span></span>', solvedHtml: 'F_B = <span class="frac"><span>L · sin(θ)</span><span>B · I</span></span>', correct: false }
-            ],
-            explanation: 'F_B = B · I · L · sin(θ) computes magnetic force on a current-carrying wire.',
+            { html: 'F_B = B · I · L · sin(θ)', solvedHtml: 'F_B = B · I · L · sin(θ)', correct: true },
+            {
+              html: 'F_B = <span class="frac"><span>B · I</span><span>L · sin(θ)</span></span>',
+              solvedHtml: 'F_B = <span class="frac"><span>B · I</span><span>L · sin(θ)</span></span>',
+              correct: false,
+              whyWrong: 'A longer wire in the field experiences more magnetic force, so multiply by L.',
+              esWhyWrong: 'Un cable más largo siente mayor fuerza magnética; multiplica por L.'
+            },
+            {
+              html: 'F_B = B · I · L · cos(θ)',
+              solvedHtml: 'F_B = B · I · L · cos(θ)',
+              correct: false,
+              whyWrong: 'cos(90°) = 0 would give zero force for a perpendicular wire; magnetic force uses sin(θ).',
+              esWhyWrong: 'cos(90°) = 0 daría fuerza cero; la fuerza magnética usa sin(θ).'
+            },
+            {
+              html: 'F_B = <span class="frac"><span>L · sin(θ)</span><span>B · I</span></span>',
+              solvedHtml: 'F_B = <span class="frac"><span>L · sin(θ)</span><span>B · I</span></span>',
+              correct: false,
+              whyWrong: 'This fraction is inverted—stronger magnetic field B and current I increase force.',
+              esWhyWrong: 'Esta fracción está invertida: mayor campo B y corriente I aumentan la fuerza.'
+            }
+          ],
+          explanation: 'F_B = B · I · L · sin(θ) computes magnetic force on a current-carrying wire.',
             esExplanation: 'F_B = B · I · L · sin(θ) calcula la fuerza magnética sobre un conductor.'
           });
         } else {
@@ -1943,12 +2759,30 @@
             hint: 'Capacitance C is defined as stored charge Q per unit voltage V.',
             esHint: 'La capacitancia C se define como la carga almacenada Q por unidad de voltaje V.',
             equations: [
-              { html: 'Q = C · V', solvedHtml: 'Q = C · V', correct: true },
-              { html: 'V = I · R', solvedHtml: 'Q = <span class="frac"><span>C</span><span>V</span></span>', correct: false },
-              { html: 'P = I² · R', solvedHtml: 'Q = <span class="frac"><span>V</span><span>C</span></span>', correct: false },
-              { html: 'R = ρ · <span class="frac"><span>L</span><span>A</span></span>', solvedHtml: 'Q = ½ · C · V²', correct: false }
-            ],
-            explanation: 'Q = C · V gives total electric charge stored on capacitor plates.',
+            { html: 'Q = C · V', solvedHtml: 'Q = C · V', correct: true },
+            {
+              html: 'Q = <span class="frac"><span>C</span><span>V</span></span>',
+              solvedHtml: 'Q = <span class="frac"><span>C</span><span>V</span></span>',
+              correct: false,
+              whyWrong: 'Higher voltage stores more charge on a capacitor, so multiply C · V instead of dividing.',
+              esWhyWrong: 'Mayor voltaje almacena más carga; multiplica C · V en vez de dividir.'
+            },
+            {
+              html: 'Q = <span class="frac"><span>V</span><span>C</span></span>',
+              solvedHtml: 'Q = <span class="frac"><span>V</span><span>C</span></span>',
+              correct: false,
+              whyWrong: 'V / C does not give Coulombs; capacitance is C = Q / V, so Q = C · V.',
+              esWhyWrong: 'V / C no da Coulombs; como C = Q / V, despejando se obtiene Q = C · V.'
+            },
+            {
+              html: 'Q = ½ · C · V²',
+              solvedHtml: 'Q = ½ · C · V²',
+              correct: false,
+              whyWrong: '½CV² calculates electrical potential ENERGY stored in the capacitor, not charge Q.',
+              esWhyWrong: '½CV² calcula la ENERGÍA almacenada en el capacitor, no la carga Q.'
+            }
+          ],
+          explanation: 'Q = C · V gives total electric charge stored on capacitor plates.',
             esExplanation: 'Q = C · V determina la carga eléctrica total almacenada en el capacitor.'
           });
         }
@@ -2003,12 +2837,30 @@
             hint: `Identifying "${sub.en}" supplies its specific heat capacity (${sub.cp})!`,
             esHint: `Identificar "${sub.es}" aporta su capacidad calorífica específica (${sub.cp}).`,
             equations: [
-              { html: 'q = m · c_p · ΔT', solvedHtml: 'q = m · c_p · ΔT', correct: true },
-              { html: 'P · V = n · R · T', solvedHtml: 'q = <span class="frac"><span>m · c_p</span><span>ΔT</span></span>', correct: false },
-              { html: 'M = <span class="frac"><span>n</span><span>V</span></span>', solvedHtml: 'q = <span class="frac"><span>ΔT</span><span>m · c_p</span></span>', correct: false },
-              { html: 'D = <span class="frac"><span>m</span><span>V</span></span>', solvedHtml: 'q = m · ΔT', correct: false }
-            ],
-            explanation: 'Calorimetry equation q = m · c_p · ΔT calculates thermal energy absorbed.',
+            { html: 'q = m · c_p · ΔT', solvedHtml: 'q = m · c_p · ΔT', correct: true },
+            {
+              html: 'q = <span class="frac"><span>m · c_p</span><span>ΔT</span></span>',
+              solvedHtml: 'q = <span class="frac"><span>m · c_p</span><span>ΔT</span></span>',
+              correct: false,
+              whyWrong: 'A larger temperature rise ΔT requires more heat energy q, so multiply by ΔT.',
+              esWhyWrong: 'Un mayor aumento de temperatura ΔT requiere más calor q; multiplica por ΔT.'
+            },
+            {
+              html: 'q = <span class="frac"><span>ΔT</span><span>m · c_p</span></span>',
+              solvedHtml: 'q = <span class="frac"><span>ΔT</span><span>m · c_p</span></span>',
+              correct: false,
+              whyWrong: 'Heating a larger mass m requires more thermal energy, so m and c_p belong in the numerator.',
+              esWhyWrong: 'Calentar mayor masa m requiere más energía térmica; m y c_p van multiplicando.'
+            },
+            {
+              html: 'q = m · ΔT',
+              solvedHtml: 'q = m · ΔT',
+              correct: false,
+              whyWrong: 'Missing the substance’s specific heat capacity c_p (different materials absorb heat differently).',
+              esWhyWrong: 'Falta el calor específico c_p de la sustancia.'
+            }
+          ],
+          explanation: 'Calorimetry equation q = m · c_p · ΔT calculates thermal energy absorbed.',
             esExplanation: 'La ecuación de calorimetría q = m · c_p · ΔT calcula la energía térmica absorbida.'
           });
         } else if (mode === 1) {
@@ -2044,12 +2896,30 @@
             hint: 'Molarity M is defined as moles of solute n divided by liters of solution V.',
             esHint: 'La molaridad M se define como moles de soluto n divididos entre litros de solución V.',
             equations: [
-              { html: 'M = <span class="frac"><span>n</span><span>V</span></span>', solvedHtml: 'M = <span class="frac"><span>n</span><span>V</span></span>', correct: true },
-              { html: 'M₁ · V₁ = M₂ · V₂', solvedHtml: 'M = n · V', correct: false },
-              { html: 'P · V = n · R · T', solvedHtml: 'M = <span class="frac"><span>V</span><span>n</span></span>', correct: false },
-              { html: 'q = m · c_p · ΔT', solvedHtml: 'M = n + V', correct: false }
-            ],
-            explanation: 'M = n / V gives solution concentration in moles per liter (mol/L).',
+            { html: 'M = <span class="frac"><span>n</span><span>V</span></span>', solvedHtml: 'M = <span class="frac"><span>n</span><span>V</span></span>', correct: true },
+            {
+              html: 'M = n · V',
+              solvedHtml: 'M = n · V',
+              correct: false,
+              whyWrong: 'More solution volume V dilutes the concentration, so divide moles n by volume V.',
+              esWhyWrong: 'Mayor volumen V diluye la concentración; divide moles n entre volumen V.'
+            },
+            {
+              html: 'M = <span class="frac"><span>V</span><span>n</span></span>',
+              solvedHtml: 'M = <span class="frac"><span>V</span><span>n</span></span>',
+              correct: false,
+              whyWrong: 'V / n gives liters per mole (molar volume), the inverse of molarity (mol/L).',
+              esWhyWrong: 'V / n da litros por mol, el inverso de la molaridad (mol/L).'
+            },
+            {
+              html: 'M = n + V',
+              solvedHtml: 'M = n + V',
+              correct: false,
+              whyWrong: 'You cannot add moles and liters together; concentration is a ratio (n / V).',
+              esWhyWrong: 'No puedes sumar moles y litros; la concentración es una razón (n / V).'
+            }
+          ],
+          explanation: 'M = n / V gives solution concentration in moles per liter (mol/L).',
             esExplanation: 'M = n / V obtiene la concentración de la solución en moles por litro (mol/L).'
           });
         } else if (mode === 2) {
@@ -2088,12 +2958,30 @@
             hint: '"Constant temperature" invokes Boyle’s Law (P₁V₁ = P₂V₂)!',
             esHint: '"Temperatura constante" aplica la Ley de Boyle (P₁V₁ = P₂V₂).',
             equations: [
-              { html: 'P₁ · V₁ = P₂ · V₂', solvedHtml: 'P₂ = <span class="frac"><span>P₁ · V₁</span><span>V₂</span></span>', correct: true },
-              { html: '<span class="frac"><span>V₁</span><span>T₁</span></span> = <span class="frac"><span>V₂</span><span>T₂</span></span>', solvedHtml: 'P₂ = <span class="frac"><span>P₁ · V₂</span><span>V₁</span></span>', correct: false },
-              { html: 'q = m · c_p · ΔT', solvedHtml: 'P₂ = <span class="frac"><span>V₁ · V₂</span><span>P₁</span></span>', correct: false },
-              { html: 'M = <span class="frac"><span>n</span><span>V</span></span>', solvedHtml: 'P₂ = P₁ · V₁ · V₂', correct: false }
-            ],
-            explanation: 'Boyle’s Law (P₁V₁ = P₂V₂) governs pressure-volume changes at constant temperature.',
+            { html: 'P₁ · V₁ = P₂ · V₂', solvedHtml: 'P₂ = <span class="frac"><span>P₁ · V₁</span><span>V₂</span></span>', correct: true },
+            {
+              html: 'P₂ = <span class="frac"><span>P₁ · V₂</span><span>V₁</span></span>',
+              solvedHtml: 'P₂ = <span class="frac"><span>P₁ · V₂</span><span>V₁</span></span>',
+              correct: false,
+              whyWrong: 'Expanding to a larger volume V₂ lowers gas pressure, so V₂ must be in the denominator.',
+              esWhyWrong: 'Expandirse a un volumen mayor V₂ reduce la presión; V₂ debe ir en el denominador.'
+            },
+            {
+              html: 'P₂ = <span class="frac"><span>V₁ · V₂</span><span>P₁</span></span>',
+              solvedHtml: 'P₂ = <span class="frac"><span>V₁ · V₂</span><span>P₁</span></span>',
+              correct: false,
+              whyWrong: 'This gives L²/atm instead of pressure units (atm).',
+              esWhyWrong: 'Esta expresión da L²/atm en lugar de unidades de presión (atm).'
+            },
+            {
+              html: 'P₂ = P₁ · V₁ · V₂',
+              solvedHtml: 'P₂ = P₁ · V₁ · V₂',
+              correct: false,
+              whyWrong: 'Multiplying all three values together violates Boyle’s Law (P₁V₁ = P₂V₂).',
+              esWhyWrong: 'Multiplicar los tres valores incumple la Ley de Boyle (P₁V₁ = P₂V₂).'
+            }
+          ],
+          explanation: 'Boyle’s Law (P₁V₁ = P₂V₂) governs pressure-volume changes at constant temperature.',
             esExplanation: 'La Ley de Boyle (P₁V₁ = P₂V₂) rige cambios de presión y volumen a temperatura constante.'
           });
         } else {
@@ -2126,12 +3014,30 @@
             hint: '"STP" gives P = 1.00 atm and T = 273.15 K for the Ideal Gas Law.',
             esHint: '"CNPT" aporta P = 1.00 atm y T = 273.15 K para la Ley de Gases Ideales.',
             equations: [
-              { html: 'P · V = n · R · T', solvedHtml: 'V = <span class="frac"><span>n · R · T</span><span>P</span></span>', correct: true },
-              { html: 'M₁ · V₁ = M₂ · V₂', solvedHtml: 'V = <span class="frac"><span>P</span><span>n · R · T</span></span>', correct: false },
-              { html: 'q = m · ΔH_fus', solvedHtml: 'V = <span class="frac"><span>n · R</span><span>P · T</span></span>', correct: false },
-              { html: 'pH = -log[H⁺]', solvedHtml: 'V = n · R · T · P', correct: false }
-            ],
-            explanation: 'PV = nRT solves for gas volume from moles, R, pressure, and temperature.',
+            { html: 'P · V = n · R · T', solvedHtml: 'V = <span class="frac"><span>n · R · T</span><span>P</span></span>', correct: true },
+            {
+              html: 'V = <span class="frac"><span>P</span><span>n · R · T</span></span>',
+              solvedHtml: 'V = <span class="frac"><span>P</span><span>n · R · T</span></span>',
+              correct: false,
+              whyWrong: 'This fraction is inverted—it computes 1/V instead of gas volume V.',
+              esWhyWrong: 'Esta fracción está invertida: calcula 1/V en lugar del volumen V.'
+            },
+            {
+              html: 'V = <span class="frac"><span>n · R</span><span>P · T</span></span>',
+              solvedHtml: 'V = <span class="frac"><span>n · R</span><span>P · T</span></span>',
+              correct: false,
+              whyWrong: 'Gas volume increases with temperature T, so T belongs in the numerator.',
+              esWhyWrong: 'El volumen del gas aumenta con la temperatura T; T debe ir en el numerador.'
+            },
+            {
+              html: 'V = n · R · T · P',
+              solvedHtml: 'V = n · R · T · P',
+              correct: false,
+              whyWrong: 'Higher pressure P compresses a gas into a smaller volume, so divide by P.',
+              esWhyWrong: 'Mayor presión P comprime el gas a un menor volumen; divide entre P.'
+            }
+          ],
+          explanation: 'PV = nRT solves for gas volume from moles, R, pressure, and temperature.',
             esExplanation: 'PV = nRT calcula el volumen del gas a partir de moles, R, presión y temperatura.'
           });
         }
@@ -3195,7 +4101,10 @@
       const t = I18N[state.lang];
       const grid = document.getElementById('equations-grid');
       const completeBar = document.getElementById('question-complete-bar');
+      const wrongBox = document.getElementById('wrong-equation-feedback');
+      const wrongText = document.getElementById('wrong-equation-text');
       completeBar.classList.add('hidden');
+      if (wrongBox) wrongBox.classList.add('hidden');
       grid.innerHTML = '';
 
       updateSolvedEquationsUI();
@@ -3217,6 +4126,7 @@
             btn.classList.remove('border-slate-700');
             btn.classList.add('border-emerald-400', 'bg-emerald-500/20');
             grid.querySelectorAll('button').forEach(b => (b.disabled = true));
+            if (wrongBox) wrongBox.classList.add('hidden');
             sfx.playDing();
             awardPoints(65, ev);
 
@@ -3232,18 +4142,192 @@
             btn.classList.add('border-rose-500', 'bg-rose-500/15');
             btn.disabled = true;
             deductPoints(25, ev);
+
+            if (wrongBox && wrongText) {
+              const reason = (state.lang === 'es' && eq.esWhyWrong)
+                ? eq.esWhyWrong
+                : (eq.whyWrong || (state.lang === 'es'
+                    ? 'Esa ecuación no despeja correctamente la incógnita con los datos del problema.'
+                    : 'That equation does not properly relate the given variables to the target unknown.'));
+              wrongText.textContent = reason;
+              wrongBox.classList.remove('hidden');
+            }
           }
         });
 
         grid.appendChild(btn);
       });
     }
+    let crateSpinning = false;
+
+    function renderCrateTiers() {
+      const grid = document.getElementById('crate-tiers-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      CRATE_TIERS.forEach(crate => {
+        const canAfford = state.coins >= crate.cost && !crateSpinning;
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 ${crate.accent}`;
+        const title = state.lang === 'es' ? crate.esName : crate.name;
+
+        card.innerHTML = `
+          <div class="text-center space-y-1">
+            <div class="text-4xl">${crate.icon}</div>
+            <h3 class="font-extrabold text-white text-base">${title}</h3>
+            <p class="text-[11px] text-slate-300">${crate.oddsLabel}</p>
+          </div>
+          <button type="button" ${canAfford ? '' : 'disabled'}
+            class="w-full py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition ${
+              canAfford
+                ? 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white shadow cursor-pointer active:scale-95'
+                : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+            }">
+            ${crateSpinning ? 'Rolling...' : `Open • ${crate.cost.toLocaleString()} 🪙`}
+          </button>
+        `;
+
+        if (canAfford) {
+          card.querySelector('button').addEventListener('click', () => openCrate(crate));
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    function openCrate(crate) {
+      if (state.coins < crate.cost || crateSpinning) return;
+      crateSpinning = true;
+      state.coins -= crate.cost;
+      saveScores();
+      updateCoinDisplay(true);
+      renderCrateTiers();
+
+      const roll = Math.random() * 100;
+      let rarity = 'common';
+      if (roll < crate.weights.legendary) rarity = 'legendary';
+      else if (roll < crate.weights.legendary + crate.weights.epic) rarity = 'epic';
+      else if (roll < crate.weights.legendary + crate.weights.epic + crate.weights.rare) rarity = 'rare';
+
+      const eligibleCatalog = crate.poolType === 'avatar'
+        ? COSMETICS_CATALOG.filter(c => c.slot === 'avatar')
+        : COSMETICS_CATALOG;
+
+      const rarityPool = eligibleCatalog.filter(c => c.rarity === rarity);
+      const activePool = rarityPool.length > 0 ? rarityPool : eligibleCatalog;
+      const reward = activePool[Math.floor(Math.random() * activePool.length)] || COSMETICS_CATALOG[0];
+
+      // Build 36-item horizontal slot reel with winning item placed at index 30
+      const TOTAL_SLOTS = 36;
+      const WIN_INDEX = 30;
+      const TILE_WIDTH = 96; // px
+      const reelItems = [];
+      for (let i = 0; i < TOTAL_SLOTS; i++) {
+        if (i === WIN_INDEX) {
+          reelItems.push(reward);
+        } else {
+          reelItems.push(eligibleCatalog[Math.floor(Math.random() * eligibleCatalog.length)]);
+        }
+      }
+
+      const revealBox = document.getElementById('crate-reveal-box');
+      const resultDetails = document.getElementById('crate-result-details');
+      const track = document.getElementById('crate-slot-track');
+      const slotWindow = document.getElementById('crate-slot-window');
+
+      revealBox.classList.remove('hidden');
+      resultDetails.classList.add('hidden');
+      document.getElementById('crate-spin-label').textContent =
+        state.lang === 'es' ? '🎰 Girando Ruleta de Premios...' : '🎰 Rolling Crate Slot Reel...';
+
+      track.innerHTML = '';
+      track.style.transform = 'translateX(0px)';
+
+      const borderColors = {
+        common: 'border-slate-600 bg-slate-800/80',
+        rare: 'border-sky-400 bg-sky-950/70',
+        epic: 'border-purple-400 bg-purple-950/70',
+        legendary: 'border-amber-400 bg-amber-950/80'
+      };
+
+      reelItems.forEach(item => {
+        const tile = document.createElement('div');
+        tile.style.width = `${TILE_WIDTH - 8}px`;
+        tile.style.margin = '0 4px';
+        tile.className = `h-20 shrink-0 rounded-xl border-2 ${borderColors[item.rarity] || borderColors.common} flex flex-col items-center justify-center p-1.5 text-center`;
+        const shortTitle = (state.lang === 'es' ? item.esName : item.name).split(' ')[0];
+        tile.innerHTML = `
+          <span class="text-2xl leading-none">${item.icon}</span>
+          <span class="text-[10px] font-bold text-slate-200 truncate w-full mt-1">${shortTitle}</span>
+        `;
+        track.appendChild(tile);
+      });
+
+      const windowWidth = slotWindow.clientWidth || 440;
+      const jitter = (Math.random() - 0.5) * (TILE_WIDTH * 0.42);
+      const targetOffset = (WIN_INDEX * TILE_WIDTH) + (TILE_WIDTH / 2) - (windowWidth / 2) + jitter;
+      const durationMs = 2600;
+      const startTime = performance.now();
+      let lastTickIdx = -1;
+
+      function animateSlotRoll(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+        // Smooth quintic ease-out deceleration
+        const eased = 1 - Math.pow(1 - progress, 4);
+        const currentX = eased * targetOffset;
+        track.style.transform = `translateX(${-currentX}px)`;
+
+        // Play ticking sound every time a new slot tile crosses the center needle
+        const centerNeedlePos = currentX + windowWidth / 2;
+        const currentTileIdx = Math.floor(centerNeedlePos / TILE_WIDTH);
+        if (currentTileIdx !== lastTickIdx) {
+          lastTickIdx = currentTileIdx;
+          sfx.playSlotTick(1 - progress);
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animateSlotRoll);
+        } else {
+          // Finalize unlock and play rarity fanfare
+          crateSpinning = false;
+          const isDuplicate = state.unlockedCosmetics.has(reward.id);
+          const refund = isDuplicate ? Math.round(crate.cost * 0.35) : 0;
+          if (isDuplicate) {
+            state.coins += refund;
+          } else {
+            state.unlockedCosmetics.add(reward.id);
+            state.equippedCosmetics[reward.slot] = reward.id;
+          }
+
+          sfx.playCrateWin(reward.rarity);
+          saveScores();
+          updateCoinDisplay(true);
+          updateAvatarHUD();
+          renderCrateTiers();
+          renderCosmeticsLocker();
+
+          const rStyle = RARITY_STYLES[reward.rarity];
+          document.getElementById('crate-spin-label').textContent = isDuplicate
+            ? (state.lang === 'es' ? `¡Duplicado! Reembolso +${refund} 🪙` : `Duplicate! Refunded +${refund} 🪙`)
+            : (state.lang === 'es' ? '¡NUEVO COSMÉTICO DESBLOQUEADO Y EQUIPADO!' : 'NEW COSMETIC UNLOCKED & EQUIPPED!');
+          document.getElementById('crate-reward-icon').textContent = reward.icon;
+          const rarBadge = document.getElementById('crate-reward-rarity');
+          rarBadge.textContent = rStyle.label;
+          rarBadge.className = `inline-block px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${rStyle.badge}`;
+          document.getElementById('crate-reward-name').textContent = state.lang === 'es' ? reward.esName : reward.name;
+          document.getElementById('crate-reward-desc').textContent = reward.desc;
+        }
+      }
+
+      requestAnimationFrame(animateSlotRoll);
+    }
 
     function advanceQuestion() {
-      if (state.questionIndex + 1 < QUESTIONS_PER_ROUND) {
-        loadQuestion(state.questionIndex + 1);
-      } else {
+      if (state.questionIndex + 1 >= QUESTIONS_PER_ROUND) {
         openCannonRound();
+      } else {
+        loadQuestion(state.questionIndex + 1);
       }
     }
 
@@ -3479,23 +4563,31 @@
       // 3. Ball physics & trail emission
       const b = cannonState.ball;
       if (cannonState.fired && !cannonState.finished) {
-        b.trail.push({ x: b.x, y: b.y });
-        if (b.trail.length > 26) b.trail.shift();
+        b.trail.push({ x: b.x, y: b.y, life: 1.0 });
+        if (b.trail.length > 34) b.trail.shift();
 
         const equippedTrail = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.trail);
         const flameInfo = getFlameTierInfo(state.roundScore);
         const trailColors = equippedTrail ? equippedTrail.colors : flameInfo.colors;
 
-        cannonState.particles.push({
-          x: b.x + (Math.random() - 0.5) * 5,
-          y: b.y + (Math.random() - 0.5) * 5,
-          vx: -b.vx * 0.08 + (Math.random() - 0.5) * 0.8,
-          vy: -b.vy * 0.08 - 0.5,
-          life: 1,
-          decay: 0.045,
-          size: flameInfo.size + Math.random() * 3,
-          color: trailColors[Math.floor(Math.random() * trailColors.length)]
-        });
+        // Emit turbulent embers and plasma sparks around the core wake
+        const speedMag = Math.hypot(b.vx, b.vy);
+        const emitCount = speedMag > 10 ? 3 : 2;
+        for (let e = 0; e < emitCount; e++) {
+          const spreadAngle = Math.atan2(-b.vy, -b.vx) + (Math.random() - 0.5) * 0.85;
+          const ejectSpeed = 0.8 + Math.random() * 2.6;
+          cannonState.particles.push({
+            x: b.x + (Math.random() - 0.5) * 8,
+            y: b.y + (Math.random() - 0.5) * 8,
+            vx: Math.cos(spreadAngle) * ejectSpeed,
+            vy: Math.sin(spreadAngle) * ejectSpeed - 0.35,
+            life: 1,
+            decay: 0.032 + Math.random() * 0.025,
+            size: (flameInfo.size * 0.55) + Math.random() * 3.5,
+            color: trailColors[Math.floor(Math.random() * trailColors.length)],
+            additive: true
+          });
+        }
 
         b.vy += 0.32;
         b.x += b.vx;
@@ -3692,97 +4784,170 @@
         ctx.restore();
       });
 
-      // Aiming Trajectory Preview Dots (before firing)
+      // Draw Dotted Aiming Trajectory Preview (before firing)
       if (!cannonState.fired) {
         const rad = (cannonState.angleDeg * Math.PI) / 180;
         const upgradeBoost = 1 + (state.upgrades.cannonPower || 0) * 0.08;
         const scoreFactor = Math.min(2.1, Math.max(0.45, state.roundScore / 420));
         const speed = (14.5 + scoreFactor * 14.5) * upgradeBoost;
+        const sightSteps = Math.round(14 * (1 + (state.upgrades.cannonSight || 0) * 0.25));
+
         const pivotX = 56;
         const pivotY = groundY - 22;
         const startX = pivotX + Math.cos(rad) * 44;
         const startY = pivotY - Math.sin(rad) * 44;
-        const vx = Math.cos(rad) * speed;
-        const vy = -Math.sin(rad) * speed;
+        const vx0 = Math.cos(rad) * speed;
+        const vy0 = -Math.sin(rad) * speed;
 
-        const dotCount = 12 + (state.upgrades.cannonSight || 0) * 4;
-        for (let step = 1; step <= dotCount; step++) {
-          const tStep = step * 3;
-          const px = startX + vx * tStep;
-          const py = startY + vy * tStep + 0.5 * 0.32 * tStep * tStep;
-          if (py >= groundY) break;
-          ctx.fillStyle = 'rgba(56, 189, 248, 0.65)';
+        ctx.save();
+        for (let step = 1; step <= sightSteps; step++) {
+          const tStep = step * 2.2;
+          const px = startX + vx0 * tStep;
+          const py = startY + vy0 * tStep + 0.5 * 0.32 * tStep * tStep;
+          if (py > groundY) break;
+          ctx.fillStyle = `rgba(56, 189, 248, ${Math.max(0.15, 0.85 - step / (sightSteps + 2))})`;
           ctx.beginPath();
           ctx.arc(px, py, 3, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
       }
 
-      // Draw Cannon Barrel & Chassis
-      const eqCannon = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.cannon);
-      const barrelColor = eqCannon ? eqCannon.primary : '#94a3b8';
-      const trimColor = eqCannon ? eqCannon.trim : '#38bdf8';
-
+      // Draw Cannon Chassis, Barrel & Operator Avatar
+      const eqCannon = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.cannon) || COSMETICS_CATALOG[16];
+      const eqAvatar = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.avatar) || COSMETICS_CATALOG[0];
       const pivotX = 56;
       const pivotY = groundY - 22;
       const rad = (cannonState.angleDeg * Math.PI) / 180;
 
+      // Operator Avatar behind cannon
+      ctx.save();
+      ctx.font = '24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.shadowColor = eqAvatar.aura || '#38bdf8';
+      ctx.shadowBlur = 10;
+      ctx.fillText(eqAvatar.icon, 26, groundY - 2);
+      ctx.restore();
+
+      // Rotating Cannon Barrel
       ctx.save();
       ctx.translate(pivotX, pivotY);
       ctx.rotate(-rad);
-      ctx.fillStyle = barrelColor;
-      ctx.strokeStyle = trimColor;
-      ctx.lineWidth = 2;
+      ctx.fillStyle = eqCannon.primary;
+      ctx.strokeStyle = eqCannon.trim;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.roundRect(-8, -11, 52, 22, 6);
+      ctx.roundRect(0, -11, 46, 22, 6);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
 
+      // Cannon Base Wheel
+      ctx.save();
       ctx.fillStyle = '#0f172a';
-      ctx.strokeStyle = trimColor;
+      ctx.strokeStyle = eqCannon.trim;
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(pivotX, groundY - 12, 16, 0, Math.PI * 2);
+      ctx.arc(pivotX, groundY - 14, 15, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      ctx.restore();
 
-      // Draw Equipped Avatar piloting the cannon
-      const eqAvatar = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.avatar);
-      if (eqAvatar) {
-        ctx.save();
-        ctx.shadowColor = eqAvatar.aura || '#38bdf8';
-        ctx.shadowBlur = 12;
-        ctx.font = '24px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(eqAvatar.icon, pivotX - 24, groundY - 22);
-        ctx.restore();
-      }
-
-      // Draw Particles
+      // Draw Particles (with additive glow for fire/plasma embers)
       cannonState.particles = cannonState.particles.filter(p => {
         p.x += p.vx;
         p.y += p.vy;
         p.life -= p.decay;
         if (p.life <= 0) return false;
         ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.fillStyle = p.color;
+        if (p.additive) {
+          ctx.globalCompositeOperation = 'lighter';
+        }
+        ctx.globalAlpha = Math.max(0, p.life * 0.9);
+        const rad = Math.max(0.5, p.size * p.life);
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.35, p.color);
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
         return true;
       });
 
-      // Draw Projectile Ball
+      // Draw Smooth Tapered Flame Ribbon Wake behind Projectile
       const b = cannonState.ball;
       const eqBall = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.ball);
+      const eqTrail = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.trail);
+      const flameTier = getFlameTierInfo(state.roundScore);
+      const wakeColors = eqTrail ? eqTrail.colors : flameTier.colors;
+
+      if (b.trail.length > 2) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const maxRadius = b.radius * (1.05 + flameTier.size * 0.05);
+
+        // Outer glowing flame sheath + inner white-hot core
+        for (let i = 1; i < b.trail.length; i++) {
+          const p0 = b.trail[i - 1];
+          const p1 = b.trail[i];
+          const ratio = i / (b.trail.length - 1); // 0 = tail tip, 1 = right behind ball
+          const flicker = 0.88 + Math.sin(i * 1.9 + performance.now() * 0.025) * 0.16;
+
+          const colorIdx = Math.min(
+            wakeColors.length - 1,
+            Math.floor((1 - ratio) * wakeColors.length)
+          );
+          const segColor = wakeColors[colorIdx];
+
+          // Outer aura stroke
+          ctx.strokeStyle = segColor;
+          ctx.globalAlpha = Math.pow(ratio, 1.4) * 0.65;
+          ctx.lineWidth = Math.max(1.5, maxRadius * 2.1 * Math.pow(ratio, 0.85) * flicker);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+
+          // Inner hot core stroke
+          if (ratio > 0.35) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.globalAlpha = Math.pow((ratio - 0.35) / 0.65, 1.5) * 0.85;
+            ctx.lineWidth = Math.max(1, maxRadius * 0.95 * ratio * flicker);
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Draw Projectile Ball with radial core glow
       ctx.save();
-      ctx.fillStyle = eqBall ? eqBall.color : '#ffffff';
-      ctx.shadowColor = eqBall ? eqBall.glow : '#f97316';
-      ctx.shadowBlur = 16;
+      const ballGlow = eqBall ? eqBall.glow : wakeColors[0];
+      const ballFill = eqBall ? eqBall.color : '#ffffff';
+      const ballGrad = ctx.createRadialGradient(
+        b.x - b.radius * 0.25,
+        b.y - b.radius * 0.25,
+        1,
+        b.x,
+        b.y,
+        b.radius * 1.35
+      );
+      ballGrad.addColorStop(0, '#ffffff');
+      ballGrad.addColorStop(0.55, ballFill);
+      ballGrad.addColorStop(1, ballGlow);
+
+      ctx.fillStyle = ballGrad;
+      ctx.shadowColor = ballGlow;
+      ctx.shadowBlur = 20;
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
       ctx.fill();
@@ -4008,86 +5173,6 @@
 
     function closeLootboxModal() {
       document.getElementById('lootbox-modal').classList.add('hidden');
-    }
-
-    function renderCrateTiers() {
-      const grid = document.getElementById('crate-tiers-grid');
-      if (!grid) return;
-      grid.innerHTML = '';
-
-      CRATE_TIERS.forEach(crate => {
-        const canAfford = state.coins >= crate.cost;
-        const card = document.createElement('div');
-        card.className = `rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 ${crate.accent}`;
-        const title = state.lang === 'es' ? crate.esName : crate.name;
-
-        card.innerHTML = `
-          <div class="text-center space-y-1">
-            <div class="text-4xl">${crate.icon}</div>
-            <h3 class="font-extrabold text-white text-base">${title}</h3>
-            <p class="text-[11px] text-slate-300">${crate.oddsLabel}</p>
-          </div>
-          <button type="button" ${canAfford ? '' : 'disabled'}
-            class="w-full py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition ${
-              canAfford
-                ? 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white shadow cursor-pointer active:scale-95'
-                : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
-            }">
-            Open • ${crate.cost.toLocaleString()} 🪙
-          </button>
-        `;
-
-        if (canAfford) {
-          card.querySelector('button').addEventListener('click', () => openCrate(crate));
-        }
-
-        grid.appendChild(card);
-      });
-    }
-
-    function openCrate(crate) {
-      if (state.coins < crate.cost) return;
-      state.coins -= crate.cost;
-      saveScores();
-      updateCoinDisplay(true);
-      renderCrateTiers();
-
-      const roll = Math.random() * 100;
-      let rarity = 'common';
-      if (roll < crate.weights.legendary) rarity = 'legendary';
-      else if (roll < crate.weights.legendary + crate.weights.epic) rarity = 'epic';
-      else if (roll < crate.weights.legendary + crate.weights.epic + crate.weights.rare) rarity = 'rare';
-
-      const pool = COSMETICS_CATALOG.filter(c => c.rarity === rarity);
-      const reward = pool[Math.floor(Math.random() * pool.length)] || COSMETICS_CATALOG[0];
-
-      const isDuplicate = state.unlockedCosmetics.has(reward.id);
-      const refund = isDuplicate ? Math.round(crate.cost * 0.35) : 0;
-      if (isDuplicate) {
-        state.coins += refund;
-      } else {
-        state.unlockedCosmetics.add(reward.id);
-        state.equippedCosmetics[reward.slot] = reward.id;
-      }
-
-      sfx.playPurchase();
-      saveScores();
-      updateCoinDisplay(true);
-      renderCrateTiers();
-      renderCosmeticsLocker();
-
-      const revealBox = document.getElementById('crate-reveal-box');
-      const rStyle = RARITY_STYLES[reward.rarity];
-      revealBox.classList.remove('hidden');
-      document.getElementById('crate-spin-label').textContent = isDuplicate
-        ? `Duplicate! Refunded +${refund} 🪙`
-        : 'NEW COSMETIC UNLOCKED & EQUIPPED!';
-      document.getElementById('crate-reward-icon').textContent = reward.icon;
-      const rarBadge = document.getElementById('crate-reward-rarity');
-      rarBadge.textContent = rStyle.label;
-      rarBadge.className = `inline-block px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${rStyle.badge}`;
-      document.getElementById('crate-reward-name').textContent = state.lang === 'es' ? reward.esName : reward.name;
-      document.getElementById('crate-reward-desc').textContent = reward.desc;
     }
 
     function renderCosmeticsLocker() {
