@@ -133,6 +133,18 @@
       box-shadow: 0 0 22px rgba(249, 115, 22, 0.65);
     }
 
+    .nav-link-tycoon {
+      background: linear-gradient(135deg, #22c55e, #3b82f6);
+      color: #031525;
+      font-weight: 800;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.45);
+    }
+
+    .nav-link-tycoon:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(59, 130, 246, 0.65);
+    }
+
     /* Main Container */
     main {
       max-width: 1140px;
@@ -201,6 +213,11 @@
       border-color: rgba(56, 189, 248, 0.55);
     }
 
+    .featured-game.tycoon-theme {
+      background: linear-gradient(145deg, #0d2818 0%, #101b33 100%);
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+
     @media (max-width: 820px) {
       .featured-game {
         grid-template-columns: 1fr;
@@ -234,6 +251,12 @@
       background: rgba(56, 189, 248, 0.18);
       color: #7dd3fc;
       border: 1px solid rgba(249, 115, 22, 0.45);
+    }
+
+    .pill-tycoon {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(59, 130, 246, 0.45);
     }
 
     .featured-game h3 {
@@ -308,6 +331,26 @@
       box-shadow: 0 8px 20px rgba(56, 189, 248, 0.45);
     }
 
+    .btn-tycoon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, #22c55e, #3b82f6);
+      color: #031525;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 0.75rem 1.35rem;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-tycoon:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.45);
+    }
+
     .preview-box {
       display: block;
       position: relative;
@@ -375,6 +418,51 @@
     .sim-card.specific-heat { border-color: rgba(244, 63, 94, 0.45); }
     .sim-card.specific-heat:hover { border-color: var(--accent-rose); }
 
+    .sim-top-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 860px) {
+      .sim-top-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sim-mini-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 0.9rem;
+      border: 1.5px solid var(--border-subtle);
+      text-decoration: none;
+      color: var(--text-main);
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .sim-mini-card:hover {
+      transform: translateY(-2px);
+      background: var(--bg-card-hover);
+    }
+
+    .sim-mini-card.pendulum { border-color: rgba(6, 182, 212, 0.5); }
+    .sim-mini-card.boltzmann { border-color: rgba(139, 92, 246, 0.5); }
+    .sim-mini-card.specific-heat { border-color: rgba(244, 63, 94, 0.5); }
+
+    .sim-mini-canvas {
+      display: block;
+      width: 100%;
+      height: 84px;
+      border-radius: 8px;
+      background: #070d19;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 0.6rem;
+    }
+
     .sim-icon {
       font-size: 1.75rem;
       margin-bottom: 0.5rem;
@@ -431,9 +519,10 @@
         <span>KleinLessons Physics</span>
       </a>
       <nav class="nav-links" aria-label="Simulations Navigation">
-        <a href="./Game/" class="nav-link nav-link-game">🚀 VarLab Game</a>
-        <a href="./Pendulum-Pets/" class="nav-link nav-link-pets">🥚 Pendulum Pets</a>
+        <a href="./Game/" class="nav-link nav-link-game">🚀 Variable Quest</a>
+        <a href="./Wave%20Tycoon/" class="nav-link nav-link-tycoon">🧱 Wave Tycoon</a>
         <a href="./Doppler-Breaker/" class="nav-link nav-link-doppler">🌊 Doppler Breaker</a>
+        <a href="./Pendulum-Pets/" class="nav-link nav-link-pets">🥚 Pendulum Pets</a>
         <a href="https://mrmaxwellklein.github.io/KleinLessons/pendulum/" class="nav-link">⏱️ Pendulum</a>
         <a href="https://mrmaxwellklein.github.io/KleinLessons/Temperature/" class="nav-link">⚛️ 2D Boltzmann</a>
         <a href="https://mrmaxwellklein.github.io/KleinLessons/Specific-Heat/" class="nav-link">🔥 Specific Heat</a>
@@ -447,13 +536,83 @@
       <p>Explore hands-on physics labs, harmonic hatchery challenges, and variable mastery games.</p>
     </div>
 
-    <!-- Featured Review Games -->
+    <!-- Concise Single-Row Interactive Lab Simulations Preview at Top -->
+    <div class="section-header" style="margin-top: 0.5rem;">
+      <h2>Interactive Lab Simulations (3)</h2>
+    </div>
+
+    <div class="sim-top-row" aria-label="Interactive Lab Simulations Quick Row">
+      <a href="https://mrmaxwellklein.github.io/KleinLessons/pendulum/" class="sim-mini-card pendulum">
+        <canvas id="simPendulumMini" width="320" height="84" class="sim-mini-canvas"></canvas>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+          <div>
+            <div style="font-weight:800; font-size:0.98rem;">⏱️ Simple Pendulum Lab</div>
+            <div style="color:var(--text-muted); font-size:0.78rem;">Length, mass, angle &amp; gravity</div>
+          </div>
+          <span style="color:#22d3ee; font-weight:800; font-size:0.82rem;">Open →</span>
+        </div>
+      </a>
+
+      <a href="https://mrmaxwellklein.github.io/KleinLessons/Temperature/" class="sim-mini-card boltzmann">
+        <canvas id="simBoltzmannMini" width="320" height="84" class="sim-mini-canvas"></canvas>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+          <div>
+            <div style="font-weight:800; font-size:0.98rem;">⚛️ 2D Boltzmann Gas</div>
+            <div style="color:var(--text-muted); font-size:0.78rem;">Molecular speed &amp; collisions</div>
+          </div>
+          <span style="color:#a78bfa; font-weight:800; font-size:0.82rem;">Open →</span>
+        </div>
+      </a>
+
+      <a href="https://mrmaxwellklein.github.io/KleinLessons/Specific-Heat/" class="sim-mini-card specific-heat">
+        <canvas id="simHeatMini" width="320" height="84" class="sim-mini-canvas"></canvas>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+          <div>
+            <div style="font-weight:800; font-size:0.98rem;">🔥 Specific Heat Lab</div>
+            <div style="color:var(--text-muted); font-size:0.78rem;">Calorimetry &amp; thermal capacity</div>
+          </div>
+          <span style="color:#fb7185; font-weight:800; font-size:0.82rem;">Open →</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Featured Review Games (Variable Quest First at Top) -->
     <div class="section-header">
-      <h2>Interactive Physics Review Games (3)</h2>
+      <h2>Interactive Physics Review Games (4)</h2>
     </div>
 
     <div class="games-showcase">
-      <!-- Game 1: Doppler Breaker -->
+      <!-- Game 1 (Top): Variable Quest -->
+      <section class="featured-game" aria-label="Variable Quest Physics Game">
+        <div>
+          <span class="pill-tag pill-emerald">380+ Problems • EN / ES • Cannon Finale</span>
+          <h3>Variable Quest: Physics &amp; Chemistry</h3>
+          <p>Identify given variables and hidden conditions, match symbols, select solving equations, and launch coins down an infinite rainbow track.</p>
+          <a href="./Game/" class="btn-primary">🚀 Play Variable Quest →</a>
+        </div>
+
+        <a href="./Game/" class="preview-box" aria-label="Preview of Variable Quest Rainbow Cannon">
+          <canvas id="cannonPreview" width="460" height="175"></canvas>
+          <span class="preview-caption">Click to Launch Variable Quest →</span>
+        </a>
+      </section>
+
+      <!-- Game 2: Wave & Reflection Tycoon -->
+      <section class="featured-game tycoon-theme" aria-label="Wave and Reflection Tycoon">
+        <div>
+          <span class="pill-tag pill-tycoon">Doppler Ambulance • Normal Reflection • Aura Crates</span>
+          <h3>Wave &amp; Reflection Tycoon</h3>
+          <p>Solve wave, pendulum, and reflection blueprint challenges to build your physics factory, upgrade passive droppers, roll Aura Crates, and trigger Rebirths!</p>
+          <a href="./Wave%20Tycoon/" class="btn-tycoon">🧱 Play Wave &amp; Reflection Tycoon →</a>
+        </div>
+
+        <a href="./Wave%20Tycoon/" class="preview-box" aria-label="Preview of Wave and Reflection Tycoon">
+          <canvas id="tycoonPreview" width="460" height="175"></canvas>
+          <span class="preview-caption">Click to Launch Wave Tycoon →</span>
+        </a>
+      </section>
+
+      <!-- Game 3: Doppler Breaker -->
       <section class="featured-game doppler-theme" aria-label="Doppler Breaker Rocket Wave Lab">
         <div>
           <span class="pill-tag pill-doppler">Doppler Shift • Seismic Powerups • Rocket Flights</span>
@@ -468,22 +627,7 @@
         </a>
       </section>
 
-      <!-- Game 2: VarLab -->
-      <section class="featured-game" aria-label="VarLab Physics Game">
-        <div>
-          <span class="pill-tag pill-emerald">380+ Problems • EN / ES • Cannon Finale</span>
-          <h3>VarLab: Physics &amp; Chemistry Variable Quest</h3>
-          <p>Identify given variables and hidden conditions, match symbols, select solving equations, and launch coins down an infinite rainbow track.</p>
-          <a href="./Game/" class="btn-primary">🚀 Play VarLab Physics Game →</a>
-        </div>
-
-        <a href="./Game/" class="preview-box" aria-label="Preview of VarLab Rainbow Cannon">
-          <canvas id="cannonPreview" width="460" height="175"></canvas>
-          <span class="preview-caption">Click to Launch VarLab →</span>
-        </a>
-      </section>
-
-      <!-- Game 3: Pendulum Pets -->
+      <!-- Game 4: Pendulum Pets -->
       <section class="featured-game pets-theme" aria-label="Pendulum Pets Harmonic Hatchery">
         <div>
           <span class="pill-tag pill-pink">Adopt &amp; Hatch • Neon Fusion • T = 2π√(L/g)</span>
@@ -498,40 +642,6 @@
         </a>
       </section>
     </div>
-
-    <!-- Interactive Physics Simulations -->
-    <div class="section-header">
-      <h2>Interactive Lab Simulations (3)</h2>
-    </div>
-
-    <div class="sim-grid">
-      <article class="sim-card pendulum">
-        <div>
-          <div class="sim-icon">⏱️</div>
-          <h3>Simple Pendulum Lab</h3>
-          <p>Investigate how string length, mass, release angle, and gravitational acceleration affect harmonic period.</p>
-        </div>
-        <a href="https://mrmaxwellklein.github.io/KleinLessons/pendulum/" class="sim-btn btn-cyan">Open Pendulum Lab →</a>
-      </article>
-
-      <article class="sim-card boltzmann">
-        <div>
-          <div class="sim-icon">⚛️</div>
-          <h3>2D Boltzmann Gas</h3>
-          <p>Visualize molecular collisions, Maxwell-Boltzmann speed distributions, and thermal kinetic energy.</p>
-        </div>
-        <a href="https://mrmaxwellklein.github.io/KleinLessons/Temperature/" class="sim-btn btn-violet">Open 2D Boltzmann →</a>
-      </article>
-
-      <article class="sim-card specific-heat">
-        <div>
-          <div class="sim-icon">🔥</div>
-          <h3>Specific Heat Calorimetry</h3>
-          <p>Heat different materials and observe how mass and specific heat capacity govern temperature change.</p>
-        </div>
-        <a href="https://mrmaxwellklein.github.io/KleinLessons/Specific-Heat/" class="sim-btn btn-rose">Open Specific Heat →</a>
-      </article>
-    </div>
   </main>
 
   <footer>
@@ -539,6 +649,65 @@
   </footer>
 
   <script>
+    // Live Mini Simulation Previews (Top Concise Row)
+    const simPendCanvas = document.getElementById("simPendulumMini");
+    const spCtx = simPendCanvas.getContext("2d");
+
+    const simBoltzCanvas = document.getElementById("simBoltzmannMini");
+    const sbCtx = simBoltzCanvas.getContext("2d");
+    const gasDots = Array.from({ length: 16 }, (_, i) => ({
+      x: (i * 37) % 300 + 10,
+      y: (i * 23) % 64 + 10,
+      vx: ((i % 3) + 1.2) * (i % 2 === 0 ? 1 : -1),
+      vy: ((i % 2) + 1.1) * (i % 3 === 0 ? -1 : 1),
+      fast: i % 3 === 0
+    }));
+
+    const simHeatCanvas = document.getElementById("simHeatMini");
+    const shCtx = simHeatCanvas.getContext("2d");
+
+    function drawTopSimMinis() {
+      // 1. Pendulum Lab Mini
+      spCtx.clearRect(0, 0, 320, 84);
+      const px = 160, py = 10, len = 54;
+      const ang = Math.sin(t * 0.05) * 0.55;
+      const bx = px + Math.sin(ang) * len;
+      const by = py + Math.cos(ang) * len;
+      spCtx.strokeStyle = "rgba(148,163,184,0.3)";
+      spCtx.setLineDash([3, 3]);
+      spCtx.beginPath(); spCtx.moveTo(px, py); spCtx.lineTo(px, py + len + 10); spCtx.stroke();
+      spCtx.setLineDash([]);
+      spCtx.strokeStyle = "#cbd5e1";
+      spCtx.lineWidth = 2;
+      spCtx.beginPath(); spCtx.moveTo(px, py); spCtx.lineTo(bx, by); spCtx.stroke();
+      spCtx.fillStyle = "#06b6d4";
+      spCtx.beginPath(); spCtx.arc(bx, by, 9, 0, Math.PI * 2); spCtx.fill();
+
+      // 2. 2D Boltzmann Gas Mini
+      sbCtx.clearRect(0, 0, 320, 84);
+      gasDots.forEach(d => {
+        d.x += d.vx; d.y += d.vy;
+        if (d.x < 8 || d.x > 312) d.vx *= -1;
+        if (d.y < 8 || d.y > 76) d.vy *= -1;
+        sbCtx.fillStyle = d.fast ? "#f43f5e" : "#8b5cf6";
+        sbCtx.beginPath(); sbCtx.arc(d.x, d.y, 4.5, 0, Math.PI * 2); sbCtx.fill();
+      });
+
+      // 3. Specific Heat Mini
+      shCtx.clearRect(0, 0, 320, 84);
+      const heatRatio = (Math.sin(t * 0.03) + 1) * 0.5;
+      shCtx.fillStyle = `rgb(${Math.round(60 + heatRatio * 190)}, ${Math.round(90 - heatRatio * 40)}, ${Math.round(180 - heatRatio * 140)})`;
+      shCtx.fillRect(65, 22, 74, 42);
+      shCtx.strokeStyle = "#fda4af";
+      shCtx.strokeRect(65, 22, 74, 42);
+      // Thermometer bar
+      shCtx.fillStyle = "#1e293b";
+      shCtx.fillRect(185, 16, 14, 52);
+      shCtx.fillStyle = "#f43f5e";
+      const th = 12 + heatRatio * 36;
+      shCtx.fillRect(188, 66 - th, 8, th);
+    }
+
     // Live Mini Cannon Preview Animation
     const canvas = document.getElementById("cannonPreview");
     const ctx = canvas.getContext("2d");
@@ -553,6 +722,63 @@
     // Live Doppler Breaker Preview Animation
     const dopplerCanvas = document.getElementById("dopplerPreview");
     const dCtx = dopplerCanvas.getContext("2d");
+
+    // Live Wave & Reflection Tycoon Preview Animation
+    const tycoonCanvas = document.getElementById("tycoonPreview");
+    const tCtx = tycoonCanvas.getContext("2d");
+
+    function drawTycoonPreview() {
+      const w = tycoonCanvas.width;
+      const h = tycoonCanvas.height;
+      tCtx.clearRect(0, 0, w, h);
+
+      const bg = tCtx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, "#0b1324");
+      bg.addColorStop(1, "#132a24");
+      tCtx.fillStyle = bg;
+      tCtx.fillRect(0, 0, w, h);
+
+      // Road & Ambulance Doppler waves
+      const roadY = 74;
+      tCtx.fillStyle = "#0f172a";
+      tCtx.fillRect(0, roadY - 18, w, 34);
+
+      const ambX = ((t * 1.4) % (w + 80)) - 40;
+      for (let k = 1; k <= 5; k++) {
+        const age = (t * 0.7 + k * 14) % 70;
+        const cx = ambX - age * 0.45;
+        tCtx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0, 1 - age / 70) * 0.6})`;
+        tCtx.lineWidth = 2;
+        tCtx.beginPath();
+        tCtx.arc(cx, roadY - 2, age * 0.9, 0, Math.PI * 2);
+        tCtx.stroke();
+      }
+
+      tCtx.save();
+      tCtx.translate(ambX, roadY - 2);
+      tCtx.scale(-1, 1);
+      tCtx.font = "24px sans-serif";
+      tCtx.textAlign = "center";
+      tCtx.textBaseline = "middle";
+      tCtx.fillText("🚑", 0, 0);
+      tCtx.restore();
+
+      // Tycoon Dropper Pads row at bottom
+      const pads = ["🔊 Lv.2", "🪞 Lv.1", "⏱️ Lv.3", "👑 Rebirth"];
+      const padW = (w - 50) / pads.length;
+      pads.forEach((label, idx) => {
+        const px = 16 + idx * (padW + 6);
+        tCtx.fillStyle = "rgba(16, 185, 129, 0.2)";
+        tCtx.strokeStyle = "#10b981";
+        tCtx.lineWidth = 1.5;
+        tCtx.fillRect(px, h - 42, padW, 28);
+        tCtx.strokeRect(px, h - 42, padW, 28);
+        tCtx.fillStyle = "#a7f3d0";
+        tCtx.font = "bold 11px monospace";
+        tCtx.textAlign = "center";
+        tCtx.fillText(label, px + padW / 2, h - 24);
+      });
+    }
 
     function drawDopplerPreview() {
       const w = dopplerCanvas.width;
@@ -652,7 +878,11 @@
       pCtx.strokeStyle = "rgba(244, 114, 182, 0.5)";
       pCtx.lineWidth = 1.5;
       pCtx.beginPath();
-      pCtx.roundRect(14, 14, 128, 28, 8);
+      if (typeof pCtx.roundRect === "function") {
+        pCtx.roundRect(14, 14, 128, 28, 8);
+      } else {
+        pCtx.rect(14, 14, 128, 28);
+      }
       pCtx.fill();
       pCtx.stroke();
       pCtx.fillStyle = "#f9a8d4";
@@ -819,6 +1049,8 @@
       ctx.restore();
 
       t++;
+      drawTopSimMinis();
+      drawTycoonPreview();
       drawDopplerPreview();
       drawPetsPreview();
       requestAnimationFrame(drawPreview);
