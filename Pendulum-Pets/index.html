@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pendulum Pets: Harmonic Hatchery | KleinLessons Physics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <style>
+    :root {
+      --bg-sky: #0c1428;
+      --card-bg: #16213e;
+      --accent-pink: #f472b6;
+      --accent-amber: #fbbf24;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Fredoka', sans-serif;
+      background: radial-gradient(circle at top, #1e2d56 0%, #0b1121 70%);
+      color: #f8fafc;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Adopt Me! Style Bubble Badges & Buttons */
+    .adopt-card {
+      background: linear-gradient(180deg, rgba(30, 41, 74, 0.95) 0%, rgba(18, 26, 48, 0.98) 100%);
+      border: 3px solid rgba(148, 163, 184, 0.25);
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .adopt-btn {
+      border-bottom-width: 4px;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .adopt-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .adopt-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 1px;
+    }
+
+    /* Egg Wobble & Hatch Animation */
+    @keyframes eggWobble {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-12deg) scale(1.05); }
+      40% { transform: rotate(10deg) scale(1.05); }
+      60% { transform: rotate(-8deg) scale(1.06); }
+      80% { transform: rotate(6deg) scale(1.04); }
+    }
+    .egg-hatching {
+      animation: eggWobble 0.55s infinite ease-in-out;
+    }
+
+    /* Neon & Mega Neon Pet Glows */
+    @keyframes neonPulse {
+      0%, 100% { filter: drop-shadow(0 0 8px #38bdf8) drop-shadow(0 0 16px #a855f7); }
+      50% { filter: drop-shadow(0 0 14px #f472b6) drop-shadow(0 0 24px #34d399); }
+    }
+    .pet-neon {
+      animation: neonPulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes megaRainbow {
+      0% { filter: drop-shadow(0 0 12px #ef4444); }
+      25% { filter: drop-shadow(0 0 12px #facc15); }
+      50% { filter: drop-shadow(0 0 12px #22c55e); }
+      75% { filter: drop-shadow(0 0 12px #38bdf8); }
+      100% { filter: drop-shadow(0 0 12px #a855f7); }
+    }
+    .pet-mega {
+      animation: megaRainbow 1.8s infinite linear;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #0f172a;
+      height: 12px;
+      border-radius: 999px;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fbbf24;
+      border: 3px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Floating Task Complete Popup */
+    @keyframes floatPop {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-42px) scale(1.15); }
+    }
+    .bucks-float {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 800;
+      z-index: 9999;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+      animation: floatPop 1.05s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- ==================== TOP ADOPT-ME STYLE HUD ==================== -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b-2 border-slate-800 px-3 sm:px-6 py-2">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+
+      <!-- Left: Home + Game Logo -->
+      <div class="flex items-center gap-2">
+        <a href="../" class="adopt-btn px-3 py-1.5 rounded-xl bg-slate-800 border-slate-950 text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-1">
+          <span>🏠</span><span class="hidden sm:inline">Home</span>
+        </a>
+        <div class="flex items-center gap-2 bg-gradient-to-r from-pink-500/20 to-amber-500/20 border-2 border-pink-400/40 px-3 py-1 rounded-2xl">
+          <span class="text-xl">🥚</span>
+          <div>
+            <div class="text-sm sm:text-base font-bold text-white leading-none">Pendulum Pets</div>
+            <div class="text-[10px] text-pink-300 font-semibold tracking-wide">Harmonic Hatchery</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Equipped Pet Quick Pill -->
+      <button onclick="openBackpackModal()" class="adopt-btn px-3.5 py-1.5 rounded-2xl bg-indigo-600/40 border-indigo-900 hover:bg-indigo-600/60 flex items-center gap-2.5 text-left">
+        <span id="hud-pet-emoji" class="text-2xl">🥚</span>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="hud-pet-name" class="text-xs sm:text-sm font-bold text-white">Starter Egg</span>
+            <span id="hud-pet-tier" class="px-1.5 py-0.2 rounded-md text-[10px] font-bold bg-slate-800 text-cyan-300">EGG</span>
+          </div>
+          <div class="w-24 sm:w-32 h-2 bg-slate-950 rounded-full overflow-hidden mt-1 border border-slate-700">
+            <div id="hud-pet-xp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <span class="text-[11px] font-bold text-indigo-200 hidden md:inline">🎒 Pets</span>
+      </button>
+
+      <!-- Right: Bucks Currency, Nursery Egg Shop, Neon Cave, Sound -->
+      <div class="flex items-center gap-2">
+        <div class="bg-slate-900 border-2 border-emerald-400/60 rounded-2xl px-3 py-1 flex items-center gap-1.5 shadow-inner">
+          <span class="text-base">💵</span>
+          <span id="hud-bucks" class="font-mono-tech font-extrabold text-sm sm:text-base text-emerald-300">150</span>
+        </div>
+
+        <button onclick="openNurseryModal()" class="adopt-btn px-3 py-1.5 rounded-2xl bg-amber-400 border-amber-600 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-1">
+          <span>🥚</span><span>Nursery</span>
+        </button>
+
+        <button onclick="openNeonCaveModal()" class="adopt-btn px-3 py-1.5 rounded-2xl bg-fuchsia-500 border-fuchsia-800 text-white font-bold text-xs sm:text-sm flex items-center gap-1">
+          <span>✨</span><span class="hidden sm:inline">Neon Cave</span>
+        </button>
+
+        <button onclick="toggleMute()" id="mute-btn" class="adopt-btn w-9 h-9 rounded-2xl bg-slate-800 border-slate-950 flex items-center justify-center text-sm">
+          <span id="mute-icon">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN PLAYABLE ARENA ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- LEFT COLUMN (7 cols): LIVE PENDULUM SWING PARK & PET CARE NEEDS -->
+    <section class="lg:col-span-7 adopt-card p-4 sm:p-5 space-y-3.5">
+
+      <!-- Active Adopt Me! "Needs / Task Bubble" Banner -->
+      <div class="bg-gradient-to-r from-sky-500/20 via-indigo-500/20 to-pink-500/20 border-2 border-sky-400/50 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div id="need-icon" class="w-11 h-11 rounded-2xl bg-sky-500/30 border-2 border-sky-300 flex items-center justify-center text-2xl shrink-0">
+            ⏱️
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">Pet Need Task</span>
+              <span id="need-reward-badge" class="text-xs font-mono-tech font-bold text-emerald-300">+45 💵 • +1 Task</span>
+            </div>
+            <h2 id="need-title" class="text-base sm:text-lg font-bold text-white mt-0.5">Loading Pet Need...</h2>
+            <p id="need-desc" class="text-xs sm:text-sm text-slate-200 mt-0.5"></p>
+          </div>
+        </div>
+
+        <button id="check-task-btn" onclick="checkPetNeedTask()"
+          class="adopt-btn px-4 py-2.5 rounded-2xl bg-emerald-400 border-emerald-600 text-slate-950 font-extrabold text-xs sm:text-sm whitespace-nowrap shrink-0">
+          ✓ Complete Need!
+        </button>
+      </div>
+
+      <!-- Interactive Pendulum Canvas -->
+      <div class="relative w-full h-[310px] sm:h-[360px] rounded-2xl overflow-hidden border-2 border-slate-700/80 bg-slate-950">
+        <canvas id="pendulumCanvas"></canvas>
+
+        <!-- Live Physics Telemetry Overlay Pills -->
+        <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 pointer-events-none">
+          <div class="bg-slate-950/85 border border-cyan-400/40 px-2.5 py-1 rounded-xl text-xs font-mono-tech">
+            <span class="text-slate-400">Period</span> <span class="latex-inline text-cyan-300" data-tex="T"></span>:
+            <strong id="live-period" class="text-white">2.01 s</strong>
+          </div>
+          <div class="bg-slate-950/85 border border-amber-400/40 px-2.5 py-1 rounded-xl text-xs font-mono-tech">
+            <span class="text-slate-400">Freq</span> <span class="latex-inline text-amber-300" data-tex="f"></span>:
+            <strong id="live-freq" class="text-white">0.50 Hz</strong>
+          </div>
+          <div class="bg-slate-950/85 border border-emerald-400/40 px-2.5 py-1 rounded-xl text-xs font-mono-tech">
+            <span class="text-slate-400">Swings:</span>
+            <strong id="live-swings" class="text-emerald-300">0</strong>
+          </div>
+        </div>
+
+        <!-- Energy Bar Overlay (Kinetic vs Potential Energy) -->
+        <div class="absolute bottom-3 left-3 right-3 bg-slate-950/85 border border-slate-700/80 rounded-xl p-2 flex items-center gap-3 pointer-events-none">
+          <span class="text-[11px] font-bold text-pink-300 whitespace-nowrap">PE<sub>g</sub> (Height)</span>
+          <div class="flex-1 h-3 rounded-full bg-slate-800 overflow-hidden flex">
+            <div id="bar-pe" class="h-full bg-pink-500 transition-all duration-75" style="width: 50%"></div>
+            <div id="bar-ke" class="h-full bg-cyan-400 transition-all duration-75" style="width: 50%"></div>
+          </div>
+          <span class="text-[11px] font-bold text-cyan-300 whitespace-nowrap">KE (Speed)</span>
+        </div>
+      </div>
+
+      <!-- Pendulum Rig Controls (Length, Mass, Angle, Gravity World) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950/75 p-3.5 rounded-2xl border border-slate-800">
+        <!-- String Length L -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-cyan-300">String Length (<span class="latex-inline" data-tex="L"></span>)</span>
+            <span id="val-length" class="font-mono-tech text-white">1.00 m</span>
+          </div>
+          <input id="slider-length" type="range" min="0.25" max="2.50" step="0.05" value="1.00" class="w-full" oninput="updatePendulumParams()" />
+        </div>
+
+        <!-- Pet Bob Mass m -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-pink-300">Pet Mass (<span class="latex-inline" data-tex="m"></span>)</span>
+            <span id="val-mass" class="font-mono-tech text-white">2.0 kg</span>
+          </div>
+          <input id="slider-mass" type="range" min="0.5" max="10.0" step="0.5" value="2.0" class="w-full" oninput="updatePendulumParams()" />
+        </div>
+
+        <!-- Release Angle θ -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-amber-300">Release Angle (<span class="latex-inline" data-tex="\theta_0"></span>)</span>
+            <span id="val-angle" class="font-mono-tech text-white">20°</span>
+          </div>
+          <input id="slider-angle" type="range" min="5" max="45" step="1" value="20" class="w-full" oninput="updatePendulumParams()" />
+        </div>
+
+        <!-- Gravity World Selector -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-emerald-300">Gravity World (<span class="latex-inline" data-tex="g"></span>)</span>
+            <span id="val-gravity" class="font-mono-tech text-white">9.8 m/s²</span>
+          </div>
+          <select id="select-gravity" onchange="updatePendulumParams()"
+            class="w-full bg-slate-900 border-2 border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-400">
+            <option value="9.8">🌍 Earth Park (9.8 m/s²)</option>
+            <option value="1.62">🌙 Moon Crater (1.62 m/s²)</option>
+            <option value="3.72">🔴 Mars Canyon (3.72 m/s²)</option>
+            <option value="24.8">🟠 Jupiter Cloud (24.8 m/s²)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Action Buttons: Release Swing / Stopwatch Pulse -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button onclick="relaunchPendulum()" class="adopt-btn px-4 py-2 rounded-xl bg-cyan-400 border-cyan-600 text-slate-950 font-extrabold text-xs sm:text-sm">
+          🔄 Release From Angle
+        </button>
+        <div class="text-xs text-slate-300 font-semibold">
+          Formula: <span class="latex-inline text-amber-300 text-sm" data-tex="T = 2\pi\sqrt{\frac{L}{g}}"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN (5 cols): PENDULUM SCHOOL QUIZ & PET GROWTH TRACKER -->
+    <section class="lg:col-span-5 space-y-4">
+
+      <!-- Active Pet Card & Growth Stage -->
+      <div class="adopt-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/50 text-pink-200 text-xs font-bold">
+            Active Companion
+          </span>
+          <span id="pet-rarity-badge" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-200 text-xs font-bold">
+            COMMON
+          </span>
+        </div>
+
+        <div class="flex items-center gap-4 bg-slate-950/70 p-3.5 rounded-2xl border border-slate-800">
+          <div id="active-pet-avatar" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/30 to-pink-500/30 border-2 border-indigo-400/50 flex items-center justify-center text-4xl shrink-0">
+            🥚
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 id="active-pet-title" class="text-lg font-extrabold text-white truncate">Harmonic Egg</h3>
+            <div id="active-pet-stage" class="text-xs font-bold text-amber-300">Stage: Egg (0 / 3 Tasks to Hatch!)</div>
+            <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden mt-2 border border-slate-700">
+              <div id="active-pet-bar" class="h-full bg-gradient-to-r from-amber-400 via-pink-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
+            <div class="text-slate-400">Pets Owned</div>
+            <div id="stat-pets-owned" class="font-mono-tech font-extrabold text-white text-sm">1</div>
+          </div>
+          <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
+            <div class="text-slate-400">Full Grown</div>
+            <div id="stat-full-grown" class="font-mono-tech font-extrabold text-emerald-300 text-sm">0</div>
+          </div>
+          <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
+            <div class="text-slate-400">Neon / Mega</div>
+            <div id="stat-neons" class="font-mono-tech font-extrabold text-fuchsia-300 text-sm">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pendulum Academy Mini-Quiz (Earn Bonus Bucks + Pet Growth) -->
+      <div class="adopt-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-bold">
+            🎓 Pendulum School Task
+          </span>
+          <span class="text-xs font-mono-tech font-bold text-emerald-300">+60 💵 • +1 Task</span>
+        </div>
+
+        <p id="quiz-question-text" class="text-sm sm:text-base font-bold text-white leading-snug">
+          Loading question...
+        </p>
+
+        <div id="quiz-options-list" class="space-y-2">
+          <!-- Options injected by JS -->
+        </div>
+
+        <div id="quiz-feedback-box" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================== BELOW GAME: PENDULUM CONCEPT GUIDE ==================== -->
+  <footer class="bg-slate-950/90 border-t border-slate-800 py-8 px-4 sm:px-6 text-slate-300">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+        <h3 class="font-bold text-cyan-300 text-base">1. What Affects Period (<span class="latex-inline" data-tex="T"></span>)?</h3>
+        <p class="text-slate-400">For small swings, <span class="latex-inline text-white" data-tex="T = 2\pi\sqrt{L/g}"></span>. Longer strings (<span class="latex-inline" data-tex="L"></span>) swing slower (larger <span class="latex-inline" data-tex="T"></span>). Stronger gravity (<span class="latex-inline" data-tex="g"></span>) swings faster (smaller <span class="latex-inline" data-tex="T"></span>). <strong>Mass (<span class="latex-inline" data-tex="m"></span>) and small angle (<span class="latex-inline" data-tex="\theta_0"></span>) do NOT change the period!</strong></p>
+      </div>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+        <h3 class="font-bold text-pink-300 text-base">2. Energy Conservation</h3>
+        <p class="text-slate-400">At the highest turning points, speed is <span class="latex-inline text-white" data-tex="0"></span> so energy is 100% gravitational potential (<span class="latex-inline text-white" data-tex="PE_g = mgh"></span>). At the bottom center, speed peaks and energy is 100% kinetic (<span class="latex-inline text-white" data-tex="KE = \frac{1}{2}mv^2"></span>).</p>
+      </div>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+        <h3 class="font-bold text-fuchsia-300 text-base">3. Adopt Me! Progression</h3>
+        <p class="text-slate-400">Complete Pendulum Park Tasks &amp; School Quizzes to hatch eggs and grow pets from <strong>Newborn → Junior → Pre-Teen → Teen → Post-Teen → Full Grown</strong>. Combine 4 Full Grown pets of the same species in the <strong>Neon Cave</strong>!</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== NURSERY EGG SHOP MODAL ==================== -->
+  <div id="nursery-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="adopt-card max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-white">🥚 Harmonic Nursery</h2>
+          <p class="text-xs text-slate-300">Adopt new eggs with Bucks earned from pendulum experiments!</p>
+        </div>
+        <button onclick="closeModal('nursery-modal')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">✕ Close</button>
+      </div>
+
+      <div id="nursery-eggs-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PET BACKPACK MODAL ==================== -->
+  <div id="backpack-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="adopt-card max-w-3xl w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-white">🎒 Pet Backpack</h2>
+          <p class="text-xs text-slate-300">Tap any egg or pet to equip it on the pendulum swing!</p>
+        </div>
+        <button onclick="closeModal('backpack-modal')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">✕ Close</button>
+      </div>
+
+      <div id="backpack-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== NEON FUSION CAVE MODAL ==================== -->
+  <div id="neon-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="adopt-card max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto border-fuchsia-500/60">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-fuchsia-300">✨ Neon &amp; Mega Neon Fusion Cave</h2>
+          <p class="text-xs text-slate-300">Fuse 4 Full Grown pets of the same species into a glowing Neon (or 4 Neons into a Mega Neon)!</p>
+        </div>
+        <button onclick="closeModal('neon-modal')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">✕ Close</button>
+      </div>
+
+      <div id="neon-recipes-list" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. SOUND SYNTHESIZER
+       ========================================================================= */
+    class PetSoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      playTick(pitch = 440) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(pitch, now);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+      playSuccess() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.06);
+          gain.gain.setValueAtTime(0.16, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 0.3);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.32);
+        });
+      }
+      playHatch() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [440, 554.37, 659.25, 880, 1108.73, 1318.5].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + i * 0.07);
+          gain.gain.setValueAtTime(0.2, now + i * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.07 + 0.42);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.07);
+          osc.stop(now + i * 0.07 + 0.45);
+        });
+      }
+      playWrong() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.linearRampToValueAtTime(100, now + 0.2);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      }
+    }
+
+    const sfx = new PetSoundFX();
+    function toggleMute() {
+      sfx.muted = !sfx.muted;
+      document.getElementById('mute-icon').textContent = sfx.muted ? '🔇' : '🔊';
+    }
+
+    /* =========================================================================
+       2. PET SPECIES, EGG TIERS, GROWTH STAGES & SAVE STATE
+       ========================================================================= */
+    const GROWTH_STAGES = [
+      { name: 'Newborn',   minTasks: 0 },
+      { name: 'Junior',    minTasks: 2 },
+      { name: 'Pre-Teen',  minTasks: 4 },
+      { name: 'Teen',      minTasks: 6 },
+      { name: 'Post-Teen', minTasks: 8 },
+      { name: 'Full Grown',minTasks: 10 }
+    ];
+
+    const EGG_CATALOG = [
+      {
+        id: 'egg_starter',
+        name: 'Harmonic Egg',
+        icon: '🥚',
+        cost: 100,
+        tasksToHatch: 3,
+        desc: 'Hatches Common & Uncommon pendulum buddies!',
+        pool: [
+          { speciesId: 'p_galileo_pup', weight: 55 },
+          { speciesId: 'p_metronome_cat', weight: 45 }
+        ]
+      },
+      {
+        id: 'egg_celestial',
+        name: 'Gravity Egg',
+        icon: '🪐',
+        cost: 280,
+        tasksToHatch: 4,
+        desc: 'High chance for Rare & Ultra-Rare orbital pets!',
+        pool: [
+          { speciesId: 'p_metronome_cat', weight: 25 },
+          { speciesId: 'p_lunar_fox', weight: 45 },
+          { speciesId: 'p_foucault_owl', weight: 30 }
+        ]
+      },
+      {
+        id: 'egg_quantum',
+        name: 'Isochronous Royal Egg',
+        icon: '👑',
+        cost: 650,
+        tasksToHatch: 5,
+        desc: 'Guaranteed Ultra-Rare or Legendary Harmonic Dragon!',
+        pool: [
+          { speciesId: 'p_foucault_owl', weight: 55 },
+          { speciesId: 'p_chrono_dragon', weight: 45 }
+        ]
+      }
+    ];
+
+    const SPECIES_CATALOG = {
+      p_galileo_pup:   { name: 'Galileo Pup',      icon: '🐶', rarity: 'COMMON',     color: '#34d399' },
+      p_metronome_cat: { name: 'Metronome Kitty',  icon: '🐱', rarity: 'UNCOMMON',   color: '#38bdf8' },
+      p_lunar_fox:     { name: 'Lunar Orbit Fox',  icon: '🦊', rarity: 'RARE',       color: '#fbbf24' },
+      p_foucault_owl:  { name: 'Foucault Owl',     icon: '🦉', rarity: 'ULTRA-RARE', color: '#c084fc' },
+      p_chrono_dragon: { name: 'Chrono Dragon',    icon: '🐉', rarity: 'LEGENDARY',  color: '#f43f5e' }
+    };
+
+    const PET_NEED_TASKS = [
+      {
+        id: 'need_period_2s',
+        icon: '⏱️',
+        title: '2.0-Second Nap Rhythm!',
+        desc: 'Your pet needs a calm 2.00 s period (±0.08 s) to fall asleep! Adjust String Length L on Earth (g = 9.8 m/s²).',
+        rewardBucks: 50,
+        check: (p) => Math.abs(p.period - 2.0) <= 0.08,
+        failHint: (p) => `Current period is ${p.period.toFixed(2)} s. Try L ≈ 1.00 m on Earth!`
+      },
+      {
+        id: 'need_mass_myth',
+        icon: '⚖️',
+        title: 'Heavy Snack Test!',
+        desc: 'Increase Pet Mass to at least 7.5 kg while keeping the period under 1.50 s!',
+        rewardBucks: 55,
+        check: (p) => p.mass >= 7.5 && p.period < 1.50,
+        failHint: (p) => `Mass is ${p.mass.toFixed(1)} kg and T = ${p.period.toFixed(2)} s. Raise mass ≥ 7.5 kg and shorten L!`
+      },
+      {
+        id: 'need_moon_bounce',
+        icon: '🌙',
+        title: 'Moon Crater Low-Gravity Play!',
+        desc: 'Take your pet to Moon Crater (g = 1.62 m/s²) and set String Length L = 1.00 m so T ≈ 4.93 s!',
+        rewardBucks: 65,
+        check: (p) => Math.abs(p.gravity - 1.62) < 0.05 && Math.abs(p.length - 1.0) <= 0.05,
+        failHint: (p) => `Switch Gravity World to Moon Crater (1.62 m/s²) and set L = 1.00 m!`
+      },
+      {
+        id: 'need_fast_freq',
+        icon: '⚡',
+        title: 'High-Frequency Zoomies!',
+        desc: 'Give your pet fast zoomies: make frequency f ≥ 0.95 Hz (Period T ≤ 1.05 s)!',
+        rewardBucks: 55,
+        check: (p) => p.freq >= 0.95,
+        failHint: (p) => `Current frequency is ${p.freq.toFixed(2)} Hz. Shorten L or visit Jupiter!`
+      },
+      {
+        id: 'need_jupiter_heavy',
+        icon: '🟠',
+        title: 'Jupiter Cloud Training!',
+        desc: 'Visit Jupiter Cloud (g = 24.8 m/s²) with a long rope (L ≥ 2.00 m) and watch how fast it still swings!',
+        rewardBucks: 70,
+        check: (p) => Math.abs(p.gravity - 24.8) < 0.1 && p.length >= 2.0,
+        failHint: (p) => `Select Jupiter Cloud (24.8 m/s²) and set String Length L ≥ 2.00 m!`
+      },
+      {
+        id: 'need_high_pe',
+        icon: '🎢',
+        title: 'Max Potential Energy Swing!',
+        desc: 'Pull your pet back to a big release angle (θ₀ ≥ 35°) and let it complete at least 3 full swings!',
+        rewardBucks: 60,
+        check: (p) => p.angleDeg >= 35 && p.swings >= 3,
+        failHint: (p) => `Angle is ${p.angleDeg}° and swings = ${p.swings}. Set θ₀ ≥ 35° and let it swing 3 times!`
+      }
+    ];
+
+    const SCHOOL_QUESTIONS = [
+      {
+        q: 'If you quadruple (4×) the string length L of a simple pendulum, what happens to its period T?',
+        options: [
+          { text: 'It doubles (2×)', correct: true },
+          { text: 'It quadruples (4×)', correct: false },
+          { text: 'It stays the same', correct: false },
+          { text: 'It is cut in half (0.5×)', correct: false }
+        ],
+        explain: 'Because T = 2π√(L/g), multiplying L by 4 multiplies T by √4 = 2!'
+      },
+      {
+        q: 'You replace a 1 kg pet bob with a 5 kg pet bob on the exact same string. How does the period T change?',
+        options: [
+          { text: 'T stays completely unchanged!', correct: true },
+          { text: 'T becomes 5 times longer', correct: false },
+          { text: 'T becomes 5 times shorter', correct: false },
+          { text: 'T increases by √5', correct: false }
+        ],
+        explain: 'Mass m cancels out of gravity and inertia—pendulum period is independent of mass!'
+      },
+      {
+        q: 'Where in a pendulum’s swing is its Kinetic Energy (KE) at its maximum?',
+        options: [
+          { text: 'At the lowest center equilibrium point', correct: true },
+          { text: 'At the highest left and right turning points', correct: false },
+          { text: 'Halfway up on the left side', correct: false },
+          { text: 'Kinetic energy is constant everywhere', correct: false }
+        ],
+        explain: 'At the bottom of the arc, all potential energy has converted into maximum speed and KE.'
+      },
+      {
+        q: 'If you bring a pendulum from Earth (g = 9.8 m/s²) to the Moon (g = 1.62 m/s²), its period T will:',
+        options: [
+          { text: 'Increase (swing slower)', correct: true },
+          { text: 'Decrease (swing faster)', correct: false },
+          { text: 'Stay identical', correct: false },
+          { text: 'Drop to zero', correct: false }
+        ],
+        explain: 'Since g is in the denominator of T = 2π√(L/g), weaker gravity makes T larger.'
+      },
+      {
+        q: 'A pendulum completes 10 full back-and-forth swings in 25 seconds. What is its period T?',
+        options: [
+          { text: '2.5 s', correct: true },
+          { text: '0.40 s', correct: false },
+          { text: '250 s', correct: false },
+          { text: '15 s', correct: false }
+        ],
+        explain: 'Period T = Total Time / Number of Cycles = 25 s / 10 = 2.5 s.'
+      },
+      {
+        q: 'What is the frequency f of a pendulum whose period is T = 0.50 s?',
+        options: [
+          { text: '2.0 Hz', correct: true },
+          { text: '0.50 Hz', correct: false },
+          { text: '3.14 Hz', correct: false },
+          { text: '0.25 Hz', correct: false }
+        ],
+        explain: 'Frequency is the reciprocal of period: f = 1 / T = 1 / 0.50 s = 2.0 Hz.'
+      }
+    ];
+
+    const SAVE_KEY = 'pendulum_pets_save_v1';
+
+    const game = {
+      bucks: 150,
+      pets: [
+        {
+          uid: 'pet_init_1',
+          isEgg: true,
+          eggId: 'egg_starter',
+          speciesId: null,
+          tasks: 0,
+          neonTier: 'normal' // 'normal' | 'neon' | 'mega'
+        }
+      ],
+      equippedUid: 'pet_init_1',
+      currentNeedIdx: 0,
+      currentQuizIdx: 0
+    };
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.bucks === 'number') game.bucks = parsed.bucks;
+          if (Array.isArray(parsed.pets) && parsed.pets.length > 0) game.pets = parsed.pets;
+          if (parsed.equippedUid) game.equippedUid = parsed.equippedUid;
+        }
+      } catch (e) {}
+    }
+
+    function saveGame() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          bucks: game.bucks,
+          pets: game.pets,
+          equippedUid: game.equippedUid
+        }));
+      } catch (e) {}
+    }
+
+    function getEquippedPet() {
+      return game.pets.find(p => p.uid === game.equippedUid) || game.pets[0];
+    }
+
+    function getPetGrowthInfo(pet) {
+      if (pet.isEgg) {
+        const egg = EGG_CATALOG.find(e => e.id === pet.eggId) || EGG_CATALOG[0];
+        const pct = Math.min(100, Math.round((pet.tasks / egg.tasksToHatch) * 100));
+        return {
+          title: egg.name,
+          icon: egg.icon,
+          rarity: 'EGG',
+          stageLabel: `Egg (${pet.tasks} / ${egg.tasksToHatch} Tasks to Hatch!)`,
+          pct,
+          isFullGrown: false
+        };
+      }
+      const sp = SPECIES_CATALOG[pet.speciesId] || SPECIES_CATALOG.p_galileo_pup;
+      let stageObj = GROWTH_STAGES[0];
+      for (const st of GROWTH_STAGES) {
+        if (pet.tasks >= st.minTasks) stageObj = st;
+      }
+      const pct = Math.min(100, Math.round((pet.tasks / 10) * 100));
+      const prefix = pet.neonTier === 'mega' ? 'Mega Neon ' : pet.neonTier === 'neon' ? 'Neon ' : '';
+      return {
+        title: `${prefix}${sp.name}`,
+        icon: sp.icon,
+        rarity: sp.rarity,
+        stageLabel: `${stageObj.name} (${Math.min(10, pet.tasks)}/10 Tasks)`,
+        pct,
+        isFullGrown: pet.tasks >= 10
+      };
+    }
+
+    function addPetTaskProgress(amount = 1) {
+      const pet = getEquippedPet();
+      if (!pet) return;
+      pet.tasks += amount;
+
+      if (pet.isEgg) {
+        const egg = EGG_CATALOG.find(e => e.id === pet.eggId) || EGG_CATALOG[0];
+        if (pet.tasks >= egg.tasksToHatch) {
+          // Hatch the egg!
+          const totalWeight = egg.pool.reduce((acc, item) => acc + item.weight, 0);
+          let r = Math.random() * totalWeight;
+          let chosenSpecies = egg.pool[0].speciesId;
+          for (const entry of egg.pool) {
+            if (r < entry.weight) {
+              chosenSpecies = entry.speciesId;
+              break;
+            }
+            r -= entry.weight;
+          }
+          pet.isEgg = false;
+          pet.speciesId = chosenSpecies;
+          pet.tasks = 0;
+          sfx.playHatch();
+          const sp = SPECIES_CATALOG[chosenSpecies];
+          spawnFloatText(`🎉 HATCHED: ${sp.icon} ${sp.name}!`, '#facc15');
+        }
+      }
+      saveGame();
+      renderAllUI();
+    }
+
+    /* =========================================================================
+       3. REAL-TIME SIMPLE PENDULUM PHYSICS ENGINE & CANVAS
+       ========================================================================= */
+    const sim = {
+      length: 1.00,
+      mass: 2.0,
+      angleDeg: 20,
+      gravity: 9.8,
+      theta: (20 * Math.PI) / 180,
+      omega: 0,
+      period: 2.01,
+      freq: 0.50,
+      swings: 0,
+      lastSign: 1,
+      trail: []
+    };
+
+    function updatePendulumParams() {
+      sim.length = parseFloat(document.getElementById('slider-length').value);
+      sim.mass = parseFloat(document.getElementById('slider-mass').value);
+      sim.angleDeg = parseInt(document.getElementById('slider-angle').value, 10);
+      sim.gravity = parseFloat(document.getElementById('select-gravity').value);
+
+      sim.period = 2 * Math.PI * Math.sqrt(sim.length / sim.gravity);
+      sim.freq = 1 / sim.period;
+
+      document.getElementById('val-length').textContent = `${sim.length.toFixed(2)} m`;
+      document.getElementById('val-mass').textContent = `${sim.mass.toFixed(1)} kg`;
+      document.getElementById('val-angle').textContent = `${sim.angleDeg}°`;
+      document.getElementById('val-gravity').textContent = `${sim.gravity} m/s²`;
+      document.getElementById('live-period').textContent = `${sim.period.toFixed(2)} s`;
+      document.getElementById('live-freq').textContent = `${sim.freq.toFixed(2)} Hz`;
+    }
+
+    function relaunchPendulum() {
+      sim.theta = (sim.angleDeg * Math.PI) / 180;
+      sim.omega = 0;
+      sim.swings = 0;
+      sim.lastSign = Math.sign(sim.theta) || 1;
+      sim.trail = [];
+      document.getElementById('live-swings').textContent = '0';
+      sfx.playTick(660);
+    }
+
+    let lastFrameTime = performance.now();
+    function stepPendulum(now) {
+      const dt = Math.min(0.035, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      // Exact nonlinear angular acceleration: alpha = -(g / L) * sin(theta)
+      const subSteps = 6;
+      const subDt = dt / subSteps;
+      for (let i = 0; i < subSteps; i++) {
+        const alpha = -(sim.gravity / sim.length) * Math.sin(sim.theta);
+        sim.omega += alpha * subDt;
+        sim.theta += sim.omega * subDt;
+      }
+
+      // Detect center crossing to play subtle metronome tick and count full cycles
+      const currentSign = Math.sign(sim.theta);
+      if (currentSign !== 0 && currentSign !== sim.lastSign) {
+        if (currentSign > 0) {
+          sim.swings += 1;
+          document.getElementById('live-swings').textContent = String(sim.swings);
+          sfx.playTick(540);
+        } else {
+          sfx.playTick(440);
+        }
+        sim.lastSign = currentSign;
+      }
+
+      drawPendulumCanvas();
+      requestAnimationFrame(stepPendulum);
+    }
+
+    function drawPendulumCanvas() {
+      const canvas = document.getElementById('pendulumCanvas');
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      if (canvas.width !== parent.clientWidth || canvas.height !== parent.clientHeight) {
+        canvas.width = parent.clientWidth;
+        canvas.height = parent.clientHeight;
+      }
+
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // World background tint based on gravity planet
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      if (sim.gravity < 2) {
+        bgGrad.addColorStop(0, '#090d1a');
+        bgGrad.addColorStop(1, '#1e293b');
+      } else if (sim.gravity < 5) {
+        bgGrad.addColorStop(0, '#1f1014');
+        bgGrad.addColorStop(1, '#3b1818');
+      } else if (sim.gravity > 15) {
+        bgGrad.addColorStop(0, '#231709');
+        bgGrad.addColorStop(1, '#45270e');
+      } else {
+        bgGrad.addColorStop(0, '#0b1930');
+        bgGrad.addColorStop(1, '#132a4a');
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const pivotX = w / 2;
+      const pivotY = 58;
+      const pxLength = 85 + (sim.length / 2.5) * (h - 165);
+      const bobX = pivotX + Math.sin(sim.theta) * pxLength;
+      const bobY = pivotY + Math.cos(sim.theta) * pxLength;
+      const bobRadius = 20 + (sim.mass / 10) * 14;
+
+      // Update energy bars: PE = 1 - cos(theta), Total E = 1 - cos(theta0)
+      const theta0Rad = (sim.angleDeg * Math.PI) / 180;
+      const maxH = Math.max(0.001, 1 - Math.cos(theta0Rad));
+      const curH = Math.min(maxH, Math.max(0, 1 - Math.cos(sim.theta)));
+      const pePct = Math.round((curH / maxH) * 100);
+      const kePct = 100 - pePct;
+      document.getElementById('bar-pe').style.width = `${pePct}%`;
+      document.getElementById('bar-ke').style.width = `${kePct}%`;
+
+      // Reference dashed vertical equilibrium line
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pivotX, pivotY);
+      ctx.lineTo(pivotX, pivotY + pxLength + 25);
+      ctx.stroke();
+      ctx.restore();
+
+      // Motion Trail
+      sim.trail.push({ x: bobX, y: bobY });
+      if (sim.trail.length > 18) sim.trail.shift();
+      for (let i = 1; i < sim.trail.length; i++) {
+        const alpha = (i / sim.trail.length) * 0.45;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+        ctx.lineWidth = 6 * (i / sim.trail.length);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sim.trail[i - 1].x, sim.trail[i - 1].y);
+        ctx.lineTo(sim.trail[i].x, sim.trail[i].y);
+        ctx.stroke();
+      }
+
+      // Top Support Beam & Pivot
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(pivotX - 70, pivotY - 10, 140, 10);
+
+      // Pendulum String
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(pivotX, pivotY);
+      ctx.lineTo(bobX, bobY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(pivotX, pivotY, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pet Carrier Bubble Bob
+      const pet = getEquippedPet();
+      const info = getPetGrowthInfo(pet);
+
+      ctx.save();
+      if (pet.neonTier === 'neon') {
+        ctx.shadowColor = '#c084fc';
+        ctx.shadowBlur = 22;
+      } else if (pet.neonTier === 'mega') {
+        ctx.shadowColor = `hsl(${(performance.now() * 0.2) % 360}, 95%, 60%)`;
+        ctx.shadowBlur = 26;
+      }
+
+      ctx.fillStyle = 'rgba(30, 41, 74, 0.92)';
+      ctx.strokeStyle = pet.neonTier === 'mega' ? '#facc15' : pet.neonTier === 'neon' ? '#e879f9' : '#38bdf8';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(bobX, bobY, bobRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.font = `${Math.round(bobRadius * 1.15)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(info.icon, bobX, bobY + 2);
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       4. ADOPT ME! PET NEEDS & SCHOOL QUIZ LOGIC
+       ========================================================================= */
+    function renderCurrentNeed() {
+      const task = PET_NEED_TASKS[game.currentNeedIdx % PET_NEED_TASKS.length];
+      document.getElementById('need-icon').textContent = task.icon;
+      document.getElementById('need-reward-badge').textContent = `+${task.rewardBucks} 💵 • +1 Task`;
+      document.getElementById('need-title').textContent = task.title;
+      document.getElementById('need-desc').textContent = task.desc;
+    }
+
+    function checkPetNeedTask() {
+      const task = PET_NEED_TASKS[game.currentNeedIdx % PET_NEED_TASKS.length];
+      if (task.check(sim)) {
+        game.bucks += task.rewardBucks;
+        game.currentNeedIdx = (game.currentNeedIdx + 1) % PET_NEED_TASKS.length;
+        sfx.playSuccess();
+        spawnFloatText(`+${task.rewardBucks} 💵 • +1 Pet Task!`, '#34d399');
+        addPetTaskProgress(1);
+        renderCurrentNeed();
+      } else {
+        sfx.playWrong();
+        spawnFloatText(task.failHint(sim), '#f87171');
+      }
+    }
+
+    function renderSchoolQuiz() {
+      const qObj = SCHOOL_QUESTIONS[game.currentQuizIdx % SCHOOL_QUESTIONS.length];
+      document.getElementById('quiz-question-text').textContent = qObj.q;
+      const list = document.getElementById('quiz-options-list');
+      const fb = document.getElementById('quiz-feedback-box');
+      fb.classList.add('hidden');
+      list.innerHTML = '';
+
+      const shuffled = [...qObj.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'adopt-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-950/90 border-2 border-slate-700 hover:border-cyan-400 text-xs sm:text-sm font-bold text-slate-100';
+        btn.textContent = opt.text;
+
+        btn.onclick = () => {
+          if (opt.correct) {
+            list.querySelectorAll('button').forEach(b => (b.disabled = true));
+            btn.classList.remove('border-slate-700');
+            btn.classList.add('border-emerald-400', 'bg-emerald-500/20', 'text-emerald-200');
+            fb.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-500/15 border border-emerald-400/50 text-emerald-200';
+            fb.textContent = `✓ ${qObj.explain}`;
+            fb.classList.remove('hidden');
+
+            game.bucks += 60;
+            sfx.playSuccess();
+            spawnFloatText('+60 💵 • +1 Pet Task!', '#34d399');
+            addPetTaskProgress(1);
+
+            setTimeout(() => {
+              game.currentQuizIdx = (game.currentQuizIdx + 1) % SCHOOL_QUESTIONS.length;
+              renderSchoolQuiz();
+            }, 1850);
+          } else {
+            btn.disabled = true;
+            btn.classList.add('border-rose-500', 'bg-rose-500/15', 'text-rose-200');
+            sfx.playWrong();
+          }
+        };
+
+        list.appendChild(btn);
+      });
+    }
+
+    /* =========================================================================
+       5. NURSERY, BACKPACK & NEON FUSION CAVE MODALS
+       ========================================================================= */
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openNurseryModal() {
+      const grid = document.getElementById('nursery-eggs-grid');
+      grid.innerHTML = '';
+
+      EGG_CATALOG.forEach(egg => {
+        const canAfford = game.bucks >= egg.cost;
+        const card = document.createElement('div');
+        card.className = 'bg-slate-950/90 border-2 border-slate-700 rounded-2xl p-4 flex flex-col justify-between gap-3 text-center';
+        card.innerHTML = `
+          <div class="space-y-1">
+            <div class="text-5xl py-1">${egg.icon}</div>
+            <h3 class="font-extrabold text-white text-base">${egg.name}</h3>
+            <p class="text-xs text-slate-300">${egg.desc}</p>
+            <div class="text-[11px] font-bold text-amber-300">${egg.tasksToHatch} Tasks to Hatch</div>
+          </div>
+          <button ${canAfford ? '' : 'disabled'}
+            class="adopt-btn w-full py-2.5 rounded-xl font-extrabold text-xs sm:text-sm ${
+              canAfford
+                ? 'bg-emerald-400 border-emerald-600 text-slate-950 cursor-pointer'
+                : 'bg-slate-800 border-slate-950 text-slate-500 cursor-not-allowed'
+            }">
+            Adopt • ${egg.cost} 💵
+          </button>
+        `;
+
+        if (canAfford) {
+          card.querySelector('button').onclick = () => {
+            if (game.bucks < egg.cost) return;
+            game.bucks -= egg.cost;
+            const newUid = `pet_${Date.now()}_${Math.floor(Math.random() * 999)}`;
+            game.pets.push({
+              uid: newUid,
+              isEgg: true,
+              eggId: egg.id,
+              speciesId: null,
+              tasks: 0,
+              neonTier: 'normal'
+            });
+            game.equippedUid = newUid;
+            sfx.playSuccess();
+            saveGame();
+            renderAllUI();
+            openNurseryModal();
+            spawnFloatText(`Adopted ${egg.name}!`, '#fbbf24');
+          };
+        }
+
+        grid.appendChild(card);
+      });
+
+      document.getElementById('nursery-modal').classList.remove('hidden');
+    }
+
+    function openBackpackModal() {
+      const grid = document.getElementById('backpack-grid');
+      grid.innerHTML = '';
+
+      game.pets.forEach(pet => {
+        const info = getPetGrowthInfo(pet);
+        const isEq = pet.uid === game.equippedUid;
+        const glowClass = pet.neonTier === 'mega' ? 'pet-mega' : pet.neonTier === 'neon' ? 'pet-neon' : '';
+
+        const card = document.createElement('button');
+        card.className = `p-3.5 rounded-2xl border-2 text-left transition flex flex-col justify-between gap-2 ${
+          isEq
+            ? 'bg-indigo-600/30 border-amber-400 shadow-lg'
+            : 'bg-slate-950/85 border-slate-700 hover:border-cyan-400'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="text-3xl ${glowClass}">${info.icon}</span>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-cyan-300">${info.rarity}</span>
+          </div>
+          <div>
+            <div class="font-extrabold text-white text-sm truncate">${info.title}</div>
+            <div class="text-[11px] text-slate-300">${info.stageLabel}</div>
+          </div>
+          <div class="text-[11px] font-bold ${isEq ? 'text-amber-300' : 'text-slate-400'}">
+            ${isEq ? '★ Equipped' : 'Tap to Equip'}
+          </div>
+        `;
+
+        card.onclick = () => {
+          game.equippedUid = pet.uid;
+          saveGame();
+          renderAllUI();
+          openBackpackModal();
+          sfx.playTick(600);
+        };
+
+        grid.appendChild(card);
+      });
+
+      document.getElementById('backpack-modal').classList.remove('hidden');
+    }
+
+    function openNeonCaveModal() {
+      const list = document.getElementById('neon-recipes-list');
+      list.innerHTML = '';
+
+      let hasAnySpecies = false;
+
+      Object.entries(SPECIES_CATALOG).forEach(([speciesId, sp]) => {
+        const normalFullGrown = game.pets.filter(p => !p.isEgg && p.speciesId === speciesId && p.neonTier === 'normal' && p.tasks >= 10);
+        const neonFullGrown = game.pets.filter(p => !p.isEgg && p.speciesId === speciesId && p.neonTier === 'neon' && p.tasks >= 10);
+        const totalOfSpecies = game.pets.filter(p => !p.isEgg && p.speciesId === speciesId).length;
+
+        if (totalOfSpecies === 0) return;
+        hasAnySpecies = true;
+
+        // Neon Recipe Card
+        const canNeon = normalFullGrown.length >= 4;
+        const row = document.createElement('div');
+        row.className = 'bg-slate-950/90 border border-fuchsia-500/40 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="text-3xl pet-neon">${sp.icon}</span>
+            <div>
+              <div class="font-extrabold text-white text-sm">Neon ${sp.name}</div>
+              <div class="text-xs text-slate-300">Full Grown Ready: <strong class="text-fuchsia-300">${normalFullGrown.length} / 4</strong></div>
+            </div>
+          </div>
+          <button ${canNeon ? '' : 'disabled'}
+            class="adopt-btn px-4 py-2 rounded-xl font-extrabold text-xs ${
+              canNeon
+                ? 'bg-fuchsia-500 border-fuchsia-800 text-white cursor-pointer'
+                : 'bg-slate-800 border-slate-950 text-slate-500 cursor-not-allowed'
+            }">
+            ✨ Fuse 4 → Neon!
+          </button>
+        `;
+
+        if (canNeon) {
+          row.querySelector('button').onclick = () => {
+            const toConsume = new Set(normalFullGrown.slice(0, 4).map(p => p.uid));
+            game.pets = game.pets.filter(p => !toConsume.has(p.uid));
+            const neonUid = `neon_${Date.now()}`;
+            game.pets.push({
+              uid: neonUid,
+              isEgg: false,
+              speciesId,
+              tasks: 0,
+              neonTier: 'neon'
+            });
+            game.equippedUid = neonUid;
+            sfx.playHatch();
+            saveGame();
+            renderAllUI();
+            openNeonCaveModal();
+            spawnFloatText(`✨ FUSED NEON ${sp.name.toUpperCase()}!`, '#e879f9');
+          };
+        }
+
+        list.appendChild(row);
+
+        // Mega Neon Recipe if player owns any Neon of this species
+        if (neonFullGrown.length > 0 || game.pets.some(p => p.speciesId === speciesId && p.neonTier === 'neon')) {
+          const canMega = neonFullGrown.length >= 4;
+          const megaRow = document.createElement('div');
+          megaRow.className = 'bg-slate-950/90 border border-amber-400/50 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3';
+          megaRow.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="text-3xl pet-mega">${sp.icon}</span>
+              <div>
+                <div class="font-extrabold text-amber-300 text-sm">Mega Neon ${sp.name}</div>
+                <div class="text-xs text-slate-300">Full Grown Neons Ready: <strong class="text-amber-300">${neonFullGrown.length} / 4</strong></div>
+              </div>
+            </div>
+            <button ${canMega ? '' : 'disabled'}
+              class="adopt-btn px-4 py-2 rounded-xl font-extrabold text-xs ${
+                canMega
+                  ? 'bg-amber-400 border-amber-600 text-slate-950 cursor-pointer'
+                  : 'bg-slate-800 border-slate-950 text-slate-500 cursor-not-allowed'
+              }">
+              🌈 Fuse 4 Neons → Mega!
+            </button>
+          `;
+          if (canMega) {
+            megaRow.querySelector('button').onclick = () => {
+              const toConsume = new Set(neonFullGrown.slice(0, 4).map(p => p.uid));
+              game.pets = game.pets.filter(p => !toConsume.has(p.uid));
+              const megaUid = `mega_${Date.now()}`;
+              game.pets.push({
+                uid: megaUid,
+                isEgg: false,
+                speciesId,
+                tasks: 10,
+                neonTier: 'mega'
+              });
+              game.equippedUid = megaUid;
+              sfx.playHatch();
+              saveGame();
+              renderAllUI();
+              openNeonCaveModal();
+              spawnFloatText(`🌈 FUSED MEGA NEON ${sp.name.toUpperCase()}!`, '#facc15');
+            };
+          }
+          list.appendChild(megaRow);
+        }
+      });
+
+      if (!hasAnySpecies) {
+        list.innerHTML = `<div class="text-center text-sm text-slate-400 py-6">Hatch some eggs first, then raise 4 Full Grown pets of the same species to make a Neon!</div>`;
+      }
+
+      document.getElementById('neon-modal').classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       6. HUD & UI RENDER HELPERS
+       ========================================================================= */
+    function renderAllUI() {
+      document.getElementById('hud-bucks').textContent = game.bucks.toLocaleString();
+
+      const pet = getEquippedPet();
+      const info = getPetGrowthInfo(pet);
+      const glowClass = pet.neonTier === 'mega' ? 'pet-mega' : pet.neonTier === 'neon' ? 'pet-neon' : '';
+
+      const hudEmoji = document.getElementById('hud-pet-emoji');
+      hudEmoji.textContent = info.icon;
+      hudEmoji.className = `text-2xl ${glowClass}`;
+      document.getElementById('hud-pet-name').textContent = info.title;
+      document.getElementById('hud-pet-tier').textContent = info.rarity;
+      document.getElementById('hud-pet-xp-bar').style.width = `${info.pct}%`;
+
+      const activeAvatar = document.getElementById('active-pet-avatar');
+      activeAvatar.textContent = info.icon;
+      activeAvatar.className = `w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/30 to-pink-500/30 border-2 border-indigo-400/50 flex items-center justify-center text-4xl shrink-0 ${glowClass}`;
+      document.getElementById('active-pet-title').textContent = info.title;
+      document.getElementById('active-pet-stage').textContent = `Stage: ${info.stageLabel}`;
+      document.getElementById('active-pet-bar').style.width = `${info.pct}%`;
+      document.getElementById('pet-rarity-badge').textContent = info.rarity;
+
+      const fullGrownCount = game.pets.filter(p => !p.isEgg && p.tasks >= 10).length;
+      const neonCount = game.pets.filter(p => p.neonTier === 'neon' || p.neonTier === 'mega').length;
+      document.getElementById('stat-pets-owned').textContent = String(game.pets.length);
+      document.getElementById('stat-full-grown').textContent = String(fullGrownCount);
+      document.getElementById('stat-neons').textContent = String(neonCount);
+    }
+
+    function spawnFloatText(msg, color = '#34d399') {
+      const el = document.createElement('div');
+      el.className = 'bucks-float text-sm sm:text-base px-3 py-1 rounded-xl bg-slate-950/90 border border-white/20';
+      el.style.color = color;
+      el.style.left = '50%';
+      el.style.top = '18%';
+      el.style.transform = 'translateX(-50%)';
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+
+    function renderLatexLabels() {
+      document.querySelectorAll('.latex-inline').forEach(el => {
+        const tex = el.getAttribute('data-tex');
+        if (tex && window.katex) {
+          el.innerHTML = window.katex.renderToString(tex, { throwOnError: false });
+        }
+      });
+    }
+
+    window.onload = function () {
+      loadGame();
+      updatePendulumParams();
+      renderAllUI();
+      renderCurrentNeed();
+      renderSchoolQuiz();
+      renderLatexLabels();
+      requestAnimationFrame(stepPendulum);
+    };
+  </script>
+</body>
+</html>
