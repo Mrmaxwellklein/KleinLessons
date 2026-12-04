@@ -524,9 +524,6 @@
             <span id="hud-bank-count" class="hidden lg:inline-block px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400 font-mono-tech text-[10px]">
               302 Qs
             </span>
-            <span id="hud-shield-badge" class="hidden px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[10px] font-bold" title="Blocks incorrect click penalties">
-              🛡️<span id="hud-shield-count">0</span>
-            </span>
             <span id="hud-streak-badge" class="hidden px-1.5 py-0.5 rounded bg-orange-500/20 border border-orange-400/50 text-orange-300 font-mono-tech text-[10px] font-extrabold shadow-[0_0_10px_rgba(249,115,22,0.45)] transition-transform" title="Consecutive Streak Multiplier (+0.05x per streak)">
               🔥<span id="hud-streak-count">0</span> (<span id="hud-streak-mult">1.00</span>x)
             </span>
@@ -1406,34 +1403,49 @@
     };
 
     const COSMETICS_CATALOG = [
-      // Avatars (0..7)
-      { id: 'av_researcher', slot: 'avatar', rarity: 'common',    icon: '🧑‍🔬', name: 'Lab Researcher',   esName: 'Investigador',    aura: '#38bdf8', desc: 'Standard VarLab field scientist.' },
-      { id: 'av_cadet',      slot: 'avatar', rarity: 'common',    icon: '👩‍🚀', name: 'Orbital Cadet',    esName: 'Cadete Orbital',  aura: '#34d399', desc: 'Trained in zero-gravity kinematics.' },
-      { id: 'av_jarvis',     slot: 'avatar', rarity: 'rare',      icon: '🤖', name: 'A.I. Jarvis Unit', esName: 'Unidad Jarvis',   aura: '#22d3ee', desc: 'Tactical physics calculation android.' },
-      { id: 'av_alchemist',  slot: 'avatar', rarity: 'rare',      icon: '🧙‍♂️', name: 'Quantum Alchemist',esName: 'Alquimista',      aura: '#a855f7', desc: 'Master of enthalpy and molarity.' },
-      { id: 'av_faraday',    slot: 'avatar', rarity: 'epic',      icon: '⚡', name: 'Faraday Sentinel', esName: 'Centinela',       aura: '#facc15', desc: 'Channels pure electromagnetic flux.' },
-      { id: 'av_xenon',      slot: 'avatar', rarity: 'epic',      icon: '👽', name: 'Xenon Theorist',   esName: 'Teórico Xenón',   aura: '#4ade80', desc: 'Visitor from an inertial reference frame.' },
-      { id: 'av_leviathan',  slot: 'avatar', rarity: 'legendary', icon: '🐉', name: 'Plasma Leviathan', esName: 'Leviatán Plasma', aura: '#f43f5e', desc: 'Breathes ionized thermonuclear fire.' },
-      { id: 'av_sovereign',  slot: 'avatar', rarity: 'legendary', icon: '👑', name: 'Solar Sovereign',  esName: 'Soberano Solar',  aura: '#fbbf24', desc: 'Radiates peak blackbody luminosity.' },
+      // Avatars (Common / Rare / Epic / 0.1% Legendary)
+      { id: 'av_researcher', slot: 'avatar', rarity: 'common',    icon: '🧑‍🔬', name: 'Lab Researcher',      esName: 'Investigador',       aura: '#38bdf8', desc: 'Standard VarLab field scientist.' },
+      { id: 'av_cadet',      slot: 'avatar', rarity: 'common',    icon: '👩‍🚀', name: 'Orbital Cadet',       esName: 'Cadete Orbital',     aura: '#34d399', desc: 'Trained in zero-gravity kinematics.' },
+      { id: 'av_jarvis',     slot: 'avatar', rarity: 'rare',      icon: '🤖', name: 'A.I. Jarvis Unit',    esName: 'Unidad Jarvis',      aura: '#22d3ee', desc: 'Tactical physics calculation android.' },
+      { id: 'av_alchemist',  slot: 'avatar', rarity: 'rare',      icon: '🧙‍♂️', name: 'Quantum Alchemist',   esName: 'Alquimista',         aura: '#a855f7', desc: 'Master of enthalpy and molarity.' },
+      { id: 'av_cyber',      slot: 'avatar', rarity: 'rare',      icon: '🦾', name: 'Cybernetic Physicist',esName: 'Físico Cibernético', aura: '#38bdf8', desc: 'Bionic vector resolution specialist.' },
+      { id: 'av_astro',      slot: 'avatar', rarity: 'rare',      icon: '🛰️', name: 'Deep-Space Probe',    esName: 'Sonda Espacial',     aura: '#60a5fa', desc: 'Telemetry observer in solar orbit.' },
+      { id: 'av_chronos',    slot: 'avatar', rarity: 'rare',      icon: '⏳', name: 'Chrono Keeper',       esName: 'Guardián del Tiempo',aura: '#fbbf24', desc: 'Measures relativistic time dilation.' },
+      { id: 'av_prism',      slot: 'avatar', rarity: 'rare',      icon: '🔮', name: 'Optics Oracle',       esName: 'Oráculo Óptico',     aura: '#e879f9', desc: 'Sees every refraction and wave normal.' },
+      { id: 'av_faraday',    slot: 'avatar', rarity: 'epic',      icon: '⚡', name: 'Faraday Sentinel',    esName: 'Centinela Faraday',  aura: '#facc15', desc: 'Channels pure electromagnetic flux.' },
+      { id: 'av_xenon',      slot: 'avatar', rarity: 'epic',      icon: '👽', name: 'Xenon Theorist',      esName: 'Teórico Xenón',      aura: '#4ade80', desc: 'Visitor from an inertial reference frame.' },
+      { id: 'av_nova_mage',  slot: 'avatar', rarity: 'epic',      icon: '☄️', name: 'Comet Rider',         esName: 'Jinete de Cometas',  aura: '#fb923c', desc: 'Surfs hyperbolic orbital trajectories.' },
+      { id: 'av_vortex',     slot: 'avatar', rarity: 'epic',      icon: '🌀', name: 'Vortex Architect',    esName: 'Arquitecto Vórtice', aura: '#818cf8', desc: 'Bends angular momentum at will.' },
+      { id: 'av_leviathan',  slot: 'avatar', rarity: 'legendary', icon: '🐉', name: 'Plasma Leviathan',    esName: 'Leviatán Plasma',    aura: '#f43f5e', desc: '0.1% MYTHIC — Breathes ionized thermonuclear fire.' },
+      { id: 'av_sovereign',  slot: 'avatar', rarity: 'legendary', icon: '👑', name: 'Solar Sovereign',     esName: 'Soberano Solar',     aura: '#fbbf24', desc: '0.1% MYTHIC — Radiates peak blackbody luminosity.' },
 
-      // Balls (8..11)
-      { id: 'ball_steel',    slot: 'ball',   rarity: 'common',    icon: '⚪', name: 'Tungsten Sphere',  esName: 'Esfera Tungsteno', color: '#e2e8f0', glow: '#94a3b8', desc: 'High-density precision test mass.' },
-      { id: 'ball_ion',      slot: 'ball',   rarity: 'rare',      icon: '🔵', name: 'Cryo Ion Orb',     esName: 'Orbe Iónico',      color: '#38bdf8', glow: '#0284c7', desc: 'Supercooled magnetic projectile.' },
-      { id: 'ball_void',     slot: 'ball',   rarity: 'epic',      icon: '🟣', name: 'Singularity Core', esName: 'Núcleo Singular',  color: '#c084fc', glow: '#7e22ce', desc: 'Warps local spacetime along its arc.' },
-      { id: 'ball_gold',     slot: 'ball',   rarity: 'legendary', icon: '🟡', name: '24K Bullion Orb',  esName: 'Orbe Dorado 24K',  color: '#fde047', glow: '#f59e0b', desc: 'Solid gold relativistic cannonball.' },
+      // Balls (Common / Rare / Epic / 0.1% Legendary)
+      { id: 'ball_steel',    slot: 'ball',   rarity: 'common',    icon: '⚪', name: 'Tungsten Sphere',     esName: 'Esfera Tungsteno',   color: '#e2e8f0', glow: '#94a3b8', desc: 'High-density precision test mass.' },
+      { id: 'ball_ion',      slot: 'ball',   rarity: 'rare',      icon: '🔵', name: 'Cryo Ion Orb',        esName: 'Orbe Iónico',        color: '#38bdf8', glow: '#0284c7', desc: 'Supercooled magnetic projectile.' },
+      { id: 'ball_emerald',  slot: 'ball',   rarity: 'rare',      icon: '🟢', name: 'Isotope Core',        esName: 'Núcleo Isótopo',     color: '#34d399', glow: '#059669', desc: 'Resonant emerald energy sphere.' },
+      { id: 'ball_amber',    slot: 'ball',   rarity: 'rare',      icon: '🟠', name: 'Solar Amber Sphere',  esName: 'Esfera Ámbar',       color: '#fb923c', glow: '#ea580c', desc: 'Superheated thermal test mass.' },
+      { id: 'ball_void',     slot: 'ball',   rarity: 'epic',      icon: '🟣', name: 'Singularity Core',    esName: 'Núcleo Singular',    color: '#c084fc', glow: '#7e22ce', desc: 'Warps local spacetime along its arc.' },
+      { id: 'ball_neutron',  slot: 'ball',   rarity: 'epic',      icon: '💠', name: 'Neutron Starlet',     esName: 'Estrella Neutrones', color: '#22d3ee', glow: '#0891b2', desc: 'Ultra-dense relativistic mass.' },
+      { id: 'ball_gold',     slot: 'legendary', icon: '🟡', name: '24K Omega Bullion',   esName: 'Lingote Omega 24K',  color: '#fde047', glow: '#f59e0b', desc: '0.1% MYTHIC — Solid gold relativistic cannonball.' },
 
-      // Trails (12..15)
-      { id: 'trail_thermal', slot: 'trail',  rarity: 'common',    icon: '🔥', name: 'Thermal Exhaust',  esName: 'Escape Térmico',   colors: ['#fb923c', '#fde047'], desc: 'Classic exothermic combustion wake.' },
-      { id: 'trail_cryo',    slot: 'trail',  rarity: 'rare',      icon: '❄️', name: 'Cryo Ion Stream',  esName: 'Estela Criogénica',colors: ['#38bdf8', '#e0f2fe', '#818cf8'], desc: 'Sub-zero ionized vapor ribbon.' },
-      { id: 'trail_prism',   slot: 'trail',  rarity: 'epic',      icon: '🌈', name: 'Prism Spectrum',   esName: 'Espectro Prisma',  colors: ['#f43f5e', '#facc15', '#22c55e', '#38bdf8', '#a855f7'], desc: 'Full visible wavelength dispersion.' },
-      { id: 'trail_nebula',  slot: 'trail',  rarity: 'legendary', icon: '✨', name: 'Nebula Starlight', esName: 'Luz de Nebulosa',  colors: ['#f472b6', '#c084fc', '#38bdf8', '#ffffff'], desc: 'Stellar nursery plasma wake.' },
+      // Trails (Common / Rare / Epic / 0.1% Legendary)
+      { id: 'trail_thermal', slot: 'trail',  rarity: 'common',    icon: '🔥', name: 'Thermal Exhaust',     esName: 'Escape Térmico',     colors: ['#fb923c', '#fde047'], desc: 'Classic exothermic combustion wake.' },
+      { id: 'trail_cryo',    slot: 'trail',  rarity: 'rare',      icon: '❄️', name: 'Cryo Ion Stream',     esName: 'Estela Criogénica',  colors: ['#38bdf8', '#e0f2fe', '#818cf8'], desc: 'Sub-zero ionized vapor ribbon.' },
+      { id: 'trail_emerald', slot: 'trail',  rarity: 'rare',      icon: '🧪', name: 'Alchemical Vapor',    esName: 'Vapor Alquímico',    colors: ['#10b981', '#6ee7b7', '#a7f3d0'], desc: 'Luminescent green chemical wake.' },
+      { id: 'trail_voltage', slot: 'trail',  rarity: 'rare',      icon: '🌩️', name: 'Arc Lightning Wake',  esName: 'Estela Eléctrica',   colors: ['#facc15', '#38bdf8', '#ffffff'], desc: 'High-voltage dielectric breakdown trail.' },
+      { id: 'trail_prism',   slot: 'trail',  rarity: 'epic',      icon: '🌈', name: 'Prism Spectrum',      esName: 'Espectro Prisma',    colors: ['#f43f5e', '#facc15', '#22c55e', '#38bdf8', '#a855f7'], desc: 'Full visible wavelength dispersion.' },
+      { id: 'trail_horizon', slot: 'trail',  rarity: 'epic',      icon: '🕳️', name: 'Event Horizon Wake',  esName: 'Horizonte Eventos',  colors: ['#a855f7', '#6366f1', '#ec4899'], desc: 'Gravitational lensing distortion ribbon.' },
+      { id: 'trail_nebula',  slot: 'trail',  rarity: 'legendary', icon: '✨', name: 'Zero-Point Nebula',   esName: 'Nebulosa Punto Cero',colors: ['#f472b6', '#c084fc', '#38bdf8', '#ffffff'], desc: '0.1% MYTHIC — Quantum vacuum plasma wake.' },
 
-      // Cannons & Effects (16..19)
-      { id: 'cannon_std',    slot: 'cannon', rarity: 'common',    icon: '🔭', name: 'Alloy Launcher',   esName: 'Lanzador Aleación',primary: '#475569', trim: '#94a3b8', desc: 'Standard classroom rail launcher.' },
-      { id: 'cannon_tesla',  slot: 'cannon', rarity: 'epic',      icon: '🌩️', name: 'Tesla Coil Barrel',esName: 'Cañón Tesla',      primary: '#1e3a8a', trim: '#38bdf8', desc: 'High-voltage inductive accelerator.' },
-      { id: 'cannon_gold',   slot: 'cannon', rarity: 'legendary', icon: '🏆', name: 'Celestial Gold',   esName: 'Oro Celestial',    primary: '#78350f', trim: '#fbbf24', desc: 'Masterwork gilded artillery.' },
-      { id: 'eff_spark',     slot: 'effect', rarity: 'common',    icon: '💥', name: 'Kinetic Burst',    esName: 'Estallido Cinético',burstColor: '#facc15', desc: 'Standard target impact spark.' },
-      { id: 'eff_nova',      slot: 'effect', rarity: 'legendary', icon: '🌟', name: 'Supernova Shock',  esName: 'Choque Supernova', burstColor: '#38bdf8', desc: 'Brilliant shockwave on multiplier hits.' }
+      // Cannons & Hit Effects (Common / Rare / Epic / 0.1% Legendary)
+      { id: 'cannon_std',    slot: 'cannon', rarity: 'common',    icon: '🔭', name: 'Alloy Launcher',      esName: 'Lanzador Aleación',  primary: '#475569', trim: '#94a3b8', desc: 'Standard classroom rail launcher.' },
+      { id: 'cannon_cobalt', slot: 'cannon', rarity: 'rare',      icon: '🛡️', name: 'Cobalt Railgun',      esName: 'Riel de Cobalto',    primary: '#1e40af', trim: '#60a5fa', desc: 'Reinforced electromagnetic barrel.' },
+      { id: 'cannon_emerald',slot: 'cannon', rarity: 'rare',      icon: '🔋', name: 'Capacitor Barrel',    esName: 'Cañón Capacitor',    primary: '#065f46', trim: '#34d399', desc: 'High-discharge kinetic accelerator.' },
+      { id: 'cannon_tesla',  slot: 'cannon', rarity: 'epic',      icon: '⚡', name: 'Tesla Coil Barrel',   esName: 'Cañón Tesla',        primary: '#1e3a8a', trim: '#38bdf8', desc: 'High-voltage inductive accelerator.' },
+      { id: 'cannon_gold',   slot: 'cannon', rarity: 'legendary', icon: '🏆', name: 'Celestial Overlord',  esName: 'Cañón Celestial',    primary: '#78350f', trim: '#fbbf24', desc: '0.1% MYTHIC — Masterwork gilded star-artillery.' },
+      { id: 'eff_spark',     slot: 'effect', rarity: 'common',    icon: '💥', name: 'Kinetic Burst',       esName: 'Estallido Cinético', burstColor: '#facc15', desc: 'Standard target impact spark.' },
+      { id: 'eff_plasma',    slot: 'effect', rarity: 'rare',      icon: '💠', name: 'Cyan Pulse Wave',     esName: 'Onda de Pulso',      burstColor: '#22d3ee', desc: 'Crisp cyan harmonic shock ring.' },
+      { id: 'eff_nova',      slot: 'effect', rarity: 'legendary', icon: '🌟', name: 'Supernova Shock',     esName: 'Choque Supernova',   burstColor: '#f43f5e', desc: '0.1% MYTHIC — Brilliant stellar detonation.' }
     ];
 
     const CRATE_TIERS = [
@@ -1444,9 +1456,9 @@
         icon: '📦',
         cost: 250,
         poolType: 'all',
-        oddsLabel: '60% Common • 28% Rare • 10% Epic • 2% Legendary',
+        oddsLabel: '62% Common • 28% Rare • 9.9% Epic • 0.1% Legendary',
         accent: 'border-slate-600 bg-slate-950/90',
-        weights: { common: 60, rare: 28, epic: 10, legendary: 2 }
+        weights: { common: 62, rare: 28, epic: 9.9, legendary: 0.1 }
       },
       {
         id: 'crate_avatar',
@@ -1455,9 +1467,9 @@
         icon: '🎭',
         cost: 450,
         poolType: 'avatar',
-        oddsLabel: 'Guaranteed Avatar • 45% Rare+ • 8% Legendary',
+        oddsLabel: 'Guaranteed Avatar • 54.9% Rare+ • 0.1% Legendary',
         accent: 'border-cyan-500/60 bg-cyan-950/20',
-        weights: { common: 47, rare: 32, epic: 13, legendary: 8 }
+        weights: { common: 45, rare: 38, epic: 16.9, legendary: 0.1 }
       },
       {
         id: 'crate_cosmic',
@@ -1466,9 +1478,9 @@
         icon: '🌌',
         cost: 1650,
         poolType: 'all',
-        oddsLabel: 'No Commons • 45% Rare • 37% Epic • 18% Legendary',
+        oddsLabel: 'No Commons • 58% Rare • 41.9% Epic • 0.1% Legendary',
         accent: 'border-amber-400/70 bg-amber-950/20 crate-card-glow',
-        weights: { common: 0, rare: 45, epic: 37, legendary: 18 }
+        weights: { common: 0, rare: 58, epic: 41.9, legendary: 0.1 }
       }
     ];
 
@@ -1479,9 +1491,29 @@
         icon: '🚀',
         name: 'Powder Charge',
         baseCost: 40,
+        costMult: 2.15,
+        maxLevel: 15,
+        desc: (lvl) => `Increases cannon launch velocity by +${(lvl + 1) * 10}% for longer rainbow flights.`
+      },
+      {
+        id: 'railgunBoost',
+        category: 'Electromagnetic Boost',
+        icon: '⚡',
+        name: 'Overdrive Railgun',
+        baseCost: 85,
         costMult: 2.35,
+        maxLevel: 10,
+        desc: (lvl) => `Adds +${(lvl + 1) * 14}% electromagnetic muzzle acceleration on every shot.`
+      },
+      {
+        id: 'afterburner',
+        category: 'Rocket Propulsion',
+        icon: '🔥',
+        name: 'Thermal Afterburner',
+        baseCost: 120,
+        costMult: 2.45,
         maxLevel: 8,
-        desc: (lvl) => `Increases cannon launch velocity by +${(lvl + 1) * 8}% for longer rainbow flights.`
+        desc: (lvl) => `Increases peak launch power ceiling by +${(lvl + 1) * 18}% for extreme distance.`
       },
       {
         id: 'cannonCoinMult',
@@ -1489,18 +1521,18 @@
         icon: '🧲',
         name: 'Golden Magnet',
         baseCost: 55,
-        costMult: 2.45,
-        maxLevel: 8,
-        desc: (lvl) => `Boosts all cannon coin payouts by +${(lvl + 1) * 10}%.`
+        costMult: 2.4,
+        maxLevel: 10,
+        desc: (lvl) => `Boosts all cannon coin payouts by +${(lvl + 1) * 12}%.`
       },
       {
         id: 'cannonBounce',
         category: 'Projectile Core',
-        icon: '⚡',
+        icon: '☄️',
         name: 'Bouncy Core',
         baseCost: 50,
-        costMult: 2.4,
-        maxLevel: 6,
+        costMult: 2.35,
+        maxLevel: 8,
         desc: (lvl) => `Increases rainbow track elasticity (+${(lvl + 1) * 4}% bounce retention).`
       },
       {
@@ -1510,7 +1542,7 @@
         name: 'Laser Trajectory Sight',
         baseCost: 35,
         costMult: 2.3,
-        maxLevel: 5,
+        maxLevel: 6,
         desc: (lvl) => `Extends dotted aiming arc preview by +${(lvl + 1) * 25}%.`
       },
       {
@@ -1519,29 +1551,9 @@
         icon: '⛏️',
         name: 'Idle Coin Mine',
         baseCost: 65,
-        costMult: 2.5,
-        maxLevel: 10,
+        costMult: 2.45,
+        maxLevel: 12,
         desc: (lvl) => `Passively mines +${((lvl + 1) * 0.05).toFixed(2)} coins/sec while you solve problems.`
-      },
-      {
-        id: 'errorShield',
-        category: 'Lab Safety',
-        icon: '🛡️',
-        name: 'Double-Check Shield',
-        baseCost: 75,
-        costMult: 2.6,
-        maxLevel: 4,
-        desc: (lvl) => `Grants ${lvl + 1} penalty-blocking shield(s) at the start of every 3-question round.`
-      },
-      {
-        id: 'autoScanner',
-        category: 'Lab Sensors',
-        icon: '📡',
-        name: 'Variable Auto-Scanner',
-        baseCost: 110,
-        costMult: 2.75,
-        maxLevel: 2,
-        desc: (lvl) => `Automatically highlights ${lvl + 1} given variable(s) at the start of each question.`
       },
       {
         id: 'comboCapacitor',
@@ -1549,8 +1561,8 @@
         icon: '🔋',
         name: 'Combo Capacitor',
         baseCost: 60,
-        costMult: 2.45,
-        maxLevel: 8,
+        costMult: 2.4,
+        maxLevel: 10,
         desc: (lvl) => `Increases round energy points earned per step by +${(lvl + 1) * 12}%.`
       }
     ];
@@ -1607,12 +1619,12 @@
       leaderboardEntries: [...DEFAULT_LEADERBOARD],
       upgrades: {
         cannonPower: 0,
+        railgunBoost: 0,
+        afterburner: 0,
         cannonCoinMult: 0,
         cannonBounce: 0,
         cannonSight: 0,
         idleMine: 0,
-        errorShield: 0,
-        autoScanner: 0,
         comboCapacitor: 0
       },
       unlockedCosmetics: new Set(['av_researcher', 'ball_steel', 'trail_thermal', 'cannon_std', 'eff_spark']),
@@ -2125,10 +2137,6 @@
 
     function loadSavedScores() {
       try {
-        if (!localStorage.getItem(RESET_FLAG_KEY)) {
-          localStorage.setItem(RESET_FLAG_KEY, '1');
-          localStorage.removeItem(STORAGE_KEY);
-        }
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const data = JSON.parse(raw);
@@ -2247,15 +2255,14 @@
     }
 
     function updateShieldHUD() {
-      const badge = document.getElementById('hud-shield-badge');
-      const count = document.getElementById('hud-shield-count');
-      if (!badge || !count) return;
-      if (state.shieldsRemaining > 0) {
-        badge.classList.remove('hidden');
-        count.textContent = String(state.shieldsRemaining);
-      } else {
-        badge.classList.add('hidden');
-      }
+      // Shields removed
+    }
+
+    function getTotalCannonPowerBoost() {
+      const powder = (state.upgrades.cannonPower || 0) * 0.10;
+      const railgun = (state.upgrades.railgunBoost || 0) * 0.14;
+      const burner = (state.upgrades.afterburner || 0) * 0.18;
+      return 1 + powder + railgun + burner;
     }
 
     function spawnFloatingText(text, ev, type = 'gain') {
@@ -2310,13 +2317,6 @@
     }
 
     function deductPoints(penaltyPts, ev) {
-      if (state.shieldsRemaining > 0) {
-        state.shieldsRemaining -= 1;
-        updateShieldHUD();
-        sfx.playShieldBlock();
-        spawnFloatingText('🛡️ Shield Blocked!', ev, 'shielded');
-        return;
-      }
       const hadStreak = state.streak > 1;
       state.streak = 0;
       updateStreakHUD(false);
@@ -2706,11 +2706,9 @@
     function startNewRound() {
       state.roundScore = 0;
       state.questionIndex = 0;
-      state.shieldsRemaining = state.upgrades.errorShield || 0;
       state.roundQuestions = buildRoundPool(QUESTIONS_PER_ROUND);
 
       updateScoreHUD(false);
-      updateShieldHUD();
 
       document.getElementById('cannon-view').classList.add('hidden');
       document.getElementById('quiz-view').classList.remove('hidden');
@@ -2730,16 +2728,6 @@
       state.matchedVarKeys = new Set();
       state.selectedChipKey = null;
       state.hintUsed = false;
-
-      // Apply Variable Auto-Scanner upgrade if unlocked
-      const scanCount = state.upgrades.autoScanner || 0;
-      if (scanCount > 0 && state.currentQuestion) {
-        const segs = getActiveSegments(state.currentQuestion);
-        const varSegs = segs.filter(s => Boolean(s.v));
-        for (let i = 0; i < Math.min(scanCount, varSegs.length); i++) {
-          state.foundVarKeys.add(varSegs[i].v);
-        }
-      }
 
       renderQuestion();
     }
@@ -3415,8 +3403,8 @@
       // Spawn exactly 3 moving multiplier targets (x2, x3, x4)
       setupThreeMultipliers(groundY);
 
-      const upgradeBoost = 1 + (state.upgrades.cannonPower || 0) * 0.08;
-      const powerRatio = Math.min(1.65, Math.max(0.35, (state.roundScore / 600) * upgradeBoost));
+      const upgradeBoost = getTotalCannonPowerBoost();
+      const powerRatio = Math.min(2.8, Math.max(0.35, (state.roundScore / 600) * upgradeBoost));
       const flameTier = getFlameTierInfo(state.roundScore);
 
       document.getElementById('cannon-base-score').textContent = `${state.roundScore} pts`;
@@ -3484,8 +3472,8 @@
       const rad = (cannonState.angleDeg * Math.PI) / 180;
 
       // High horizontal launch energy so ball travels far right across the extended rainbow range
-      const upgradeBoost = 1 + (state.upgrades.cannonPower || 0) * 0.08;
-      const scoreFactor = Math.min(2.1, Math.max(0.45, state.roundScore / 420));
+      const upgradeBoost = getTotalCannonPowerBoost();
+      const scoreFactor = Math.min(2.4, Math.max(0.45, state.roundScore / 420));
       const speed = (14.5 + scoreFactor * 14.5) * upgradeBoost;
 
       const pivotX = 56;
@@ -3625,7 +3613,7 @@
 
         // Live preview of coins at current position
         const currentZone = getZoneAtX(b.x);
-        const magnetMult = 1 + (state.upgrades.cannonCoinMult || 0) * 0.1;
+        const magnetMult = 1 + (state.upgrades.cannonCoinMult || 0) * 0.12;
         const energyCoinFactor = 1 + state.roundScore / 1200;
         const estCoins = Math.max(1, Math.round(currentZone.coins * energyCoinFactor * cannonState.activeMultiplier * magnetMult));
         document.getElementById('cannon-final-coins').textContent = `${estCoins} 🪙`;
@@ -3651,7 +3639,7 @@
       const b = cannonState.ball;
       const landedZone = getZoneAtX(b.x);
 
-      const magnetMult = 1 + (state.upgrades.cannonCoinMult || 0) * 0.1;
+      const magnetMult = 1 + (state.upgrades.cannonCoinMult || 0) * 0.12;
       const energyCoinFactor = 1 + state.roundScore / 1200;
       const earnedCoins = Math.max(
         1,
@@ -3771,8 +3759,8 @@
       // Draw Dotted Aiming Trajectory Preview (before firing)
       if (!cannonState.fired) {
         const rad = (cannonState.angleDeg * Math.PI) / 180;
-        const upgradeBoost = 1 + (state.upgrades.cannonPower || 0) * 0.08;
-        const scoreFactor = Math.min(2.1, Math.max(0.45, state.roundScore / 420));
+        const upgradeBoost = getTotalCannonPowerBoost();
+        const scoreFactor = Math.min(2.4, Math.max(0.45, state.roundScore / 420));
         const speed = (14.5 + scoreFactor * 14.5) * upgradeBoost;
         const sightSteps = Math.round(14 * (1 + (state.upgrades.cannonSight || 0) * 0.25));
 
@@ -3957,8 +3945,8 @@
       document.getElementById('shop-modal').classList.add('hidden');
       const cannonView = document.getElementById('cannon-view');
       if (cannonView && !cannonView.classList.contains('hidden')) {
-        const upgradeBoost = 1 + (state.upgrades.cannonPower || 0) * 0.08;
-        const powerRatio = Math.min(1.65, Math.max(0.35, (state.roundScore / 600) * upgradeBoost));
+        const upgradeBoost = getTotalCannonPowerBoost();
+        const powerRatio = Math.min(2.8, Math.max(0.35, (state.roundScore / 600) * upgradeBoost));
         document.getElementById('cannon-power-pct').textContent = `${Math.round(powerRatio * 100)}%`;
       }
     }
@@ -4009,10 +3997,6 @@
             if (state.coins < cost) return;
             state.coins -= cost;
             state.upgrades[item.id] = lvl + 1;
-            if (item.id === 'errorShield') {
-              state.shieldsRemaining += 1;
-              updateShieldHUD();
-            }
             sfx.playPurchase();
             saveScores();
             updateCoinDisplay(true);
