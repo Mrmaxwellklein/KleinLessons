@@ -121,6 +121,18 @@
       box-shadow: 0 0 22px rgba(244, 114, 182, 0.65);
     }
 
+    .nav-link-doppler {
+      background: linear-gradient(135deg, #38bdf8, #f97316);
+      color: #051124;
+      font-weight: 800;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+    }
+
+    .nav-link-doppler:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(249, 115, 22, 0.65);
+    }
+
     /* Main Container */
     main {
       max-width: 1140px;
@@ -184,6 +196,11 @@
       border-color: rgba(244, 114, 182, 0.5);
     }
 
+    .featured-game.doppler-theme {
+      background: linear-gradient(145deg, #0d2137 0%, #1c121b 100%);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
     @media (max-width: 820px) {
       .featured-game {
         grid-template-columns: 1fr;
@@ -211,6 +228,12 @@
       background: rgba(244, 114, 182, 0.18);
       color: #f9a8d4;
       border: 1px solid rgba(244, 114, 182, 0.45);
+    }
+
+    .pill-doppler {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(249, 115, 22, 0.45);
     }
 
     .featured-game h3 {
@@ -265,93 +288,13 @@
       box-shadow: 0 8px 20px rgba(244, 114, 182, 0.45);
     }
 
-    .page-intro {
-      margin-bottom: 1.5rem;
-    }
-
-    .page-intro h1 {
-      font-size: clamp(1.65rem, 3vw, 2.25rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .page-intro p {
-      color: var(--text-muted);
-      font-size: 1rem;
-      margin-top: 0.25rem;
-    }
-
-    /* Section Labels */
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 1.75rem 0 0.9rem;
-    }
-
-    .section-header h2 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #cbd5e1;
-    }
-
-    /* Featured Game Banner */
-    .featured-game {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 1.5rem;
-      background: linear-gradient(145deg, #132238 0%, #0f172a 100%);
-      border: 2px solid rgba(16, 185, 129, 0.45);
-      border-radius: 16px;
-      padding: 1.5rem;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      align-items: center;
-    }
-
-    @media (max-width: 820px) {
-      .featured-game {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .pill-tag {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      margin-bottom: 0.65rem;
-    }
-
-    .pill-emerald {
-      background: rgba(16, 185, 129, 0.18);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-    }
-
-    .featured-game h3 {
-      font-size: 1.55rem;
-      font-weight: 800;
-      margin-bottom: 0.5rem;
-    }
-
-    .featured-game p {
-      color: var(--text-muted);
-      margin-bottom: 1.15rem;
-      font-size: 0.96rem;
-    }
-
-    .btn-primary {
+    .btn-doppler {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      background: linear-gradient(135deg, var(--accent-emerald), var(--accent-cyan));
-      color: #032219;
+      background: linear-gradient(135deg, #38bdf8, #f97316);
+      color: #051124;
       font-weight: 800;
       font-size: 1rem;
       padding: 0.75rem 1.35rem;
@@ -360,9 +303,9 @@
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .btn-primary:hover {
+    .btn-doppler:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.45);
     }
 
     .preview-box {
@@ -490,19 +433,42 @@
       <nav class="nav-links" aria-label="Simulations Navigation">
         <a href="./Game/" class="nav-link nav-link-game">🚀 VarLab Game</a>
         <a href="./Pendulum-Pets/" class="nav-link nav-link-pets">🥚 Pendulum Pets</a>
+        <a href="./Doppler-Breaker/" class="nav-link nav-link-doppler">🌊 Doppler Breaker</a>
         <a href="https://mrmaxwellklein.github.io/KleinLessons/pendulum/" class="nav-link">⏱️ Pendulum</a>
         <a href="https://mrmaxwellklein.github.io/KleinLessons/Temperature/" class="nav-link">⚛️ 2D Boltzmann</a>
         <a href="https://mrmaxwellklein.github.io/KleinLessons/Specific-Heat/" class="nav-link">🔥 Specific Heat</a>
       </nav>
     </div>
   </header>
+
+  <main>
+    <div class="page-intro">
+      <h1>Interactive Physics Simulations &amp; Review Games</h1>
+      <p>Explore hands-on physics labs, harmonic hatchery challenges, and variable mastery games.</p>
+    </div>
+
     <!-- Featured Review Games -->
     <div class="section-header">
-      <h2>Interactive Physics Review Games (2)</h2>
+      <h2>Interactive Physics Review Games (3)</h2>
     </div>
 
     <div class="games-showcase">
-      <!-- Game 1: VarLab -->
+      <!-- Game 1: Doppler Breaker -->
+      <section class="featured-game doppler-theme" aria-label="Doppler Breaker Rocket Wave Lab">
+        <div>
+          <span class="pill-tag pill-doppler">Doppler Shift • Seismic Powerups • Rocket Flights</span>
+          <h3>Doppler Breaker: Rocket Wave Lab</h3>
+          <p>Mine rocket fuel from subterranean stone strata using Doppler-shifted sound waves, trigger P-Wave, S-Wave, and Sonic Boom powerups, and pilot Doodle Jump rocket flights!</p>
+          <a href="./Doppler-Breaker/" class="btn-doppler">🌊 Play Doppler Breaker →</a>
+        </div>
+
+        <a href="./Doppler-Breaker/" class="preview-box" aria-label="Preview of Doppler Breaker Rocket Wave Lab">
+          <canvas id="dopplerPreview" width="460" height="175"></canvas>
+          <span class="preview-caption">Click to Launch Doppler Breaker →</span>
+        </a>
+      </section>
+
+      <!-- Game 2: VarLab -->
       <section class="featured-game" aria-label="VarLab Physics Game">
         <div>
           <span class="pill-tag pill-emerald">380+ Problems • EN / ES • Cannon Finale</span>
@@ -517,7 +483,7 @@
         </a>
       </section>
 
-      <!-- Game 2: Pendulum Pets -->
+      <!-- Game 3: Pendulum Pets -->
       <section class="featured-game pets-theme" aria-label="Pendulum Pets Harmonic Hatchery">
         <div>
           <span class="pill-tag pill-pink">Adopt &amp; Hatch • Neon Fusion • T = 2π√(L/g)</span>
@@ -531,6 +497,40 @@
           <span class="preview-caption">Click to Launch Pendulum Pets →</span>
         </a>
       </section>
+    </div>
+
+    <!-- Interactive Physics Simulations -->
+    <div class="section-header">
+      <h2>Interactive Lab Simulations (3)</h2>
+    </div>
+
+    <div class="sim-grid">
+      <article class="sim-card pendulum">
+        <div>
+          <div class="sim-icon">⏱️</div>
+          <h3>Simple Pendulum Lab</h3>
+          <p>Investigate how string length, mass, release angle, and gravitational acceleration affect harmonic period.</p>
+        </div>
+        <a href="https://mrmaxwellklein.github.io/KleinLessons/pendulum/" class="sim-btn btn-cyan">Open Pendulum Lab →</a>
+      </article>
+
+      <article class="sim-card boltzmann">
+        <div>
+          <div class="sim-icon">⚛️</div>
+          <h3>2D Boltzmann Gas</h3>
+          <p>Visualize molecular collisions, Maxwell-Boltzmann speed distributions, and thermal kinetic energy.</p>
+        </div>
+        <a href="https://mrmaxwellklein.github.io/KleinLessons/Temperature/" class="sim-btn btn-violet">Open 2D Boltzmann →</a>
+      </article>
+
+      <article class="sim-card specific-heat">
+        <div>
+          <div class="sim-icon">🔥</div>
+          <h3>Specific Heat Calorimetry</h3>
+          <p>Heat different materials and observe how mass and specific heat capacity govern temperature change.</p>
+        </div>
+        <a href="https://mrmaxwellklein.github.io/KleinLessons/Specific-Heat/" class="sim-btn btn-rose">Open Specific Heat →</a>
+      </article>
     </div>
   </main>
 
@@ -549,6 +549,85 @@
     const petsCanvas = document.getElementById("petsPreview");
     const pCtx = petsCanvas.getContext("2d");
     const petCycleIcons = ["🥚", "🐶", "🦊", "🦉", "🐉"];
+
+    // Live Doppler Breaker Preview Animation
+    const dopplerCanvas = document.getElementById("dopplerPreview");
+    const dCtx = dopplerCanvas.getContext("2d");
+
+    function drawDopplerPreview() {
+      const w = dopplerCanvas.width;
+      const h = dopplerCanvas.height;
+      dCtx.clearRect(0, 0, w, h);
+
+      // Underground cave background
+      const cave = dCtx.createLinearGradient(0, 0, 0, h);
+      cave.addColorStop(0, "#090707");
+      cave.addColorStop(1, "#1c1714");
+      dCtx.fillStyle = cave;
+      dCtx.fillRect(0, 0, w, h);
+
+      // Top stone blocks
+      const cols = 10;
+      const blockW = (w - 90) / cols;
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (r === 1 && (c === 4 || c === 5)) continue;
+          const bx = 14 + c * blockW;
+          const by = 12 + r * 24;
+          dCtx.fillStyle = (r + c) % 2 === 0 ? "#334155" : "#3f3f46";
+          dCtx.fillRect(bx, by, blockW - 2, 22);
+          dCtx.strokeStyle = "#64748b";
+          dCtx.lineWidth = 1;
+          dCtx.strokeRect(bx, by, blockW - 2, 22);
+        }
+      }
+
+      // Moving emitter ball with compressed Doppler wavefronts
+      const ballX = 180 + Math.sin(t * 0.04) * 115;
+      const ballY = 112 + Math.cos(t * 0.055) * 26;
+      const vxDir = Math.cos(t * 0.04);
+
+      for (let k = 1; k <= 5; k++) {
+        const age = (t * 0.6 + k * 14) % 70;
+        const cx = ballX - vxDir * age * 0.42;
+        const cy = ballY;
+        const alpha = Math.max(0, 1 - age / 70) * 0.55;
+        dCtx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+        dCtx.lineWidth = 2;
+        dCtx.beginPath();
+        dCtx.arc(cx, cy, 8 + age * 0.95, 0, Math.PI * 2);
+        dCtx.stroke();
+      }
+
+      // Glowing yellow emitter ball
+      dCtx.save();
+      dCtx.fillStyle = "#facc15";
+      dCtx.strokeStyle = "#ffffff";
+      dCtx.lineWidth = 2;
+      dCtx.shadowColor = "#f97316";
+      dCtx.shadowBlur = 12;
+      dCtx.beginPath();
+      dCtx.arc(ballX, ballY, 8, 0, Math.PI * 2);
+      dCtx.fill();
+      dCtx.stroke();
+      dCtx.restore();
+
+      // Side vertical fuel tank & mini rocket
+      const siloX = w - 64;
+      dCtx.fillStyle = "#0f172a";
+      dCtx.fillRect(siloX, 10, 52, h - 20);
+      dCtx.strokeStyle = "#334155";
+      dCtx.strokeRect(siloX, 10, 52, h - 20);
+
+      const fuelLevel = (Math.sin(t * 0.025) + 1) * 0.5;
+      const barH = (h - 54) * fuelLevel;
+      dCtx.fillStyle = "#10b981";
+      dCtx.fillRect(siloX + 8, h - 26 - barH, 10, barH);
+
+      dCtx.font = "20px sans-serif";
+      dCtx.textAlign = "center";
+      dCtx.fillText("🚀", siloX + 36, h - 32 - fuelLevel * 18);
+    }
 
     function drawPetsPreview() {
       const w = petsCanvas.width;
@@ -740,6 +819,7 @@
       ctx.restore();
 
       t++;
+      drawDopplerPreview();
       drawPetsPreview();
       requestAnimationFrame(drawPreview);
     }
