@@ -170,24 +170,54 @@
     .eq-option:hover:not(:disabled) {
       transform: translateY(-2px);
       border-color: #38bdf8;
-      background: rgba(30, 41, 59, 0.95);
+      background: rgba(30, 41, 59, 0.98);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.18);
     }
 
-    /* Math fraction formatting */
+    /* Crisp High-Readability Equation Formatting */
+    .eq-formula {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      line-height: 1.45;
+      letter-spacing: 0.02em;
+      color: #f8fafc;
+    }
+    @media (min-width: 640px) {
+      .eq-formula {
+        font-size: 1.22rem;
+      }
+    }
+
     .frac {
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       vertical-align: middle;
-      margin: 0 3px;
-      font-size: 0.9em;
+      margin: 0 5px;
+      font-size: 0.88em;
+      line-height: 1.15;
     }
     .frac > span:first-child {
-      border-bottom: 1.5px solid currentColor;
-      padding: 0 4px 1px;
+      border-bottom: 2px solid #94a3b8;
+      padding: 0 6px 2px;
     }
     .frac > span:last-child {
-      padding: 1px 4px 0;
+      padding: 2px 6px 0;
+    }
+
+    .radicand {
+      border-top: 2px solid currentColor;
+      padding: 1px 4px 0 2px;
+      display: inline-block;
+    }
+
+    /* Lootbox roulette reel animation */
+    @keyframes crateGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(168, 85, 247, 0.45); }
+      50% { box-shadow: 0 0 32px rgba(250, 204, 21, 0.8); }
+    }
+    .crate-card-glow {
+      animation: crateGlow 2.4s infinite ease-in-out;
     }
 
     /* Cannon Canvas styling */
@@ -295,21 +325,28 @@
 
           <!-- Right Cluster: Lang Toggle, Ranks, Coins Pill, Shop Button & Mute -->
           <div class="flex items-center gap-1.5 shrink-0">
-            <button id="lang-toggle-btn" onclick="toggleLanguage()" title="Switch Language (English / Español)"
-              class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-mono-tech font-extrabold text-[11px] sm:text-xs transition active:scale-95">
-              🌐 <span id="lang-label">EN</span>
+            <button id="lang-toggle-btn" onclick="toggleLanguage()" title="Cambiar Idioma / Switch Language"
+              class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/50 text-cyan-200 font-extrabold text-[11px] sm:text-xs flex items-center gap-1 transition active:scale-95">
+              <span>🌐</span>
+              <span id="lang-label">Español</span>
+            </button>
+
+            <button onclick="openLootboxModal()" title="Lootboxes & Rare Cosmetics"
+              class="px-2 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/50 text-purple-200 font-bold text-xs flex items-center gap-1 transition active:scale-95">
+              <span>🎁</span>
+              <span class="hidden sm:inline" data-i18n="cratesBtn">Crates</span>
             </button>
 
             <button onclick="openLeaderboardModal()" title="Global Leaderboard"
               class="px-2 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 font-bold text-xs flex items-center gap-1 transition active:scale-95">
               <span>🏆</span>
-              <span class="hidden sm:inline" data-i18n="ranksBtn">Ranks</span>
+              <span class="hidden md:inline" data-i18n="ranksBtn">Ranks</span>
             </button>
 
             <div class="bg-slate-950/90 border border-yellow-500/40 rounded-lg px-2 py-1 flex items-center gap-1">
               <span class="text-xs">🪙</span>
               <span id="hud-coins" class="text-xs sm:text-sm font-mono-tech font-extrabold text-yellow-300">0</span>
-              <span id="hud-mine-rate" class="hidden text-[9px] text-emerald-400 font-mono-tech">(+0.2/s)</span>
+              <span id="hud-mine-rate" class="hidden text-[9px] text-emerald-400 font-mono-tech">(+0.1/s)</span>
             </div>
 
             <button onclick="openShopModal()"
@@ -330,7 +367,7 @@
           <!-- Q Counter & Shield -->
           <div class="flex items-center gap-1.5 shrink-0">
             <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 font-mono-tech text-[11px] font-bold">
-              Q<span id="hud-q-num">1</span>/5
+              Q<span id="hud-q-num">1</span>/3
             </span>
             <span id="hud-subject-badge" class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px] font-semibold">
               Mechanics
@@ -356,6 +393,11 @@
 
           <!-- Compact Total / Best & Cannon Range Shortcut -->
           <div class="flex items-center gap-2 shrink-0 text-[10px] sm:text-xs border-l border-slate-800 pl-2">
+            <button id="solved-eq-toggle" onclick="toggleSolvedEquations()" title="Toggle equations solved explicitly for the target unknown"
+              class="px-2 py-0.5 rounded-md border border-slate-700 bg-slate-900 text-slate-300 hover:border-cyan-400/60 font-bold text-[10px] sm:text-[11px] flex items-center gap-1 transition">
+              <span id="solved-eq-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+              <span data-i18n="solvedEqBtn">Solved Eq</span>
+            </button>
             <span class="text-slate-400 hidden sm:inline"><span data-i18n="totLabel">Tot</span>:<strong id="hud-total-score" class="text-cyan-400 font-mono-tech ml-0.5">0</strong></span>
             <span class="text-slate-400 hidden md:inline"><span data-i18n="bestLabel">Best</span>:<strong id="hud-high-score" class="text-amber-300 font-mono-tech ml-0.5">0</strong></span>
             <button onclick="openCannonEarly()" title="Jump to Cannon Range"
@@ -372,25 +414,25 @@
     <div id="toast-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-3.5 py-2 rounded-xl bg-slate-900/95 border border-amber-400/60 text-amber-200 text-xs font-semibold shadow-2xl backdrop-blur-md transition-all">
       <span id="toast-text">Notice</span>
     </div>
-
-    <!-- MAIN PLAYABLE GAME CANVAS / BOARD -->
-    <main class="flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-4 flex flex-col justify-start">
-
-      <!-- ==================== QUIZ VIEW (5 QUESTIONS) ==================== -->
+      <!-- ==================== QUIZ VIEW (3 QUESTIONS) ==================== -->
       <section id="quiz-view" class="w-full space-y-2.5 sm:space-y-3.5">
 
-        <!-- Slim Single-Line Step Indicator Bar -->
-        <div class="grid grid-cols-3 gap-1.5 bg-slate-900/80 p-1 rounded-xl border border-slate-800">
-          <div id="step-pill-1" class="flex items-center justify-center gap-1.5 py-1 px-2 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[11px] sm:text-xs font-bold transition">
+        <!-- Slim Single-Line 4-Step Indicator Bar -->
+        <div class="grid grid-cols-4 gap-1 sm:gap-1.5 bg-slate-900/80 p-1 rounded-xl border border-slate-800">
+          <div id="step-pill-1" class="flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] sm:text-xs font-bold transition">
             <span class="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-[10px] font-extrabold shrink-0">1</span>
             <span class="truncate">Find</span>
           </div>
-          <div id="step-pill-2" class="flex items-center justify-center gap-1.5 py-1 px-2 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-500 text-[11px] sm:text-xs font-semibold transition">
+          <div id="step-pill-2" class="flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-500 text-[10px] sm:text-xs font-semibold transition">
             <span class="w-4 h-4 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[10px] font-extrabold shrink-0">2</span>
             <span class="truncate">Match</span>
           </div>
-          <div id="step-pill-3" class="flex items-center justify-center gap-1.5 py-1 px-2 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-500 text-[11px] sm:text-xs font-semibold transition">
+          <div id="step-pill-3" class="flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-500 text-[10px] sm:text-xs font-semibold transition">
             <span class="w-4 h-4 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[10px] font-extrabold shrink-0">3</span>
+            <span class="truncate">Goal</span>
+          </div>
+          <div id="step-pill-4" class="flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-500 text-[10px] sm:text-xs font-semibold transition">
+            <span class="w-4 h-4 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[10px] font-extrabold shrink-0">4</span>
             <span class="truncate">Eq</span>
           </div>
         </div>
@@ -425,29 +467,48 @@
           </div>
         </div>
 
-        <!-- STAGE 2 CONTAINER: Drag-and-Drop Quizlet Match -->
+        <!-- STAGE 2 CONTAINER: Drag & Drop / Tap-to-Match Symbols (with Distractors) -->
         <div id="stage-2-panel" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-5 shadow-xl space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm sm:text-base font-extrabold text-white" data-i18n="step2Title">Step 2: Match Givens to Symbols</h2>
-            <span class="text-xs font-mono-tech text-emerald-400 font-bold" id="match-progress-label">0 / 0 Matched</span>
+            <span id="match-progress-label" class="text-xs font-mono-tech text-emerald-400 font-bold">0 / 0 Matched</span>
           </div>
 
-          <!-- Draggable Variable Phrase Chips -->
+          <!-- Draggable / Clickable Extracted Variable Chips -->
           <div id="draggable-chips-pool" class="flex flex-wrap gap-2 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 min-h-[48px]">
             <!-- Chips injected via JS -->
           </div>
 
-          <!-- Target Variable Symbol Slots -->
+          <!-- Target Variable Symbol Slots (Includes Distractors) -->
           <div id="drop-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             <!-- Slots injected via JS -->
           </div>
         </div>
 
-        <!-- STAGE 3 CONTAINER: Choose the Solving Equation -->
+        <!-- STAGE 3 CONTAINER: Identify What the Question is Asking For (Target Unknown) -->
         <div id="stage-3-panel" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-5 shadow-xl space-y-3">
-          <h2 class="text-sm sm:text-base font-extrabold text-white" data-i18n="step3Title">Step 3: Select the Solving Equation</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm sm:text-base font-extrabold text-white" data-i18n="step3Title">Step 3: What is the Question Asking For?</h2>
+            <span class="text-[11px] font-mono-tech text-amber-300 font-bold" data-i18n="unknownBadge">Target Unknown</span>
+          </div>
 
-          <div id="equations-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div id="unknowns-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Unknown choices injected via JS -->
+          </div>
+        </div>
+
+        <!-- STAGE 4 CONTAINER: Choose the Solving Equation -->
+        <div id="stage-4-panel" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-5 shadow-xl space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm sm:text-base font-extrabold text-white" data-i18n="step4Title">Step 4: Select the Solving Equation</h2>
+            <button id="stage4-solved-pill" onclick="toggleSolvedEquations()"
+              class="px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-950 text-slate-300 hover:border-cyan-400 text-[11px] font-bold flex items-center gap-1.5 transition">
+              <span id="stage4-solved-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span id="stage4-solved-label">Solved Form: OFF</span>
+            </button>
+          </div>
+
+          <div id="equations-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <!-- Equation buttons injected via JS -->
           </div>
 
@@ -521,13 +582,17 @@
                     class="px-4 py-2.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 font-extrabold text-xs sm:text-sm transition active:scale-95">
                     🏆 <span data-i18n="leaderboardBtn">Leaderboard</span>
                   </button>
+                  <button onclick="openLootboxModal()"
+                    class="px-4 py-2.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/50 text-purple-200 font-extrabold text-xs sm:text-sm transition active:scale-95">
+                    🎁 <span data-i18n="cratesBtn">Crates</span>
+                  </button>
                   <button onclick="openShopModal()"
                     class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-amber-300 font-extrabold text-xs sm:text-sm transition active:scale-95">
                     🛒 <span data-i18n="visitShopBtn">Shop</span>
                   </button>
                   <button id="next-round-btn" onclick="startNewRound()"
                     class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-400 hover:from-emerald-400 hover:to-cyan-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition active:scale-95" data-i18n="nextRoundBtn">
-                    Next 5-Question Round →
+                    Next 3-Question Round →
                   </button>
                 </div>
               </div>
@@ -581,13 +646,14 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-2.5">
           <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-            <span>🎮</span> How Each 5-Question Round Works
+            <span>🎮</span> How Each 3-Question Round Works
           </h3>
           <ul class="text-xs sm:text-sm text-slate-400 space-y-2 leading-relaxed list-disc pl-5">
             <li><strong class="text-slate-200">Step 1 — Extract Givens:</strong> Click every numerical value <em>and</em> hidden condition phrase (such as <code class="text-emerald-300">"at rest"</code>, <code class="text-emerald-300">"dropped"</code>, <code class="text-emerald-300">"copper"</code>, or <code class="text-emerald-300">"STP"</code>) to box it in green. Wrong clicks subtract round energy unless blocked by a <strong class="text-sky-300">Double-Check Shield</strong>.</li>
-            <li><strong class="text-slate-200">Step 2 — Match Symbols:</strong> Drag or tap each extracted phrase onto its corresponding variable symbol (<code class="text-cyan-300">m</code>, <code class="text-cyan-300">vᵢ</code>, <code class="text-cyan-300">c_p</code>, <code class="text-cyan-300">V</code>, <code class="text-cyan-300">R</code>, <code class="text-cyan-300">n</code>).</li>
-            <li><strong class="text-slate-200">Step 3 — Choose the Equation:</strong> Pick the formula connecting your knowns to the target unknown to charge your Round Energy meter.</li>
-            <li><strong class="text-slate-200">Bonus Finale — Rainbow Coin Cannon:</strong> After 5 questions, aim (<code class="text-emerald-300">10°–80°</code> or <code class="text-emerald-300">↑/↓</code> keys) and fire (<code class="text-emerald-300">Spacebar</code> or click) through moving <code class="text-amber-300">x2</code>, <code class="text-pink-300">x3</code>, and <code class="text-purple-300">x4</code> targets onto the long-range 7-color rainbow track to harvest coins for the Upgrade Shop.</li>
+            <li><strong class="text-slate-200">Step 2 — Match Symbols:</strong> Drag or tap each extracted phrase onto its corresponding variable symbol (<code class="text-cyan-300">m</code>, <code class="text-cyan-300">vᵢ</code>, <code class="text-cyan-300">c_p</code>, <code class="text-cyan-300">V</code>, <code class="text-cyan-300">R</code>, <code class="text-cyan-300">n</code>)—watch out for distractor symbols!</li>
+            <li><strong class="text-slate-200">Step 3 — Identify Target Unknown:</strong> Choose what physical quantity the problem is asking you to solve for before picking an equation.</li>
+            <li><strong class="text-slate-200">Step 4 — Choose the Equation:</strong> Pick the formula connecting your knowns to the target unknown to charge your Round Energy meter.</li>
+            <li><strong class="text-slate-200">Bonus Finale — Rainbow Coin Cannon:</strong> After 3 questions, aim (<code class="text-emerald-300">10°–80°</code> or <code class="text-emerald-300">↑/↓</code> keys) and fire (<code class="text-emerald-300">Spacebar</code> or click) through moving <code class="text-amber-300">x2</code>, <code class="text-pink-300">x3</code>, and <code class="text-purple-300">x4</code> targets onto the long-range 7-color rainbow track to harvest coins for the Upgrade Shop.</li>
           </ul>
         </div>
 
@@ -698,6 +764,58 @@
       <!-- Rankings List -->
       <div id="leaderboard-list" class="space-y-2">
         <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LOOTBOX CRATES & COSMETICS MODAL ==================== -->
+  <div id="lootbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-slate-900 border border-purple-500/40 rounded-2xl max-w-4xl w-full p-5 sm:p-7 shadow-2xl space-y-5 my-auto max-h-[92vh] overflow-y-auto">
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-300 text-[11px] font-bold uppercase tracking-wider">
+            VarLab Vault • Rare Effects &amp; Skins
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1" data-i18n="cratesTitle">Cosmetic Crates &amp; Rare Effects</h2>
+          <p class="text-xs text-slate-400" data-i18n="cratesSub">Open crates to unlock rare cannonball skins, custom plasma trails, cannon finishes, and hit effects!</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="bg-slate-950 border border-yellow-500/40 rounded-xl px-4 py-2 text-right">
+            <div class="text-[10px] uppercase tracking-wider text-yellow-400 font-bold">Coins</div>
+            <div id="lootbox-coin-balance" class="text-lg font-mono-tech font-extrabold text-yellow-300">0 🪙</div>
+          </div>
+          <button onclick="closeLootboxModal()"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm transition">
+            ✕ <span data-i18n="closeBtn">Close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Crate Purchase Tiers -->
+      <div id="crate-tiers-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <!-- Injected via JS -->
+      </div>
+
+      <!-- Crate Opening Animation / Reveal Stage -->
+      <div id="crate-reveal-box" class="hidden bg-slate-950 border-2 border-purple-400/60 rounded-2xl p-5 text-center space-y-3 shadow-inner">
+        <div id="crate-spin-label" class="text-xs font-mono-tech uppercase tracking-widest text-purple-300 font-bold">Opening Crate...</div>
+        <div id="crate-reward-icon" class="text-5xl py-1">🎁</div>
+        <div id="crate-reward-rarity" class="inline-block px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider">RARE</div>
+        <h3 id="crate-reward-name" class="text-xl font-extrabold text-white">Prize Name</h3>
+        <p id="crate-reward-desc" class="text-xs text-slate-300 max-w-md mx-auto"></p>
+      </div>
+
+      <!-- Unlocked Cosmetics Wardrobe -->
+      <div class="space-y-2.5 pt-2 border-t border-slate-800">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-extrabold text-white" data-i18n="wardrobeTitle">Cosmetic Locker (Click to Equip)</h3>
+          <span id="wardrobe-count-lbl" class="text-xs font-mono-tech text-purple-300 font-bold">4 / 16 Unlocked</span>
+        </div>
+        <div id="cosmetics-locker-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <!-- Cosmetic cards injected via JS -->
+        </div>
       </div>
     </div>
   </div>
@@ -925,22 +1043,28 @@
        ========================================================================= */
     const I18N = {
       en: {
+        cratesBtn: 'Crates',
         ranksBtn: 'Ranks',
         shopBtn: 'Shop',
+        solvedEqBtn: 'Solved Eq',
         energyLabel: 'Energy:',
         totLabel: 'Tot',
         bestLabel: 'Best',
         cannonShortcut: 'Cannon→',
         step1Short: 'Find',
         step2Short: 'Match',
-        step3Short: 'Eq',
+        step3Short: 'Goal',
+        step4Short: 'Eq',
         step1Instruction: 'Tap given variables & conditions:',
-        step2Instruction: 'Drag or tap givens onto matching symbols:',
-        step3Instruction: 'Select the equation that solves this problem:',
+        step2Instruction: 'Drag or tap givens onto matching symbols (ignore distractors):',
+        step3Instruction: 'Identify what the question is asking you to find:',
+        step4Instruction: 'Select the equation that solves this problem:',
         foundLabel: 'Found',
         hintBtn: 'Hint',
         step2Title: 'Step 2: Match Givens to Symbols',
-        step3Title: 'Step 3: Select the Solving Equation',
+        step3Title: 'Step 3: What is the Question Asking For?',
+        step4Title: 'Step 4: Select the Solving Equation',
+        unknownBadge: 'Target Unknown',
         matchedSuffix: 'Matched',
         dropPrompt: 'Drop or tap phrase here',
         selectPrompt: 'Select',
@@ -955,13 +1079,16 @@
         coinsCollectedLbl: 'Coins Collected',
         leaderboardBtn: 'Leaderboard',
         visitShopBtn: 'Shop',
-        nextRoundBtn: 'Next 5-Question Round →',
+        nextRoundBtn: 'Next 3-Question Round →',
         angleLbl: 'Launch Angle',
         powerLbl: 'Power',
         flameLbl: 'Flame',
         fireBtn: '🔥 FIRE CANNON!',
         lbTitle: 'Global Science Leaderboard',
         lbSub: 'Top scholars ranked by Total Career Energy Points. Inappropriate names are automatically filtered.',
+        cratesTitle: 'Cosmetic Crates & Rare Effects',
+        cratesSub: 'Open crates to unlock rare cannonball skins, custom plasma trails, cannon finishes, and hit effects!',
+        wardrobeTitle: 'Cosmetic Locker (Click to Equip)',
         closeBtn: 'Close',
         yourScoreLbl: 'Your Career Score:',
         postScoreBtn: 'Post to Leaderboard',
@@ -969,22 +1096,28 @@
         subjShort: { mechanics: 'Mech', em: 'E&M', chem: 'Chem' }
       },
       es: {
+        cratesBtn: 'Cofres',
         ranksBtn: 'Ranking',
         shopBtn: 'Tienda',
+        solvedEqBtn: 'Despejada',
         energyLabel: 'Energía:',
         totLabel: 'Tot',
         bestLabel: 'Mejor',
         cannonShortcut: 'Cañón→',
         step1Short: 'Buscar',
         step2Short: 'Unir',
-        step3Short: 'Ecuación',
+        step3Short: 'Meta',
+        step4Short: 'Ecuación',
         step1Instruction: 'Toca todas las variables y condiciones dadas:',
-        step2Instruction: 'Arrastra o toca cada dato hacia su símbolo:',
-        step3Instruction: 'Selecciona la ecuación que resuelve el problema:',
+        step2Instruction: 'Arrastra o toca cada dato hacia su símbolo (ignora distractores):',
+        step3Instruction: 'Identifica qué te pide calcular la pregunta:',
+        step4Instruction: 'Selecciona la ecuación que resuelve el problema:',
         foundLabel: 'Halladas',
         hintBtn: 'Pista',
         step2Title: 'Paso 2: Une los Datos con sus Símbolos',
-        step3Title: 'Paso 3: Elige la Ecuación Correcta',
+        step3Title: 'Paso 3: ¿Qué Pide Calcular la Pregunta?',
+        step4Title: 'Paso 4: Elige la Ecuación Correcta',
+        unknownBadge: 'Incógnita Objetivo',
         matchedSuffix: 'Unidas',
         dropPrompt: 'Suelta o toca aquí',
         selectPrompt: 'Elegir',
@@ -999,13 +1132,16 @@
         coinsCollectedLbl: 'Monedas Recolectadas',
         leaderboardBtn: 'Clasificación',
         visitShopBtn: 'Tienda',
-        nextRoundBtn: 'Siguiente Ronda de 5 Preguntas →',
+        nextRoundBtn: 'Siguiente Ronda de 3 Preguntas →',
         angleLbl: 'Ángulo de Tiro',
         powerLbl: 'Potencia',
         flameLbl: 'Llama',
         fireBtn: '🔥 ¡DISPARAR CAÑÓN!',
         lbTitle: 'Clasificación Global de Ciencias',
         lbSub: 'Mejores estudiantes por Energía Total. Los nombres inapropiados se filtran automáticamente.',
+        cratesTitle: 'Cofres Cosméticos y Efectos Raros',
+        cratesSub: '¡Abre cofres para desbloquear aspectos raros de bala, estelas de plasma, cañones y efectos!',
+        wardrobeTitle: 'Casillero Cosmético (Toca para Equipar)',
         closeBtn: 'Cerrar',
         yourScoreLbl: 'Tu Puntuación Total:',
         postScoreBtn: 'Publicar Puntuación',
@@ -1040,13 +1176,19 @@
           { t: '6.0 s.', v: 't', sym: 't', desc: 'Time interval (6.0 s)', esDesc: 'Tiempo (6.0 s)' },
           { t: '¿Qué distancia recorre?' }
         ],
+        unknownOptions: [
+          { en: 'Displacement (Δx)', es: 'Desplazamiento (Δx)', correct: true },
+          { en: 'Net Force (F_net)', es: 'Fuerza neta (F_net)', correct: false },
+          { en: 'Final Velocity (v_f)', es: 'Velocidad final (v_f)', correct: false },
+          { en: 'Kinetic Energy (KE)', es: 'Energía cinética (KE)', correct: false }
+        ],
         hint: 'Notice the hidden clue "from rest" — that gives you initial velocity vᵢ = 0 m/s!',
         esHint: 'Fíjate en la pista oculta "del reposo": eso indica velocidad inicial vᵢ = 0 m/s.',
         equations: [
-          { html: 'Δx = vᵢt + ½at²', correct: true },
-          { html: 'F_net = m · a', correct: false },
-          { html: 'KE = ½mv²', correct: false },
-          { html: 'p = m · v', correct: false }
+          { html: 'Δx = vᵢt + ½at²', solvedHtml: 'Δx = vᵢt + ½at²', correct: true },
+          { html: 'F_net = m · a', solvedHtml: 'Δx = <span class="frac"><span>F_net</span><span>m</span></span>', correct: false },
+          { html: 'KE = ½mv²', solvedHtml: 'Δx = <span class="frac"><span>2 · KE</span><span>m</span></span>', correct: false },
+          { html: 'p = m · v', solvedHtml: 'Δx = <span class="frac"><span>p</span><span>m</span></span>', correct: false }
         ],
         explanation: 'Δx = vᵢt + ½at² connects displacement with initial velocity (0), acceleration, and time.',
         esExplanation: 'Δx = vᵢt + ½at² relaciona el desplazamiento con la velocidad inicial (0), la aceleración y el tiempo.'
@@ -1072,13 +1214,19 @@
           { t: '20 m.', v: 'dy', sym: 'Δy', desc: 'Vertical height (20 m)', esDesc: 'Altura vertical (20 m)' },
           { t: 'Halla su rapidez antes del impacto.' }
         ],
+        unknownOptions: [
+          { en: 'Final Speed (v_f)', es: 'Rapidez final (v_f)', correct: true },
+          { en: 'Fall Time (t)', es: 'Tiempo de caída (t)', correct: false },
+          { en: 'Momentum (p)', es: 'Momento lineal (p)', correct: false },
+          { en: 'Mechanical Power (P)', es: 'Potencia mecánica (P)', correct: false }
+        ],
         hint: '"Dropped" means initial velocity vᵢ = 0 m/s, and free-fall acceleration g = 9.8 m/s² is known.',
         esHint: '"Deja caer" significa velocidad inicial vᵢ = 0 m/s, y la gravedad g = 9.8 m/s² es conocida.',
         equations: [
-          { html: 'v_f² = vᵢ² + 2gΔy', correct: true },
-          { html: 'W = F · d · cos(θ)', correct: false },
-          { html: 'P = <span class="frac"><span>W</span><span>t</span></span>', correct: false },
-          { html: 'J = F · Δt', correct: false }
+          { html: 'v_f² = vᵢ² + 2gΔy', solvedHtml: 'v_f = √<span class="radicand">vᵢ² + 2gΔy</span>', correct: true },
+          { html: 'W = F · d · cos(θ)', solvedHtml: 'v_f = <span class="frac"><span>W</span><span>m · g</span></span>', correct: false },
+          { html: 'P = <span class="frac"><span>W</span><span>t</span></span>', solvedHtml: 'v_f = <span class="frac"><span>P · Δy</span><span>m</span></span>', correct: false },
+          { html: 'J = F · Δt', solvedHtml: 'v_f = <span class="frac"><span>J</span><span>m</span></span>', correct: false }
         ],
         explanation: 'v_f² = vᵢ² + 2gΔy solves for final speed without needing time t.',
         esExplanation: 'v_f² = vᵢ² + 2gΔy calcula la rapidez final sin necesitar el tiempo t.'
@@ -1104,13 +1252,19 @@
           { t: '2,310 J', v: 'q', sym: 'q', desc: 'Heat energy (2,310 J)', esDesc: 'Energía térmica (2,310 J)' },
           { t: 'de calor. ¿Cuál es su cambio de temperatura?' }
         ],
+        unknownOptions: [
+          { en: 'Temperature Change (ΔT)', es: 'Cambio de temperatura (ΔT)', correct: true },
+          { en: 'Molarity (M)', es: 'Molaridad (M)', correct: false },
+          { en: 'Gas Pressure (P)', es: 'Presión del gas (P)', correct: false },
+          { en: 'Heat of Vaporization (ΔH_vap)', es: 'Calor de vaporización (ΔH_vap)', correct: false }
+        ],
         hint: 'Naming the substance "copper" identifies its specific heat capacity c_p = 0.385 J/g°C!',
         esHint: 'Nombrar la sustancia "cobre" identifica su calor específico c_p = 0.385 J/g°C.',
         equations: [
-          { html: 'q = m · c_p · ΔT', correct: true },
-          { html: 'P · V = n · R · T', correct: false },
-          { html: 'M = <span class="frac"><span>n</span><span>V</span></span>', correct: false },
-          { html: 'q = m · ΔH_vap', correct: false }
+          { html: 'q = m · c_p · ΔT', solvedHtml: 'ΔT = <span class="frac"><span>q</span><span>m · c_p</span></span>', correct: true },
+          { html: 'P · V = n · R · T', solvedHtml: 'ΔT = <span class="frac"><span>P · V</span><span>n · R</span></span>', correct: false },
+          { html: 'M = <span class="frac"><span>n</span><span>V</span></span>', solvedHtml: 'ΔT = <span class="frac"><span>q · m</span><span>c_p</span></span>', correct: false },
+          { html: 'q = m · ΔH_vap', solvedHtml: 'ΔT = <span class="frac"><span>q</span><span>ΔH_vap</span></span>', correct: false }
         ],
         explanation: 'q = m · c_p · ΔT links heat energy, mass, copper’s specific heat, and ΔT.',
         esExplanation: 'q = m · c_p · ΔT relaciona el calor, la masa, el calor específico del cobre y ΔT.'
@@ -1134,13 +1288,19 @@
           { t: 'en condiciones' },
           { t: 'CNPT.', v: 'stp', sym: 'P, T', desc: 'Standard Temp & Pressure (1 atm, 273 K)', esDesc: 'Condiciones normales (1 atm, 273 K)' }
         ],
+        unknownOptions: [
+          { en: 'Gas Volume (V)', es: 'Volumen del gas (V)', correct: true },
+          { en: 'Solution pH', es: 'pH de la solución', correct: false },
+          { en: 'Heat Energy (q)', es: 'Energía térmica (q)', correct: false },
+          { en: 'Final Molarity (M₂)', es: 'Molaridad final (M₂)', correct: false }
+        ],
         hint: '"STP" gives both P = 1.00 atm and T = 273.15 K, and "gas" invokes the ideal gas constant R.',
         esHint: '"CNPT" proporciona P = 1.00 atm y T = 273.15 K, y "gas" usa la constante R.',
         equations: [
-          { html: 'P · V = n · R · T', correct: true },
-          { html: 'M₁V₁ = M₂V₂', correct: false },
-          { html: 'q = m · c_p · ΔT', correct: false },
-          { html: 'pH = -log[H⁺]', correct: false }
+          { html: 'P · V = n · R · T', solvedHtml: 'V = <span class="frac"><span>n · R · T</span><span>P</span></span>', correct: true },
+          { html: 'M₁V₁ = M₂V₂', solvedHtml: 'V = <span class="frac"><span>P · n</span><span>R · T</span></span>', correct: false },
+          { html: 'q = m · c_p · ΔT', solvedHtml: 'V = <span class="frac"><span>n · T</span><span>P · R</span></span>', correct: false },
+          { html: 'pH = -log[H⁺]', solvedHtml: 'V = n · R · T · P', correct: false }
         ],
         explanation: 'The Ideal Gas Law (PV = nRT) relates moles, pressure, temperature, and volume.',
         esExplanation: 'La Ley de los Gases Ideales (PV = nRT) relaciona moles, presión, temperatura y volumen.'
@@ -1166,13 +1326,19 @@
           { t: 'bobina calefactora.', v: 'R', sym: 'R', desc: 'Target resistance (R)', esDesc: 'Resistencia objetivo (R)' },
           { t: 'Halla su resistencia.' }
         ],
+        unknownOptions: [
+          { en: 'Electrical Resistance (R)', es: 'Resistencia eléctrica (R)', correct: true },
+          { en: 'Capacitance (C)', es: 'Capacitancia (C)', correct: false },
+          { en: 'Magnetic Force (F_B)', es: 'Fuerza magnética (F_B)', correct: false },
+          { en: 'Electric Charge (Q)', es: 'Carga eléctrica (Q)', correct: false }
+        ],
         hint: 'Look for voltage in volts (V), current in amperes (A), and the resistor component.',
         esHint: 'Busca el voltaje en voltios (V), la corriente en amperios (A) y el componente resistivo.',
         equations: [
-          { html: 'V = I · R', correct: true },
-          { html: 'F_e = k · <span class="frac"><span>|q₁q₂|</span><span>r²</span></span>', correct: false },
-          { html: 'F_B = q · v · B', correct: false },
-          { html: 'C = <span class="frac"><span>Q</span><span>V</span></span>', correct: false }
+          { html: 'V = I · R', solvedHtml: 'R = <span class="frac"><span>V</span><span>I</span></span>', correct: true },
+          { html: 'F_e = k · <span class="frac"><span>|q₁q₂|</span><span>r²</span></span>', solvedHtml: 'R = I · V', correct: false },
+          { html: 'F_B = q · v · B', solvedHtml: 'R = <span class="frac"><span>I</span><span>V</span></span>', correct: false },
+          { html: 'C = <span class="frac"><span>Q</span><span>V</span></span>', solvedHtml: 'R = <span class="frac"><span>V²</span><span>I</span></span>', correct: false }
         ],
         explanation: 'Ohm’s Law (V = I · R) directly solves for electrical resistance R = V / I.',
         esExplanation: 'La Ley de Ohm (V = I · R) permite calcular directamente la resistencia R = V / I.'
@@ -1200,13 +1366,19 @@
           { t: 'en el' },
           { t: 'aire.', v: 'k', sym: 'k', desc: 'Coulomb constant (8.99×10⁹ N·m²/C²)', esDesc: 'Constante de Coulomb (8.99×10⁹)' }
         ],
+        unknownOptions: [
+          { en: 'Electrostatic Force (F_e)', es: 'Fuerza electrostática (F_e)', correct: true },
+          { en: 'Magnetic Flux (Φ_B)', es: 'Flujo magnético (Φ_B)', correct: false },
+          { en: 'Electric Power (P)', es: 'Potencia eléctrica (P)', correct: false },
+          { en: 'Circuit Current (I)', es: 'Corriente del circuito (I)', correct: false }
+        ],
         hint: 'The medium ("air" / vacuum) gives you Coulomb’s constant k ≈ 8.99 × 10⁹ N·m²/C².',
         esHint: 'El medio ("aire" / vacío) aporta la constante de Coulomb k ≈ 8.99 × 10⁹ N·m²/C².',
         equations: [
-          { html: 'F_e = k · <span class="frac"><span>|q₁q₂|</span><span>r²</span></span>', correct: true },
-          { html: 'P = I² · R', correct: false },
-          { html: 'E = <span class="frac"><span>V</span><span>d</span></span>', correct: false },
-          { html: 'Φ_B = B · A · cos(θ)', correct: false }
+          { html: 'F_e = k · <span class="frac"><span>|q₁q₂|</span><span>r²</span></span>', solvedHtml: 'F_e = k · <span class="frac"><span>|q₁q₂|</span><span>r²</span></span>', correct: true },
+          { html: 'P = I² · R', solvedHtml: 'F_e = k · <span class="frac"><span>|q₁q₂|</span><span>r</span></span>', correct: false },
+          { html: 'E = <span class="frac"><span>V</span><span>d</span></span>', solvedHtml: 'F_e = <span class="frac"><span>r²</span><span>k · |q₁q₂|</span></span>', correct: false },
+          { html: 'Φ_B = B · A · cos(θ)', solvedHtml: 'F_e = k · |q₁q₂| · r²', correct: false }
         ],
         explanation: 'Coulomb’s Law calculates electrostatic force between two point charges separated by r.',
         esExplanation: 'La Ley de Coulomb calcula la fuerza electrostática entre dos cargas separadas por r.'
@@ -1265,13 +1437,19 @@
               { t: tim, v: 't', sym: 't', desc: `Time (${tim})`, esDesc: `Tiempo (${tim})` },
               { t: 'Halla su velocidad final.' }
             ],
+            unknownOptions: [
+              { en: 'Final Velocity (v_f)', es: 'Velocidad final (v_f)', correct: true },
+              { en: 'Displacement (Δx)', es: 'Desplazamiento (Δx)', correct: false },
+              { en: 'Net Force (F_net)', es: 'Fuerza neta (F_net)', correct: false },
+              { en: 'Mechanical Power (P)', es: 'Potencia mecánica (P)', correct: false }
+            ],
             hint: '"From rest" gives vᵢ = 0 m/s. Pair it with acceleration a and time t.',
             esHint: '"Del reposo" indica vᵢ = 0 m/s. Combínalo con la aceleración a y el tiempo t.',
             equations: [
-              { html: 'v_f = vᵢ + a · t', correct: true },
-              { html: 'F_net = m · a', correct: false },
-              { html: 'KE = ½mv²', correct: false },
-              { html: 'P = <span class="frac"><span>W</span><span>t</span></span>', correct: false }
+              { html: 'v_f = vᵢ + a · t', solvedHtml: 'v_f = vᵢ + a · t', correct: true },
+              { html: 'F_net = m · a', solvedHtml: 'v_f = vᵢ + <span class="frac"><span>a</span><span>t</span></span>', correct: false },
+              { html: 'KE = ½mv²', solvedHtml: 'v_f = <span class="frac"><span>t</span><span>a</span></span> - vᵢ', correct: false },
+              { html: 'P = <span class="frac"><span>W</span><span>t</span></span>', solvedHtml: 'v_f = ½ · a · t²', correct: false }
             ],
             explanation: 'v_f = vᵢ + at finds final velocity from initial velocity, acceleration, and time.',
             esExplanation: 'v_f = vᵢ + at calcula la velocidad final a partir de vᵢ, aceleración y tiempo.'
@@ -1303,13 +1481,19 @@
               { t: tim, v: 't', sym: 't', desc: `Braking time (${tim})`, esDesc: `Tiempo de frenado (${tim})` },
               { t: 'Halla la fuerza neta de frenado.' }
             ],
+            unknownOptions: [
+              { en: 'Net Braking Force (F)', es: 'Fuerza neta de frenado (F)', correct: true },
+              { en: 'Braking Distance (Δx)', es: 'Distancia de frenado (Δx)', correct: false },
+              { en: 'Potential Energy (PE_g)', es: 'Energía potencial (PE_g)', correct: false },
+              { en: 'Torque (τ)', es: 'Torque (τ)', correct: false }
+            ],
             hint: '"Complete stop" tells you final velocity v_f = 0 m/s!',
             esHint: '"Detenerse por completo" significa velocidad final v_f = 0 m/s.',
             equations: [
-              { html: 'F · Δt = m(v_f - vᵢ)', correct: true },
-              { html: 'Δx = vᵢt + ½at²', correct: false },
-              { html: 'PE_g = m · g · h', correct: false },
-              { html: 'τ = r · F · sin(θ)', correct: false }
+              { html: 'F · Δt = m(v_f - vᵢ)', solvedHtml: 'F = <span class="frac"><span>m(v_f - vᵢ)</span><span>Δt</span></span>', correct: true },
+              { html: 'Δx = vᵢt + ½at²', solvedHtml: 'F = m · Δt · (v_f - vᵢ)', correct: false },
+              { html: 'PE_g = m · g · h', solvedHtml: 'F = <span class="frac"><span>Δt</span><span>m(v_f - vᵢ)</span></span>', correct: false },
+              { html: 'τ = r · F · sin(θ)', solvedHtml: 'F = ½m(v_f² - vᵢ²)', correct: false }
             ],
             explanation: 'Impulse-Momentum (F·Δt = mΔv) directly connects force, time, mass, and velocity change.',
             esExplanation: 'Impulso y momento (F·Δt = mΔv) relaciona fuerza, tiempo, masa y cambio de velocidad.'
@@ -1337,13 +1521,19 @@
               { t: height, v: 'h', sym: 'h', desc: `Height (${height})`, esDesc: `Altura (${height})` },
               { t: 'sin fricción. Halla su rapidez abajo.' }
             ],
+            unknownOptions: [
+              { en: 'Speed at Bottom (v)', es: 'Rapidez abajo (v)', correct: true },
+              { en: 'Spring Constant (k)', es: 'Constante del resorte (k)', correct: false },
+              { en: 'Wavelength (λ)', es: 'Longitud de onda (λ)', correct: false },
+              { en: 'Linear Momentum (p)', es: 'Momento lineal (p)', correct: false }
+            ],
             hint: 'Conservation of mechanical energy converts gravitational potential energy mgh into ½mv².',
             esHint: 'La conservación de energía convierte la energía potencial mgh en cinética ½mv².',
             equations: [
-              { html: 'm · g · h = ½ · m · v²', correct: true },
-              { html: 'p = m · v', correct: false },
-              { html: 'F_s = -k · x', correct: false },
-              { html: 'v = f · λ', correct: false }
+              { html: 'm · g · h = ½ · m · v²', solvedHtml: 'v = √<span class="radicand">2 · g · h</span>', correct: true },
+              { html: 'p = m · v', solvedHtml: 'v = 2 · g · h', correct: false },
+              { html: 'F_s = -k · x', solvedHtml: 'v = √<span class="radicand">g · h</span>', correct: false },
+              { html: 'v = f · λ', solvedHtml: 'v = <span class="frac"><span>g · h</span><span>2</span></span>', correct: false }
             ],
             explanation: 'Conservation of energy (mgh = ½mv²) solves for bottom speed from initial height h.',
             esExplanation: 'La conservación de la energía (mgh = ½mv²) obtiene la rapidez final desde la altura h.'
@@ -1376,13 +1566,19 @@
               { t: dist, v: 'd', sym: 'd', desc: `Displacement (${dist})`, esDesc: `Desplazamiento (${dist})` },
               { t: 'Calcula el trabajo realizado.' }
             ],
+            unknownOptions: [
+              { en: 'Mechanical Work (W)', es: 'Trabajo mecánico (W)', correct: true },
+              { en: 'Centripetal Acceleration (a_c)', es: 'Aceleración centrípeta (a_c)', correct: false },
+              { en: 'Gravitational Force (F_g)', es: 'Fuerza gravitacional (F_g)', correct: false },
+              { en: 'Power Output (P)', es: 'Potencia (P)', correct: false }
+            ],
             hint: '"Horizontal" indicates force is parallel to displacement (θ = 0°, cos 0° = 1).',
             esHint: '"Horizontal" indica que la fuerza es paralela al desplazamiento (θ = 0°, cos 0° = 1).',
             equations: [
-              { html: 'W = F · d · cos(θ)', correct: true },
-              { html: 'P = F · v', correct: false },
-              { html: 'a_c = <span class="frac"><span>v²</span><span>r</span></span>', correct: false },
-              { html: 'F_g = G · <span class="frac"><span>m₁m₂</span><span>r²</span></span>', correct: false }
+              { html: 'W = F · d · cos(θ)', solvedHtml: 'W = F · d · cos(θ)', correct: true },
+              { html: 'P = F · v', solvedHtml: 'W = <span class="frac"><span>F · cos(θ)</span><span>d</span></span>', correct: false },
+              { html: 'a_c = <span class="frac"><span>v²</span><span>r</span></span>', solvedHtml: 'W = F · d · sin(θ)', correct: false },
+              { html: 'F_g = G · <span class="frac"><span>m₁m₂</span><span>r²</span></span>', solvedHtml: 'W = <span class="frac"><span>d</span><span>F · cos(θ)</span></span>', correct: false }
             ],
             explanation: 'Mechanical work W = F · d · cos(θ) uses force, displacement, and angle θ.',
             esExplanation: 'El trabajo mecánico W = F · d · cos(θ) usa fuerza, desplazamiento y ángulo θ.'
@@ -1422,13 +1618,19 @@
               { t: R, v: 'R', sym: 'R', desc: `Resistance (${R})`, esDesc: `Resistencia (${R})` },
               { t: 'Calcula la corriente eléctrica.' }
             ],
+            unknownOptions: [
+              { en: 'Electric Current (I)', es: 'Corriente eléctrica (I)', correct: true },
+              { en: 'Capacitance (C)', es: 'Capacitancia (C)', correct: false },
+              { en: 'Magnetic Force (F_B)', es: 'Fuerza magnética (F_B)', correct: false },
+              { en: 'Electric Field (E)', es: 'Campo eléctrico (E)', correct: false }
+            ],
             hint: 'Use Ohm’s Law relating voltage V, resistance R, and current I.',
             esHint: 'Usa la Ley de Ohm que relaciona voltaje V, resistencia R y corriente I.',
             equations: [
-              { html: 'V = I · R', correct: true },
-              { html: 'C = <span class="frac"><span>Q</span><span>V</span></span>', correct: false },
-              { html: 'F_B = B · I · L', correct: false },
-              { html: 'E = k · <span class="frac"><span>|q|</span><span>r²</span></span>', correct: false }
+              { html: 'V = I · R', solvedHtml: 'I = <span class="frac"><span>V</span><span>R</span></span>', correct: true },
+              { html: 'C = <span class="frac"><span>Q</span><span>V</span></span>', solvedHtml: 'I = V · R', correct: false },
+              { html: 'F_B = B · I · L', solvedHtml: 'I = <span class="frac"><span>R</span><span>V</span></span>', correct: false },
+              { html: 'E = k · <span class="frac"><span>|q|</span><span>r²</span></span>', solvedHtml: 'I = V² · R', correct: false }
             ],
             explanation: 'Ohm’s Law (V = I · R) determines current I = V / R.',
             esExplanation: 'La Ley de Ohm (V = I · R) determina la corriente I = V / R.'
@@ -1456,13 +1658,19 @@
               { t: t, v: 't', sym: 't', desc: `Time (${t})`, esDesc: `Tiempo (${t})` },
               { t: 'Halla la potencia eléctrica disipada.' }
             ],
+            unknownOptions: [
+              { en: 'Electrical Power (P)', es: 'Potencia eléctrica (P)', correct: true },
+              { en: 'Total Charge (Q)', es: 'Carga total (Q)', correct: false },
+              { en: 'Stored Energy (U_C)', es: 'Energía almacenada (U_C)', correct: false },
+              { en: 'Resistance (R)', es: 'Resistencia (R)', correct: false }
+            ],
             hint: 'Electrical power P equals current I multiplied by potential difference V.',
             esHint: 'La potencia eléctrica P es igual a la corriente I por el voltaje V.',
             equations: [
-              { html: 'P = I · V', correct: true },
-              { html: 'Q = I · t', correct: false },
-              { html: 'V = I · R', correct: false },
-              { html: 'U_C = ½ · C · V²', correct: false }
+              { html: 'P = I · V', solvedHtml: 'P = I · V', correct: true },
+              { html: 'Q = I · t', solvedHtml: 'P = <span class="frac"><span>V</span><span>I</span></span>', correct: false },
+              { html: 'V = I · R', solvedHtml: 'P = <span class="frac"><span>I</span><span>V</span></span>', correct: false },
+              { html: 'U_C = ½ · C · V²', solvedHtml: 'P = I · V · t', correct: false }
             ],
             explanation: 'Electrical power P = I · V calculates energy transfer rate in watts.',
             esExplanation: 'La potencia eléctrica P = I · V calcula la tasa de energía en vatios.'
@@ -1496,13 +1704,19 @@
               { t: B, v: 'B', sym: 'B', desc: `Magnetic field (${B})`, esDesc: `Campo magnético (${B})` },
               { t: 'Halla la fuerza magnética.' }
             ],
+            unknownOptions: [
+              { en: 'Magnetic Force (F_B)', es: 'Fuerza magnética (F_B)', correct: true },
+              { en: 'Induced EMF (ε)', es: 'FEM inducida (ε)', correct: false },
+              { en: 'Electric Force (F_e)', es: 'Fuerza eléctrica (F_e)', correct: false },
+              { en: 'Resistance (R)', es: 'Resistencia (R)', correct: false }
+            ],
             hint: '"Perpendicular" gives θ = 90°, maximizing magnetic force F_B = B · I · L · sin(θ).',
             esHint: '"Perpendicular" indica θ = 90°, maximizando la fuerza magnética F_B = B · I · L · sin(θ).',
             equations: [
-              { html: 'F_B = B · I · L · sin(θ)', correct: true },
-              { html: 'V = I · R', correct: false },
-              { html: 'F_e = q · E', correct: false },
-              { html: 'ε = -N · <span class="frac"><span>ΔΦ</span><span>Δt</span></span>', correct: false }
+              { html: 'F_B = B · I · L · sin(θ)', solvedHtml: 'F_B = B · I · L · sin(θ)', correct: true },
+              { html: 'V = I · R', solvedHtml: 'F_B = <span class="frac"><span>B · I</span><span>L · sin(θ)</span></span>', correct: false },
+              { html: 'F_e = q · E', solvedHtml: 'F_B = B · I · L · cos(θ)', correct: false },
+              { html: 'ε = -N · <span class="frac"><span>ΔΦ</span><span>Δt</span></span>', solvedHtml: 'F_B = <span class="frac"><span>L · sin(θ)</span><span>B · I</span></span>', correct: false }
             ],
             explanation: 'F_B = B · I · L · sin(θ) computes magnetic force on a current-carrying wire.',
             esExplanation: 'F_B = B · I · L · sin(θ) calcula la fuerza magnética sobre un conductor.'
@@ -1529,13 +1743,19 @@
               { t: V, v: 'V', sym: 'V', desc: `Battery voltage (${V})`, esDesc: `Voltaje de batería (${V})` },
               { t: 'Halla la carga almacenada.' }
             ],
+            unknownOptions: [
+              { en: 'Stored Electric Charge (Q)', es: 'Carga eléctrica almacenada (Q)', correct: true },
+              { en: 'Resistivity (ρ)', es: 'Resistividad (ρ)', correct: false },
+              { en: 'Current (I)', es: 'Corriente (I)', correct: false },
+              { en: 'Power Dissipated (P)', es: 'Potencia disipada (P)', correct: false }
+            ],
             hint: 'Capacitance C is defined as stored charge Q per unit voltage V.',
             esHint: 'La capacitancia C se define como la carga almacenada Q por unidad de voltaje V.',
             equations: [
-              { html: 'Q = C · V', correct: true },
-              { html: 'V = I · R', correct: false },
-              { html: 'P = I² · R', correct: false },
-              { html: 'R = ρ · <span class="frac"><span>L</span><span>A</span></span>', correct: false }
+              { html: 'Q = C · V', solvedHtml: 'Q = C · V', correct: true },
+              { html: 'V = I · R', solvedHtml: 'Q = <span class="frac"><span>C</span><span>V</span></span>', correct: false },
+              { html: 'P = I² · R', solvedHtml: 'Q = <span class="frac"><span>V</span><span>C</span></span>', correct: false },
+              { html: 'R = ρ · <span class="frac"><span>L</span><span>A</span></span>', solvedHtml: 'Q = ½ · C · V²', correct: false }
             ],
             explanation: 'Q = C · V gives total electric charge stored on capacitor plates.',
             esExplanation: 'Q = C · V determina la carga eléctrica total almacenada en el capacitor.'
@@ -1583,13 +1803,19 @@
               { t: 'en' },
               { t: dT, v: 'dT', sym: 'ΔT', desc: `Temp change (${dT})`, esDesc: `Cambio de temp (${dT})` }
             ],
+            unknownOptions: [
+              { en: 'Heat Energy Required (q)', es: 'Energía térmica requerida (q)', correct: true },
+              { en: 'Solution Molarity (M)', es: 'Molaridad (M)', correct: false },
+              { en: 'Sample Density (D)', es: 'Densidad (D)', correct: false },
+              { en: 'Gas Volume (V)', es: 'Volumen de gas (V)', correct: false }
+            ],
             hint: `Identifying "${sub.en}" supplies its specific heat capacity (${sub.cp})!`,
             esHint: `Identificar "${sub.es}" aporta su capacidad calorífica específica (${sub.cp}).`,
             equations: [
-              { html: 'q = m · c_p · ΔT', correct: true },
-              { html: 'P · V = n · R · T', correct: false },
-              { html: 'M = <span class="frac"><span>n</span><span>V</span></span>', correct: false },
-              { html: 'D = <span class="frac"><span>m</span><span>V</span></span>', correct: false }
+              { html: 'q = m · c_p · ΔT', solvedHtml: 'q = m · c_p · ΔT', correct: true },
+              { html: 'P · V = n · R · T', solvedHtml: 'q = <span class="frac"><span>m · c_p</span><span>ΔT</span></span>', correct: false },
+              { html: 'M = <span class="frac"><span>n</span><span>V</span></span>', solvedHtml: 'q = <span class="frac"><span>ΔT</span><span>m · c_p</span></span>', correct: false },
+              { html: 'D = <span class="frac"><span>m</span><span>V</span></span>', solvedHtml: 'q = m · ΔT', correct: false }
             ],
             explanation: 'Calorimetry equation q = m · c_p · ΔT calculates thermal energy absorbed.',
             esExplanation: 'La ecuación de calorimetría q = m · c_p · ΔT calcula la energía térmica absorbida.'
@@ -1618,13 +1844,19 @@
               { t: vol, v: 'V', sym: 'V', desc: `Solution volume (${vol})`, esDesc: `Volumen de solución (${vol})` },
               { t: 'Halla la molaridad.' }
             ],
+            unknownOptions: [
+              { en: 'Solution Molarity (M)', es: 'Molaridad de la solución (M)', correct: true },
+              { en: 'Heat Absorbed (q)', es: 'Calor absorbido (q)', correct: false },
+              { en: 'Gas Pressure (P)', es: 'Presión del gas (P)', correct: false },
+              { en: 'Diluted Volume (V₂)', es: 'Volumen diluido (V₂)', correct: false }
+            ],
             hint: 'Molarity M is defined as moles of solute n divided by liters of solution V.',
             esHint: 'La molaridad M se define como moles de soluto n divididos entre litros de solución V.',
             equations: [
-              { html: 'M = <span class="frac"><span>n</span><span>V</span></span>', correct: true },
-              { html: 'M₁ · V₁ = M₂ · V₂', correct: false },
-              { html: 'P · V = n · R · T', correct: false },
-              { html: 'q = m · c_p · ΔT', correct: false }
+              { html: 'M = <span class="frac"><span>n</span><span>V</span></span>', solvedHtml: 'M = <span class="frac"><span>n</span><span>V</span></span>', correct: true },
+              { html: 'M₁ · V₁ = M₂ · V₂', solvedHtml: 'M = n · V', correct: false },
+              { html: 'P · V = n · R · T', solvedHtml: 'M = <span class="frac"><span>V</span><span>n</span></span>', correct: false },
+              { html: 'q = m · c_p · ΔT', solvedHtml: 'M = n + V', correct: false }
             ],
             explanation: 'M = n / V gives solution concentration in moles per liter (mol/L).',
             esExplanation: 'M = n / V obtiene la concentración de la solución en moles por litro (mol/L).'
@@ -1656,13 +1888,19 @@
               { t: 'hasta' },
               { t: V2, v: 'V2', sym: 'V₂', desc: `Final volume (${V2})`, esDesc: `Volumen final (${V2})` }
             ],
+            unknownOptions: [
+              { en: 'Final Gas Pressure (P₂)', es: 'Presión final del gas (P₂)', correct: true },
+              { en: 'Final Temperature (T₂)', es: 'Temperatura final (T₂)', correct: false },
+              { en: 'Specific Heat (c_p)', es: 'Calor específico (c_p)', correct: false },
+              { en: 'Molarity (M)', es: 'Molaridad (M)', correct: false }
+            ],
             hint: '"Constant temperature" invokes Boyle’s Law (P₁V₁ = P₂V₂)!',
             esHint: '"Temperatura constante" aplica la Ley de Boyle (P₁V₁ = P₂V₂).',
             equations: [
-              { html: 'P₁ · V₁ = P₂ · V₂', correct: true },
-              { html: '<span class="frac"><span>V₁</span><span>T₁</span></span> = <span class="frac"><span>V₂</span><span>T₂</span></span>', correct: false },
-              { html: 'q = m · c_p · ΔT', correct: false },
-              { html: 'M = <span class="frac"><span>n</span><span>V</span></span>', correct: false }
+              { html: 'P₁ · V₁ = P₂ · V₂', solvedHtml: 'P₂ = <span class="frac"><span>P₁ · V₁</span><span>V₂</span></span>', correct: true },
+              { html: '<span class="frac"><span>V₁</span><span>T₁</span></span> = <span class="frac"><span>V₂</span><span>T₂</span></span>', solvedHtml: 'P₂ = <span class="frac"><span>P₁ · V₂</span><span>V₁</span></span>', correct: false },
+              { html: 'q = m · c_p · ΔT', solvedHtml: 'P₂ = <span class="frac"><span>V₁ · V₂</span><span>P₁</span></span>', correct: false },
+              { html: 'M = <span class="frac"><span>n</span><span>V</span></span>', solvedHtml: 'P₂ = P₁ · V₁ · V₂', correct: false }
             ],
             explanation: 'Boyle’s Law (P₁V₁ = P₂V₂) governs pressure-volume changes at constant temperature.',
             esExplanation: 'La Ley de Boyle (P₁V₁ = P₂V₂) rige cambios de presión y volumen a temperatura constante.'
@@ -1686,15 +1924,21 @@
               { t: 'de' },
               { t: 'gas nitrógeno', v: 'R', sym: 'R', desc: 'Ideal gas constant (0.0821)', esDesc: 'Constante R (0.0821)' },
               { t: 'en condiciones' },
-              { t: 'CNPT.', v: 'stp', sym: 'P, T', desc: '1.00 atm y 273.15 K', esDesc: '1.00 atm y 273.15 K' }
+              { t: 'CNPT.', v: 'stp', sym: 'P, T', desc: '1.00 atm & 273.15 K', esDesc: '1.00 atm y 273.15 K' }
+            ],
+            unknownOptions: [
+              { en: 'Gas Volume (V)', es: 'Volumen del gas (V)', correct: true },
+              { en: 'Solution pH', es: 'pH de la solución', correct: false },
+              { en: 'Heat of Fusion (ΔH_fus)', es: 'Calor de fusión (ΔH_fus)', correct: false },
+              { en: 'Initial Molarity (M₁)', es: 'Molaridad inicial (M₁)', correct: false }
             ],
             hint: '"STP" gives P = 1.00 atm and T = 273.15 K for the Ideal Gas Law.',
             esHint: '"CNPT" aporta P = 1.00 atm y T = 273.15 K para la Ley de Gases Ideales.',
             equations: [
-              { html: 'P · V = n · R · T', correct: true },
-              { html: 'M₁ · V₁ = M₂ · V₂', correct: false },
-              { html: 'q = m · ΔH_fus', correct: false },
-              { html: 'pH = -log[H⁺]', correct: false }
+              { html: 'P · V = n · R · T', solvedHtml: 'V = <span class="frac"><span>n · R · T</span><span>P</span></span>', correct: true },
+              { html: 'M₁ · V₁ = M₂ · V₂', solvedHtml: 'V = <span class="frac"><span>P</span><span>n · R · T</span></span>', correct: false },
+              { html: 'q = m · ΔH_fus', solvedHtml: 'V = <span class="frac"><span>n · R</span><span>P · T</span></span>', correct: false },
+              { html: 'pH = -log[H⁺]', solvedHtml: 'V = n · R · T · P', correct: false }
             ],
             explanation: 'PV = nRT solves for gas volume from moles, R, pressure, and temperature.',
             esExplanation: 'PV = nRT calcula el volumen del gas a partir de moles, R, presión y temperatura.'
@@ -1708,6 +1952,74 @@
     const QUESTION_BANK = buildFullQuestionBank();
 
     /* =========================================================================
+       2B. LOOTBOX CRATES & COSMETICS CATALOG
+       ========================================================================= */
+    const CRATE_TIERS = [
+      {
+        id: 'crate-standard',
+        name: 'Standard Lab Crate',
+        esName: 'Caja Estándar de Lab',
+        icon: '📦',
+        cost: 45,
+        accent: 'border-sky-500/50 bg-sky-500/10',
+        oddsLabel: '65% Common • 25% Rare • 8% Epic • 2% Legendary',
+        weights: { common: 65, rare: 25, epic: 8, legendary: 2 }
+      },
+      {
+        id: 'crate-quantum',
+        name: 'Quantum Flux Crate',
+        esName: 'Caja de Flujo Cuántico',
+        icon: '🔮',
+        cost: 120,
+        accent: 'border-purple-500/60 bg-purple-500/15',
+        oddsLabel: '25% Common • 45% Rare • 22% Epic • 8% Legendary',
+        weights: { common: 25, rare: 45, epic: 22, legendary: 8 }
+      },
+      {
+        id: 'crate-cosmic',
+        name: 'Supernova Vault',
+        esName: 'Bóveda Supernova',
+        icon: '🌌',
+        cost: 280,
+        accent: 'border-amber-400/70 bg-amber-500/15 crate-card-glow',
+        oddsLabel: '0% Common • 35% Rare • 43% Epic • 22% Legendary',
+        weights: { common: 0, rare: 35, epic: 43, legendary: 22 }
+      }
+    ];
+
+    const COSMETIC_ITEMS = [
+      // Default Starter Items
+      { id: 'ball-classic', slot: 'ball', rarity: 'common', icon: '⚪', name: 'Tungsten Sphere', desc: 'Standard high-density lab cannonball.', defaultUnlocked: true, ballColor: '#f8fafc', ballGlow: '#f97316' },
+      { id: 'trail-classic', slot: 'trail', rarity: 'common', icon: '🔥', name: 'Thermal Flame', desc: 'Classic combustion trail scaled by round energy.', defaultUnlocked: true },
+      { id: 'cannon-classic', slot: 'cannon', rarity: 'common', icon: '🔩', name: 'Brushed Steel', desc: 'Standard alloy cannon barrel.', defaultUnlocked: true, barrelStops: ['#64748b', '#cbd5e1', '#334155'], ringColor: '#38bdf8' },
+      { id: 'burst-classic', slot: 'burst', rarity: 'common', icon: '✨', name: 'Spark Scatter', desc: 'Standard rainbow bounce sparks.', defaultUnlocked: true },
+
+      // Rare / Epic / Legendary Unlockables
+      { id: 'ball-emerald', slot: 'ball', rarity: 'rare', icon: '🟢', name: 'Isotope Core', desc: 'Glowing radioactive emerald projectile.', ballColor: '#4ade80', ballGlow: '#22c55e' },
+      { id: 'ball-gold', slot: 'ball', rarity: 'epic', icon: '🟡', name: '24K Bullion Orb', desc: 'Solid gleaming gold sphere with solar aura.', ballColor: '#fef08a', ballGlow: '#eab308' },
+      { id: 'ball-blackhole', slot: 'ball', rarity: 'legendary', icon: '🕳️', name: 'Singularity Core', desc: 'Event-horizon dark matter sphere with violet ring.', ballColor: '#090d16', ballGlow: '#c084fc', ringStroke: '#e879f9' },
+
+      { id: 'trail-emerald', slot: 'trail', rarity: 'rare', icon: '🧪', name: 'Ionized Emerald Trail', desc: 'Leaves a luminous green chemical plasma wake.', trailPalette: ['#bbf7d0', '#4ade80', '#16a34a'] },
+      { id: 'trail-rainbow', slot: 'trail', rarity: 'epic', icon: '🌈', name: 'Prism Spectrum Trail', desc: 'Cycles through every wavelength of visible light.', trailPalette: ['#ef4444', '#f97316', '#eab308', '#22c55e', '#38bdf8', '#a855f7'] },
+      { id: 'trail-galaxy', slot: 'trail', rarity: 'legendary', icon: '🌠', name: 'Nebula Starlight Trail', desc: 'Stardust, cyan plasma, and twinkling cosmic rings.', trailPalette: ['#ffffff', '#38bdf8', '#e879f9', '#818cf8'], starTwinkle: true },
+
+      { id: 'cannon-crimson', slot: 'cannon', rarity: 'rare', icon: '🚀', name: 'Magma Forge Barrel', desc: 'Heat-treated crimson and amber launcher.', barrelStops: ['#991b1b', '#f97316', '#450a0a'], ringColor: '#fb923c' },
+      { id: 'cannon-cyber', slot: 'cannon', rarity: 'epic', icon: '⚡', name: 'Tesla Coil Launcher', desc: 'Neon cyan & ultraviolet electromagnetic rail barrel.', barrelStops: ['#1d4ed8', '#38bdf8', '#312e81'], ringColor: '#22d3ee' },
+      { id: 'cannon-solar', slot: 'cannon', rarity: 'legendary', icon: '👑', name: 'Celestial Gold Cannon', desc: 'Royal gilded chassis forged for top scholars.', barrelStops: ['#b45309', '#fde047', '#78350f'], ringColor: '#facc15' },
+
+      { id: 'burst-confetti', slot: 'burst', rarity: 'rare', icon: '🎊', name: 'Prism Confetti Burst', desc: 'Colorful geometric bursts on every bounce & target hit.', burstMode: 'confetti' },
+      { id: 'burst-lightning', slot: 'burst', rarity: 'epic', icon: '🌩️', name: 'Arc Discharge Burst', desc: 'Electric cyan sparks shoot outward on impact.', burstMode: 'lightning' },
+      { id: 'burst-supernova', slot: 'burst', rarity: 'legendary', icon: '💥', name: 'Supernova Shockwave', desc: 'Expanding golden shockwave rings on multiplier hits!', burstMode: 'supernova' }
+    ];
+
+    const RARITY_STYLES = {
+      common: { label: 'COMMON', badge: 'bg-slate-700/80 text-slate-200 border-slate-500', border: 'border-slate-700' },
+      rare: { label: 'RARE', badge: 'bg-sky-500/20 text-sky-300 border-sky-400', border: 'border-sky-500/60' },
+      epic: { label: 'EPIC', badge: 'bg-purple-500/25 text-purple-300 border-purple-400', border: 'border-purple-500/70' },
+      legendary: { label: 'LEGENDARY', badge: 'bg-amber-500/25 text-amber-300 border-amber-400', border: 'border-amber-400/80' }
+    };
+
+    /* =========================================================================
        3. GAME STATE, UPGRADE SHOP DEFINITIONS, LEADERBOARD & PERSISTENCE
        ========================================================================= */
     const UPGRADE_CATALOG = [
@@ -1717,11 +2029,11 @@
         icon: '⛏️',
         name: 'Idle Coin Mine',
         maxLevel: 10,
-        baseCost: 40,
-        costMult: 1.55,
+        baseCost: 50,
+        costMult: 2.35,
         desc: (lvl) => lvl === 0
-          ? 'Build a micro-mine that passively drips +0.2 coins/sec while you play.'
-          : `Generates +${(lvl * 0.2).toFixed(1)} coins/sec passively (Next: +${((lvl + 1) * 0.2).toFixed(1)}/s).`
+          ? 'Build a micro-mine that passively drips +0.1 coins/sec while you play.'
+          : `Generates +${(lvl * 0.1).toFixed(1)} coins/sec passively (Next: +${((lvl + 1) * 0.1).toFixed(1)}/s).`
       },
       {
         id: 'cannonPower',
@@ -1729,8 +2041,8 @@
         icon: '💥',
         name: 'Powder Charge',
         maxLevel: 8,
-        baseCost: 50,
-        costMult: 1.5,
+        baseCost: 60,
+        costMult: 2.4,
         desc: (lvl) => `Boosts cannon launch velocity by +${lvl * 10}% (Next: +${(lvl + 1) * 10}%).`
       },
       {
@@ -1739,8 +2051,8 @@
         icon: '🏀',
         name: 'Bouncy Core',
         maxLevel: 6,
-        baseCost: 60,
-        costMult: 1.6,
+        baseCost: 75,
+        costMult: 2.5,
         desc: (lvl) => `Increases rainbow track bounce elasticity so the ball reaches higher-value colors (+${lvl * 6}% bounce).`
       },
       {
@@ -1749,9 +2061,9 @@
         icon: '🧲',
         name: 'Golden Magnet',
         maxLevel: 8,
-        baseCost: 75,
-        costMult: 1.65,
-        desc: (lvl) => `Multiplies all rainbow track coin rewards by ${(1 + lvl * 0.2).toFixed(1)}x (Next: ${(1 + (lvl + 1) * 0.2).toFixed(1)}x).`
+        baseCost: 90,
+        costMult: 2.6,
+        desc: (lvl) => `Multiplies all rainbow track coin rewards by ${(1 + lvl * 0.15).toFixed(2)}x (Next: ${(1 + (lvl + 1) * 0.15).toFixed(2)}x).`
       },
       {
         id: 'cannonSight',
@@ -1759,8 +2071,8 @@
         icon: '🎯',
         name: 'Laser Trajectory Sight',
         maxLevel: 5,
-        baseCost: 45,
-        costMult: 1.55,
+        baseCost: 55,
+        costMult: 2.45,
         desc: (lvl) => `Extends the dotted aiming arc preview by +${lvl * 25}% for pinpoint multiplier hits.`
       },
       {
@@ -1769,8 +2081,8 @@
         icon: '🛡️',
         name: 'Double-Check Shield',
         maxLevel: 4,
-        baseCost: 65,
-        costMult: 1.75,
+        baseCost: 85,
+        costMult: 2.7,
         desc: (lvl) => `Blocks the first ${lvl} incorrect click point penalties per round (Next: ${lvl + 1} shields/round).`
       },
       {
@@ -1779,8 +2091,8 @@
         icon: '📡',
         name: 'Variable Auto-Scanner',
         maxLevel: 3,
-        baseCost: 110,
-        costMult: 2.0,
+        baseCost: 140,
+        costMult: 2.85,
         desc: (lvl) => `Automatically detects and highlights ${lvl} given variable(s) at the start of each question.`
       },
       {
@@ -1789,8 +2101,8 @@
         icon: '⚡',
         name: 'Combo Capacitor',
         maxLevel: 6,
-        baseCost: 80,
-        costMult: 1.6,
+        baseCost: 100,
+        costMult: 2.55,
         desc: (lvl) => `Increases round energy points earned per correct step by +${lvl * 15}% (more cannon power!).`
       }
     ];
@@ -1843,6 +2155,7 @@
 
     const state = {
       lang: 'en',
+      solvedEquationsMode: false,
       subjects: {
         mechanics: true,
         em: false,
@@ -1858,6 +2171,13 @@
       fractionalCoins: 0,
       playerName: '',
       leaderboardEntries: [...DEFAULT_LEADERBOARD],
+      unlockedCosmetics: new Set(['ball-classic', 'trail-classic', 'cannon-classic', 'burst-classic']),
+      equippedCosmetics: {
+        ball: 'ball-classic',
+        trail: 'trail-classic',
+        cannon: 'cannon-classic',
+        burst: 'burst-classic'
+      },
       upgrades: {
         idleMine: 0,
         cannonPower: 0,
@@ -1876,7 +2196,7 @@
       meterGlowTimeout: null
     };
 
-    const QUESTIONS_PER_ROUND = 5;
+    const QUESTIONS_PER_ROUND = 3;
 
     function loadSavedScores() {
       try {
@@ -1885,13 +2205,17 @@
         const savedCoins = localStorage.getItem('varlab_coins');
         const savedUpgrades = localStorage.getItem('varlab_upgrades');
         const savedLang = localStorage.getItem('varlab_lang');
+        const savedSolved = localStorage.getItem('varlab_solved_eq');
         const savedName = localStorage.getItem('varlab_player_name');
         const savedLb = localStorage.getItem('varlab_leaderboard');
+        const savedUnlocked = localStorage.getItem('varlab_unlocked_cosmetics');
+        const savedEquipped = localStorage.getItem('varlab_equipped_cosmetics');
 
         if (savedTotal) state.totalScore = parseInt(savedTotal, 10) || 0;
         if (savedHigh) state.highScore = parseInt(savedHigh, 10) || 0;
         if (savedCoins) state.coins = parseFloat(savedCoins) || 0;
         if (savedLang === 'en' || savedLang === 'es') state.lang = savedLang;
+        if (savedSolved === 'true') state.solvedEquationsMode = true;
         if (savedName) state.playerName = savedName;
         if (savedLb) {
           const parsedLb = JSON.parse(savedLb);
@@ -1903,11 +2227,22 @@
           const parsed = JSON.parse(savedUpgrades);
           state.upgrades = { ...state.upgrades, ...parsed };
         }
+        if (savedUnlocked) {
+          const arr = JSON.parse(savedUnlocked);
+          if (Array.isArray(arr)) {
+            arr.forEach(id => state.unlockedCosmetics.add(id));
+          }
+        }
+        if (savedEquipped) {
+          const eq = JSON.parse(savedEquipped);
+          state.equippedCosmetics = { ...state.equippedCosmetics, ...eq };
+        }
       } catch (e) {
         console.warn('LocalStorage unavailable:', e);
       }
       updateScoreHUD(false);
       updateCoinDisplay();
+      updateSolvedEquationsUI();
     }
 
     function saveScores() {
@@ -1917,10 +2252,53 @@
         localStorage.setItem('varlab_coins', String(Math.floor(state.coins)));
         localStorage.setItem('varlab_upgrades', JSON.stringify(state.upgrades));
         localStorage.setItem('varlab_lang', state.lang);
+        localStorage.setItem('varlab_solved_eq', String(state.solvedEquationsMode));
         localStorage.setItem('varlab_player_name', state.playerName);
         localStorage.setItem('varlab_leaderboard', JSON.stringify(state.leaderboardEntries));
+        localStorage.setItem('varlab_unlocked_cosmetics', JSON.stringify(Array.from(state.unlockedCosmetics)));
+        localStorage.setItem('varlab_equipped_cosmetics', JSON.stringify(state.equippedCosmetics));
       } catch (e) {
         console.warn('Could not save scores:', e);
+      }
+    }
+
+    function toggleSolvedEquations() {
+      state.solvedEquationsMode = !state.solvedEquationsMode;
+      saveScores();
+      updateSolvedEquationsUI();
+      sfx.playDing();
+
+      if (state.stage === 4 && state.roundQuestions[state.currentQIndex]) {
+        buildStage4Equations(state.roundQuestions[state.currentQIndex]);
+      }
+    }
+
+    function updateSolvedEquationsUI() {
+      const isOn = state.solvedEquationsMode;
+      const hudBtn = document.getElementById('solved-eq-toggle');
+      const hudDot = document.getElementById('solved-eq-dot');
+      if (hudBtn && hudDot) {
+        hudBtn.className = isOn
+          ? 'px-2 py-0.5 rounded-md border border-cyan-400/70 bg-cyan-500/20 text-cyan-200 font-bold text-[10px] sm:text-[11px] flex items-center gap-1 transition'
+          : 'px-2 py-0.5 rounded-md border border-slate-700 bg-slate-900 text-slate-400 hover:border-cyan-400/60 font-bold text-[10px] sm:text-[11px] flex items-center gap-1 transition';
+        hudDot.className = isOn
+          ? 'w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_6px_#22d3ee]'
+          : 'w-1.5 h-1.5 rounded-full bg-slate-500';
+      }
+
+      const s4Btn = document.getElementById('stage4-solved-pill');
+      const s4Dot = document.getElementById('stage4-solved-dot');
+      const s4Lbl = document.getElementById('stage4-solved-label');
+      if (s4Btn && s4Dot && s4Lbl) {
+        s4Btn.className = isOn
+          ? 'px-2.5 py-1 rounded-lg border border-cyan-400/70 bg-cyan-500/20 text-cyan-200 text-[11px] font-bold flex items-center gap-1.5 transition'
+          : 'px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 hover:border-cyan-400 text-[11px] font-bold flex items-center gap-1.5 transition';
+        s4Dot.className = isOn
+          ? 'w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_6px_#22d3ee]'
+          : 'w-2 h-2 rounded-full bg-slate-500';
+        s4Lbl.textContent = state.lang === 'es'
+          ? (isOn ? 'Ecuación Despejada: SÍ' : 'Ecuación Despejada: NO')
+          : (isOn ? 'Solved Form: ON' : 'Solved Form: OFF');
       }
     }
 
@@ -1928,6 +2306,7 @@
       state.lang = state.lang === 'en' ? 'es' : 'en';
       saveScores();
       applyLanguageUI();
+      updateSolvedEquationsUI();
       renderSubjectToggles();
       if (state.roundQuestions.length > 0 && document.getElementById('cannon-view').classList.contains('hidden')) {
         renderCurrentQuestionLocalized();
@@ -1936,7 +2315,7 @@
 
     function applyLanguageUI() {
       const dict = I18N[state.lang] || I18N.en;
-      document.getElementById('lang-label').textContent = state.lang.toUpperCase();
+      document.getElementById('lang-label').textContent = state.lang === 'en' ? 'Español' : 'English';
 
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
@@ -1955,15 +2334,16 @@
       document.getElementById('step-pill-1').querySelector('span:last-child').textContent = dict.step1Short;
       document.getElementById('step-pill-2').querySelector('span:last-child').textContent = dict.step2Short;
       document.getElementById('step-pill-3').querySelector('span:last-child').textContent = dict.step3Short;
+      document.getElementById('step-pill-4').querySelector('span:last-child').textContent = dict.step4Short;
       document.getElementById('hud-bank-count').textContent = `${QUESTION_BANK.length} Qs`;
     }
 
-    // Passive Idle Coin Mine Loop (ticks every 250ms)
+    // Passive Idle Coin Mine Loop (ticks every 250ms, balanced rate)
     setInterval(() => {
       const mineLvl = state.upgrades.idleMine || 0;
       if (mineLvl <= 0) return;
 
-      const ratePerSec = mineLvl * 0.2;
+      const ratePerSec = mineLvl * 0.1;
       state.fractionalCoins += ratePerSec * 0.25;
       if (state.fractionalCoins >= 1) {
         const whole = Math.floor(state.fractionalCoins);
@@ -1992,7 +2372,7 @@
       if (mineRateEl) {
         if (state.upgrades.idleMine > 0) {
           mineRateEl.classList.remove('hidden');
-          mineRateEl.textContent = `(+${(state.upgrades.idleMine * 0.2).toFixed(1)}/s)`;
+          mineRateEl.textContent = `(+${(state.upgrades.idleMine * 0.1).toFixed(1)}/s)`;
         } else {
           mineRateEl.classList.add('hidden');
         }
@@ -2254,7 +2634,12 @@
       if (state.stage === 2) buildStage2Matching(q);
       if (state.stage === 3) {
         buildStage2Matching(q);
-        buildStage3Equations(q);
+        buildStage3Unknown(q);
+      }
+      if (state.stage === 4) {
+        buildStage2Matching(q);
+        buildStage3Unknown(q);
+        buildStage4Equations(q);
       }
     }
 
@@ -2264,28 +2649,38 @@
       const p1 = document.getElementById('step-pill-1');
       const p2 = document.getElementById('step-pill-2');
       const p3 = document.getElementById('step-pill-3');
+      const p4 = document.getElementById('step-pill-4');
       const badge = document.getElementById('stage-instruction-badge');
 
-      const activeClass = 'flex items-center justify-center gap-1.5 py-1 px-2 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[11px] sm:text-xs font-bold transition';
-      const doneClass = 'flex items-center justify-center gap-1.5 py-1 px-2 rounded-lg bg-slate-900 border border-emerald-500/30 text-emerald-400/80 text-[11px] sm:text-xs font-semibold transition';
-      const idleClass = 'flex items-center justify-center gap-1.5 py-1 px-2 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-500 text-[11px] sm:text-xs font-semibold transition';
+      const activeClass = 'flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] sm:text-xs font-bold transition';
+      const doneClass = 'flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-slate-900 border border-emerald-500/30 text-emerald-400/80 text-[10px] sm:text-xs font-semibold transition';
+      const idleClass = 'flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-500 text-[10px] sm:text-xs font-semibold transition';
 
       p1.className = stageNum === 1 ? activeClass : doneClass;
       p2.className = stageNum === 2 ? activeClass : (stageNum > 2 ? doneClass : idleClass);
-      p3.className = stageNum === 3 ? activeClass : idleClass;
+      p3.className = stageNum === 3 ? activeClass : (stageNum > 3 ? doneClass : idleClass);
+      p4.className = stageNum === 4 ? activeClass : idleClass;
 
       if (stageNum === 1) {
         badge.textContent = dict.step1Instruction;
         document.getElementById('stage-2-panel').classList.add('hidden');
         document.getElementById('stage-3-panel').classList.add('hidden');
+        document.getElementById('stage-4-panel').classList.add('hidden');
       } else if (stageNum === 2) {
         badge.textContent = dict.step2Instruction;
         document.getElementById('stage-2-panel').classList.remove('hidden');
         document.getElementById('stage-3-panel').classList.add('hidden');
+        document.getElementById('stage-4-panel').classList.add('hidden');
       } else if (stageNum === 3) {
         badge.textContent = dict.step3Instruction;
         document.getElementById('stage-2-panel').classList.remove('hidden');
         document.getElementById('stage-3-panel').classList.remove('hidden');
+        document.getElementById('stage-4-panel').classList.add('hidden');
+      } else if (stageNum === 4) {
+        badge.textContent = dict.step4Instruction;
+        document.getElementById('stage-2-panel').classList.remove('hidden');
+        document.getElementById('stage-3-panel').classList.remove('hidden');
+        document.getElementById('stage-4-panel').classList.remove('hidden');
       }
     }
 
@@ -2352,8 +2747,39 @@
       gridEl.innerHTML = '';
       document.getElementById('match-progress-label').textContent = `${state.matchedVarIds.size} / ${varSegments.length} ${dict.matchedSuffix}`;
 
+      // Pool of candidate distractor symbols by subject
+      const distractorCatalog = {
+        mechanics: [
+          { v: 'dist-mu', sym: 'μ_k', isDistractor: true },
+          { v: 'dist-tau', sym: 'τ', isDistractor: true },
+          { v: 'dist-omega', sym: 'ω', isDistractor: true },
+          { v: 'dist-k', sym: 'k_s', isDistractor: true },
+          { v: 'dist-p', sym: 'p', isDistractor: true }
+        ],
+        em: [
+          { v: 'dist-rho', sym: 'ρ', isDistractor: true },
+          { v: 'dist-phi', sym: 'Φ_B', isDistractor: true },
+          { v: 'dist-eps', sym: 'ε₀', isDistractor: true },
+          { v: 'dist-emf', sym: 'ℰ', isDistractor: true },
+          { v: 'dist-u', sym: 'U_E', isDistractor: true }
+        ],
+        chem: [
+          { v: 'dist-kw', sym: 'K_w', isDistractor: true },
+          { v: 'dist-dh', sym: 'ΔH_rxn', isDistractor: true },
+          { v: 'dist-keq', sym: 'K_eq', isDistractor: true },
+          { v: 'dist-ph', sym: 'pH', isDistractor: true },
+          { v: 'dist-mm', sym: 'ℳ', isDistractor: true }
+        ]
+      };
+
+      const usedSyms = new Set(varSegments.map(s => s.sym));
+      const availableDistractors = (distractorCatalog[q.subject] || distractorCatalog.mechanics)
+        .filter(d => !usedSyms.has(d.sym))
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 2);
+
       const shuffledChips = [...varSegments].sort(() => Math.random() - 0.5);
-      const shuffledSlots = [...varSegments].sort(() => Math.random() - 0.5);
+      const shuffledSlots = [...varSegments, ...availableDistractors].sort(() => Math.random() - 0.5);
 
       shuffledChips.forEach(seg => {
         if (state.matchedVarIds.has(seg.v)) return;
@@ -2460,7 +2886,7 @@
 
         if (state.matchedVarIds.size === totalVars) {
           setTimeout(() => {
-            buildStage3Equations(q);
+            buildStage3Unknown(q);
             setStageUI(3);
           }, 380);
         }
@@ -2472,27 +2898,68 @@
       }
     }
 
-    function buildStage3Equations(q) {
+    function buildStage3Unknown(q) {
+      const dict = I18N[state.lang] || I18N.en;
+      const grid = document.getElementById('unknowns-grid');
+      grid.innerHTML = '';
+
+      const options = [...(q.unknownOptions || [])].sort(() => Math.random() - 0.5);
+
+      options.forEach(opt => {
+        const labelText = (state.lang === 'es' && opt.es) ? opt.es : opt.en;
+        const btn = document.createElement('button');
+        btn.className = 'eq-option p-3.5 rounded-xl bg-slate-950/90 border-2 border-slate-800 text-left text-xs sm:text-sm font-bold text-slate-100 flex items-center justify-between gap-2 cursor-pointer';
+        btn.innerHTML = `<span>${labelText}</span><span class="text-xs text-slate-500 unk-tag">${dict.selectPrompt}</span>`;
+
+        btn.addEventListener('click', (e) => {
+          if (opt.correct) {
+            document.querySelectorAll('#unknowns-grid button').forEach(b => b.disabled = true);
+            btn.classList.remove('border-slate-800');
+            btn.classList.add('border-emerald-500', 'bg-emerald-500/20', 'text-emerald-200');
+            btn.querySelector('.unk-tag').textContent = dict.correctPrompt;
+            btn.querySelector('.unk-tag').classList.replace('text-slate-500', 'text-emerald-300');
+
+            sfx.playDing();
+            addRoundPoints(45, e);
+
+            setTimeout(() => {
+              buildStage4Equations(q);
+              setStageUI(4);
+            }, 380);
+          } else {
+            btn.classList.add('border-rose-500/70', 'bg-rose-500/15', 'token-wrong');
+            btn.disabled = true;
+            deductRoundPoints(25, e);
+          }
+        });
+
+        grid.appendChild(btn);
+      });
+    }
+
+    function buildStage4Equations(q) {
       const dict = I18N[state.lang] || I18N.en;
       const grid = document.getElementById('equations-grid');
       const completeBar = document.getElementById('question-complete-bar');
       grid.innerHTML = '';
       completeBar.classList.add('hidden');
+      updateSolvedEquationsUI();
 
       const shuffledEqs = [...q.equations].sort(() => Math.random() - 0.5);
 
       shuffledEqs.forEach(eq => {
+        const displayMarkup = (state.solvedEquationsMode && eq.solvedHtml) ? eq.solvedHtml : eq.html;
         const btn = document.createElement('button');
-        btn.className = 'eq-option p-3.5 rounded-xl bg-slate-950/90 border-2 border-slate-800 text-left font-mono-tech text-sm sm:text-base font-bold text-slate-100 flex items-center justify-between gap-2 cursor-pointer';
-        btn.innerHTML = `<span>${eq.html}</span><span class="text-xs text-slate-500 eq-tag">${dict.selectPrompt}</span>`;
+        btn.className = 'eq-option p-4 sm:p-5 rounded-xl bg-slate-950/95 border-2 border-slate-700/90 text-left font-bold text-slate-100 flex items-center justify-between gap-3 cursor-pointer min-h-[68px]';
+        btn.innerHTML = `<span class="eq-formula">${displayMarkup}</span><span class="text-xs px-2 py-1 rounded-md bg-slate-900 border border-slate-800 text-slate-400 shrink-0 eq-tag">${dict.selectPrompt}</span>`;
 
         btn.addEventListener('click', (e) => {
           if (eq.correct) {
             document.querySelectorAll('.eq-option').forEach(b => b.disabled = true);
-            btn.classList.remove('border-slate-800');
+            btn.classList.remove('border-slate-700/90');
             btn.classList.add('border-emerald-500', 'bg-emerald-500/20', 'text-emerald-200');
             btn.querySelector('.eq-tag').textContent = dict.correctPrompt;
-            btn.querySelector('.eq-tag').classList.replace('text-slate-500', 'text-emerald-300');
+            btn.querySelector('.eq-tag').classList.replace('text-slate-400', 'text-emerald-300');
 
             sfx.playDing();
             addRoundPoints(70, e);
@@ -2540,22 +3007,22 @@
     const TRACK_START_X = 160;
 
     const RAINBOW_ZONES = [
-      { name: 'Red',    color: '#ef4444', glow: 'rgba(239, 68, 68, 0.7)',   coins: 20,   highTier: false },
-      { name: 'Orange', color: '#f97316', glow: 'rgba(249, 115, 22, 0.7)',  coins: 45,   highTier: false },
-      { name: 'Yellow', color: '#eab308', glow: 'rgba(234, 179, 8, 0.75)',  coins: 80,   highTier: false },
-      { name: 'Green',  color: '#22c55e', glow: 'rgba(34, 197, 94, 0.8)',   coins: 130,  highTier: false },
-      { name: 'Cyan',   color: '#06b6d4', glow: 'rgba(6, 182, 212, 0.85)',  coins: 210,  highTier: false },
-      { name: 'Blue',   color: '#3b82f6', glow: 'rgba(59, 130, 246, 0.9)',  coins: 350,  highTier: true },
-      { name: 'Violet', color: '#a855f7', glow: 'rgba(168, 85, 247, 0.95)', coins: 600,  highTier: true },
-      { name: 'Solar',  color: '#f43f5e', glow: 'rgba(244, 63, 94, 1.0)',   coins: 1000, highTier: true }
+      { name: 'Red',    color: '#ef4444', glow: 'rgba(239, 68, 68, 0.7)',   coins: 4,   highTier: false },
+      { name: 'Orange', color: '#f97316', glow: 'rgba(249, 115, 22, 0.7)',  coins: 8,   highTier: false },
+      { name: 'Yellow', color: '#eab308', glow: 'rgba(234, 179, 8, 0.75)',  coins: 14,  highTier: false },
+      { name: 'Green',  color: '#22c55e', glow: 'rgba(34, 197, 94, 0.8)',   coins: 22,  highTier: false },
+      { name: 'Cyan',   color: '#06b6d4', glow: 'rgba(6, 182, 212, 0.85)',  coins: 34,  highTier: false },
+      { name: 'Blue',   color: '#3b82f6', glow: 'rgba(59, 130, 246, 0.9)',  coins: 50,  highTier: true },
+      { name: 'Violet', color: '#a855f7', glow: 'rgba(168, 85, 247, 0.95)', coins: 75,  highTier: true },
+      { name: 'Solar',  color: '#f43f5e', glow: 'rgba(244, 63, 94, 1.0)',   coins: 110, highTier: true }
     ];
 
-    // Returns the repeating rainbow zone and escalating coin value for any infinite distance x
+    // Returns the repeating rainbow zone and balanced coin value for any infinite distance x
     function getZoneAtX(x) {
       const idx = Math.max(0, Math.floor((x - TRACK_START_X) / ZONE_WIDTH));
       const cycle = Math.floor(idx / RAINBOW_ZONES.length);
       const baseZone = RAINBOW_ZONES[idx % RAINBOW_ZONES.length];
-      const cycleBoost = Math.pow(1.5, cycle);
+      const cycleBoost = Math.pow(1.25, cycle);
       return {
         ...baseZone,
         idx,
@@ -2763,7 +3230,7 @@
             vx: (Math.random() - 0.5) * 0.8,
             vy: -1.4 - Math.random() * 1.6,
             life: 1,
-            decay: 0.022,
+            decay: 0.02 + Math.random() * 0.015,
             size: 2.5 + Math.random() * 2.5,
             color: '#ffffff',
             type: 'shimmer'
@@ -2771,16 +3238,19 @@
         }
       }
 
-      // 3. Ball Physics & Progressive Flame Trail when fired (unbounded right flight!)
+      // 3. Ball Physics & Infinite Scrolling Camera when fired
       if (cannonState.fired && !cannonState.finished) {
         const b = cannonState.ball;
         b.trail.push({ x: b.x, y: b.y });
-        if (b.trail.length > 34) b.trail.shift();
+        if (b.trail.length > 32) b.trail.shift();
 
-        // Spawn progressive flame trail scaled by initial roundScore
+        // Spawn progressive flame/cosmetic trail scaled by initial roundScore
         const flameInfo = getFlameTierInfo(state.roundScore);
+        const equippedTrail = COSMETIC_ITEMS.find(c => c.id === state.equippedCosmetics.trail);
+        const activePalette = (equippedTrail && equippedTrail.trailPalette) ? equippedTrail.trailPalette : flameInfo.colors;
+
         for (let f = 0; f < flameInfo.rate; f++) {
-          const col = flameInfo.colors[Math.floor(Math.random() * flameInfo.colors.length)];
+          const col = activePalette[Math.floor(Math.random() * activePalette.length)];
           cannonState.particles.push({
             x: b.x + (Math.random() - 0.5) * 6,
             y: b.y + (Math.random() - 0.5) * 6,
@@ -2790,7 +3260,8 @@
             decay: 0.045 + Math.random() * 0.03,
             size: (4 + Math.random() * 4.5) * flameInfo.sizeMult,
             color: col,
-            type: 'flame'
+            type: 'flame',
+            starTwinkle: Boolean(equippedTrail && equippedTrail.starTwinkle)
           });
         }
 
@@ -2817,16 +3288,27 @@
             document.getElementById('cannon-mult-display').textContent = `${cannonState.activeMultiplier}x`;
             sfx.playMultiplierHit(t.mult);
 
-            for (let k = 0; k < 22; k++) {
+            const equippedBurst = COSMETIC_ITEMS.find(c => c.id === state.equippedCosmetics.burst);
+            const burstMode = (equippedBurst && equippedBurst.burstMode) || 'classic';
+            const burstPalette = burstMode === 'confetti'
+              ? ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#e879f9']
+              : burstMode === 'lightning'
+                ? ['#ffffff', '#38bdf8', '#22d3ee', '#818cf8']
+                : burstMode === 'supernova'
+                  ? ['#fef08a', '#f59e0b', '#f43f5e', '#ffffff']
+                  : [t.color];
+
+            for (let k = 0; k < 24; k++) {
+              const bCol = burstPalette[k % burstPalette.length];
               cannonState.particles.push({
                 x: t.x,
                 y: t.y,
-                vx: (Math.random() - 0.5) * 7,
-                vy: (Math.random() - 0.5) * 7,
+                vx: (Math.random() - 0.5) * 8,
+                vy: (Math.random() - 0.5) * 8,
                 life: 1,
-                decay: 0.03,
-                size: 4 + Math.random() * 4,
-                color: t.color,
+                decay: 0.028,
+                size: (burstMode === 'supernova' ? 5.5 : 4) + Math.random() * 4,
+                color: bCol,
                 type: 'shimmer'
               });
             }
@@ -2894,10 +3376,10 @@
       const b = cannonState.ball;
       const landedZone = getZoneAtX(b.x);
 
-      const magnetMult = 1 + (state.upgrades.cannonCoinMult || 0) * 0.2;
-      const energyCoinFactor = 1 + state.roundScore / 220;
+      const magnetMult = 1 + (state.upgrades.cannonCoinMult || 0) * 0.15;
+      const energyCoinFactor = 1 + state.roundScore / 600;
       const earnedCoins = Math.max(
-        10,
+        3,
         Math.round(landedZone.coins * energyCoinFactor * cannonState.activeMultiplier * magnetMult)
       );
 
@@ -2941,8 +3423,8 @@
           ? (t / 0.75) * 0.55
           : 0.55 + (1 - Math.pow(1 - (t - 0.75) / 0.25, 2)) * 0.45;
 
-        const currentVal = Math.round(eased * targetCoins);
-        counterEl.textContent = currentVal.toLocaleString();
+        const currentDisplay = Math.round(eased * targetCoins);
+        counterEl.textContent = currentDisplay.toLocaleString();
 
         const tickBucket = Math.floor(t * 28);
         if (tickBucket > lastTickStep) {
@@ -2964,43 +3446,53 @@
     function drawCannonScene(ctx, w, h, groundY) {
       ctx.clearRect(0, 0, w, h);
 
-      // Subtle parallax stars
-      ctx.fillStyle = 'rgba(255,255,255,0.22)';
-      for (let i = 0; i < 36; i++) {
-        const sx = ((i * 197 - cannonState.cameraX * 0.25) % w + w) % w;
+      // Parallax background stars
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+      for (let i = 0; i < 40; i++) {
+        const sx = (((i * 197 - cannonState.cameraX * 0.2) % w) + w) % w;
         const sy = (i * 89) % (groundY - 40);
         ctx.fillRect(sx, sy, 2, 2);
       }
 
+      // Distance Marker HUD in top-left of canvas
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(14, 14, 155, 34, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`DIST: ${Math.max(0, Math.round(cannonState.ball.x - 72)).toLocaleString()} m`, 26, 31);
+      ctx.restore();
+
+      // Apply horizontal camera translation for infinite world objects
       ctx.save();
       ctx.translate(-cannonState.cameraX, 0);
 
-      // Draw visible segments of the infinite Rainbow Track
-      const firstIdx = Math.max(0, Math.floor((cannonState.cameraX - TRACK_START_X) / ZONE_WIDTH));
-      const lastIdx = Math.max(0, Math.floor((cannonState.cameraX + w - TRACK_START_X) / ZONE_WIDTH) + 1);
+      // Draw Visible Infinite Rainbow Track Zones
+      const firstZoneIdx = Math.max(0, Math.floor((cannonState.cameraX - TRACK_START_X) / ZONE_WIDTH));
+      const lastZoneIdx = Math.max(0, Math.floor((cannonState.cameraX + w - TRACK_START_X) / ZONE_WIDTH) + 1);
 
-      for (let idx = firstIdx; idx <= lastIdx; idx++) {
+      for (let idx = firstZoneIdx; idx <= lastZoneIdx; idx++) {
         const zx = TRACK_START_X + idx * ZONE_WIDTH;
         const zone = getZoneAtX(zx + 10);
+
         ctx.save();
         ctx.fillStyle = zone.color;
         ctx.shadowColor = zone.glow;
         ctx.shadowBlur = zone.highTier ? 20 : 8;
-        ctx.fillRect(zx, groundY, ZONE_WIDTH - 2, 28);
-
-        if (zone.highTier) {
-          const grad = ctx.createLinearGradient(zx, groundY - 42, zx, groundY);
-          grad.addColorStop(0, 'rgba(255,255,255,0)');
-          grad.addColorStop(1, zone.glow);
-          ctx.fillStyle = grad;
-          ctx.fillRect(zx, groundY - 42, ZONE_WIDTH - 2, 42);
-        }
+        ctx.fillRect(zx, groundY, ZONE_WIDTH - 4, 28);
 
         ctx.shadowBlur = 0;
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 12px "JetBrains Mono", monospace';
+        ctx.font = '800 13px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`${zone.coins.toLocaleString()} 🪙`, zx + ZONE_WIDTH / 2, groundY + 18);
+        ctx.fillText(`${zone.labelName} • ${zone.coins.toLocaleString()} 🪙`, zx + ZONE_WIDTH / 2, groundY + 18);
         ctx.restore();
       }
 
@@ -3061,7 +3553,11 @@
         ctx.restore();
       });
 
-      // Draw Cannon Barrel & Base
+      // Draw Cannon Barrel & Base (Uses Equipped Cannon Cosmetic)
+      const equippedCannon = COSMETIC_ITEMS.find(c => c.id === state.equippedCosmetics.cannon) || COSMETIC_ITEMS[2];
+      const barrelStops = equippedCannon.barrelStops || ['#64748b', '#cbd5e1', '#334155'];
+      const cannonRing = equippedCannon.ringColor || '#38bdf8';
+
       const pivotX = 68;
       const pivotY = groundY - 22;
       const rad = (cannonState.angleDeg * Math.PI) / 180;
@@ -3070,9 +3566,9 @@
       ctx.translate(pivotX, pivotY);
       ctx.rotate(-rad);
       const barrelGrad = ctx.createLinearGradient(0, -13, 0, 13);
-      barrelGrad.addColorStop(0, '#64748b');
-      barrelGrad.addColorStop(0.5, '#cbd5e1');
-      barrelGrad.addColorStop(1, '#334155');
+      barrelGrad.addColorStop(0, barrelStops[0]);
+      barrelGrad.addColorStop(0.5, barrelStops[1]);
+      barrelGrad.addColorStop(1, barrelStops[2]);
       ctx.fillStyle = barrelGrad;
       ctx.beginPath();
       ctx.roundRect(-8, -12, 54, 24, 6);
@@ -3080,31 +3576,43 @@
       ctx.restore();
 
       ctx.fillStyle = '#0f172a';
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = cannonRing;
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(pivotX, groundY - 12, 18, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Draw Cannonball & Trail
+      // Draw Cannonball & Trail (Uses Equipped Ball & Trail Cosmetics)
+      const equippedBall = COSMETIC_ITEMS.find(c => c.id === state.equippedCosmetics.ball) || COSMETIC_ITEMS[0];
+      const equippedTrail = COSMETIC_ITEMS.find(c => c.id === state.equippedCosmetics.trail) || COSMETIC_ITEMS[1];
+      const trailColors = equippedTrail.trailPalette || ['#fb923c'];
+
       const b = cannonState.ball;
       b.trail.forEach((pt, idx) => {
         const ratio = (idx + 1) / b.trail.length;
-        ctx.fillStyle = `rgba(251, 146, 60, ${ratio * 0.38})`;
+        ctx.save();
+        ctx.fillStyle = trailColors[idx % trailColors.length];
+        ctx.globalAlpha = ratio * 0.42;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, b.radius * ratio * 0.9, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, b.radius * ratio * 0.95, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
       });
 
       if (cannonState.fired) {
         ctx.save();
-        ctx.fillStyle = '#f8fafc';
-        ctx.shadowColor = '#f97316';
-        ctx.shadowBlur = 18;
+        ctx.fillStyle = equippedBall.ballColor || '#f8fafc';
+        ctx.shadowColor = equippedBall.ballGlow || '#f97316';
+        ctx.shadowBlur = 20;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
         ctx.fill();
+        if (equippedBall.ringStroke) {
+          ctx.strokeStyle = equippedBall.ringStroke;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
         ctx.restore();
       }
 
@@ -3370,11 +3878,207 @@
     }
 
     /* =========================================================================
+       8B. LOOTBOX CRATES & COSMETICS LOCKER LOGIC
+       ========================================================================= */
+    let crateSpinTimer = null;
+
+    function openLootboxModal() {
+      document.getElementById('lootbox-coin-balance').textContent = `${Math.floor(state.coins).toLocaleString()} 🪙`;
+      document.getElementById('crate-reveal-box').classList.add('hidden');
+      renderCrateTiers();
+      renderCosmeticsLocker();
+      document.getElementById('lootbox-modal').classList.remove('hidden');
+    }
+
+    function closeLootboxModal() {
+      clearInterval(crateSpinTimer);
+      document.getElementById('lootbox-modal').classList.add('hidden');
+    }
+
+    function renderCrateTiers() {
+      const grid = document.getElementById('crate-tiers-grid');
+      grid.innerHTML = '';
+
+      CRATE_TIERS.forEach(crate => {
+        const canAfford = Math.floor(state.coins) >= crate.cost;
+        const title = state.lang === 'es' ? crate.esName : crate.name;
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 ${crate.accent}`;
+
+        card.innerHTML = `
+          <div class="text-center space-y-1">
+            <div class="text-4xl">${crate.icon}</div>
+            <h3 class="text-base font-extrabold text-white">${title}</h3>
+            <p class="text-[11px] text-slate-300 leading-snug">${crate.oddsLabel}</p>
+          </div>
+          <button onclick="openCrate('${crate.id}')" ${canAfford ? '' : 'disabled'}
+            class="w-full py-2.5 rounded-xl font-mono-tech text-xs font-extrabold transition transform active:scale-95 ${
+              canAfford
+                ? 'bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-slate-950 shadow-lg cursor-pointer'
+                : 'bg-slate-800/80 text-slate-500 border border-slate-700 cursor-not-allowed'
+            }">
+            ${state.lang === 'es' ? 'Abrir' : 'Open'} • ${crate.cost} 🪙
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function rollCrateReward(crate) {
+      const roll = Math.random() * 100;
+      let rarity = 'common';
+      const w = crate.weights;
+      if (roll < w.common) rarity = 'common';
+      else if (roll < w.common + w.rare) rarity = 'rare';
+      else if (roll < w.common + w.rare + w.epic) rarity = 'epic';
+      else rarity = 'legendary';
+
+      let candidates = COSMETIC_ITEMS.filter(item => item.rarity === rarity && !item.defaultUnlocked);
+      if (candidates.length === 0) {
+        candidates = COSMETIC_ITEMS.filter(item => !item.defaultUnlocked);
+      }
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    function openCrate(crateId) {
+      const crate = CRATE_TIERS.find(c => c.id === crateId);
+      if (!crate) return;
+
+      if (Math.floor(state.coins) < crate.cost) {
+        sfx.playBuzz();
+        showToast(state.lang === 'es' ? '¡No tienes suficientes monedas!' : 'Not enough coins!');
+        return;
+      }
+
+      state.coins -= crate.cost;
+      saveScores();
+      updateCoinDisplay(true);
+      document.getElementById('lootbox-coin-balance').textContent = `${Math.floor(state.coins).toLocaleString()} 🪙`;
+      renderCrateTiers();
+
+      const wonItem = rollCrateReward(crate);
+      const revealBox = document.getElementById('crate-reveal-box');
+      const spinLabel = document.getElementById('crate-spin-label');
+      const iconEl = document.getElementById('crate-reward-icon');
+      const rarityEl = document.getElementById('crate-reward-rarity');
+      const nameEl = document.getElementById('crate-reward-name');
+      const descEl = document.getElementById('crate-reward-desc');
+
+      revealBox.classList.remove('hidden');
+      spinLabel.textContent = state.lang === 'es' ? 'Desbloqueando...' : 'Rolling Prize...';
+      rarityEl.className = 'inline-block px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-600';
+      rarityEl.textContent = '???';
+      descEl.textContent = '';
+
+      let ticks = 0;
+      clearInterval(crateSpinTimer);
+      crateSpinTimer = setInterval(() => {
+        const sample = COSMETIC_ITEMS[ticks % COSMETIC_ITEMS.length];
+        iconEl.textContent = sample.icon;
+        nameEl.textContent = sample.name;
+        sfx.playCoinTick(ticks / 12);
+        ticks++;
+
+        if (ticks >= 12) {
+          clearInterval(crateSpinTimer);
+          const isDuplicate = state.unlockedCosmetics.has(wonItem.id);
+          const rStyle = RARITY_STYLES[wonItem.rarity] || RARITY_STYLES.rare;
+
+          iconEl.textContent = wonItem.icon;
+          rarityEl.className = `inline-block px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider border ${rStyle.badge}`;
+          rarityEl.textContent = rStyle.label;
+          nameEl.textContent = wonItem.name;
+
+          if (isDuplicate) {
+            const refund = Math.round(crate.cost * 0.45);
+            state.coins += refund;
+            spinLabel.textContent = state.lang === 'es' ? '¡Duplicado Convertido!' : 'Duplicate Converted to Coins!';
+            descEl.textContent = `${wonItem.desc} (+${refund} 🪙 refund)`;
+          } else {
+            state.unlockedCosmetics.add(wonItem.id);
+            state.equippedCosmetics[wonItem.slot] = wonItem.id;
+            spinLabel.textContent = state.lang === 'es' ? '¡Nuevo Cosmético Equipado!' : 'New Cosmetic Unlocked & Equipped!';
+            descEl.textContent = wonItem.desc;
+          }
+
+          saveScores();
+          sfx.playPurchase();
+          updateCoinDisplay(true);
+          document.getElementById('lootbox-coin-balance').textContent = `${Math.floor(state.coins).toLocaleString()} 🪙`;
+          renderCrateTiers();
+          renderCosmeticsLocker();
+        }
+      }, 75);
+    }
+
+    function equipCosmetic(itemId) {
+      if (!state.unlockedCosmetics.has(itemId)) return;
+      const item = COSMETIC_ITEMS.find(c => c.id === itemId);
+      if (!item) return;
+
+      state.equippedCosmetics[item.slot] = item.id;
+      saveScores();
+      sfx.playDing();
+      renderCosmeticsLocker();
+      showToast(`Equipped ${item.name}!`);
+    }
+
+    function renderCosmeticsLocker() {
+      const grid = document.getElementById('cosmetics-locker-grid');
+      grid.innerHTML = '';
+      document.getElementById('wardrobe-count-lbl').textContent = `${state.unlockedCosmetics.size} / ${COSMETIC_ITEMS.length} Unlocked`;
+
+      const slotNames = { ball: 'Cannonball', trail: 'Flame Trail', cannon: 'Cannon Barrel', burst: 'Impact Effect' };
+
+      COSMETIC_ITEMS.forEach(item => {
+        const unlocked = state.unlockedCosmetics.has(item.id);
+        const equipped = state.equippedCosmetics[item.slot] === item.id;
+        const rStyle = RARITY_STYLES[item.rarity] || RARITY_STYLES.common;
+
+        const card = document.createElement('button');
+        card.disabled = !unlocked;
+        card.onclick = () => equipCosmetic(item.id);
+        card.className = `p-3 rounded-xl border text-left transition flex items-start justify-between gap-2.5 ${
+          equipped
+            ? 'bg-emerald-500/15 border-emerald-400 shadow-md'
+            : unlocked
+              ? `bg-slate-950/90 ${rStyle.border} hover:bg-slate-800/80 cursor-pointer`
+              : 'bg-slate-950/40 border-slate-800/80 opacity-50 cursor-not-allowed'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="text-2xl shrink-0">${unlocked ? item.icon : '🔒'}</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-extrabold text-white truncate">${item.name}</span>
+                <span class="text-[9px] px-1.5 py-0.2 rounded border font-bold uppercase ${rStyle.badge}">${rStyle.label}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 font-semibold">${slotNames[item.slot] || item.slot}</div>
+              <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">${item.desc}</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-mono-tech font-bold shrink-0 px-2 py-0.5 rounded ${
+            equipped
+              ? 'bg-emerald-400 text-slate-950'
+              : unlocked
+                ? 'bg-slate-800 text-slate-300'
+                : 'text-slate-500'
+          }">
+            ${equipped ? 'EQUIPPED' : unlocked ? 'EQUIP' : 'LOCKED'}
+          </span>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    /* =========================================================================
        9. INITIALIZATION ON WINDOW LOAD
        ========================================================================= */
     window.onload = function () {
       loadSavedScores();
       applyLanguageUI();
+      updateSolvedEquationsUI();
       renderSubjectToggles();
       startNewRound();
     };
