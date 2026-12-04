@@ -1960,7 +1960,7 @@
         name: 'Standard Lab Crate',
         esName: 'Caja Estándar de Lab',
         icon: '📦',
-        cost: 45,
+        cost: 250,
         accent: 'border-sky-500/50 bg-sky-500/10',
         oddsLabel: '65% Common • 25% Rare • 8% Epic • 2% Legendary',
         weights: { common: 65, rare: 25, epic: 8, legendary: 2 }
@@ -1970,7 +1970,7 @@
         name: 'Quantum Flux Crate',
         esName: 'Caja de Flujo Cuántico',
         icon: '🔮',
-        cost: 120,
+        cost: 850,
         accent: 'border-purple-500/60 bg-purple-500/15',
         oddsLabel: '25% Common • 45% Rare • 22% Epic • 8% Legendary',
         weights: { common: 25, rare: 45, epic: 22, legendary: 8 }
@@ -1980,43 +1980,61 @@
         name: 'Supernova Vault',
         esName: 'Bóveda Supernova',
         icon: '🌌',
-        cost: 280,
+        cost: 2400,
         accent: 'border-amber-400/70 bg-amber-500/15 crate-card-glow',
         oddsLabel: '0% Common • 35% Rare • 43% Epic • 22% Legendary',
         weights: { common: 0, rare: 35, epic: 43, legendary: 22 }
       }
     ];
 
-    const COSMETIC_ITEMS = [
-      // Default Starter Items
-      { id: 'ball-classic', slot: 'ball', rarity: 'common', icon: '⚪', name: 'Tungsten Sphere', desc: 'Standard high-density lab cannonball.', defaultUnlocked: true, ballColor: '#f8fafc', ballGlow: '#f97316' },
-      { id: 'trail-classic', slot: 'trail', rarity: 'common', icon: '🔥', name: 'Thermal Flame', desc: 'Classic combustion trail scaled by round energy.', defaultUnlocked: true },
-      { id: 'cannon-classic', slot: 'cannon', rarity: 'common', icon: '🔩', name: 'Brushed Steel', desc: 'Standard alloy cannon barrel.', defaultUnlocked: true, barrelStops: ['#64748b', '#cbd5e1', '#334155'], ringColor: '#38bdf8' },
-      { id: 'burst-classic', slot: 'burst', rarity: 'common', icon: '✨', name: 'Spark Scatter', desc: 'Standard rainbow bounce sparks.', defaultUnlocked: true },
+    const COSMETICS_CATALOG = [
+      { id: 'ball-classic', slot: 'ball', rarity: 'common', icon: '⚪', name: 'Tungsten Sphere', esName: 'Esfera de Tungsteno', desc: 'Standard precision lab projectile.', color: '#f8fafc', glow: '#38bdf8' },
+      { id: 'ball-emerald', slot: 'ball', rarity: 'rare', icon: '🟢', name: 'Isotope Core', esName: 'Núcleo Isótopo', desc: 'Radioactive emerald plasma sphere.', color: '#4ade80', glow: '#22c55e' },
+      { id: 'ball-gold', slot: 'ball', rarity: 'epic', icon: '🟡', name: '24K Bullion Orb', esName: 'Orbe de Oro 24K', desc: 'Solid gleaming gold cannonball.', color: '#fde047', glow: '#f59e0b' },
+      { id: 'ball-singularity', slot: 'ball', rarity: 'legendary', icon: '🕳️', name: 'Singularity Core', esName: 'Núcleo Singularidad', desc: 'Event-horizon black hole orb with violet corona.', color: '#090d16', glow: '#c084fc' },
 
-      // Rare / Epic / Legendary Unlockables
-      { id: 'ball-emerald', slot: 'ball', rarity: 'rare', icon: '🟢', name: 'Isotope Core', desc: 'Glowing radioactive emerald projectile.', ballColor: '#4ade80', ballGlow: '#22c55e' },
-      { id: 'ball-gold', slot: 'ball', rarity: 'epic', icon: '🟡', name: '24K Bullion Orb', desc: 'Solid gleaming gold sphere with solar aura.', ballColor: '#fef08a', ballGlow: '#eab308' },
-      { id: 'ball-blackhole', slot: 'ball', rarity: 'legendary', icon: '🕳️', name: 'Singularity Core', desc: 'Event-horizon dark matter sphere with violet ring.', ballColor: '#090d16', ballGlow: '#c084fc', ringStroke: '#e879f9' },
+      { id: 'trail-flame', slot: 'trail', rarity: 'common', icon: '🔥', name: 'Thermal Exhaust', esName: 'Escape Térmico', desc: 'Classic combustion spark trail.', colors: ['#f97316', '#fde047'] },
+      { id: 'trail-cyan', slot: 'trail', rarity: 'rare', icon: '❄️', name: 'Cryo Ion Stream', esName: 'Corriente Criogénica', desc: 'Sub-zero liquid nitrogen vapor.', colors: ['#38bdf8', '#e0f2fe'] },
+      { id: 'trail-prism', slot: 'trail', rarity: 'epic', icon: '🌈', name: 'Prism Spectrum', esName: 'Espectro Prisma', desc: 'Full-spectrum rainbow photon wake.', colors: ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#a855f7'] },
+      { id: 'trail-nebula', slot: 'trail', rarity: 'legendary', icon: '✨', name: 'Nebula Starlight', esName: 'Luz Estelar Nebulosa', desc: 'Cosmic stardust and magenta plasma.', colors: ['#f472b6', '#c084fc', '#fde047'] },
 
-      { id: 'trail-emerald', slot: 'trail', rarity: 'rare', icon: '🧪', name: 'Ionized Emerald Trail', desc: 'Leaves a luminous green chemical plasma wake.', trailPalette: ['#bbf7d0', '#4ade80', '#16a34a'] },
-      { id: 'trail-rainbow', slot: 'trail', rarity: 'epic', icon: '🌈', name: 'Prism Spectrum Trail', desc: 'Cycles through every wavelength of visible light.', trailPalette: ['#ef4444', '#f97316', '#eab308', '#22c55e', '#38bdf8', '#a855f7'] },
-      { id: 'trail-galaxy', slot: 'trail', rarity: 'legendary', icon: '🌠', name: 'Nebula Starlight Trail', desc: 'Stardust, cyan plasma, and twinkling cosmic rings.', trailPalette: ['#ffffff', '#38bdf8', '#e879f9', '#818cf8'], starTwinkle: true },
+      { id: 'cannon-steel', slot: 'cannon', rarity: 'common', icon: '🔩', name: 'Brushed Steel Barrel', esName: 'Cañón de Acero', desc: 'Standard physics lab launcher.', primary: '#94a3b8', trim: '#38bdf8' },
+      { id: 'cannon-cobalt', slot: 'cannon', rarity: 'rare', icon: '🔷', name: 'Cobalt Railgun', esName: 'Riel de Cobalto', desc: 'Electromagnetic accelerator rails.', primary: '#3b82f6', trim: '#67e8f9' },
+      { id: 'cannon-tesla', slot: 'cannon', rarity: 'epic', icon: '⚡', name: 'Tesla Arc Coil', esName: 'Bobina Tesla', desc: 'Copper-wound high-voltage launcher.', primary: '#a855f7', trim: '#facc15' },
+      { id: 'cannon-celestial', slot: 'cannon', rarity: 'legendary', icon: '👑', name: 'Celestial Gold', esName: 'Oro Celestial', desc: 'Ornate solar-forged ceremonial cannon.', primary: '#f59e0b', trim: '#fef08a' },
 
-      { id: 'cannon-crimson', slot: 'cannon', rarity: 'rare', icon: '🚀', name: 'Magma Forge Barrel', desc: 'Heat-treated crimson and amber launcher.', barrelStops: ['#991b1b', '#f97316', '#450a0a'], ringColor: '#fb923c' },
-      { id: 'cannon-cyber', slot: 'cannon', rarity: 'epic', icon: '⚡', name: 'Tesla Coil Launcher', desc: 'Neon cyan & ultraviolet electromagnetic rail barrel.', barrelStops: ['#1d4ed8', '#38bdf8', '#312e81'], ringColor: '#22d3ee' },
-      { id: 'cannon-solar', slot: 'cannon', rarity: 'legendary', icon: '👑', name: 'Celestial Gold Cannon', desc: 'Royal gilded chassis forged for top scholars.', barrelStops: ['#b45309', '#fde047', '#78350f'], ringColor: '#facc15' },
-
-      { id: 'burst-confetti', slot: 'burst', rarity: 'rare', icon: '🎊', name: 'Prism Confetti Burst', desc: 'Colorful geometric bursts on every bounce & target hit.', burstMode: 'confetti' },
-      { id: 'burst-lightning', slot: 'burst', rarity: 'epic', icon: '🌩️', name: 'Arc Discharge Burst', desc: 'Electric cyan sparks shoot outward on impact.', burstMode: 'lightning' },
-      { id: 'burst-supernova', slot: 'burst', rarity: 'legendary', icon: '💥', name: 'Supernova Shockwave', desc: 'Expanding golden shockwave rings on multiplier hits!', burstMode: 'supernova' }
+      { id: 'effect-sparks', slot: 'effect', rarity: 'common', icon: '💥', name: 'Kinetic Sparks', esName: 'Chispas Cinéticas', desc: 'Standard impact sparks.', burstColor: '#fbbf24' },
+      { id: 'effect-emerald', slot: 'effect', rarity: 'rare', icon: '💠', name: 'Quantum Ripple', esName: 'Onda Cuántica', desc: 'Emerald shockwave particles.', burstColor: '#34d399' },
+      { id: 'effect-arc', slot: 'effect', rarity: 'epic', icon: '🌩️', name: 'Arc Discharge', esName: 'Descarga de Arco', desc: 'Electric cyan starbursts.', burstColor: '#38bdf8' },
+      { id: 'effect-supernova', slot: 'effect', rarity: 'legendary', icon: '🌟', name: 'Supernova Shockwave', esName: 'Onda Supernova', desc: 'Massive prismatic star explosion.', burstColor: '#f472b6' }
     ];
 
     const RARITY_STYLES = {
-      common: { label: 'COMMON', badge: 'bg-slate-700/80 text-slate-200 border-slate-500', border: 'border-slate-700' },
-      rare: { label: 'RARE', badge: 'bg-sky-500/20 text-sky-300 border-sky-400', border: 'border-sky-500/60' },
-      epic: { label: 'EPIC', badge: 'bg-purple-500/25 text-purple-300 border-purple-400', border: 'border-purple-500/70' },
-      legendary: { label: 'LEGENDARY', badge: 'bg-amber-500/25 text-amber-300 border-amber-400', border: 'border-amber-400/80' }
+      common:    { label: 'COMMON',    badge: 'bg-slate-700 text-slate-200 border border-slate-500' },
+      rare:      { label: 'RARE',      badge: 'bg-sky-500/25 text-sky-300 border border-sky-400' },
+      epic:      { label: 'EPIC',      badge: 'bg-purple-500/25 text-purple-300 border border-purple-400' },
+      legendary: { label: 'LEGENDARY', badge: 'bg-amber-500/25 text-amber-300 border border-amber-400' }
+    };
+
+    const DISTRACTOR_SYMBOLS = {
+      mechanics: [
+        { sym: 'μ_k', desc: 'Kinetic friction coeff.', esDesc: 'Coef. de fricción cinética' },
+        { sym: 'τ',   desc: 'Net torque (N·m)', esDesc: 'Torque neto (N·m)' },
+        { sym: 'ω',   desc: 'Angular velocity (rad/s)', esDesc: 'Velocidad angular (rad/s)' },
+        { sym: 'k',   desc: 'Spring constant (N/m)', esDesc: 'Constante de resorte (N/m)' }
+      ],
+      em: [
+        { sym: 'Φ_B', desc: 'Magnetic flux (Wb)', esDesc: 'Flujo magnético (Wb)' },
+        { sym: 'ρ',   desc: 'Electrical resistivity (Ω·m)', esDesc: 'Resistividad eléctrica (Ω·m)' },
+        { sym: 'ε₀',  desc: 'Permittivity of free space', esDesc: 'Permitividad del vacío' },
+        { sym: 'ω',   desc: 'AC angular frequency', esDesc: 'Frecuencia angular CA' }
+      ],
+      chem: [
+        { sym: 'K_eq',   desc: 'Equilibrium constant', esDesc: 'Constante de equilibrio' },
+        { sym: 'ΔH_rxn', desc: 'Enthalpy of reaction', esDesc: 'Entalpía de reacción' },
+        { sym: 'k_B',    desc: 'Boltzmann constant', esDesc: 'Constante de Boltzmann' },
+        { sym: 'X_A',    desc: 'Mole fraction', esDesc: 'Fracción molar' }
+      ]
     };
 
     /* =========================================================================
@@ -2029,11 +2047,11 @@
         icon: '⛏️',
         name: 'Idle Coin Mine',
         maxLevel: 10,
-        baseCost: 50,
-        costMult: 2.35,
+        baseCost: 85,
+        costMult: 1.48,
         desc: (lvl) => lvl === 0
-          ? 'Build a micro-mine that passively drips +0.1 coins/sec while you play.'
-          : `Generates +${(lvl * 0.1).toFixed(1)} coins/sec passively (Next: +${((lvl + 1) * 0.1).toFixed(1)}/s).`
+          ? 'Build a micro-mine that passively drips +0.02 coins/sec while you play.'
+          : `Generates +${(lvl * 0.02).toFixed(2)} coins/sec passively (Next: +${((lvl + 1) * 0.02).toFixed(2)}/s).`
       },
       {
         id: 'cannonPower',
@@ -2041,9 +2059,9 @@
         icon: '💥',
         name: 'Powder Charge',
         maxLevel: 8,
-        baseCost: 60,
-        costMult: 2.4,
-        desc: (lvl) => `Boosts cannon launch velocity by +${lvl * 10}% (Next: +${(lvl + 1) * 10}%).`
+        baseCost: 95,
+        costMult: 1.55,
+        desc: (lvl) => `Boosts cannon launch velocity by +${lvl * 8}% (Next: +${(lvl + 1) * 8}%).`
       },
       {
         id: 'cannonBounce',
@@ -2051,9 +2069,9 @@
         icon: '🏀',
         name: 'Bouncy Core',
         maxLevel: 6,
-        baseCost: 75,
-        costMult: 2.5,
-        desc: (lvl) => `Increases rainbow track bounce elasticity so the ball reaches higher-value colors (+${lvl * 6}% bounce).`
+        baseCost: 120,
+        costMult: 1.65,
+        desc: (lvl) => `Increases rainbow track bounce elasticity so the ball reaches higher-value colors (+${lvl * 5}% bounce).`
       },
       {
         id: 'cannonCoinMult',
@@ -2061,9 +2079,9 @@
         icon: '🧲',
         name: 'Golden Magnet',
         maxLevel: 8,
-        baseCost: 90,
-        costMult: 2.6,
-        desc: (lvl) => `Multiplies all rainbow track coin rewards by ${(1 + lvl * 0.15).toFixed(2)}x (Next: ${(1 + (lvl + 1) * 0.15).toFixed(2)}x).`
+        baseCost: 140,
+        costMult: 1.6,
+        desc: (lvl) => `Multiplies all rainbow track coin rewards by ${(1 + lvl * 0.1).toFixed(2)}x (Next: ${(1 + (lvl + 1) * 0.1).toFixed(2)}x).`
       },
       {
         id: 'cannonSight',
@@ -2071,8 +2089,8 @@
         icon: '🎯',
         name: 'Laser Trajectory Sight',
         maxLevel: 5,
-        baseCost: 55,
-        costMult: 2.45,
+        baseCost: 90,
+        costMult: 1.6,
         desc: (lvl) => `Extends the dotted aiming arc preview by +${lvl * 25}% for pinpoint multiplier hits.`
       },
       {
@@ -2081,8 +2099,8 @@
         icon: '🛡️',
         name: 'Double-Check Shield',
         maxLevel: 4,
-        baseCost: 85,
-        costMult: 2.7,
+        baseCost: 150,
+        costMult: 1.85,
         desc: (lvl) => `Blocks the first ${lvl} incorrect click point penalties per round (Next: ${lvl + 1} shields/round).`
       },
       {
@@ -2091,8 +2109,8 @@
         icon: '📡',
         name: 'Variable Auto-Scanner',
         maxLevel: 3,
-        baseCost: 140,
-        costMult: 2.85,
+        baseCost: 240,
+        costMult: 2.1,
         desc: (lvl) => `Automatically detects and highlights ${lvl} given variable(s) at the start of each question.`
       },
       {
@@ -2101,57 +2119,21 @@
         icon: '⚡',
         name: 'Combo Capacitor',
         maxLevel: 6,
-        baseCost: 100,
-        costMult: 2.55,
-        desc: (lvl) => `Increases round energy points earned per correct step by +${lvl * 15}% (more cannon power!).`
+        baseCost: 130,
+        costMult: 1.62,
+        desc: (lvl) => `Increases round energy points earned per correct step by +${lvl * 12}% (more cannon power!).`
       }
     ];
+
+    const QUESTIONS_PER_ROUND = 3;
 
     const DEFAULT_LEADERBOARD = [
-      { name: 'NewtonianAce', score: 14850, badge: '⚛️' },
-      { name: 'CurieSpark', score: 12400, badge: '🧪' },
-      { name: 'FaradayFlux', score: 10950, badge: '⚡' },
-      { name: 'KeplerOrbit', score: 9300, badge: '🪐' },
-      { name: 'AvogadroMol', score: 7850, badge: '🔬' },
-      { name: 'TeslaCoil99', score: 6400, badge: '🧲' },
-      { name: 'GalileoDrop', score: 5100, badge: '🔭' },
-      { name: 'BoyleLawPro', score: 3950, badge: '🌡️' }
+      { name: 'NewtonianAce', score: 14800, badge: '🥇' },
+      { name: 'CurieIsotope', score: 11250, badge: '🥈' },
+      { name: 'FaradayFlux',  score: 8900,  badge: '🥉' },
+      { name: 'Avogadro602',  score: 6400,  badge: '🔬' },
+      { name: 'KeplerOrbit',  score: 4150,  badge: '🚀' }
     ];
-
-    const PROFANITY_LIST = [
-      'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'dick', 'cock', 'pussy',
-      'cunt', 'whore', 'slut', 'fag', 'faggot', 'nigger', 'nigga', 'retard',
-      'nazi', 'hitler', 'porn', 'sex', 'boob', 'penis', 'vagina', 'anal',
-      'rape', 'kill', 'kys', 'suck', 'puta', 'puto', 'mierda', 'pendejo',
-      'cabron', 'verga', 'chinga', 'joder', 'maricon', 'zorra', 'culo'
-    ];
-
-    function sanitizePlayerName(rawName) {
-      const trimmed = (rawName || '').trim().replace(/\s+/g, ' ');
-      if (!trimmed || trimmed.length < 2) {
-        return { valid: false, clean: '' };
-      }
-      const normalized = trimmed
-        .toLowerCase()
-        .replace(/0/g, 'o')
-        .replace(/1/g, 'i')
-        .replace(/3/g, 'e')
-        .replace(/4/g, 'a')
-        .replace(/5/g, 's')
-        .replace(/7/g, 't')
-        .replace(/@/g, 'a')
-        .replace(/\$/g, 's')
-        .replace(/[^a-z0-9]/g, '');
-
-      for (const word of PROFANITY_LIST) {
-        if (normalized.includes(word)) {
-          return { valid: false, clean: '' };
-        }
-      }
-      const safeChars = trimmed.replace(/[^a-zA-Z0-9 _\-áéíóúÁÉÍÓÚñÑ]/g, '').slice(0, 18);
-      if (safeChars.length < 2) return { valid: false, clean: '' };
-      return { valid: true, clean: safeChars };
-    }
 
     const state = {
       lang: 'en',
@@ -2161,23 +2143,14 @@
         em: false,
         chem: false
       },
-      roundQuestions: [],
-      currentQIndex: 0,
-      stage: 1,
       roundScore: 0,
       totalScore: 0,
       highScore: 0,
       coins: 0,
       fractionalCoins: 0,
+      shieldsRemaining: 0,
       playerName: '',
       leaderboardEntries: [...DEFAULT_LEADERBOARD],
-      unlockedCosmetics: new Set(['ball-classic', 'trail-classic', 'cannon-classic', 'burst-classic']),
-      equippedCosmetics: {
-        ball: 'ball-classic',
-        trail: 'trail-classic',
-        cannon: 'cannon-classic',
-        burst: 'burst-classic'
-      },
       upgrades: {
         idleMine: 0,
         cannonPower: 0,
@@ -2188,15 +2161,51 @@
         autoScanner: 0,
         comboCapacitor: 0
       },
-      shieldsRemaining: 0,
-      foundVarIds: new Set(),
-      matchedVarIds: new Set(),
-      selectedChipVarId: null,
-      usedQuestionIds: new Set(),
-      meterGlowTimeout: null
+      unlockedCosmetics: new Set(['ball-classic', 'trail-flame', 'cannon-steel', 'effect-sparks']),
+      equippedCosmetics: {
+        ball: 'ball-classic',
+        trail: 'trail-flame',
+        cannon: 'cannon-steel',
+        effect: 'effect-sparks'
+      },
+      roundQuestions: [],
+      questionIndex: 0,
+      currentQuestion: null,
+      stage: 1,
+      foundVarKeys: new Set(),
+      matchedVarKeys: new Set(),
+      selectedChipKey: null,
+      hintUsed: false,
+      usedQuestionIds: new Set()
     };
 
-    const QUESTIONS_PER_ROUND = 3;
+    const BLOCKED_TERMS = [
+      'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'dick', 'cock', 'pussy',
+      'cunt', 'whore', 'slut', 'nigger', 'nigga', 'faggot', 'fag', 'retard',
+      'nazi', 'hitler', 'porn', 'sex', 'penis', 'vagina', 'boob', 'tits',
+      'puta', 'puto', 'mierda', 'pendejo', 'cabron', 'chinga', 'verga', 'culero', 'maricon'
+    ];
+
+    function sanitizePlayerName(raw) {
+      const cleaned = (raw || '').trim().replace(/\s+/g, ' ');
+      if (!cleaned) return { valid: false, reason: 'empty' };
+      const normalized = cleaned
+        .toLowerCase()
+        .replace(/[@4]/g, 'a')
+        .replace(/[3]/g, 'e')
+        .replace(/[1!|]/g, 'i')
+        .replace(/[0]/g, 'o')
+        .replace(/[$5]/g, 's')
+        .replace(/[7]/g, 't')
+        .replace(/[^a-z0-9]/g, '');
+
+      for (const word of BLOCKED_TERMS) {
+        if (normalized.includes(word)) {
+          return { valid: false, reason: 'profanity' };
+        }
+      }
+      return { valid: true, cleanName: cleaned.slice(0, 18) };
+    }
 
     function loadSavedScores() {
       try {
@@ -2210,6 +2219,7 @@
         const savedLb = localStorage.getItem('varlab_leaderboard');
         const savedUnlocked = localStorage.getItem('varlab_unlocked_cosmetics');
         const savedEquipped = localStorage.getItem('varlab_equipped_cosmetics');
+        const hasV2Reset = localStorage.getItem('varlab_balance_v2_reset');
 
         if (savedTotal) state.totalScore = parseInt(savedTotal, 10) || 0;
         if (savedHigh) state.highScore = parseInt(savedHigh, 10) || 0;
@@ -2237,6 +2247,17 @@
           const eq = JSON.parse(savedEquipped);
           state.equippedCosmetics = { ...state.equippedCosmetics, ...eq };
         }
+
+        // One-time coin & upgrade balance reset for v2 economy
+        if (!hasV2Reset) {
+          state.coins = 0;
+          state.fractionalCoins = 0;
+          Object.keys(state.upgrades).forEach(k => {
+            state.upgrades[k] = 0;
+          });
+          localStorage.setItem('varlab_balance_v2_reset', 'true');
+          saveScores();
+        }
       } catch (e) {
         console.warn('LocalStorage unavailable:', e);
       }
@@ -2255,95 +2276,19 @@
         localStorage.setItem('varlab_solved_eq', String(state.solvedEquationsMode));
         localStorage.setItem('varlab_player_name', state.playerName);
         localStorage.setItem('varlab_leaderboard', JSON.stringify(state.leaderboardEntries));
-        localStorage.setItem('varlab_unlocked_cosmetics', JSON.stringify(Array.from(state.unlockedCosmetics)));
+        localStorage.setItem('varlab_unlocked_cosmetics', JSON.stringify([...state.unlockedCosmetics]));
         localStorage.setItem('varlab_equipped_cosmetics', JSON.stringify(state.equippedCosmetics));
       } catch (e) {
-        console.warn('Could not save scores:', e);
+        console.warn('Unable to save to LocalStorage:', e);
       }
     }
 
-    function toggleSolvedEquations() {
-      state.solvedEquationsMode = !state.solvedEquationsMode;
-      saveScores();
-      updateSolvedEquationsUI();
-      sfx.playDing();
-
-      if (state.stage === 4 && state.roundQuestions[state.currentQIndex]) {
-        buildStage4Equations(state.roundQuestions[state.currentQIndex]);
-      }
-    }
-
-    function updateSolvedEquationsUI() {
-      const isOn = state.solvedEquationsMode;
-      const hudBtn = document.getElementById('solved-eq-toggle');
-      const hudDot = document.getElementById('solved-eq-dot');
-      if (hudBtn && hudDot) {
-        hudBtn.className = isOn
-          ? 'px-2 py-0.5 rounded-md border border-cyan-400/70 bg-cyan-500/20 text-cyan-200 font-bold text-[10px] sm:text-[11px] flex items-center gap-1 transition'
-          : 'px-2 py-0.5 rounded-md border border-slate-700 bg-slate-900 text-slate-400 hover:border-cyan-400/60 font-bold text-[10px] sm:text-[11px] flex items-center gap-1 transition';
-        hudDot.className = isOn
-          ? 'w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_6px_#22d3ee]'
-          : 'w-1.5 h-1.5 rounded-full bg-slate-500';
-      }
-
-      const s4Btn = document.getElementById('stage4-solved-pill');
-      const s4Dot = document.getElementById('stage4-solved-dot');
-      const s4Lbl = document.getElementById('stage4-solved-label');
-      if (s4Btn && s4Dot && s4Lbl) {
-        s4Btn.className = isOn
-          ? 'px-2.5 py-1 rounded-lg border border-cyan-400/70 bg-cyan-500/20 text-cyan-200 text-[11px] font-bold flex items-center gap-1.5 transition'
-          : 'px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 hover:border-cyan-400 text-[11px] font-bold flex items-center gap-1.5 transition';
-        s4Dot.className = isOn
-          ? 'w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_6px_#22d3ee]'
-          : 'w-2 h-2 rounded-full bg-slate-500';
-        s4Lbl.textContent = state.lang === 'es'
-          ? (isOn ? 'Ecuación Despejada: SÍ' : 'Ecuación Despejada: NO')
-          : (isOn ? 'Solved Form: ON' : 'Solved Form: OFF');
-      }
-    }
-
-    function toggleLanguage() {
-      state.lang = state.lang === 'en' ? 'es' : 'en';
-      saveScores();
-      applyLanguageUI();
-      updateSolvedEquationsUI();
-      renderSubjectToggles();
-      if (state.roundQuestions.length > 0 && document.getElementById('cannon-view').classList.contains('hidden')) {
-        renderCurrentQuestionLocalized();
-      }
-    }
-
-    function applyLanguageUI() {
-      const dict = I18N[state.lang] || I18N.en;
-      document.getElementById('lang-label').textContent = state.lang === 'en' ? 'Español' : 'English';
-
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key]) {
-          el.textContent = dict[key];
-        }
-      });
-
-      document.getElementById('lbl-mech-short').textContent = dict.subjShort.mechanics;
-      document.getElementById('lbl-mech-full').textContent = dict.subjNames.mechanics;
-      document.getElementById('lbl-em-short').textContent = dict.subjShort.em;
-      document.getElementById('lbl-em-full').textContent = dict.subjNames.em;
-      document.getElementById('lbl-chem-short').textContent = dict.subjShort.chem;
-      document.getElementById('lbl-chem-full').textContent = dict.subjNames.chem;
-
-      document.getElementById('step-pill-1').querySelector('span:last-child').textContent = dict.step1Short;
-      document.getElementById('step-pill-2').querySelector('span:last-child').textContent = dict.step2Short;
-      document.getElementById('step-pill-3').querySelector('span:last-child').textContent = dict.step3Short;
-      document.getElementById('step-pill-4').querySelector('span:last-child').textContent = dict.step4Short;
-      document.getElementById('hud-bank-count').textContent = `${QUESTION_BANK.length} Qs`;
-    }
-
-    // Passive Idle Coin Mine Loop (ticks every 250ms, balanced rate)
+    // Passive Idle Coin Mine Loop (ticks every 250ms, balanced 3-hour progression rate)
     setInterval(() => {
       const mineLvl = state.upgrades.idleMine || 0;
       if (mineLvl <= 0) return;
 
-      const ratePerSec = mineLvl * 0.1;
+      const ratePerSec = mineLvl * 0.02;
       state.fractionalCoins += ratePerSec * 0.25;
       if (state.fractionalCoins >= 1) {
         const whole = Math.floor(state.fractionalCoins);
@@ -2368,198 +2313,285 @@
       if (shopBal) {
         shopBal.textContent = `${Math.floor(state.coins).toLocaleString()} 🪙`;
       }
+      const lootBal = document.getElementById('lootbox-coin-balance');
+      if (lootBal) {
+        lootBal.textContent = `${Math.floor(state.coins).toLocaleString()} 🪙`;
+      }
       const mineRateEl = document.getElementById('hud-mine-rate');
       if (mineRateEl) {
         if (state.upgrades.idleMine > 0) {
           mineRateEl.classList.remove('hidden');
-          mineRateEl.textContent = `(+${(state.upgrades.idleMine * 0.1).toFixed(1)}/s)`;
+          mineRateEl.textContent = `(+${(state.upgrades.idleMine * 0.02).toFixed(2)}/s)`;
         } else {
           mineRateEl.classList.add('hidden');
         }
       }
     }
 
-    /* =========================================================================
-       4. HUD, POINTS METER, PENALTIES & SUBJECT TOGGLES
-       ========================================================================= */
+    let toastTimeout = null;
     function showToast(msg) {
       const banner = document.getElementById('toast-banner');
-      document.getElementById('toast-text').textContent = msg;
+      const text = document.getElementById('toast-text');
+      if (!banner || !text) return;
+      text.textContent = msg;
       banner.classList.remove('hidden');
-      clearTimeout(banner._timer);
-      banner._timer = setTimeout(() => {
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
         banner.classList.add('hidden');
-      }, 2400);
+      }, 2600);
     }
 
-    function spawnFloatingPoints(text, x, y, mode = 'gain') {
+    function spawnFloatingPoints(x, y, label, variant = 'gain') {
       const el = document.createElement('div');
-      el.className = `score-float ${mode === 'penalty' ? 'penalty' : mode === 'shielded' ? 'shielded' : ''}`;
-      el.textContent = text;
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
+      el.className = 'score-float font-mono-tech text-sm sm:text-base';
+      if (variant === 'penalty') el.classList.add('penalty');
+      if (variant === 'shielded') el.classList.add('shielded');
+      el.textContent = label;
+      el.style.left = `${Math.min(window.innerWidth - 110, Math.max(12, x - 20))}px`;
+      el.style.top = `${Math.max(40, y - 16)}px`;
       document.body.appendChild(el);
-      setTimeout(() => el.remove(), 950);
+      setTimeout(() => el.remove(), 980);
     }
 
-    function addRoundPoints(basePts, eventOrCoords = null) {
-      const comboBoost = 1 + (state.upgrades.comboCapacitor || 0) * 0.15;
-      const pts = Math.round(basePts * comboBoost);
+    let meterGlowTimeout = null;
+    function awardPoints(baseDelta, sourceEvent) {
+      const capMult = 1 + (state.upgrades.comboCapacitor || 0) * 0.12;
+      const delta = Math.round(baseDelta * capMult);
 
-      state.roundScore += pts;
-      state.totalScore += pts;
+      state.roundScore += delta;
+      state.totalScore += delta;
       if (state.totalScore > state.highScore) {
         state.highScore = state.totalScore;
       }
-      if (state.playerName) {
-        upsertLeaderboardScore(state.playerName, state.totalScore);
-      }
       saveScores();
-      updateScoreHUD(true, 'gain');
+      updateScoreHUD(true, false);
       sfx.playMeterRise(state.roundScore);
 
-      if (eventOrCoords) {
-        const x = eventOrCoords.clientX || window.innerWidth / 2;
-        const y = eventOrCoords.clientY || 140;
-        spawnFloatingPoints(`+${pts} pts`, x, y, 'gain');
+      if (sourceEvent && typeof sourceEvent.clientX === 'number') {
+        spawnFloatingPoints(sourceEvent.clientX, sourceEvent.clientY, `+${delta}`, 'gain');
       }
     }
 
-    function deductRoundPoints(penaltyPts, eventOrCoords = null) {
-      const x = (eventOrCoords && eventOrCoords.clientX) || window.innerWidth / 2;
-      const y = (eventOrCoords && eventOrCoords.clientY) || 140;
-
+    function deductPoints(penaltyAmount, sourceEvent) {
       if (state.shieldsRemaining > 0) {
-        state.shieldsRemaining--;
+        state.shieldsRemaining -= 1;
+        updateShieldHUD();
         sfx.playShieldBlock();
-        updateScoreHUD(false);
-        spawnFloatingPoints('🛡️ Blocked!', x, y, 'shielded');
+        showToast(state.lang === 'es'
+          ? `🛡️ ¡Escudo bloqueó la penalización! (${state.shieldsRemaining} restantes)`
+          : `🛡️ Double-Check Shield blocked penalty! (${state.shieldsRemaining} left)`);
+        if (sourceEvent && typeof sourceEvent.clientX === 'number') {
+          spawnFloatingPoints(sourceEvent.clientX, sourceEvent.clientY, '🛡️ Blocked', 'shielded');
+        }
         return;
       }
 
-      const actualLoss = Math.min(state.roundScore, penaltyPts);
-      state.roundScore = Math.max(0, state.roundScore - actualLoss);
+      const actualLoss = Math.min(state.roundScore, penaltyAmount);
+      state.roundScore = Math.max(0, state.roundScore - penaltyAmount);
       state.totalScore = Math.max(0, state.totalScore - actualLoss);
       saveScores();
+      updateScoreHUD(false, true);
       sfx.playBuzz();
-      updateScoreHUD(true, 'penalty');
-      spawnFloatingPoints(`-${penaltyPts} pts`, x, y, 'penalty');
+
+      if (sourceEvent && typeof sourceEvent.clientX === 'number') {
+        spawnFloatingPoints(sourceEvent.clientX, sourceEvent.clientY, `-${penaltyAmount}`, 'penalty');
+      }
     }
 
-    function updateScoreHUD(triggerGlow = false, flashType = 'gain') {
+    function updateShieldHUD() {
+      const badge = document.getElementById('hud-shield-badge');
+      const count = document.getElementById('hud-shield-count');
+      if (!badge || !count) return;
+      if (state.shieldsRemaining > 0) {
+        badge.classList.remove('hidden');
+        count.textContent = String(state.shieldsRemaining);
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function updateScoreHUD(triggerGreenGlow = false, triggerPenaltyFlash = false) {
       document.getElementById('hud-round-score').textContent = state.roundScore.toLocaleString();
       document.getElementById('hud-total-score').textContent = state.totalScore.toLocaleString();
       document.getElementById('hud-high-score').textContent = state.highScore.toLocaleString();
 
-      const shieldBadge = document.getElementById('hud-shield-badge');
-      if (state.shieldsRemaining > 0) {
-        shieldBadge.classList.remove('hidden');
-        document.getElementById('hud-shield-count').textContent = state.shieldsRemaining;
-      } else {
-        shieldBadge.classList.add('hidden');
+      const fill = document.getElementById('points-meter-fill');
+      const pct = Math.min(100, Math.round((state.roundScore / 750) * 100));
+      fill.style.width = `${pct}%`;
+
+      if (triggerGreenGlow) {
+        fill.classList.remove('meter-penalty');
+        fill.classList.add('meter-glowing');
+        clearTimeout(meterGlowTimeout);
+        meterGlowTimeout = setTimeout(() => {
+          fill.classList.remove('meter-glowing');
+        }, 700);
+      } else if (triggerPenaltyFlash) {
+        fill.classList.remove('meter-glowing');
+        fill.classList.add('meter-penalty');
+        clearTimeout(meterGlowTimeout);
+        meterGlowTimeout = setTimeout(() => {
+          fill.classList.remove('meter-penalty');
+        }, 550);
+      }
+    }
+
+    /* =========================================================================
+       4. LANGUAGE TOGGLE, SOLVED EQUATIONS TOGGLE & SUBJECT TOGGLES
+       ========================================================================= */
+    function toggleLanguage() {
+      state.lang = state.lang === 'en' ? 'es' : 'en';
+      saveScores();
+      applyLanguageUI();
+      if (state.currentQuestion) {
+        renderQuestion();
+      }
+    }
+
+    function applyLanguageUI() {
+      const t = I18N[state.lang];
+      const langLbl = document.getElementById('lang-label');
+      if (langLbl) {
+        langLbl.textContent = state.lang === 'en' ? 'Español' : 'English';
       }
 
-      const fillEl = document.getElementById('points-meter-fill');
-      const pct = Math.min(100, Math.round((state.roundScore / 750) * 100));
-      fillEl.style.width = `${pct}%`;
-
-      if (triggerGlow) {
-        fillEl.classList.remove('meter-glowing', 'meter-penalty');
-        if (flashType === 'penalty') {
-          fillEl.classList.add('meter-penalty');
-        } else {
-          fillEl.classList.add('meter-glowing');
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) {
+          el.textContent = t[key];
         }
-        clearTimeout(state.meterGlowTimeout);
-        state.meterGlowTimeout = setTimeout(() => {
-          fillEl.classList.remove('meter-glowing', 'meter-penalty');
-        }, 900);
+      });
+
+      document.getElementById('lbl-mech-short').textContent = t.subjShort.mechanics;
+      document.getElementById('lbl-mech-full').textContent = t.subjNames.mechanics;
+      document.getElementById('lbl-em-short').textContent = t.subjShort.em;
+      document.getElementById('lbl-em-full').textContent = t.subjNames.em;
+      document.getElementById('lbl-chem-short').textContent = t.subjShort.chem;
+      document.getElementById('lbl-chem-full').textContent = t.subjNames.chem;
+
+      const bankBadge = document.getElementById('hud-bank-count');
+      if (bankBadge) {
+        bankBadge.textContent = `${QUESTION_BANK.length} Qs`;
+      }
+
+      updateSolvedEquationsUI();
+    }
+
+    function toggleSolvedEquations() {
+      state.solvedEquationsMode = !state.solvedEquationsMode;
+      saveScores();
+      updateSolvedEquationsUI();
+      if (state.currentQuestion && state.stage === 4) {
+        renderStage4Equations();
+      }
+      showToast(state.solvedEquationsMode
+        ? (state.lang === 'es' ? 'Modo Ecuación Despejada: ACTIVADO' : 'Solved Equations Mode: ON')
+        : (state.lang === 'es' ? 'Modo Ecuación Despejada: DESACTIVADO' : 'Solved Equations Mode: OFF'));
+    }
+
+    function updateSolvedEquationsUI() {
+      const topBtn = document.getElementById('solved-eq-toggle');
+      const topDot = document.getElementById('solved-eq-dot');
+      const stagePill = document.getElementById('stage4-solved-pill');
+      const stageDot = document.getElementById('stage4-solved-dot');
+      const stageLbl = document.getElementById('stage4-solved-label');
+
+      if (state.solvedEquationsMode) {
+        if (topBtn) topBtn.className = 'px-2 py-0.5 rounded-md border border-cyan-400/70 bg-cyan-500/20 text-cyan-200 font-bold text-[10px] sm:text-[11px] flex items-center gap-1 transition';
+        if (topDot) topDot.className = 'w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_6px_#22d3ee]';
+        if (stagePill) stagePill.className = 'px-2.5 py-1 rounded-lg border border-cyan-400/70 bg-cyan-500/20 text-cyan-200 text-[11px] font-bold flex items-center gap-1.5 transition';
+        if (stageDot) stageDot.className = 'w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_8px_#22d3ee]';
+        if (stageLbl) stageLbl.textContent = state.lang === 'es' ? 'Despejada: SÍ' : 'Solved Form: ON';
+      } else {
+        if (topBtn) topBtn.className = 'px-2 py-0.5 rounded-md border border-slate-700 bg-slate-900 text-slate-300 hover:border-cyan-400/60 font-bold text-[10px] sm:text-[11px] flex items-center gap-1 transition';
+        if (topDot) topDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+        if (stagePill) stagePill.className = 'px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-950 text-slate-300 hover:border-cyan-400 text-[11px] font-bold flex items-center gap-1.5 transition';
+        if (stageDot) stageDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        if (stageLbl) stageLbl.textContent = state.lang === 'es' ? 'Despejada: NO' : 'Solved Form: OFF';
       }
     }
 
     function toggleSubject(subjKey) {
+      const currentlyOn = state.subjects[subjKey];
       const activeCount = Object.values(state.subjects).filter(Boolean).length;
-      if (state.subjects[subjKey] && activeCount === 1) {
-        sfx.playBuzz();
-        showToast(state.lang === 'es' ? '¡Mantén al menos una materia activa!' : 'Keep at least one subject active!');
+
+      if (currentlyOn && activeCount === 1) {
+        showToast(state.lang === 'es'
+          ? 'Al menos una materia debe permanecer activa.'
+          : 'At least one subject must remain active!');
         return;
       }
 
-      state.subjects[subjKey] = !state.subjects[subjKey];
-      renderSubjectToggles();
-      sfx.playDing();
+      state.subjects[subjKey] = !currentlyOn;
+      updateSubjectToggleStyles();
 
-      if (!document.getElementById('quiz-view').classList.contains('hidden')) {
-        const remainingPool = getFilteredPool();
-        const currentQ = state.roundQuestions[state.currentQIndex];
-        if (currentQ && !state.subjects[currentQ.subject]) {
-          state.roundQuestions[state.currentQIndex] = pickRandomQuestion(remainingPool);
-          loadQuestion(state.currentQIndex);
-        }
+      const remaining = buildRoundPool(QUESTIONS_PER_ROUND - state.questionIndex);
+      for (let i = state.questionIndex; i < QUESTIONS_PER_ROUND; i++) {
+        state.roundQuestions[i] = remaining[i - state.questionIndex];
       }
+      loadQuestion(state.questionIndex);
     }
 
-    function renderSubjectToggles() {
-      const config = [
-        { key: 'mechanics', btnId: 'toggle-mechanics', dotId: 'dot-mechanics', color: 'emerald' },
-        { key: 'em', btnId: 'toggle-em', dotId: 'dot-em', color: 'cyan' },
-        { key: 'chem', btnId: 'toggle-chem', dotId: 'dot-chem', color: 'purple' }
-      ];
+    function updateSubjectToggleStyles() {
+      const config = {
+        mechanics: { btn: 'toggle-mechanics', dot: 'dot-mechanics', color: 'emerald' },
+        em:        { btn: 'toggle-em',        dot: 'dot-em',        color: 'cyan' },
+        chem:      { btn: 'toggle-chem',      dot: 'dot-chem',      color: 'purple' }
+      };
 
-      config.forEach(({ key, btnId, dotId, color }) => {
-        const btn = document.getElementById(btnId);
-        const dot = document.getElementById(dotId);
+      Object.entries(config).forEach(([key, cfg]) => {
+        const btn = document.getElementById(cfg.btn);
+        const dot = document.getElementById(cfg.dot);
         const isOn = state.subjects[key];
 
-        btn.className = 'flex items-center gap-1 px-2 py-1 rounded-md text-[11px] sm:text-xs font-bold transition border whitespace-nowrap ';
         if (isOn) {
-          if (color === 'emerald') {
-            btn.className += 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300';
-            dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#4ade80]';
-          } else if (color === 'cyan') {
-            btn.className += 'border-cyan-500/50 bg-cyan-500/15 text-cyan-300';
-            dot.className = 'w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_#38bdf8]';
-          } else {
-            btn.className += 'border-purple-500/50 bg-purple-500/15 text-purple-300';
-            dot.className = 'w-1.5 h-1.5 rounded-full bg-purple-400 shadow-[0_0_6px_#c084fc]';
-          }
+          btn.className = `flex items-center gap-1 px-2 py-1 rounded-md text-[11px] sm:text-xs font-bold transition border border-${cfg.color}-500/50 bg-${cfg.color}-500/15 text-${cfg.color}-300 whitespace-nowrap`;
+          dot.className = `w-1.5 h-1.5 rounded-full bg-${cfg.color}-400 shadow-[0_0_6px_currentColor]`;
         } else {
-          btn.className += 'border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-200';
+          btn.className = 'flex items-center gap-1 px-2 py-1 rounded-md text-[11px] sm:text-xs font-bold transition border border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-200 whitespace-nowrap';
           dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-600';
         }
       });
     }
 
-    function getFilteredPool() {
-      return QUESTION_BANK.filter(q => state.subjects[q.subject]);
-    }
-
-    function pickRandomQuestion(pool, excludeIds = new Set()) {
-      let candidates = pool.filter(q => !excludeIds.has(q.id));
-      if (candidates.length === 0) candidates = pool;
-      return candidates[Math.floor(Math.random() * candidates.length)];
-    }
-
     /* =========================================================================
-       5. ROUND & 3-STAGE QUESTION WORKFLOW
+       5. ROUND & 4-STAGE QUESTION ENGINE (FIND -> MATCH -> GOAL -> EQUATION)
        ========================================================================= */
-    function startNewRound() {
-      state.roundScore = 0;
-      state.currentQIndex = 0;
-      state.usedQuestionIds.clear();
-      state.shieldsRemaining = state.upgrades.errorShield || 0;
-      updateScoreHUD(false);
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
 
-      const pool = getFilteredPool();
-      state.roundQuestions = [];
-      for (let i = 0; i < QUESTIONS_PER_ROUND; i++) {
-        const q = pickRandomQuestion(pool, state.usedQuestionIds);
-        state.usedQuestionIds.add(q.id);
-        state.roundQuestions.push(q);
+    function buildRoundPool(count) {
+      const activeSubjs = Object.keys(state.subjects).filter(k => state.subjects[k]);
+      let eligible = QUESTION_BANK.filter(q => activeSubjs.includes(q.subject));
+      if (eligible.length === 0) eligible = QUESTION_BANK;
+
+      let fresh = eligible.filter(q => !state.usedQuestionIds.has(q.id));
+      if (fresh.length < count) {
+        eligible.forEach(q => state.usedQuestionIds.delete(q.id));
+        fresh = [...eligible];
       }
 
+      const picked = shuffleArray(fresh).slice(0, count);
+      picked.forEach(q => state.usedQuestionIds.add(q.id));
+      return picked;
+    }
+
+    function startNewRound() {
+      state.roundScore = 0;
+      state.questionIndex = 0;
+      state.shieldsRemaining = state.upgrades.errorShield || 0;
+      state.roundQuestions = buildRoundPool(QUESTIONS_PER_ROUND);
+
+      updateScoreHUD(false);
+      updateShieldHUD();
+
       document.getElementById('cannon-view').classList.add('hidden');
-      document.getElementById('cannon-result-overlay').classList.add('hidden');
       document.getElementById('quiz-view').classList.remove('hidden');
 
       loadQuestion(0);
@@ -2569,268 +2601,265 @@
       return (state.lang === 'es' && q.esSegments) ? q.esSegments : q.segments;
     }
 
-    function loadQuestion(index) {
-      state.currentQIndex = index;
+    function loadQuestion(idx) {
+      state.questionIndex = idx;
+      state.currentQuestion = state.roundQuestions[idx];
       state.stage = 1;
-      state.foundVarIds.clear();
-      state.matchedVarIds.clear();
-      state.selectedChipVarId = null;
+      state.foundVarKeys = new Set();
+      state.matchedVarKeys = new Set();
+      state.selectedChipKey = null;
+      state.hintUsed = false;
 
-      const q = state.roundQuestions[index];
-      const segments = getActiveSegments(q);
-      const varSegments = segments.filter(s => s.v);
-
-      const autoCount = Math.min(state.upgrades.autoScanner || 0, Math.max(0, varSegments.length - 1));
-      for (let i = 0; i < autoCount; i++) {
-        state.foundVarIds.add(varSegments[i].v);
+      // Apply Variable Auto-Scanner upgrade if unlocked
+      const scanCount = state.upgrades.autoScanner || 0;
+      if (scanCount > 0 && state.currentQuestion) {
+        const segs = getActiveSegments(state.currentQuestion);
+        const varSegs = segs.filter(s => Boolean(s.v));
+        for (let i = 0; i < Math.min(scanCount, varSegs.length); i++) {
+          state.foundVarKeys.add(varSegs[i].v);
+        }
       }
 
-      renderCurrentQuestionLocalized();
+      renderQuestion();
     }
 
-    function renderCurrentQuestionLocalized() {
-      const q = state.roundQuestions[state.currentQIndex];
-      const dict = I18N[state.lang] || I18N.en;
-      const segments = getActiveSegments(q);
-      const varSegments = segments.filter(s => s.v);
+    function renderQuestion() {
+      const q = state.currentQuestion;
+      if (!q) return;
+      const t = I18N[state.lang];
+      const segs = getActiveSegments(q);
+      const varSegments = segs.filter(s => Boolean(s.v));
 
-      document.getElementById('hud-q-num').textContent = state.currentQIndex + 1;
-      document.getElementById('hud-subject-badge').textContent = dict.subjNames[q.subject] || q.subject;
-      document.getElementById('found-count').textContent = state.foundVarIds.size;
-      document.getElementById('total-vars-count').textContent = varSegments.length;
-      document.getElementById('hint-box').classList.add('hidden');
-      document.getElementById('hint-btn').disabled = state.stage > 1;
-      document.getElementById('hint-btn').classList.toggle('opacity-40', state.stage > 1);
+      document.getElementById('hud-q-num').textContent = String(state.questionIndex + 1);
+      document.getElementById('hud-subject-badge').textContent = t.subjNames[q.subject] || q.subject;
+      document.getElementById('total-vars-count').textContent = String(varSegments.length);
+      document.getElementById('found-count').textContent = String(state.foundVarKeys.size);
 
+      const hintBox = document.getElementById('hint-box');
+      if (state.hintUsed) {
+        hintBox.classList.remove('hidden');
+        document.getElementById('hint-text').textContent = (state.lang === 'es' && q.esHint) ? q.esHint : q.hint;
+      } else {
+        hintBox.classList.add('hidden');
+      }
+
+      // Render tokenized problem paragraph
       const container = document.getElementById('problem-text-container');
       container.innerHTML = '';
 
-      segments.forEach((seg, idx) => {
+      segs.forEach((seg, idx) => {
+        const span = document.createElement('span');
+        span.textContent = seg.t;
+        span.dataset.segIdx = String(idx);
+
         if (seg.v) {
-          const span = document.createElement('span');
-          const isFound = state.foundVarIds.has(seg.v);
-          span.className = isFound ? 'problem-token token-found' : 'problem-token';
-          span.textContent = seg.t;
-          span.dataset.varId = seg.v;
-          span.dataset.segIdx = idx;
-          span.addEventListener('click', (e) => handleTokenClick(span, seg, e));
-          container.appendChild(span);
-          container.appendChild(document.createTextNode(' '));
+          span.dataset.varKey = seg.v;
+          span.className = 'problem-token';
+          if (state.foundVarKeys.has(seg.v)) {
+            span.classList.add('token-found');
+          }
+          if (state.stage > 1) {
+            span.classList.add('token-locked');
+          }
+          span.addEventListener('click', (ev) => handleTokenClick(seg, span, ev));
         } else {
-          const words = seg.t.split(' ');
-          words.forEach(w => {
-            if (!w) return;
-            const span = document.createElement('span');
-            span.className = 'problem-token';
-            span.textContent = w;
-            span.addEventListener('click', (e) => handleDistractorClick(span, e));
-            container.appendChild(span);
-            container.appendChild(document.createTextNode(' '));
-          });
+          span.className = 'problem-token';
+          if (state.stage > 1) {
+            span.classList.add('token-locked');
+          }
+          span.addEventListener('click', (ev) => handleNonVariableClick(span, ev));
         }
+
+        container.appendChild(span);
+        container.appendChild(document.createTextNode(' '));
       });
 
       setStageUI(state.stage);
-      if (state.stage === 2) buildStage2Matching(q);
-      if (state.stage === 3) {
-        buildStage2Matching(q);
-        buildStage3Unknown(q);
-      }
-      if (state.stage === 4) {
-        buildStage2Matching(q);
-        buildStage3Unknown(q);
-        buildStage4Equations(q);
+
+      if (state.stage === 1 && state.foundVarKeys.size >= varSegments.length) {
+        setTimeout(() => transitionToStage2(), 350);
+      } else if (state.stage === 2) {
+        renderStage2Matching();
+      } else if (state.stage === 3) {
+        renderStage3Unknowns();
+      } else if (state.stage === 4) {
+        renderStage4Equations();
       }
     }
 
     function setStageUI(stageNum) {
       state.stage = stageNum;
-      const dict = I18N[state.lang] || I18N.en;
-      const p1 = document.getElementById('step-pill-1');
-      const p2 = document.getElementById('step-pill-2');
-      const p3 = document.getElementById('step-pill-3');
-      const p4 = document.getElementById('step-pill-4');
-      const badge = document.getElementById('stage-instruction-badge');
+      const t = I18N[state.lang];
 
-      const activeClass = 'flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] sm:text-xs font-bold transition';
-      const doneClass = 'flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-slate-900 border border-emerald-500/30 text-emerald-400/80 text-[10px] sm:text-xs font-semibold transition';
-      const idleClass = 'flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-500 text-[10px] sm:text-xs font-semibold transition';
+      const pillConfigs = [
+        { id: 'step-pill-1', label: t.step1Short, num: '1' },
+        { id: 'step-pill-2', label: t.step2Short, num: '2' },
+        { id: 'step-pill-3', label: t.step3Short, num: '3' },
+        { id: 'step-pill-4', label: t.step4Short, num: '4' }
+      ];
 
-      p1.className = stageNum === 1 ? activeClass : doneClass;
-      p2.className = stageNum === 2 ? activeClass : (stageNum > 2 ? doneClass : idleClass);
-      p3.className = stageNum === 3 ? activeClass : (stageNum > 3 ? doneClass : idleClass);
-      p4.className = stageNum === 4 ? activeClass : idleClass;
+      pillConfigs.forEach((cfg, i) => {
+        const stepIdx = i + 1;
+        const pill = document.getElementById(cfg.id);
+        if (!pill) return;
+        const active = stepIdx === stageNum;
+        const done = stepIdx < stageNum;
 
-      if (stageNum === 1) {
-        badge.textContent = dict.step1Instruction;
-        document.getElementById('stage-2-panel').classList.add('hidden');
-        document.getElementById('stage-3-panel').classList.add('hidden');
-        document.getElementById('stage-4-panel').classList.add('hidden');
-      } else if (stageNum === 2) {
-        badge.textContent = dict.step2Instruction;
-        document.getElementById('stage-2-panel').classList.remove('hidden');
-        document.getElementById('stage-3-panel').classList.add('hidden');
-        document.getElementById('stage-4-panel').classList.add('hidden');
-      } else if (stageNum === 3) {
-        badge.textContent = dict.step3Instruction;
-        document.getElementById('stage-2-panel').classList.remove('hidden');
-        document.getElementById('stage-3-panel').classList.remove('hidden');
-        document.getElementById('stage-4-panel').classList.add('hidden');
-      } else if (stageNum === 4) {
-        badge.textContent = dict.step4Instruction;
-        document.getElementById('stage-2-panel').classList.remove('hidden');
-        document.getElementById('stage-3-panel').classList.remove('hidden');
-        document.getElementById('stage-4-panel').classList.remove('hidden');
+        if (active) {
+          pill.className = 'flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/60 text-emerald-200 text-[10px] sm:text-xs font-extrabold transition';
+          pill.innerHTML = `<span class="w-4 h-4 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-[10px] font-extrabold shrink-0">${cfg.num}</span><span class="truncate">${cfg.label}</span>`;
+        } else if (done) {
+          pill.className = 'flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-emerald-950/50 border border-emerald-700/50 text-emerald-400 text-[10px] sm:text-xs font-bold transition';
+          pill.innerHTML = `<span class="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-extrabold shrink-0">✓</span><span class="truncate">${cfg.label}</span>`;
+        } else {
+          pill.className = 'flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-500 text-[10px] sm:text-xs font-semibold transition';
+          pill.innerHTML = `<span class="w-4 h-4 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[10px] font-extrabold shrink-0">${cfg.num}</span><span class="truncate">${cfg.label}</span>`;
+        }
+      });
+
+      const instrBadge = document.getElementById('stage-instruction-badge');
+      if (instrBadge) {
+        if (stageNum === 1) instrBadge.textContent = t.step1Instruction;
+        if (stageNum === 2) instrBadge.textContent = t.step2Instruction;
+        if (stageNum === 3) instrBadge.textContent = t.step3Instruction;
+        if (stageNum === 4) instrBadge.textContent = t.step4Instruction;
       }
+
+      document.getElementById('stage-2-panel').classList.toggle('hidden', stageNum !== 2);
+      document.getElementById('stage-3-panel').classList.toggle('hidden', stageNum !== 3);
+      document.getElementById('stage-4-panel').classList.toggle('hidden', stageNum !== 4);
     }
 
-    function handleTokenClick(spanEl, seg, event) {
+    function handleTokenClick(seg, spanEl, ev) {
       if (state.stage !== 1) return;
-      if (state.foundVarIds.has(seg.v)) return;
+      if (state.foundVarKeys.has(seg.v)) return;
 
-      state.foundVarIds.add(seg.v);
+      state.foundVarKeys.add(seg.v);
       spanEl.classList.remove('token-hinted');
       spanEl.classList.add('token-found');
 
-      const q = state.roundQuestions[state.currentQIndex];
-      const totalVars = getActiveSegments(q).filter(s => s.v).length;
-      document.getElementById('found-count').textContent = state.foundVarIds.size;
-
       sfx.playDing();
-      addRoundPoints(45, event);
+      awardPoints(45, ev);
 
-      if (state.foundVarIds.size === totalVars) {
-        document.getElementById('hint-box').classList.add('hidden');
-        document.getElementById('hint-btn').disabled = true;
-        document.getElementById('hint-btn').classList.add('opacity-40');
+      const segs = getActiveSegments(state.currentQuestion);
+      const totalVars = segs.filter(s => Boolean(s.v)).length;
+      document.getElementById('found-count').textContent = String(state.foundVarKeys.size);
 
-        setTimeout(() => {
-          buildStage2Matching(q);
-          setStageUI(2);
-        }, 420);
+      if (state.foundVarKeys.size >= totalVars) {
+        document.querySelectorAll('#problem-text-container .problem-token').forEach(el => {
+          el.classList.add('token-locked');
+        });
+        setTimeout(() => transitionToStage2(), 420);
       }
     }
 
-    function handleDistractorClick(spanEl, event) {
+    function handleNonVariableClick(spanEl, ev) {
       if (state.stage !== 1) return;
       spanEl.classList.remove('token-wrong');
       void spanEl.offsetWidth;
       spanEl.classList.add('token-wrong');
-      deductRoundPoints(25, event);
+      deductPoints(20, ev);
     }
 
     function useHint() {
-      if (state.stage !== 1) return;
-      const q = state.roundQuestions[state.currentQIndex];
-      const hintStr = (state.lang === 'es' && q.esHint) ? q.esHint : q.hint;
-
+      const q = state.currentQuestion;
+      if (!q) return;
+      state.hintUsed = true;
       const hintBox = document.getElementById('hint-box');
-      document.getElementById('hint-text').textContent = hintStr;
       hintBox.classList.remove('hidden');
+      document.getElementById('hint-text').textContent = (state.lang === 'es' && q.esHint) ? q.esHint : q.hint;
 
-      const unfoundSpan = Array.from(document.querySelectorAll('#problem-text-container .problem-token[data-var-id]'))
-        .find(el => !state.foundVarIds.has(el.dataset.varId));
-
-      if (unfoundSpan) {
-        unfoundSpan.classList.add('token-hinted');
-        sfx.playDing();
+      if (state.stage === 1) {
+        const segs = getActiveSegments(q);
+        const unfound = segs.find(s => s.v && !state.foundVarKeys.has(s.v));
+        if (unfound) {
+          const targetEl = document.querySelector(`#problem-text-container [data-var-key="${unfound.v}"]`);
+          if (targetEl) targetEl.classList.add('token-hinted');
+        }
       }
     }
 
-    function buildStage2Matching(q) {
-      const dict = I18N[state.lang] || I18N.en;
-      const varSegments = getActiveSegments(q).filter(s => s.v);
-      const poolEl = document.getElementById('draggable-chips-pool');
-      const gridEl = document.getElementById('drop-slots-grid');
+    function transitionToStage2() {
+      setStageUI(2);
+      renderStage2Matching();
+    }
 
-      poolEl.innerHTML = '';
-      gridEl.innerHTML = '';
-      document.getElementById('match-progress-label').textContent = `${state.matchedVarIds.size} / ${varSegments.length} ${dict.matchedSuffix}`;
+    function renderStage2Matching() {
+      const q = state.currentQuestion;
+      const t = I18N[state.lang];
+      const segs = getActiveSegments(q);
+      const varSegs = segs.filter(s => Boolean(s.v));
 
-      // Pool of candidate distractor symbols by subject
-      const distractorCatalog = {
-        mechanics: [
-          { v: 'dist-mu', sym: 'μ_k', isDistractor: true },
-          { v: 'dist-tau', sym: 'τ', isDistractor: true },
-          { v: 'dist-omega', sym: 'ω', isDistractor: true },
-          { v: 'dist-k', sym: 'k_s', isDistractor: true },
-          { v: 'dist-p', sym: 'p', isDistractor: true }
-        ],
-        em: [
-          { v: 'dist-rho', sym: 'ρ', isDistractor: true },
-          { v: 'dist-phi', sym: 'Φ_B', isDistractor: true },
-          { v: 'dist-eps', sym: 'ε₀', isDistractor: true },
-          { v: 'dist-emf', sym: 'ℰ', isDistractor: true },
-          { v: 'dist-u', sym: 'U_E', isDistractor: true }
-        ],
-        chem: [
-          { v: 'dist-kw', sym: 'K_w', isDistractor: true },
-          { v: 'dist-dh', sym: 'ΔH_rxn', isDistractor: true },
-          { v: 'dist-keq', sym: 'K_eq', isDistractor: true },
-          { v: 'dist-ph', sym: 'pH', isDistractor: true },
-          { v: 'dist-mm', sym: 'ℳ', isDistractor: true }
-        ]
-      };
+      const pool = document.getElementById('draggable-chips-pool');
+      const grid = document.getElementById('drop-slots-grid');
+      pool.innerHTML = '';
+      grid.innerHTML = '';
 
-      const usedSyms = new Set(varSegments.map(s => s.sym));
-      const availableDistractors = (distractorCatalog[q.subject] || distractorCatalog.mechanics)
-        .filter(d => !usedSyms.has(d.sym))
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 2);
+      document.getElementById('match-progress-label').textContent =
+        `${state.matchedVarKeys.size} / ${varSegs.length} ${t.matchedSuffix}`;
 
-      const shuffledChips = [...varSegments].sort(() => Math.random() - 0.5);
-      const shuffledSlots = [...varSegments, ...availableDistractors].sort(() => Math.random() - 0.5);
-
-      shuffledChips.forEach(seg => {
-        if (state.matchedVarIds.has(seg.v)) return;
-        const chip = document.createElement('div');
-        chip.className = 'drag-chip px-3 py-1.5 rounded-xl bg-emerald-500/20 border-2 border-emerald-400 text-emerald-100 font-bold text-xs sm:text-sm shadow-md';
-        chip.textContent = seg.t;
+      // Draggable/tappable chips for unmatched variables
+      shuffleArray(varSegs).forEach(seg => {
+        if (state.matchedVarKeys.has(seg.v)) return;
+        const chip = document.createElement('button');
+        chip.type = 'button';
         chip.draggable = true;
-        chip.dataset.varId = seg.v;
+        chip.dataset.varKey = seg.v;
+        chip.className = 'drag-chip px-3 py-1.5 rounded-xl bg-emerald-500/20 border-2 border-emerald-400/70 text-emerald-100 font-bold text-xs sm:text-sm shadow';
+        chip.textContent = seg.t;
 
         chip.addEventListener('dragstart', (e) => {
           e.dataTransfer.setData('text/plain', seg.v);
-          selectChip(chip, seg.v);
+          state.selectedChipKey = seg.v;
         });
 
         chip.addEventListener('click', () => {
-          if (state.selectedChipVarId === seg.v) {
-            chip.classList.remove('selected-chip');
-            state.selectedChipVarId = null;
+          document.querySelectorAll('.drag-chip').forEach(c => c.classList.remove('selected-chip'));
+          if (state.selectedChipKey === seg.v) {
+            state.selectedChipKey = null;
           } else {
-            selectChip(chip, seg.v);
+            state.selectedChipKey = seg.v;
+            chip.classList.add('selected-chip');
           }
         });
 
-        poolEl.appendChild(chip);
+        pool.appendChild(chip);
       });
 
-      shuffledSlots.forEach(seg => {
-        const isMatched = state.matchedVarIds.has(seg.v);
-        const slot = document.createElement('div');
-        slot.className = isMatched
-          ? 'drop-slot matched-slot p-3 rounded-xl border-2 flex flex-col justify-between min-h-[82px] cursor-pointer'
-          : 'drop-slot p-3 rounded-xl bg-slate-950/90 border-2 border-dashed border-slate-700 flex flex-col justify-between min-h-[82px] cursor-pointer';
-        slot.dataset.targetVarId = seg.v;
+      // Build target slots + 2 subject-specific distractor slots
+      const usedSyms = new Set(varSegs.map(s => s.sym));
+      const distractorPool = (DISTRACTOR_SYMBOLS[q.subject] || DISTRACTOR_SYMBOLS.mechanics)
+        .filter(d => !usedSyms.has(d.sym));
+      const distractors = shuffleArray(distractorPool).slice(0, 2).map((d, idx) => ({
+        v: `distractor-${idx}`,
+        sym: d.sym,
+        desc: d.desc,
+        esDesc: d.esDesc,
+        isDistractor: true
+      }));
 
-        const descLabel = (state.lang === 'es' && seg.esDesc) ? seg.esDesc : seg.desc;
+      const allSlots = shuffleArray([...varSegs, ...distractors]);
+
+      allSlots.forEach(slotData => {
+        const isMatched = !slotData.isDistractor && state.matchedVarKeys.has(slotData.v);
+        const slot = document.createElement('div');
+        slot.className = `drop-slot p-3 rounded-xl border-2 ${isMatched ? 'matched-slot' : 'border-slate-700 bg-slate-950/80'} flex flex-col justify-between gap-1.5 cursor-pointer`;
+
+        const labelText = (state.lang === 'es' && slotData.esDesc) ? slotData.esDesc : slotData.desc;
 
         slot.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="font-mono-tech text-lg sm:text-xl font-extrabold text-cyan-300">${seg.sym}</span>
-            <span class="text-[11px] font-semibold ${isMatched ? 'text-emerald-300' : 'text-slate-400'} slot-status">
-              ${isMatched ? dict.correctPrompt : dict.selectPrompt}
-            </span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono-tech text-base sm:text-lg font-extrabold text-cyan-300">${slotData.sym}</span>
+            <span class="text-[11px] text-slate-400 text-right">${labelText}</span>
           </div>
-          <div class="text-xs text-slate-300 mt-1 slot-answer">
-            ${isMatched ? `<span class="inline-block px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-bold">${seg.t}</span>` : dict.dropPrompt}
+          <div class="text-xs font-semibold ${isMatched ? 'text-emerald-300' : 'text-slate-500'}">
+            ${isMatched ? `✓ ${slotData.t}` : t.dropPrompt}
           </div>
         `;
 
         slot.addEventListener('dragover', (e) => {
           e.preventDefault();
-          if (!state.matchedVarIds.has(seg.v)) slot.classList.add('drag-over');
+          if (!isMatched) slot.classList.add('drag-over');
         });
 
         slot.addEventListener('dragleave', () => {
@@ -2840,96 +2869,83 @@
         slot.addEventListener('drop', (e) => {
           e.preventDefault();
           slot.classList.remove('drag-over');
-          const droppedVarId = e.dataTransfer.getData('text/plain');
-          attemptMatch(droppedVarId, seg, slot, e);
-        });
-
-        slot.addEventListener('click', (e) => {
-          if (state.selectedChipVarId && !state.matchedVarIds.has(seg.v)) {
-            attemptMatch(state.selectedChipVarId, seg, slot, e);
+          const droppedKey = e.dataTransfer.getData('text/plain') || state.selectedChipKey;
+          if (droppedKey) {
+            attemptMatch(droppedKey, slotData, e);
           }
         });
 
-        gridEl.appendChild(slot);
+        slot.addEventListener('click', (e) => {
+          if (isMatched) return;
+          if (!state.selectedChipKey) {
+            showToast(state.lang === 'es'
+              ? 'Primero toca o arrastra una etiqueta verde arriba.'
+              : 'Tap or drag a green given tag above first!');
+            return;
+          }
+          attemptMatch(state.selectedChipKey, slotData, e);
+        });
+
+        grid.appendChild(slot);
       });
     }
 
-    function selectChip(chipEl, varId) {
-      document.querySelectorAll('.drag-chip').forEach(c => c.classList.remove('selected-chip'));
-      chipEl.classList.add('selected-chip');
-      state.selectedChipVarId = varId;
-    }
+    function attemptMatch(chipVarKey, targetSlot, ev) {
+      const q = state.currentQuestion;
+      const segs = getActiveSegments(q);
+      const totalVars = segs.filter(s => Boolean(s.v)).length;
 
-    function attemptMatch(incomingVarId, targetSeg, slotEl, event) {
-      if (!incomingVarId || state.matchedVarIds.has(targetSeg.v)) return;
-      const dict = I18N[state.lang] || I18N.en;
-
-      if (incomingVarId === targetSeg.v) {
-        state.matchedVarIds.add(targetSeg.v);
-        state.selectedChipVarId = null;
-
-        const chip = document.querySelector(`.drag-chip[data-var-id="${incomingVarId}"]`);
-        if (chip) chip.remove();
-
-        slotEl.classList.remove('border-dashed', 'border-slate-700', 'bg-slate-950/90');
-        slotEl.classList.add('matched-slot');
-        slotEl.querySelector('.slot-status').textContent = dict.correctPrompt;
-        slotEl.querySelector('.slot-status').classList.replace('text-slate-400', 'text-emerald-300');
-        slotEl.querySelector('.slot-answer').innerHTML = `<span class="inline-block px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-bold">${targetSeg.t}</span>`;
-
-        const q = state.roundQuestions[state.currentQIndex];
-        const totalVars = getActiveSegments(q).filter(s => s.v).length;
-        document.getElementById('match-progress-label').textContent = `${state.matchedVarIds.size} / ${totalVars} ${dict.matchedSuffix}`;
-
+      if (!targetSlot.isDistractor && chipVarKey === targetSlot.v) {
+        state.matchedVarKeys.add(chipVarKey);
+        state.selectedChipKey = null;
         sfx.playDing();
-        addRoundPoints(35, event);
+        awardPoints(40, ev);
+        renderStage2Matching();
 
-        if (state.matchedVarIds.size === totalVars) {
+        if (state.matchedVarKeys.size >= totalVars) {
           setTimeout(() => {
-            buildStage3Unknown(q);
             setStageUI(3);
+            renderStage3Unknowns();
           }, 380);
         }
       } else {
-        slotEl.classList.remove('token-wrong');
-        void slotEl.offsetWidth;
-        slotEl.classList.add('token-wrong');
-        deductRoundPoints(25, event);
+        state.selectedChipKey = null;
+        document.querySelectorAll('.drag-chip').forEach(c => c.classList.remove('selected-chip'));
+        deductPoints(20, ev);
       }
     }
 
-    function buildStage3Unknown(q) {
-      const dict = I18N[state.lang] || I18N.en;
+    function renderStage3Unknowns() {
+      const q = state.currentQuestion;
+      const t = I18N[state.lang];
       const grid = document.getElementById('unknowns-grid');
       grid.innerHTML = '';
 
-      const options = [...(q.unknownOptions || [])].sort(() => Math.random() - 0.5);
-
-      options.forEach(opt => {
-        const labelText = (state.lang === 'es' && opt.es) ? opt.es : opt.en;
+      shuffleArray(q.unknownOptions).forEach(opt => {
         const btn = document.createElement('button');
-        btn.className = 'eq-option p-3.5 rounded-xl bg-slate-950/90 border-2 border-slate-800 text-left text-xs sm:text-sm font-bold text-slate-100 flex items-center justify-between gap-2 cursor-pointer';
-        btn.innerHTML = `<span>${labelText}</span><span class="text-xs text-slate-500 unk-tag">${dict.selectPrompt}</span>`;
+        btn.type = 'button';
+        btn.className = 'eq-option p-3.5 rounded-xl bg-slate-950/90 border-2 border-slate-700 text-left flex items-center justify-between gap-3 cursor-pointer';
+        const label = state.lang === 'es' ? opt.es : opt.en;
 
-        btn.addEventListener('click', (e) => {
+        btn.innerHTML = `
+          <span class="font-bold text-sm sm:text-base text-slate-100">${label}</span>
+          <span class="text-xs font-mono-tech text-slate-400 shrink-0">${t.selectPrompt} →</span>
+        `;
+
+        btn.addEventListener('click', (ev) => {
           if (opt.correct) {
-            document.querySelectorAll('#unknowns-grid button').forEach(b => b.disabled = true);
-            btn.classList.remove('border-slate-800');
-            btn.classList.add('border-emerald-500', 'bg-emerald-500/20', 'text-emerald-200');
-            btn.querySelector('.unk-tag').textContent = dict.correctPrompt;
-            btn.querySelector('.unk-tag').classList.replace('text-slate-500', 'text-emerald-300');
-
+            btn.classList.remove('border-slate-700');
+            btn.classList.add('border-emerald-400', 'bg-emerald-500/20');
             sfx.playDing();
-            addRoundPoints(45, e);
-
+            awardPoints(50, ev);
             setTimeout(() => {
-              buildStage4Equations(q);
               setStageUI(4);
+              renderStage4Equations();
             }, 380);
           } else {
-            btn.classList.add('border-rose-500/70', 'bg-rose-500/15', 'token-wrong');
+            btn.classList.add('border-rose-500', 'bg-rose-500/15');
             btn.disabled = true;
-            deductRoundPoints(25, e);
+            deductPoints(25, ev);
           }
         });
 
@@ -2937,46 +2953,48 @@
       });
     }
 
-    function buildStage4Equations(q) {
-      const dict = I18N[state.lang] || I18N.en;
+    function renderStage4Equations() {
+      const q = state.currentQuestion;
+      const t = I18N[state.lang];
       const grid = document.getElementById('equations-grid');
       const completeBar = document.getElementById('question-complete-bar');
-      grid.innerHTML = '';
       completeBar.classList.add('hidden');
+      grid.innerHTML = '';
+
       updateSolvedEquationsUI();
 
-      const shuffledEqs = [...q.equations].sort(() => Math.random() - 0.5);
-
-      shuffledEqs.forEach(eq => {
-        const displayMarkup = (state.solvedEquationsMode && eq.solvedHtml) ? eq.solvedHtml : eq.html;
+      shuffleArray(q.equations).forEach(eq => {
         const btn = document.createElement('button');
-        btn.className = 'eq-option p-4 sm:p-5 rounded-xl bg-slate-950/95 border-2 border-slate-700/90 text-left font-bold text-slate-100 flex items-center justify-between gap-3 cursor-pointer min-h-[68px]';
-        btn.innerHTML = `<span class="eq-formula">${displayMarkup}</span><span class="text-xs px-2 py-1 rounded-md bg-slate-900 border border-slate-800 text-slate-400 shrink-0 eq-tag">${dict.selectPrompt}</span>`;
+        btn.type = 'button';
+        btn.className = 'eq-option p-4 rounded-xl bg-slate-950/90 border-2 border-slate-700 text-left flex items-center justify-between gap-3 cursor-pointer';
 
-        btn.addEventListener('click', (e) => {
+        const formulaMarkup = (state.solvedEquationsMode && eq.solvedHtml) ? eq.solvedHtml : eq.html;
+
+        btn.innerHTML = `
+          <div class="eq-formula font-bold">${formulaMarkup}</div>
+          <span class="text-xs font-mono-tech text-slate-400 shrink-0">${t.selectPrompt}</span>
+        `;
+
+        btn.addEventListener('click', (ev) => {
           if (eq.correct) {
-            document.querySelectorAll('.eq-option').forEach(b => b.disabled = true);
-            btn.classList.remove('border-slate-700/90');
-            btn.classList.add('border-emerald-500', 'bg-emerald-500/20', 'text-emerald-200');
-            btn.querySelector('.eq-tag').textContent = dict.correctPrompt;
-            btn.querySelector('.eq-tag').classList.replace('text-slate-400', 'text-emerald-300');
-
+            btn.classList.remove('border-slate-700');
+            btn.classList.add('border-emerald-400', 'bg-emerald-500/20');
+            grid.querySelectorAll('button').forEach(b => (b.disabled = true));
             sfx.playDing();
-            addRoundPoints(70, e);
+            awardPoints(65, ev);
 
-            const expStr = (state.lang === 'es' && q.esExplanation) ? q.esExplanation : q.explanation;
-            document.getElementById('equation-explanation').textContent = expStr;
+            const expl = (state.lang === 'es' && q.esExplanation) ? q.esExplanation : q.explanation;
+            document.getElementById('equation-explanation').textContent = `✓ ${expl}`;
+
             const nextBtn = document.getElementById('next-question-btn');
-            if (state.currentQIndex + 1 >= QUESTIONS_PER_ROUND) {
-              nextBtn.textContent = dict.goCannonBtn;
-            } else {
-              nextBtn.textContent = dict.nextQBtn;
-            }
+            const isLast = state.questionIndex + 1 >= QUESTIONS_PER_ROUND;
+            nextBtn.textContent = isLast ? t.goCannonBtn : t.nextQBtn;
+
             completeBar.classList.remove('hidden');
           } else {
-            btn.classList.add('border-rose-500/70', 'bg-rose-500/15', 'token-wrong');
+            btn.classList.add('border-rose-500', 'bg-rose-500/15');
             btn.disabled = true;
-            deductRoundPoints(30, e);
+            deductPoints(25, ev);
           }
         });
 
@@ -2985,19 +3003,11 @@
     }
 
     function advanceQuestion() {
-      if (state.currentQIndex + 1 < QUESTIONS_PER_ROUND) {
-        loadQuestion(state.currentQIndex + 1);
+      if (state.questionIndex + 1 < QUESTIONS_PER_ROUND) {
+        loadQuestion(state.questionIndex + 1);
       } else {
-        launchCannonBonusRound();
+        openCannonRound();
       }
-    }
-
-    function openCannonEarly() {
-      if (state.roundScore === 0) {
-        state.roundScore = 150;
-        updateScoreHUD(true);
-      }
-      launchCannonBonusRound();
     }
 
     /* =========================================================================
@@ -3007,14 +3017,14 @@
     const TRACK_START_X = 160;
 
     const RAINBOW_ZONES = [
-      { name: 'Red',    color: '#ef4444', glow: 'rgba(239, 68, 68, 0.7)',   coins: 4,   highTier: false },
-      { name: 'Orange', color: '#f97316', glow: 'rgba(249, 115, 22, 0.7)',  coins: 8,   highTier: false },
-      { name: 'Yellow', color: '#eab308', glow: 'rgba(234, 179, 8, 0.75)',  coins: 14,  highTier: false },
-      { name: 'Green',  color: '#22c55e', glow: 'rgba(34, 197, 94, 0.8)',   coins: 22,  highTier: false },
-      { name: 'Cyan',   color: '#06b6d4', glow: 'rgba(6, 182, 212, 0.85)',  coins: 34,  highTier: false },
-      { name: 'Blue',   color: '#3b82f6', glow: 'rgba(59, 130, 246, 0.9)',  coins: 50,  highTier: true },
-      { name: 'Violet', color: '#a855f7', glow: 'rgba(168, 85, 247, 0.95)', coins: 75,  highTier: true },
-      { name: 'Solar',  color: '#f43f5e', glow: 'rgba(244, 63, 94, 1.0)',   coins: 110, highTier: true }
+      { name: 'Red',    color: '#ef4444', glow: 'rgba(239, 68, 68, 0.7)',   coins: 1,  highTier: false },
+      { name: 'Orange', color: '#f97316', glow: 'rgba(249, 115, 22, 0.7)',  coins: 2,  highTier: false },
+      { name: 'Yellow', color: '#eab308', glow: 'rgba(234, 179, 8, 0.75)',  coins: 4,  highTier: false },
+      { name: 'Green',  color: '#22c55e', glow: 'rgba(34, 197, 94, 0.8)',   coins: 6,  highTier: false },
+      { name: 'Cyan',   color: '#06b6d4', glow: 'rgba(6, 182, 212, 0.85)',  coins: 9,  highTier: false },
+      { name: 'Blue',   color: '#3b82f6', glow: 'rgba(59, 130, 246, 0.9)',  coins: 13, highTier: true },
+      { name: 'Violet', color: '#a855f7', glow: 'rgba(168, 85, 247, 0.95)', coins: 17, highTier: true },
+      { name: 'Solar',  color: '#f43f5e', glow: 'rgba(244, 63, 94, 1.0)',   coins: 22, highTier: true }
     ];
 
     // Returns the repeating rainbow zone and balanced coin value for any infinite distance x
@@ -3022,12 +3032,12 @@
       const idx = Math.max(0, Math.floor((x - TRACK_START_X) / ZONE_WIDTH));
       const cycle = Math.floor(idx / RAINBOW_ZONES.length);
       const baseZone = RAINBOW_ZONES[idx % RAINBOW_ZONES.length];
-      const cycleBoost = Math.pow(1.25, cycle);
+      const cycleBoost = Math.pow(1.12, cycle);
       return {
         ...baseZone,
         idx,
         cycle,
-        coins: Math.round(baseZone.coins * cycleBoost),
+        coins: Math.max(1, Math.round(baseZone.coins * cycleBoost)),
         labelName: cycle > 0 ? `${baseZone.name} +${cycle}` : baseZone.name
       };
     }
@@ -3040,8 +3050,6 @@
       activeMultiplier: 1,
       hitMultIds: new Set(),
       cameraX: 0,
-      nextTargetX: 430,
-      nextTargetIdx: 0,
       ball: { x: 70, y: 260, vx: 0, vy: 0, radius: 11, trail: [] },
       targets: [],
       particles: [],
@@ -3050,39 +3058,43 @@
     };
 
     function getFlameTierInfo(score) {
-      if (score >= 700) {
-        return { label: 'Blue Plasma', colors: ['#ffffff', '#38bdf8', '#818cf8'], sizeMult: 1.7, rate: 4 };
-      } else if (score >= 450) {
-        return { label: 'Solar Flare', colors: ['#fef08a', '#f97316', '#ef4444'], sizeMult: 1.35, rate: 3 };
-      } else if (score >= 220) {
-        return { label: 'Blaze', colors: ['#fde047', '#fb923c', '#ea580c'], sizeMult: 1.05, rate: 2 };
-      }
-      return { label: 'Spark', colors: ['#fdba74', '#f97316'], sizeMult: 0.75, rate: 1 };
+      if (score >= 650) return { label: 'Blue Plasma', size: 11, colors: ['#38bdf8', '#e0f2fe', '#c084fc'] };
+      if (score >= 450) return { label: 'Solar Flare', size: 9,  colors: ['#f43f5e', '#facc15', '#ffffff'] };
+      if (score >= 250) return { label: 'Blaze',       size: 7,  colors: ['#f97316', '#fde047'] };
+      return { label: 'Spark', size: 5, colors: ['#fb923c', '#fed7aa'] };
     }
 
-    function launchCannonBonusRound() {
+    function openCannonEarly() {
+      if (state.roundScore <= 0) {
+        showToast(state.lang === 'es'
+          ? '¡Resuelve al menos una parte para cargar el cañón!'
+          : 'Earn some round energy first to charge the cannon!');
+        return;
+      }
+      openCannonRound();
+    }
+
+    function openCannonRound() {
       document.getElementById('quiz-view').classList.add('hidden');
       document.getElementById('cannon-view').classList.remove('hidden');
       document.getElementById('cannon-result-overlay').classList.add('hidden');
-      document.getElementById('fire-cannon-btn').disabled = false;
-      document.getElementById('fire-cannon-btn').classList.remove('opacity-50');
+
+      const fireBtn = document.getElementById('fire-cannon-btn');
+      fireBtn.disabled = false;
+      fireBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+      resizeCannonCanvas();
 
       const canvas = document.getElementById('cannonCanvas');
-      const parent = canvas.parentElement;
-      canvas.width = parent.clientWidth;
-      canvas.height = parent.clientHeight;
-
       cannonState.fired = false;
       cannonState.finished = false;
       cannonState.activeMultiplier = 1;
-      cannonState.hitMultIds.clear();
+      cannonState.hitMultIds = new Set();
       cannonState.bounceCount = 0;
       cannonState.stopFrames = 0;
       cannonState.particles = [];
       cannonState.cameraX = 0;
       cannonState.targets = [];
-      cannonState.nextTargetX = 430;
-      cannonState.nextTargetIdx = 0;
 
       const groundY = canvas.height - 46;
       cannonState.ball = {
@@ -3094,10 +3106,10 @@
         trail: []
       };
 
-      // Pre-populate moving x2, x3, x4 multiplier targets ahead of the cannon
-      ensureTargetsUpTo(2600, groundY);
+      // Spawn exactly 3 moving multiplier targets (x2, x3, x4)
+      setupThreeMultipliers(groundY);
 
-      const upgradeBoost = 1 + (state.upgrades.cannonPower || 0) * 0.12;
+      const upgradeBoost = 1 + (state.upgrades.cannonPower || 0) * 0.08;
       const powerRatio = Math.min(1.65, Math.max(0.35, (state.roundScore / 600) * upgradeBoost));
       const flameTier = getFlameTierInfo(state.roundScore);
 
@@ -3111,78 +3123,84 @@
       animateCannon();
     }
 
-    // Dynamically spawns endless moving x2, x3, x4 targets as the ball flies further right
-    function ensureTargetsUpTo(maxX, groundY) {
-      const patterns = [
-        { label: 'x2', mult: 2, size: 54, offsetY: 135, amp: 68, speed: 0.032, color: '#facc15', stepX: 340 },
-        { label: 'x3', mult: 3, size: 42, offsetY: 165, amp: 82, speed: 0.044, color: '#f472b6', stepX: 400 },
-        { label: 'x2', mult: 2, size: 52, offsetY: 150, amp: 75, speed: 0.036, color: '#facc15', stepX: 360 },
-        { label: 'x4', mult: 4, size: 32, offsetY: 185, amp: 92, speed: 0.056, color: '#c084fc', stepX: 460 }
+    // Creates strictly 3 moving multiplier squares (x2, x3, x4)
+    function setupThreeMultipliers(groundY) {
+      const specs = [
+        { id: 'm-2x', label: 'x2', mult: 2, x: 460,  size: 54, offsetY: 135, amp: 70, speed: 0.032, color: '#facc15', phase: 0.2 },
+        { id: 'm-3x', label: 'x3', mult: 3, x: 960,  size: 42, offsetY: 165, amp: 85, speed: 0.044, color: '#f472b6', phase: 2.1 },
+        { id: 'm-4x', label: 'x4', mult: 4, x: 1520, size: 32, offsetY: 185, amp: 95, speed: 0.056, color: '#c084fc', phase: 4.0 }
       ];
 
-      while (cannonState.nextTargetX <= maxX) {
-        const i = cannonState.nextTargetIdx++;
-        const pat = patterns[i % patterns.length];
-        cannonState.targets.push({
-          id: `m-${i}`,
-          label: pat.label,
-          mult: pat.mult,
-          x: cannonState.nextTargetX,
-          y: groundY - pat.offsetY,
-          size: pat.size,
-          baseY: groundY - pat.offsetY,
-          amp: pat.amp,
-          speed: pat.speed,
-          phase: (i * 1.37) % (Math.PI * 2),
-          color: pat.color
-        });
-        cannonState.nextTargetX += pat.stepX;
-      }
+      cannonState.targets = specs.map(s => ({
+        id: s.id,
+        label: s.label,
+        mult: s.mult,
+        x: s.x,
+        y: groundY - s.offsetY,
+        size: s.size,
+        baseY: groundY - s.offsetY,
+        amp: s.amp,
+        speed: s.speed,
+        phase: s.phase,
+        color: s.color
+      }));
     }
 
-    function updateCannonAngle(deg) {
-      cannonState.angleDeg = Number(deg);
-      document.getElementById('angle-val-display').textContent = `${deg}°`;
+    function resizeCannonCanvas() {
+      const canvas = document.getElementById('cannonCanvas');
+      if (!canvas || !canvas.parentElement) return;
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+    }
+
+    window.addEventListener('resize', () => {
+      const cannonView = document.getElementById('cannon-view');
+      if (cannonView && !cannonView.classList.contains('hidden')) {
+        resizeCannonCanvas();
+      }
+    });
+
+    function updateCannonAngle(val) {
+      cannonState.angleDeg = parseInt(val, 10) || 45;
+      document.getElementById('angle-val-display').textContent = `${cannonState.angleDeg}°`;
     }
 
     function fireCannon() {
       if (cannonState.fired) return;
       cannonState.fired = true;
-      document.getElementById('fire-cannon-btn').disabled = true;
-      document.getElementById('fire-cannon-btn').classList.add('opacity-50');
+
+      const fireBtn = document.getElementById('fire-cannon-btn');
+      fireBtn.disabled = true;
+      fireBtn.classList.add('opacity-50', 'cursor-not-allowed');
 
       const canvas = document.getElementById('cannonCanvas');
       const groundY = canvas.height - 46;
       const rad = (cannonState.angleDeg * Math.PI) / 180;
 
       // High horizontal launch energy so ball travels far right across the extended rainbow range
-      const upgradeBoost = 1 + (state.upgrades.cannonPower || 0) * 0.14;
+      const upgradeBoost = 1 + (state.upgrades.cannonPower || 0) * 0.08;
       const scoreFactor = Math.min(2.1, Math.max(0.45, state.roundScore / 420));
       const speed = (14.5 + scoreFactor * 14.5) * upgradeBoost;
 
-      const barrelLen = 46;
-      const pivotX = 68;
+      const pivotX = 56;
       const pivotY = groundY - 22;
-
-      cannonState.ball.x = pivotX + Math.cos(rad) * barrelLen;
-      cannonState.ball.y = pivotY - Math.sin(rad) * barrelLen;
+      cannonState.ball.x = pivotX + Math.cos(rad) * 44;
+      cannonState.ball.y = pivotY - Math.sin(rad) * 44;
       cannonState.ball.vx = Math.cos(rad) * speed;
       cannonState.ball.vy = -Math.sin(rad) * speed;
-      cannonState.ball.trail = [];
 
       sfx.playCannonBlast();
 
-      for (let i = 0; i < 28; i++) {
+      for (let i = 0; i < 24; i++) {
         cannonState.particles.push({
           x: cannonState.ball.x,
           y: cannonState.ball.y,
           vx: Math.cos(rad + (Math.random() - 0.5) * 0.7) * (3 + Math.random() * 6),
           vy: -Math.sin(rad + (Math.random() - 0.5) * 0.7) * (3 + Math.random() * 6),
           life: 1,
-          decay: 0.03 + Math.random() * 0.025,
-          size: 4 + Math.random() * 6,
-          color: i % 2 === 0 ? '#f97316' : '#facc15',
-          type: 'flame'
+          decay: 0.032,
+          size: 5 + Math.random() * 5,
+          color: i % 2 === 0 ? '#f97316' : '#fde047'
         });
       }
     }
@@ -3195,157 +3213,110 @@
       const h = canvas.height;
       const groundY = h - 46;
 
-      // Ensure endless targets exist ahead of the camera
-      ensureTargetsUpTo(cannonState.cameraX + w + 1200, groundY);
-
-      // 1. Oscillate visible multiplier targets vertically
+      // 1. Oscillate the 3 multiplier targets vertically
       cannonState.targets.forEach(t => {
         t.phase += t.speed;
         const maxAmp = Math.min(t.amp, (groundY - 95) * 0.45);
         t.y = Math.max(44, Math.min(groundY - 65, t.baseY + Math.sin(t.phase) * maxAmp));
       });
 
-      // 2. Ambient shimmer & rising smoke over visible high-tier rainbow zones
-      const firstVisibleIdx = Math.max(0, Math.floor((cannonState.cameraX - TRACK_START_X) / ZONE_WIDTH));
-      const lastVisibleIdx = Math.max(0, Math.floor((cannonState.cameraX + w - TRACK_START_X) / ZONE_WIDTH) + 1);
-
-      for (let idx = firstVisibleIdx; idx <= lastVisibleIdx; idx++) {
-        const zone = getZoneAtX(TRACK_START_X + idx * ZONE_WIDTH + 10);
-        if (zone.highTier && Math.random() < 0.24) {
-          const zx = TRACK_START_X + idx * ZONE_WIDTH + Math.random() * ZONE_WIDTH;
+      // 2. Ambient shimmer particles over high-tier rainbow zones
+      if (Math.random() < 0.35) {
+        const sparkX = cannonState.cameraX + TRACK_START_X + Math.random() * w;
+        const z = getZoneAtX(sparkX);
+        if (z.highTier) {
           cannonState.particles.push({
-            x: zx,
-            y: groundY - 4,
-            vx: (Math.random() - 0.5) * 0.5,
-            vy: -0.7 - Math.random() * 1.1,
-            life: 1,
-            decay: 0.011 + Math.random() * 0.008,
-            size: 6 + Math.random() * 8,
-            color: zone.color,
-            type: 'smoke'
-          });
-          cannonState.particles.push({
-            x: zx,
+            x: sparkX,
             y: groundY - 2,
-            vx: (Math.random() - 0.5) * 0.8,
-            vy: -1.4 - Math.random() * 1.6,
+            vx: (Math.random() - 0.5) * 0.6,
+            vy: -0.9 - Math.random() * 1.4,
             life: 1,
-            decay: 0.02 + Math.random() * 0.015,
-            size: 2.5 + Math.random() * 2.5,
-            color: '#ffffff',
-            type: 'shimmer'
+            decay: 0.02,
+            size: 3 + Math.random() * 3,
+            color: z.color
           });
         }
       }
 
-      // 3. Ball Physics & Infinite Scrolling Camera when fired
+      // 3. Ball physics & trail emission
+      const b = cannonState.ball;
       if (cannonState.fired && !cannonState.finished) {
-        const b = cannonState.ball;
         b.trail.push({ x: b.x, y: b.y });
-        if (b.trail.length > 32) b.trail.shift();
+        if (b.trail.length > 26) b.trail.shift();
 
-        // Spawn progressive flame/cosmetic trail scaled by initial roundScore
+        const equippedTrail = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.trail);
         const flameInfo = getFlameTierInfo(state.roundScore);
-        const equippedTrail = COSMETIC_ITEMS.find(c => c.id === state.equippedCosmetics.trail);
-        const activePalette = (equippedTrail && equippedTrail.trailPalette) ? equippedTrail.trailPalette : flameInfo.colors;
+        const trailColors = equippedTrail ? equippedTrail.colors : flameInfo.colors;
 
-        for (let f = 0; f < flameInfo.rate; f++) {
-          const col = activePalette[Math.floor(Math.random() * activePalette.length)];
-          cannonState.particles.push({
-            x: b.x + (Math.random() - 0.5) * 6,
-            y: b.y + (Math.random() - 0.5) * 6,
-            vx: -b.vx * 0.14 + (Math.random() - 0.5) * 1.2,
-            vy: -b.vy * 0.14 - 0.5 - Math.random() * 1.2,
-            life: 1,
-            decay: 0.045 + Math.random() * 0.03,
-            size: (4 + Math.random() * 4.5) * flameInfo.sizeMult,
-            color: col,
-            type: 'flame',
-            starTwinkle: Boolean(equippedTrail && equippedTrail.starTwinkle)
-          });
-        }
+        cannonState.particles.push({
+          x: b.x + (Math.random() - 0.5) * 5,
+          y: b.y + (Math.random() - 0.5) * 5,
+          vx: -b.vx * 0.08 + (Math.random() - 0.5) * 0.8,
+          vy: -b.vy * 0.08 - 0.5,
+          life: 1,
+          decay: 0.045,
+          size: flameInfo.size + Math.random() * 3,
+          color: trailColors[Math.floor(Math.random() * trailColors.length)]
+        });
 
-        b.vy += 0.34;
-        b.vx *= 0.9965;
+        b.vy += 0.32;
         b.x += b.vx;
         b.y += b.vy;
 
-        // Infinite smooth horizontal camera follow — no right wall clamp
-        const targetCamX = Math.max(0, b.x - w * 0.32);
-        cannonState.cameraX += (targetCamX - cannonState.cameraX) * 0.16;
+        // Smooth camera tracking
+        const desiredCam = Math.max(0, b.x - w * 0.32);
+        cannonState.cameraX += (desiredCam - cannonState.cameraX) * 0.14;
 
-        // Check collision with moving multiplier squares
+        // Multiplier collision checks
         cannonState.targets.forEach(t => {
-          if (cannonState.hitMultIds.has(t.id)) return;
-          const half = t.size / 2;
-          const closestX = Math.max(t.x - half, Math.min(b.x, t.x + half));
-          const closestY = Math.max(t.y - half, Math.min(b.y, t.y + half));
-          const dx = b.x - closestX;
-          const dy = b.y - closestY;
-          if (dx * dx + dy * dy <= (b.radius + 5) * (b.radius + 5)) {
-            cannonState.hitMultIds.add(t.id);
-            cannonState.activeMultiplier *= t.mult;
-            document.getElementById('cannon-mult-display').textContent = `${cannonState.activeMultiplier}x`;
-            sfx.playMultiplierHit(t.mult);
+          if (!cannonState.hitMultIds.has(t.id)) {
+            const half = t.size / 2 + b.radius;
+            if (Math.abs(b.x - t.x) <= half && Math.abs(b.y - t.y) <= half) {
+              cannonState.hitMultIds.add(t.id);
+              cannonState.activeMultiplier *= t.mult;
+              document.getElementById('cannon-mult-display').textContent = `${cannonState.activeMultiplier}x`;
+              sfx.playMultiplierHit(t.mult);
 
-            const equippedBurst = COSMETIC_ITEMS.find(c => c.id === state.equippedCosmetics.burst);
-            const burstMode = (equippedBurst && equippedBurst.burstMode) || 'classic';
-            const burstPalette = burstMode === 'confetti'
-              ? ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#e879f9']
-              : burstMode === 'lightning'
-                ? ['#ffffff', '#38bdf8', '#22d3ee', '#818cf8']
-                : burstMode === 'supernova'
-                  ? ['#fef08a', '#f59e0b', '#f43f5e', '#ffffff']
-                  : [t.color];
-
-            for (let k = 0; k < 24; k++) {
-              const bCol = burstPalette[k % burstPalette.length];
-              cannonState.particles.push({
-                x: t.x,
-                y: t.y,
-                vx: (Math.random() - 0.5) * 8,
-                vy: (Math.random() - 0.5) * 8,
-                life: 1,
-                decay: 0.028,
-                size: (burstMode === 'supernova' ? 5.5 : 4) + Math.random() * 4,
-                color: bCol,
-                type: 'shimmer'
-              });
+              const eqEff = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.effect);
+              const burstCol = eqEff ? eqEff.burstColor : t.color;
+              for (let k = 0; k < 22; k++) {
+                cannonState.particles.push({
+                  x: t.x,
+                  y: t.y,
+                  vx: (Math.random() - 0.5) * 8,
+                  vy: (Math.random() - 0.5) * 8,
+                  life: 1,
+                  decay: 0.03,
+                  size: 4 + Math.random() * 4,
+                  color: burstCol
+                });
+              }
             }
           }
         });
 
-        // Bounce down the infinite Rainbow Track
+        // Bounce on infinite rainbow track
         if (b.y + b.radius >= groundY) {
           b.y = groundY - b.radius;
+          const bounceBoost = 0.56 + (state.upgrades.cannonBounce || 0) * 0.04;
           if (Math.abs(b.vy) > 1.35) {
-            const bounceElasticity = Math.min(0.84, 0.56 + (state.upgrades.cannonBounce || 0) * 0.05);
-            b.vy = -Math.abs(b.vy) * bounceElasticity;
+            b.vy = -Math.abs(b.vy) * Math.min(0.84, bounceBoost);
             b.vx *= 0.88;
             sfx.playBounce(cannonState.bounceCount++);
-
-            const hitZone = getZoneAtX(b.x);
-            for (let s = 0; s < 10; s++) {
-              cannonState.particles.push({
-                x: b.x,
-                y: groundY - 2,
-                vx: (Math.random() - 0.5) * 4.5,
-                vy: -1.5 - Math.random() * 3.5,
-                life: 1,
-                decay: 0.035,
-                size: 3.5,
-                color: hitZone.color,
-                type: 'shimmer'
-              });
-            }
           } else {
             b.vy = 0;
-            b.vx *= 0.90;
+            b.vx *= 0.91;
           }
         }
 
-        const speedMag = Math.hypot(b.vx, b.vy);
-        if (b.y + b.radius >= groundY - 1 && speedMag < 0.45) {
+        // Live preview of coins at current position
+        const currentZone = getZoneAtX(b.x);
+        const magnetMult = 1 + (state.upgrades.cannonCoinMult || 0) * 0.1;
+        const energyCoinFactor = 1 + state.roundScore / 1200;
+        const estCoins = Math.max(1, Math.round(currentZone.coins * energyCoinFactor * cannonState.activeMultiplier * magnetMult));
+        document.getElementById('cannon-final-coins').textContent = `${estCoins} 🪙`;
+
+        if (Math.hypot(b.vx, b.vy) < 0.38 && b.y + b.radius >= groundY - 1) {
           cannonState.stopFrames++;
           if (cannonState.stopFrames > 28) {
             finishCannonShot();
@@ -3355,17 +3326,7 @@
         }
       }
 
-      // 4. Update all particles
-      cannonState.particles = cannonState.particles.filter(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= p.decay;
-        return p.life > 0;
-      });
-
-      // 5. Render Scene with Camera Scroll
       drawCannonScene(ctx, w, h, groundY);
-
       cannonState.animId = requestAnimationFrame(animateCannon);
     }
 
@@ -3376,25 +3337,21 @@
       const b = cannonState.ball;
       const landedZone = getZoneAtX(b.x);
 
-      const magnetMult = 1 + (state.upgrades.cannonCoinMult || 0) * 0.15;
-      const energyCoinFactor = 1 + state.roundScore / 600;
+      const magnetMult = 1 + (state.upgrades.cannonCoinMult || 0) * 0.1;
+      const energyCoinFactor = 1 + state.roundScore / 1200;
       const earnedCoins = Math.max(
-        3,
+        1,
         Math.round(landedZone.coins * energyCoinFactor * cannonState.activeMultiplier * magnetMult)
       );
 
       state.coins += earnedCoins;
       saveScores();
+      updateCoinDisplay(true);
 
       document.getElementById('cannon-final-coins').textContent = `${earnedCoins.toLocaleString()} 🪙`;
-      document.getElementById('cannon-badge-emoji').textContent = landedZone.highTier ? '👑🪙' : '🪙';
-      document.getElementById('cannon-result-title').textContent = `${landedZone.labelName} Zone Jackpot!`;
-      document.getElementById('cannon-result-breakdown').innerHTML =
-        `Distance: <strong class="text-cyan-300 font-mono-tech">${Math.round(b.x).toLocaleString()} m</strong> • ` +
-        `Zone Base: <strong class="text-white">${landedZone.coins.toLocaleString()} 🪙</strong> × ` +
-        `Energy (<strong class="text-emerald-300">${energyCoinFactor.toFixed(1)}x</strong>) × ` +
-        `Target (<strong class="text-amber-300">${cannonState.activeMultiplier}x</strong>)` +
-        (magnetMult > 1 ? ` × Magnet (<strong class="text-yellow-300">${magnetMult.toFixed(1)}x</strong>)` : '');
+      document.getElementById('cannon-result-title').textContent = `${landedZone.labelName} Zone!`;
+      document.getElementById('cannon-result-breakdown').textContent =
+        `Base ${landedZone.coins} 🪙 × ${energyCoinFactor.toFixed(2)}x energy × ${cannonState.activeMultiplier}x targets × ${magnetMult.toFixed(2)}x magnet`;
 
       document.getElementById('cannon-result-overlay').classList.remove('hidden');
       animateAdaptiveCoinTally(earnedCoins);
@@ -3402,41 +3359,29 @@
 
     function animateAdaptiveCoinTally(targetCoins) {
       const counterEl = document.getElementById('cannon-coin-tally-counter');
-      counterEl.textContent = '0';
+      if (!counterEl) return;
 
-      if (targetCoins <= 0) {
-        updateCoinDisplay(true);
-        return;
-      }
-
-      const maxDurationMs = 4500;
-      const minDurationMs = 700;
-      const durationMs = Math.min(maxDurationMs, Math.max(minDurationMs, Math.sqrt(targetCoins) * 145));
-
+      const durationMs = Math.min(4200, Math.max(650, targetCoins * 18));
       const startTime = performance.now();
       let lastTickStep = -1;
 
       function stepTally(now) {
         const elapsed = now - startTime;
-        const t = Math.min(1, elapsed / durationMs);
-        const eased = t < 0.75
-          ? (t / 0.75) * 0.55
-          : 0.55 + (1 - Math.pow(1 - (t - 0.75) / 0.25, 2)) * 0.45;
+        const progress = Math.min(1, elapsed / durationMs);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const currentVal = Math.round(eased * targetCoins);
+        counterEl.textContent = currentVal.toLocaleString();
 
-        const currentDisplay = Math.round(eased * targetCoins);
-        counterEl.textContent = currentDisplay.toLocaleString();
-
-        const tickBucket = Math.floor(t * 28);
+        const tickBucket = Math.floor(progress * 18);
         if (tickBucket > lastTickStep) {
           lastTickStep = tickBucket;
-          sfx.playCoinTick(t);
+          sfx.playCoinTick(progress);
         }
 
-        if (t < 1) {
+        if (progress < 1) {
           requestAnimationFrame(stepTally);
         } else {
           counterEl.textContent = targetCoins.toLocaleString();
-          updateCoinDisplay(true);
         }
       }
 
@@ -3446,37 +3391,20 @@
     function drawCannonScene(ctx, w, h, groundY) {
       ctx.clearRect(0, 0, w, h);
 
-      // Parallax background stars
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-      for (let i = 0; i < 40; i++) {
-        const sx = (((i * 197 - cannonState.cameraX * 0.2) % w) + w) % w;
+      // Parallax stars
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      for (let i = 0; i < 36; i++) {
+        const sx = ((i * 193 - cannonState.cameraX * 0.15) % w + w) % w;
         const sy = (i * 89) % (groundY - 40);
         ctx.fillRect(sx, sy, 2, 2);
       }
 
-      // Distance Marker HUD in top-left of canvas
-      ctx.save();
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(14, 14, 155, 34, 10);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#38bdf8';
-      ctx.font = '700 12px "JetBrains Mono", monospace';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(`DIST: ${Math.max(0, Math.round(cannonState.ball.x - 72)).toLocaleString()} m`, 26, 31);
-      ctx.restore();
-
-      // Apply horizontal camera translation for infinite world objects
       ctx.save();
       ctx.translate(-cannonState.cameraX, 0);
 
-      // Draw Visible Infinite Rainbow Track Zones
+      // Draw visible rainbow track segments infinitely
       const firstZoneIdx = Math.max(0, Math.floor((cannonState.cameraX - TRACK_START_X) / ZONE_WIDTH));
-      const lastZoneIdx = Math.max(0, Math.floor((cannonState.cameraX + w - TRACK_START_X) / ZONE_WIDTH) + 1);
+      const lastZoneIdx = firstZoneIdx + Math.ceil(w / ZONE_WIDTH) + 2;
 
       for (let idx = firstZoneIdx; idx <= lastZoneIdx; idx++) {
         const zx = TRACK_START_X + idx * ZONE_WIDTH;
@@ -3485,54 +3413,27 @@
         ctx.save();
         ctx.fillStyle = zone.color;
         ctx.shadowColor = zone.glow;
-        ctx.shadowBlur = zone.highTier ? 20 : 8;
-        ctx.fillRect(zx, groundY, ZONE_WIDTH - 4, 28);
-
+        ctx.shadowBlur = zone.highTier ? 18 : 6;
+        ctx.fillRect(zx, groundY, ZONE_WIDTH - 4, 32);
         ctx.shadowBlur = 0;
+
         ctx.fillStyle = '#ffffff';
-        ctx.font = '800 13px "JetBrains Mono", monospace';
+        ctx.font = '800 12px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`${zone.labelName} • ${zone.coins.toLocaleString()} 🪙`, zx + ZONE_WIDTH / 2, groundY + 18);
+        ctx.fillText(`${zone.labelName} • ${zone.coins} 🪙`, zx + ZONE_WIDTH / 2, groundY + 20);
         ctx.restore();
       }
 
-      // Left platform under cannon
-      if (cannonState.cameraX < TRACK_START_X + 20) {
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(0, groundY, TRACK_START_X, 28);
-      }
+      // Cannon launch pad
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, groundY, TRACK_START_X - 4, 32);
 
-      // Aiming Trajectory Preview Dots (before firing)
-      if (!cannonState.fired) {
-        const rad = (cannonState.angleDeg * Math.PI) / 180;
-        const upgradeBoost = 1 + (state.upgrades.cannonPower || 0) * 0.14;
-        const scoreFactor = Math.min(2.1, Math.max(0.45, state.roundScore / 420));
-        const speed = (14.5 + scoreFactor * 14.5) * upgradeBoost;
-        const pivotX = 68;
-        const pivotY = groundY - 22;
-        const sx = pivotX + Math.cos(rad) * 46;
-        const sy = pivotY - Math.sin(rad) * 46;
-        const vx = Math.cos(rad) * speed;
-        const vy = -Math.sin(rad) * speed;
-
-        const sightSteps = 18 + (state.upgrades.cannonSight || 0) * 6;
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
-        for (let t = 2; t <= sightSteps; t += 2) {
-          const px = sx + vx * t;
-          const py = sy + vy * t + 0.5 * 0.34 * t * t;
-          if (py > groundY) break;
-          ctx.beginPath();
-          ctx.arc(px, py, 3, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // Draw Moving Multiplier Squares (x2, x3, x4)
+      // Draw the 3 moving multiplier squares
       cannonState.targets.forEach(t => {
         const hit = cannonState.hitMultIds.has(t.id);
         ctx.save();
         ctx.translate(t.x, t.y);
-        ctx.fillStyle = hit ? 'rgba(34, 197, 94, 0.25)' : 'rgba(15, 23, 42, 0.88)';
+        ctx.fillStyle = hit ? 'rgba(34, 197, 94, 0.25)' : 'rgba(15, 23, 42, 0.92)';
         ctx.strokeStyle = hit ? '#22c55e' : t.color;
         ctx.lineWidth = 3;
         ctx.shadowColor = hit ? '#22c55e' : t.color;
@@ -3546,149 +3447,109 @@
 
         ctx.shadowBlur = 0;
         ctx.fillStyle = hit ? '#86efac' : '#ffffff';
-        ctx.font = `800 ${Math.max(12, Math.round(t.size * 0.36))}px "JetBrains Mono", monospace`;
+        ctx.font = '800 14px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(hit ? '✓' : t.label, 0, 1);
         ctx.restore();
       });
 
-      // Draw Cannon Barrel & Base (Uses Equipped Cannon Cosmetic)
-      const equippedCannon = COSMETIC_ITEMS.find(c => c.id === state.equippedCosmetics.cannon) || COSMETIC_ITEMS[2];
-      const barrelStops = equippedCannon.barrelStops || ['#64748b', '#cbd5e1', '#334155'];
-      const cannonRing = equippedCannon.ringColor || '#38bdf8';
+      // Aiming Trajectory Preview Dots (before firing)
+      if (!cannonState.fired) {
+        const rad = (cannonState.angleDeg * Math.PI) / 180;
+        const upgradeBoost = 1 + (state.upgrades.cannonPower || 0) * 0.08;
+        const scoreFactor = Math.min(2.1, Math.max(0.45, state.roundScore / 420));
+        const speed = (14.5 + scoreFactor * 14.5) * upgradeBoost;
+        const pivotX = 56;
+        const pivotY = groundY - 22;
+        const startX = pivotX + Math.cos(rad) * 44;
+        const startY = pivotY - Math.sin(rad) * 44;
+        const vx = Math.cos(rad) * speed;
+        const vy = -Math.sin(rad) * speed;
 
-      const pivotX = 68;
+        const dotCount = 12 + (state.upgrades.cannonSight || 0) * 4;
+        for (let step = 1; step <= dotCount; step++) {
+          const tStep = step * 3;
+          const px = startX + vx * tStep;
+          const py = startY + vy * tStep + 0.5 * 0.32 * tStep * tStep;
+          if (py >= groundY) break;
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.65)';
+          ctx.beginPath();
+          ctx.arc(px, py, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Draw Cannon Barrel & Chassis
+      const eqCannon = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.cannon);
+      const barrelColor = eqCannon ? eqCannon.primary : '#94a3b8';
+      const trimColor = eqCannon ? eqCannon.trim : '#38bdf8';
+
+      const pivotX = 56;
       const pivotY = groundY - 22;
       const rad = (cannonState.angleDeg * Math.PI) / 180;
 
       ctx.save();
       ctx.translate(pivotX, pivotY);
       ctx.rotate(-rad);
-      const barrelGrad = ctx.createLinearGradient(0, -13, 0, 13);
-      barrelGrad.addColorStop(0, barrelStops[0]);
-      barrelGrad.addColorStop(0.5, barrelStops[1]);
-      barrelGrad.addColorStop(1, barrelStops[2]);
-      ctx.fillStyle = barrelGrad;
+      ctx.fillStyle = barrelColor;
+      ctx.strokeStyle = trimColor;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(-8, -12, 54, 24, 6);
+      ctx.roundRect(-8, -11, 52, 22, 6);
       ctx.fill();
+      ctx.stroke();
       ctx.restore();
 
       ctx.fillStyle = '#0f172a';
-      ctx.strokeStyle = cannonRing;
+      ctx.strokeStyle = trimColor;
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(pivotX, groundY - 12, 18, 0, Math.PI * 2);
+      ctx.arc(pivotX, groundY - 12, 16, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Draw Cannonball & Trail (Uses Equipped Ball & Trail Cosmetics)
-      const equippedBall = COSMETIC_ITEMS.find(c => c.id === state.equippedCosmetics.ball) || COSMETIC_ITEMS[0];
-      const equippedTrail = COSMETIC_ITEMS.find(c => c.id === state.equippedCosmetics.trail) || COSMETIC_ITEMS[1];
-      const trailColors = equippedTrail.trailPalette || ['#fb923c'];
+      // Draw Particles
+      cannonState.particles = cannonState.particles.filter(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= p.decay;
+        if (p.life <= 0) return false;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return true;
+      });
 
+      // Draw Projectile Ball
       const b = cannonState.ball;
-      b.trail.forEach((pt, idx) => {
-        const ratio = (idx + 1) / b.trail.length;
-        ctx.save();
-        ctx.fillStyle = trailColors[idx % trailColors.length];
-        ctx.globalAlpha = ratio * 0.42;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, b.radius * ratio * 0.95, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
-
-      if (cannonState.fired) {
-        ctx.save();
-        ctx.fillStyle = equippedBall.ballColor || '#f8fafc';
-        ctx.shadowColor = equippedBall.ballGlow || '#f97316';
-        ctx.shadowBlur = 20;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
-        ctx.fill();
-        if (equippedBall.ringStroke) {
-          ctx.strokeStyle = equippedBall.ringStroke;
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // Draw Flame, Shimmer & Rising Smoke Particles
-      cannonState.particles.forEach(p => {
-        ctx.save();
-        if (p.type === 'smoke') {
-          ctx.fillStyle = `rgba(203, 213, 225, ${p.life * 0.25})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * (1.3 - p.life * 0.3), 0, Math.PI * 2);
-          ctx.fill();
-        } else if (p.type === 'flame') {
-          ctx.fillStyle = p.color;
-          ctx.globalAlpha = Math.max(0, p.life * 0.85);
-          ctx.shadowColor = p.color;
-          ctx.shadowBlur = 14;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.fillStyle = p.color;
-          ctx.globalAlpha = Math.max(0, p.life);
-          ctx.shadowColor = p.color;
-          ctx.shadowBlur = 10;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      });
+      const eqBall = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.ball);
+      ctx.save();
+      ctx.fillStyle = eqBall ? eqBall.color : '#ffffff';
+      ctx.shadowColor = eqBall ? eqBall.glow : '#f97316';
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
 
       ctx.restore();
     }
 
-    window.addEventListener('resize', () => {
-      const cannonView = document.getElementById('cannon-view');
-      if (cannonView && !cannonView.classList.contains('hidden')) {
-        const canvas = document.getElementById('cannonCanvas');
-        const parent = canvas.parentElement;
-        if (parent) {
-          canvas.width = parent.clientWidth;
-          canvas.height = parent.clientHeight;
-        }
-      }
-    });
-
-    window.addEventListener('keydown', (e) => {
-      const cannonView = document.getElementById('cannon-view');
-      if (!cannonView || cannonView.classList.contains('hidden')) return;
-
-      if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        const next = Math.min(80, cannonState.angleDeg + 2);
-        document.getElementById('angle-slider').value = next;
-        updateCannonAngle(next);
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        const next = Math.max(10, cannonState.angleDeg - 2);
-        document.getElementById('angle-slider').value = next;
-        updateCannonAngle(next);
-      } else if (e.key === ' ' && !cannonState.fired) {
-        e.preventDefault();
-        fireCannon();
-      }
-    });
-
     /* =========================================================================
-       7. UPGRADE SHOP MODAL LOGIC
+       7. UPGRADE SHOP, GLOBAL LEADERBOARD & LOOTBOX CRATE MODALS
        ========================================================================= */
     function getUpgradeCost(item, currentLvl) {
       return Math.round(item.baseCost * Math.pow(item.costMult, currentLvl));
     }
 
     function openShopModal() {
+      updateCoinDisplay();
       renderShopItems();
-      updateCoinDisplay(false);
       document.getElementById('shop-modal').classList.remove('hidden');
     }
 
@@ -3696,7 +3557,7 @@
       document.getElementById('shop-modal').classList.add('hidden');
       const cannonView = document.getElementById('cannon-view');
       if (cannonView && !cannonView.classList.contains('hidden')) {
-        const upgradeBoost = 1 + (state.upgrades.cannonPower || 0) * 0.12;
+        const upgradeBoost = 1 + (state.upgrades.cannonPower || 0) * 0.08;
         const powerRatio = Math.min(1.65, Math.max(0.35, (state.roundScore / 600) * upgradeBoost));
         document.getElementById('cannon-power-pct').textContent = `${Math.round(powerRatio * 100)}%`;
       }
@@ -3704,123 +3565,71 @@
 
     function renderShopItems() {
       const grid = document.getElementById('shop-items-grid');
+      if (!grid) return;
       grid.innerHTML = '';
 
       UPGRADE_CATALOG.forEach(item => {
         const lvl = state.upgrades[item.id] || 0;
         const isMax = lvl >= item.maxLevel;
-        const cost = getUpgradeCost(item, lvl);
-        const canAfford = Math.floor(state.coins) >= cost;
+        const cost = isMax ? 0 : getUpgradeCost(item, lvl);
+        const canAfford = !isMax && state.coins >= cost;
 
         const card = document.createElement('div');
-        card.className = 'bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3';
-
-        const categoryBadgeColor =
-          item.category === 'Passive Income' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' :
-          item.category === 'Cannon Upgrade' ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' :
-          'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
-
-        let pipsHtml = '';
-        for (let i = 0; i < item.maxLevel; i++) {
-          pipsHtml += '<span class="w-2.5 h-2 rounded-sm ' + (i < lvl ? 'bg-emerald-400' : 'bg-slate-800') + '"></span>';
-        }
-
-        const btnClass = isMax
-          ? 'bg-slate-800 text-emerald-400 border border-emerald-500/30 cursor-default'
-          : canAfford
-            ? 'bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-slate-950 shadow-md shadow-amber-500/20 cursor-pointer'
-            : 'bg-slate-800/70 text-slate-500 border border-slate-700 cursor-not-allowed';
+        card.className = 'bg-slate-950/85 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3';
 
         card.innerHTML = `
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase tracking-wider ${categoryBadgeColor}">
-                ${item.category}
-              </span>
-              <span class="text-xs font-mono-tech font-bold text-slate-400">
-                Lvl ${lvl} / ${item.maxLevel}
+              <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">${item.category}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono-tech text-[11px] text-amber-300 font-bold">
+                Lvl ${lvl}/${item.maxLevel}
               </span>
             </div>
-            <div class="flex items-center gap-2 pt-0.5">
+            <div class="flex items-center gap-2">
               <span class="text-xl">${item.icon}</span>
-              <h3 class="text-base font-extrabold text-white">${item.name}</h3>
+              <h3 class="font-extrabold text-white text-sm sm:text-base">${item.name}</h3>
             </div>
             <p class="text-xs text-slate-400 leading-relaxed">${item.desc(lvl)}</p>
           </div>
 
-          <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
-            <div class="flex gap-1">${pipsHtml}</div>
-
-            <button onclick="buyUpgrade('${item.id}')"
-              ${isMax || !canAfford ? 'disabled' : ''}
-              class="px-4 py-2 rounded-xl font-mono-tech text-xs font-extrabold transition transform active:scale-95 ${btnClass}">
-              ${isMax ? 'MAXED ✓' : `${cost.toLocaleString()} 🪙`}
-            </button>
-          </div>
+          <button type="button" ${isMax || !canAfford ? 'disabled' : ''}
+            class="w-full py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm transition ${
+              isMax
+                ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 cursor-default'
+                : canAfford
+                  ? 'bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 shadow cursor-pointer active:scale-95'
+                  : 'bg-slate-800 border border-slate-700 text-slate-500 cursor-not-allowed'
+            }">
+            ${isMax ? '✓ MAXED OUT' : `Upgrade • ${cost.toLocaleString()} 🪙`}
+          </button>
         `;
+
+        if (!isMax && canAfford) {
+          card.querySelector('button').addEventListener('click', () => {
+            if (state.coins < cost) return;
+            state.coins -= cost;
+            state.upgrades[item.id] = lvl + 1;
+            if (item.id === 'errorShield') {
+              state.shieldsRemaining += 1;
+              updateShieldHUD();
+            }
+            sfx.playPurchase();
+            saveScores();
+            updateCoinDisplay(true);
+            renderShopItems();
+          });
+        }
+
         grid.appendChild(card);
       });
-    }
-
-    function buyUpgrade(upgradeId) {
-      const item = UPGRADE_CATALOG.find(u => u.id === upgradeId);
-      if (!item) return;
-
-      const lvl = state.upgrades[upgradeId] || 0;
-      if (lvl >= item.maxLevel) return;
-
-      const cost = getUpgradeCost(item, lvl);
-      if (Math.floor(state.coins) < cost) {
-        sfx.playBuzz();
-        showToast('Not enough coins!');
-        return;
-      }
-
-      state.coins -= cost;
-      state.upgrades[upgradeId] = lvl + 1;
-
-      if (upgradeId === 'errorShield') {
-        state.shieldsRemaining++;
-        updateScoreHUD(false);
-      }
-
-      saveScores();
-      sfx.playPurchase();
-      updateCoinDisplay(true);
-      renderShopItems();
-      showToast(`Upgraded ${item.name} to Level ${lvl + 1}!`);
-    }
-
-    /* =========================================================================
-       8. GLOBAL LEADERBOARD MODAL & PROFANITY-FILTERED SUBMISSION
-       ========================================================================= */
-    function upsertLeaderboardScore(cleanName, score) {
-      const existingIdx = state.leaderboardEntries.findIndex(
-        e => e.name.toLowerCase() === cleanName.toLowerCase()
-      );
-      if (existingIdx >= 0) {
-        state.leaderboardEntries[existingIdx].score = Math.max(state.leaderboardEntries[existingIdx].score, score);
-        state.leaderboardEntries[existingIdx].isPlayer = true;
-      } else {
-        state.leaderboardEntries.push({
-          name: cleanName,
-          score: score,
-          badge: '🎓',
-          isPlayer: true
-        });
-      }
-      state.leaderboardEntries.sort((a, b) => b.score - a.score);
-      state.leaderboardEntries = state.leaderboardEntries.slice(0, 15);
     }
 
     function openLeaderboardModal() {
       document.getElementById('lb-player-score').textContent = `${state.totalScore.toLocaleString()} pts`;
       const input = document.getElementById('lb-name-input');
-      if (state.playerName && !input.value) {
-        input.value = state.playerName;
-      }
+      if (input && state.playerName) input.value = state.playerName;
       document.getElementById('lb-filter-notice').classList.add('hidden');
-      renderLeaderboardList();
+      renderLeaderboard();
       document.getElementById('leaderboard-modal').classList.remove('hidden');
     }
 
@@ -3831,255 +3640,228 @@
     function submitLeaderboardName() {
       const input = document.getElementById('lb-name-input');
       const notice = document.getElementById('lb-filter-notice');
-      const check = sanitizePlayerName(input.value);
+      const check = sanitizePlayerName(input ? input.value : '');
 
       if (!check.valid) {
-        sfx.playBuzz();
-        notice.classList.remove('hidden');
+        if (check.reason === 'profanity') {
+          notice.classList.remove('hidden');
+          sfx.playBuzz();
+        } else {
+          showToast(state.lang === 'es' ? 'Ingresa un nombre válido.' : 'Please enter a display name.');
+        }
         return;
       }
 
       notice.classList.add('hidden');
-      state.playerName = check.clean;
-      upsertLeaderboardScore(check.clean, state.totalScore);
-      saveScores();
+      state.playerName = check.cleanName;
+
+      const others = state.leaderboardEntries.filter(
+        e => e.name.toLowerCase() !== state.playerName.toLowerCase()
+      );
+      others.push({ name: state.playerName, score: state.totalScore, badge: '⭐', isPlayer: true });
+      others.sort((a, b) => b.score - a.score);
+      state.leaderboardEntries = others.slice(0, 10);
+
       sfx.playPurchase();
-      renderLeaderboardList();
-      showToast(state.lang === 'es' ? `¡Puntuación publicada como ${check.clean}!` : `Score posted as ${check.clean}!`);
+      saveScores();
+      renderLeaderboard();
     }
 
-    function renderLeaderboardList() {
-      const listEl = document.getElementById('leaderboard-list');
-      listEl.innerHTML = '';
+    function renderLeaderboard() {
+      const list = document.getElementById('leaderboard-list');
+      if (!list) return;
+      list.innerHTML = '';
 
-      const sorted = [...state.leaderboardEntries].sort((a, b) => b.score - a.score);
-      sorted.forEach((entry, idx) => {
-        const rank = idx + 1;
-        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
-        const isYou = state.playerName && entry.name.toLowerCase() === state.playerName.toLowerCase();
-
+      state.leaderboardEntries.forEach((entry, idx) => {
         const row = document.createElement('div');
+        const isMe = state.playerName && entry.name.toLowerCase() === state.playerName.toLowerCase();
         row.className = `flex items-center justify-between px-4 py-2.5 rounded-xl border ${
-          isYou
-            ? 'bg-cyan-500/15 border-cyan-400/50 text-white'
-            : 'bg-slate-950/85 border-slate-800 text-slate-200'
+          isMe ? 'bg-cyan-500/15 border-cyan-400/60' : 'bg-slate-950/80 border-slate-800'
         }`;
 
+        const rankMedal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
         row.innerHTML = `
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-7 text-center font-mono-tech font-extrabold text-sm ${rank <= 3 ? 'text-amber-300' : 'text-slate-400'}">${medal}</span>
-            <span class="text-base">${entry.badge || '🎓'}</span>
-            <span class="font-bold text-sm truncate">${entry.name} ${isYou ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-400/20 text-cyan-300 ml-1">YOU</span>' : ''}</span>
+          <div class="flex items-center gap-3">
+            <span class="font-mono-tech font-extrabold text-sm w-8 text-amber-300">${rankMedal}</span>
+            <span class="font-bold text-sm text-white">${entry.name}</span>
           </div>
-          <span class="font-mono-tech font-extrabold text-sm text-emerald-400 shrink-0">${entry.score.toLocaleString()} pts</span>
+          <span class="font-mono-tech font-extrabold text-sm text-emerald-400">${entry.score.toLocaleString()} pts</span>
         `;
-        listEl.appendChild(row);
+        list.appendChild(row);
       });
     }
 
-    /* =========================================================================
-       8B. LOOTBOX CRATES & COSMETICS LOCKER LOGIC
-       ========================================================================= */
-    let crateSpinTimer = null;
-
     function openLootboxModal() {
-      document.getElementById('lootbox-coin-balance').textContent = `${Math.floor(state.coins).toLocaleString()} 🪙`;
-      document.getElementById('crate-reveal-box').classList.add('hidden');
+      updateCoinDisplay();
       renderCrateTiers();
       renderCosmeticsLocker();
       document.getElementById('lootbox-modal').classList.remove('hidden');
     }
 
     function closeLootboxModal() {
-      clearInterval(crateSpinTimer);
       document.getElementById('lootbox-modal').classList.add('hidden');
     }
 
     function renderCrateTiers() {
       const grid = document.getElementById('crate-tiers-grid');
+      if (!grid) return;
       grid.innerHTML = '';
 
       CRATE_TIERS.forEach(crate => {
-        const canAfford = Math.floor(state.coins) >= crate.cost;
-        const title = state.lang === 'es' ? crate.esName : crate.name;
+        const canAfford = state.coins >= crate.cost;
         const card = document.createElement('div');
         card.className = `rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 ${crate.accent}`;
+        const title = state.lang === 'es' ? crate.esName : crate.name;
 
         card.innerHTML = `
           <div class="text-center space-y-1">
             <div class="text-4xl">${crate.icon}</div>
-            <h3 class="text-base font-extrabold text-white">${title}</h3>
-            <p class="text-[11px] text-slate-300 leading-snug">${crate.oddsLabel}</p>
+            <h3 class="font-extrabold text-white text-base">${title}</h3>
+            <p class="text-[11px] text-slate-300">${crate.oddsLabel}</p>
           </div>
-          <button onclick="openCrate('${crate.id}')" ${canAfford ? '' : 'disabled'}
-            class="w-full py-2.5 rounded-xl font-mono-tech text-xs font-extrabold transition transform active:scale-95 ${
+          <button type="button" ${canAfford ? '' : 'disabled'}
+            class="w-full py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition ${
               canAfford
-                ? 'bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-slate-950 shadow-lg cursor-pointer'
-                : 'bg-slate-800/80 text-slate-500 border border-slate-700 cursor-not-allowed'
+                ? 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white shadow cursor-pointer active:scale-95'
+                : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
             }">
-            ${state.lang === 'es' ? 'Abrir' : 'Open'} • ${crate.cost} 🪙
+            Open • ${crate.cost.toLocaleString()} 🪙
           </button>
         `;
+
+        if (canAfford) {
+          card.querySelector('button').addEventListener('click', () => openCrate(crate));
+        }
+
         grid.appendChild(card);
       });
     }
 
-    function rollCrateReward(crate) {
-      const roll = Math.random() * 100;
-      let rarity = 'common';
-      const w = crate.weights;
-      if (roll < w.common) rarity = 'common';
-      else if (roll < w.common + w.rare) rarity = 'rare';
-      else if (roll < w.common + w.rare + w.epic) rarity = 'epic';
-      else rarity = 'legendary';
-
-      let candidates = COSMETIC_ITEMS.filter(item => item.rarity === rarity && !item.defaultUnlocked);
-      if (candidates.length === 0) {
-        candidates = COSMETIC_ITEMS.filter(item => !item.defaultUnlocked);
-      }
-      return candidates[Math.floor(Math.random() * candidates.length)];
-    }
-
-    function openCrate(crateId) {
-      const crate = CRATE_TIERS.find(c => c.id === crateId);
-      if (!crate) return;
-
-      if (Math.floor(state.coins) < crate.cost) {
-        sfx.playBuzz();
-        showToast(state.lang === 'es' ? '¡No tienes suficientes monedas!' : 'Not enough coins!');
-        return;
-      }
-
+    function openCrate(crate) {
+      if (state.coins < crate.cost) return;
       state.coins -= crate.cost;
       saveScores();
       updateCoinDisplay(true);
-      document.getElementById('lootbox-coin-balance').textContent = `${Math.floor(state.coins).toLocaleString()} 🪙`;
       renderCrateTiers();
 
-      const wonItem = rollCrateReward(crate);
-      const revealBox = document.getElementById('crate-reveal-box');
-      const spinLabel = document.getElementById('crate-spin-label');
-      const iconEl = document.getElementById('crate-reward-icon');
-      const rarityEl = document.getElementById('crate-reward-rarity');
-      const nameEl = document.getElementById('crate-reward-name');
-      const descEl = document.getElementById('crate-reward-desc');
+      const roll = Math.random() * 100;
+      let rarity = 'common';
+      if (roll < crate.weights.legendary) rarity = 'legendary';
+      else if (roll < crate.weights.legendary + crate.weights.epic) rarity = 'epic';
+      else if (roll < crate.weights.legendary + crate.weights.epic + crate.weights.rare) rarity = 'rare';
 
-      revealBox.classList.remove('hidden');
-      spinLabel.textContent = state.lang === 'es' ? 'Desbloqueando...' : 'Rolling Prize...';
-      rarityEl.className = 'inline-block px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-600';
-      rarityEl.textContent = '???';
-      descEl.textContent = '';
+      const pool = COSMETICS_CATALOG.filter(c => c.rarity === rarity);
+      const reward = pool[Math.floor(Math.random() * pool.length)] || COSMETICS_CATALOG[0];
 
-      let ticks = 0;
-      clearInterval(crateSpinTimer);
-      crateSpinTimer = setInterval(() => {
-        const sample = COSMETIC_ITEMS[ticks % COSMETIC_ITEMS.length];
-        iconEl.textContent = sample.icon;
-        nameEl.textContent = sample.name;
-        sfx.playCoinTick(ticks / 12);
-        ticks++;
+      const isDuplicate = state.unlockedCosmetics.has(reward.id);
+      const refund = isDuplicate ? Math.round(crate.cost * 0.35) : 0;
+      if (isDuplicate) {
+        state.coins += refund;
+      } else {
+        state.unlockedCosmetics.add(reward.id);
+        state.equippedCosmetics[reward.slot] = reward.id;
+      }
 
-        if (ticks >= 12) {
-          clearInterval(crateSpinTimer);
-          const isDuplicate = state.unlockedCosmetics.has(wonItem.id);
-          const rStyle = RARITY_STYLES[wonItem.rarity] || RARITY_STYLES.rare;
-
-          iconEl.textContent = wonItem.icon;
-          rarityEl.className = `inline-block px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider border ${rStyle.badge}`;
-          rarityEl.textContent = rStyle.label;
-          nameEl.textContent = wonItem.name;
-
-          if (isDuplicate) {
-            const refund = Math.round(crate.cost * 0.45);
-            state.coins += refund;
-            spinLabel.textContent = state.lang === 'es' ? '¡Duplicado Convertido!' : 'Duplicate Converted to Coins!';
-            descEl.textContent = `${wonItem.desc} (+${refund} 🪙 refund)`;
-          } else {
-            state.unlockedCosmetics.add(wonItem.id);
-            state.equippedCosmetics[wonItem.slot] = wonItem.id;
-            spinLabel.textContent = state.lang === 'es' ? '¡Nuevo Cosmético Equipado!' : 'New Cosmetic Unlocked & Equipped!';
-            descEl.textContent = wonItem.desc;
-          }
-
-          saveScores();
-          sfx.playPurchase();
-          updateCoinDisplay(true);
-          document.getElementById('lootbox-coin-balance').textContent = `${Math.floor(state.coins).toLocaleString()} 🪙`;
-          renderCrateTiers();
-          renderCosmeticsLocker();
-        }
-      }, 75);
-    }
-
-    function equipCosmetic(itemId) {
-      if (!state.unlockedCosmetics.has(itemId)) return;
-      const item = COSMETIC_ITEMS.find(c => c.id === itemId);
-      if (!item) return;
-
-      state.equippedCosmetics[item.slot] = item.id;
+      sfx.playPurchase();
       saveScores();
-      sfx.playDing();
+      updateCoinDisplay(true);
+      renderCrateTiers();
       renderCosmeticsLocker();
-      showToast(`Equipped ${item.name}!`);
+
+      const revealBox = document.getElementById('crate-reveal-box');
+      const rStyle = RARITY_STYLES[reward.rarity];
+      revealBox.classList.remove('hidden');
+      document.getElementById('crate-spin-label').textContent = isDuplicate
+        ? `Duplicate! Refunded +${refund} 🪙`
+        : 'NEW COSMETIC UNLOCKED & EQUIPPED!';
+      document.getElementById('crate-reward-icon').textContent = reward.icon;
+      const rarBadge = document.getElementById('crate-reward-rarity');
+      rarBadge.textContent = rStyle.label;
+      rarBadge.className = `inline-block px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${rStyle.badge}`;
+      document.getElementById('crate-reward-name').textContent = state.lang === 'es' ? reward.esName : reward.name;
+      document.getElementById('crate-reward-desc').textContent = reward.desc;
     }
 
     function renderCosmeticsLocker() {
       const grid = document.getElementById('cosmetics-locker-grid');
+      const countLbl = document.getElementById('wardrobe-count-lbl');
+      if (!grid) return;
       grid.innerHTML = '';
-      document.getElementById('wardrobe-count-lbl').textContent = `${state.unlockedCosmetics.size} / ${COSMETIC_ITEMS.length} Unlocked`;
 
-      const slotNames = { ball: 'Cannonball', trail: 'Flame Trail', cannon: 'Cannon Barrel', burst: 'Impact Effect' };
+      if (countLbl) {
+        countLbl.textContent = `${state.unlockedCosmetics.size} / ${COSMETICS_CATALOG.length} Unlocked`;
+      }
 
-      COSMETIC_ITEMS.forEach(item => {
+      COSMETICS_CATALOG.forEach(item => {
         const unlocked = state.unlockedCosmetics.has(item.id);
         const equipped = state.equippedCosmetics[item.slot] === item.id;
-        const rStyle = RARITY_STYLES[item.rarity] || RARITY_STYLES.common;
+        const rStyle = RARITY_STYLES[item.rarity];
 
         const card = document.createElement('button');
+        card.type = 'button';
         card.disabled = !unlocked;
-        card.onclick = () => equipCosmetic(item.id);
-        card.className = `p-3 rounded-xl border text-left transition flex items-start justify-between gap-2.5 ${
+        card.className = `p-3 rounded-xl border text-left transition flex items-center justify-between gap-2.5 ${
           equipped
-            ? 'bg-emerald-500/15 border-emerald-400 shadow-md'
+            ? 'bg-purple-500/20 border-purple-400 shadow'
             : unlocked
-              ? `bg-slate-950/90 ${rStyle.border} hover:bg-slate-800/80 cursor-pointer`
-              : 'bg-slate-950/40 border-slate-800/80 opacity-50 cursor-not-allowed'
+              ? 'bg-slate-950/90 border-slate-700 hover:border-purple-400/60 cursor-pointer'
+              : 'bg-slate-950/40 border-slate-800/70 opacity-50 cursor-not-allowed'
         }`;
 
+        const title = state.lang === 'es' ? item.esName : item.name;
         card.innerHTML = `
-          <div class="flex items-start gap-2.5 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0">
             <span class="text-2xl shrink-0">${unlocked ? item.icon : '🔒'}</span>
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-extrabold text-white truncate">${item.name}</span>
-                <span class="text-[9px] px-1.5 py-0.2 rounded border font-bold uppercase ${rStyle.badge}">${rStyle.label}</span>
-              </div>
-              <div class="text-[10px] text-slate-400 font-semibold">${slotNames[item.slot] || item.slot}</div>
-              <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">${item.desc}</p>
+              <div class="text-xs font-extrabold text-white truncate">${title}</div>
+              <span class="inline-block mt-0.5 px-1.5 py-0.2 rounded text-[9px] font-bold ${rStyle.badge}">${rStyle.label}</span>
             </div>
           </div>
-          <span class="text-[10px] font-mono-tech font-bold shrink-0 px-2 py-0.5 rounded ${
-            equipped
-              ? 'bg-emerald-400 text-slate-950'
-              : unlocked
-                ? 'bg-slate-800 text-slate-300'
-                : 'text-slate-500'
-          }">
-            ${equipped ? 'EQUIPPED' : unlocked ? 'EQUIP' : 'LOCKED'}
+          <span class="text-[11px] font-mono-tech font-bold shrink-0 ${equipped ? 'text-emerald-300' : 'text-slate-400'}">
+            ${equipped ? '✓ Equipped' : unlocked ? 'Equip' : 'Locked'}
           </span>
         `;
+
+        if (unlocked && !equipped) {
+          card.addEventListener('click', () => {
+            state.equippedCosmetics[item.slot] = item.id;
+            saveScores();
+            renderCosmeticsLocker();
+            sfx.playDing();
+          });
+        }
+
         grid.appendChild(card);
       });
     }
 
     /* =========================================================================
-       9. INITIALIZATION ON WINDOW LOAD
+       8. KEYBOARD SHORTCUTS & INITIALIZATION
        ========================================================================= */
+    window.addEventListener('keydown', (e) => {
+      const cannonView = document.getElementById('cannon-view');
+      if (!cannonView || cannonView.classList.contains('hidden')) return;
+
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const nextAngle = Math.min(80, cannonState.angleDeg + 2);
+        document.getElementById('angle-slider').value = String(nextAngle);
+        updateCannonAngle(nextAngle);
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const nextAngle = Math.max(10, cannonState.angleDeg - 2);
+        document.getElementById('angle-slider').value = String(nextAngle);
+        updateCannonAngle(nextAngle);
+      } else if (e.key === ' ' && !cannonState.fired) {
+        e.preventDefault();
+        fireCannon();
+      }
+    });
+
     window.onload = function () {
       loadSavedScores();
       applyLanguageUI();
-      updateSolvedEquationsUI();
-      renderSubjectToggles();
+      updateSubjectToggleStyles();
       startNewRound();
     };
   </script>
