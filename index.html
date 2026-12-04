@@ -340,9 +340,9 @@
       </a>
       <nav class="nav-links" aria-label="Simulations Navigation">
         <a href="./Game/" class="nav-link nav-link-game">🚀 VarLab Game</a>
-        <a href="./pendulum.html" class="nav-link">⏱️ Pendulum</a>
-        <a href="./boltzmann.html" class="nav-link">⚛️ 2D Boltzmann</a>
-        <a href="./specific-heat.html" class="nav-link">🔥 Specific Heat</a>
+        <a href="https://mrmaxwellklein.github.io/KleinLessons/pendulum/" class="nav-link">⏱️ Pendulum</a>
+        <a href="https://mrmaxwellklein.github.io/KleinLessons/Temperature/" class="nav-link">⚛️ 2D Boltzmann</a>
+        <a href="https://mrmaxwellklein.github.io/KleinLessons/Specific-Heat/" class="nav-link">🔥 Specific Heat</a>
       </nav>
     </div>
   </header>
@@ -366,7 +366,7 @@
           <h3>Pendulum Simulation</h3>
           <p>Explore simple harmonic motion, period, length, mass, and gravitational acceleration in real time.</p>
         </div>
-        <a href="./pendulum.html" class="sim-btn btn-cyan">Open Pendulum Simulation →</a>
+        <a href="https://mrmaxwellklein.github.io/KleinLessons/pendulum/" class="sim-btn btn-cyan">Open Pendulum Simulation →</a>
       </article>
 
       <!-- Simulation 2: 2D Boltzmann -->
@@ -376,7 +376,7 @@
           <h3>2D Boltzmann Kinetic Energy</h3>
           <p>Observe elastic particle collisions, temperature changes, and speed distribution histograms.</p>
         </div>
-        <a href="./boltzmann.html" class="sim-btn btn-violet">Open Boltzmann Simulation →</a>
+        <a href="https://mrmaxwellklein.github.io/KleinLessons/Temperature/" class="sim-btn btn-violet">Open Boltzmann Simulation →</a>
       </article>
 
       <!-- Simulation 3: Specific Heat -->
@@ -386,7 +386,7 @@
           <h3>Specific Heat Solid Lattice</h3>
           <p>Visualize atomic vibrational energy transfer, thermal equilibrium, and heat capacity across materials.</p>
         </div>
-        <a href="./specific-heat.html" class="sim-btn btn-rose">Open Specific Heat Simulation →</a>
+        <a href="https://mrmaxwellklein.github.io/KleinLessons/Specific-Heat/" class="sim-btn btn-rose">Open Specific Heat Simulation →</a>
       </article>
     </section>
 
@@ -473,23 +473,55 @@
       ctx.fillStyle = "#334155";
       ctx.fill();
 
-      // Projectile with flame trail
+      // Projectile with smooth tapered flame wake
       const cycle = (t % 120) / 120;
       const bx = 65 + cycle * (w - 85);
       const bounce = Math.abs(Math.sin(cycle * Math.PI * 2.5)) * (1 - cycle * 0.45);
       const by = (h - 26) - bounce * 105;
 
-      for (let i = 5; i >= 1; i--) {
-        ctx.beginPath();
-        ctx.arc(bx - i * 6, by + i * 1.5, 7 - i * 0.9, 0, Math.PI * 2);
-        ctx.fillStyle = i % 2 === 0 ? "rgba(249, 115, 22, 0.45)" : "rgba(250, 204, 21, 0.35)";
-        ctx.fill();
-      }
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+      const trailSteps = 16;
+      for (let i = 1; i <= trailSteps; i++) {
+        const prevFrac = Math.max(0, cycle - (i - 1) * 0.008);
+        const currFrac = Math.max(0, cycle - i * 0.008);
+        const px0 = 65 + prevFrac * (w - 85);
+        const py0 = (h - 26) - (Math.abs(Math.sin(prevFrac * Math.PI * 2.5)) * (1 - prevFrac * 0.45)) * 105;
+        const px1 = 65 + currFrac * (w - 85);
+        const py1 = (h - 26) - (Math.abs(Math.sin(currFrac * Math.PI * 2.5)) * (1 - currFrac * 0.45)) * 105;
 
+        const life = 1 - i / (trailSteps + 1);
+        const flicker = 0.88 + Math.sin(t * 0.35 + i) * 0.14;
+
+        ctx.strokeStyle = i < 6 ? "#fde047" : "#f97316";
+        ctx.globalAlpha = life * 0.7;
+        ctx.lineWidth = Math.max(1.5, 13 * life * flicker);
+        ctx.beginPath();
+        ctx.moveTo(px0, py0);
+        ctx.lineTo(px1, py1);
+        ctx.stroke();
+
+        if (i < 8) {
+          ctx.strokeStyle = "#ffffff";
+          ctx.globalAlpha = life * 0.8;
+          ctx.lineWidth = Math.max(1, 5.5 * life);
+          ctx.beginPath();
+          ctx.moveTo(px0, py0);
+          ctx.lineTo(px1, py1);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.shadowColor = "#f97316";
+      ctx.shadowBlur = 14;
       ctx.beginPath();
       ctx.arc(bx, by, 7, 0, Math.PI * 2);
-      ctx.fillStyle = "#fbbf24";
+      ctx.fillStyle = "#fef08a";
       ctx.fill();
+      ctx.restore();
 
       t++;
       requestAnimationFrame(drawPreview);
