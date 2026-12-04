@@ -6,6 +6,57 @@
   <title>VarLab: Physics & Chemistry Variable Quest</title>
   <!-- Tailwind CSS for clean responsive layout and utility styling -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase Cloud Sync for Real-Time Global Leaderboard -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.__varlabCloud = { ready: false, db: null, auth: null, appId: 'default-app-id', doc, setDoc, collection, onSnapshot };
+
+    (async function initCloudLeaderboard() {
+      try {
+        if (typeof __firebase_config === 'undefined') return;
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        if (!auth.currentUser) return;
+        window.__varlabCloud = { ready: true, db, auth, appId, doc, setDoc, collection, onSnapshot };
+
+        const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'varlab_leaderboard');
+        onSnapshot(lbCol, (snapshot) => {
+          const remoteEntries = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data && typeof data.name === 'string' && typeof data.score === 'number') {
+              remoteEntries.push({
+                id: docSnap.id,
+                name: data.name,
+                score: data.score,
+                badge: data.badge || '⭐'
+              });
+            }
+          });
+          if (typeof window.__onRemoteLeaderboardUpdate === 'function') {
+            window.__onRemoteLeaderboardUpdate(remoteEntries);
+          }
+        }, (err) => {
+          console.warn('Leaderboard sync listener error:', err);
+        });
+      } catch (e) {
+        console.warn('Cloud leaderboard unavailable, using local fallback:', e);
+      }
+    })();
+  </script>
   <!-- Google Fonts: Inter & JetBrains Mono for crisp variables and math -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -295,11 +346,12 @@
 
         <!-- Row 1: Brand, Horizontal Subject Toggles, Lang, Ranks, Coins, Shop & Mute -->
         <div class="flex items-center justify-between gap-1.5">
-          <!-- Brand + Subject Pills -->
+          <!-- Brand + Equipped Avatar + Subject Pills -->
           <div class="flex items-center gap-1.5 min-w-0">
-            <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-extrabold text-xs shrink-0 shadow">
-              Σv
-            </div>
+            <button onclick="openLootboxModal()" title="Change Equipped Avatar"
+              class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-extrabold text-sm shrink-0 shadow ring-1 ring-white/30 hover:scale-105 transition">
+              <span id="hud-avatar-icon">🧑‍🔬</span>
+            </button>
 
             <!-- Horizontal Subject Toggles -->
             <div class="flex items-center gap-1 bg-slate-950/85 p-0.5 rounded-lg border border-slate-800">
@@ -794,7 +846,7 @@
       </div>
 
       <!-- Crate Purchase Tiers -->
-      <div id="crate-tiers-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <div id="crate-tiers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
         <!-- Injected via JS -->
       </div>
 
@@ -1961,6 +2013,7 @@
         esName: 'Caja Estándar de Lab',
         icon: '📦',
         cost: 250,
+        poolType: 'all',
         accent: 'border-sky-500/50 bg-sky-500/10',
         oddsLabel: '65% Common • 25% Rare • 8% Epic • 2% Legendary',
         weights: { common: 65, rare: 25, epic: 8, legendary: 2 }
@@ -1971,6 +2024,7 @@
         esName: 'Caja de Flujo Cuántico',
         icon: '🔮',
         cost: 850,
+        poolType: 'all',
         accent: 'border-purple-500/60 bg-purple-500/15',
         oddsLabel: '25% Common • 45% Rare • 22% Epic • 8% Legendary',
         weights: { common: 25, rare: 45, epic: 22, legendary: 8 }
@@ -1981,13 +2035,45 @@
         esName: 'Bóveda Supernova',
         icon: '🌌',
         cost: 2400,
+        poolType: 'all',
         accent: 'border-amber-400/70 bg-amber-500/15 crate-card-glow',
         oddsLabel: '0% Common • 35% Rare • 43% Epic • 22% Legendary',
         weights: { common: 0, rare: 35, epic: 43, legendary: 22 }
+      },
+      {
+        id: 'crate-avatar-academy',
+        name: 'Scholar Avatar Capsule',
+        esName: 'Cápsula de Avatar Escolar',
+        icon: '🎭',
+        cost: 450,
+        poolType: 'avatar',
+        accent: 'border-emerald-400/60 bg-emerald-500/15',
+        oddsLabel: '100% Avatars • 40% Common • 40% Rare • 15% Epic • 5% Legendary',
+        weights: { common: 40, rare: 40, epic: 15, legendary: 5 }
+      },
+      {
+        id: 'crate-avatar-mythic',
+        name: 'Mythic Persona Reliquary',
+        esName: 'Relicario de Avatar Mítico',
+        icon: '👑',
+        cost: 1650,
+        poolType: 'avatar',
+        accent: 'border-pink-400/70 bg-pink-500/15 crate-card-glow',
+        oddsLabel: '100% Avatars • 0% Common • 35% Rare • 42% Epic • 23% Legendary',
+        weights: { common: 0, rare: 35, epic: 42, legendary: 23 }
       }
     ];
 
     const COSMETICS_CATALOG = [
+      { id: 'avatar-chemist', slot: 'avatar', rarity: 'common', icon: '🧑‍🔬', name: 'Lab Researcher', esName: 'Investigador de Lab', desc: 'Classic safety-goggle science scholar.', aura: '#38bdf8' },
+      { id: 'avatar-astronaut', slot: 'avatar', rarity: 'common', icon: '🧑‍🚀', name: 'Orbital Cadet', esName: 'Cadete Orbital', desc: 'Zero-gravity physics explorer.', aura: '#94a3b8' },
+      { id: 'avatar-cyberbot', slot: 'avatar', rarity: 'rare', icon: '🤖', name: 'A.I. Jarvis Unit', esName: 'Unidad I.A. Jarvis', desc: 'Autonomous calculation android.', aura: '#22d3ee' },
+      { id: 'avatar-alchemist', slot: 'avatar', rarity: 'rare', icon: '🧙‍♂️', name: 'Quantum Alchemist', esName: 'Alquimista Cuántico', desc: 'Master of exotic matter & thermodynamics.', aura: '#34d399' },
+      { id: 'avatar-voltknight', slot: 'avatar', rarity: 'epic', icon: '🦸', name: 'Faraday Sentinel', esName: 'Centinela Faraday', desc: 'Electromagnetic field guardian.', aura: '#a855f7' },
+      { id: 'avatar-alien', slot: 'avatar', rarity: 'epic', icon: '👽', name: 'Xenon Theorist', esName: 'Teórico de Xenón', desc: 'Interstellar equations specialist.', aura: '#4ade80' },
+      { id: 'avatar-cosmicdragon', slot: 'avatar', rarity: 'legendary', icon: '🐉', name: 'Plasma Leviathan', esName: 'Leviatán de Plasma', desc: 'Mythic stellar-core avatar with golden aura.', aura: '#facc15' },
+      { id: 'avatar-supernova', slot: 'avatar', rarity: 'legendary', icon: '🦁', name: 'Solar Sovereign', esName: 'Soberano Solar', desc: 'Legendary high-energy astrophysics avatar.', aura: '#fb7185' },
+
       { id: 'ball-classic', slot: 'ball', rarity: 'common', icon: '⚪', name: 'Tungsten Sphere', esName: 'Esfera de Tungsteno', desc: 'Standard precision lab projectile.', color: '#f8fafc', glow: '#38bdf8' },
       { id: 'ball-emerald', slot: 'ball', rarity: 'rare', icon: '🟢', name: 'Isotope Core', esName: 'Núcleo Isótopo', desc: 'Radioactive emerald plasma sphere.', color: '#4ade80', glow: '#22c55e' },
       { id: 'ball-gold', slot: 'ball', rarity: 'epic', icon: '🟡', name: '24K Bullion Orb', esName: 'Orbe de Oro 24K', desc: 'Solid gleaming gold cannonball.', color: '#fde047', glow: '#f59e0b' },
@@ -2161,8 +2247,9 @@
         autoScanner: 0,
         comboCapacitor: 0
       },
-      unlockedCosmetics: new Set(['ball-classic', 'trail-flame', 'cannon-steel', 'effect-sparks']),
+      unlockedCosmetics: new Set(['avatar-chemist', 'ball-classic', 'trail-flame', 'cannon-steel', 'effect-sparks']),
       equippedCosmetics: {
+        avatar: 'avatar-chemist',
         ball: 'ball-classic',
         trail: 'trail-flame',
         cannon: 'cannon-steel',
@@ -2264,22 +2351,33 @@
       updateScoreHUD(false);
       updateCoinDisplay();
       updateSolvedEquationsUI();
+      updateAvatarHUD();
     }
 
     function saveScores() {
       try {
         localStorage.setItem('varlab_total_score', String(state.totalScore));
         localStorage.setItem('varlab_high_score', String(state.highScore));
-        localStorage.setItem('varlab_coins', String(Math.floor(state.coins)));
+        localStorage.setItem('varlab_coins', String(state.coins));
         localStorage.setItem('varlab_upgrades', JSON.stringify(state.upgrades));
         localStorage.setItem('varlab_lang', state.lang);
         localStorage.setItem('varlab_solved_eq', String(state.solvedEquationsMode));
-        localStorage.setItem('varlab_player_name', state.playerName);
+        if (state.playerName) {
+          localStorage.setItem('varlab_player_name', state.playerName);
+        }
         localStorage.setItem('varlab_leaderboard', JSON.stringify(state.leaderboardEntries));
-        localStorage.setItem('varlab_unlocked_cosmetics', JSON.stringify([...state.unlockedCosmetics]));
+        localStorage.setItem('varlab_unlocked_cosmetics', JSON.stringify(Array.from(state.unlockedCosmetics)));
         localStorage.setItem('varlab_equipped_cosmetics', JSON.stringify(state.equippedCosmetics));
       } catch (e) {
-        console.warn('Unable to save to LocalStorage:', e);
+        console.warn('Could not persist state to localStorage:', e);
+      }
+    }
+
+    function updateAvatarHUD() {
+      const av = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.avatar) || COSMETICS_CATALOG[0];
+      const hudIcon = document.getElementById('hud-avatar-icon');
+      if (hudIcon && av) {
+        hudIcon.textContent = av.icon;
       }
     }
 
@@ -3013,32 +3111,33 @@
     /* =========================================================================
        6. EXTENDED LONG-RANGE CANNON BONUS ROUND, FLAME TRAIL & RAPID COIN TALLY
        ========================================================================= */
-    const ZONE_WIDTH = 430;
+    const ZONE_WIDTH = 344;
     const TRACK_START_X = 160;
 
-    const RAINBOW_ZONES = [
-      { name: 'Red',    color: '#ef4444', glow: 'rgba(239, 68, 68, 0.7)',   coins: 1,  highTier: false },
-      { name: 'Orange', color: '#f97316', glow: 'rgba(249, 115, 22, 0.7)',  coins: 2,  highTier: false },
-      { name: 'Yellow', color: '#eab308', glow: 'rgba(234, 179, 8, 0.75)',  coins: 4,  highTier: false },
-      { name: 'Green',  color: '#22c55e', glow: 'rgba(34, 197, 94, 0.8)',   coins: 6,  highTier: false },
-      { name: 'Cyan',   color: '#06b6d4', glow: 'rgba(6, 182, 212, 0.85)',  coins: 9,  highTier: false },
-      { name: 'Blue',   color: '#3b82f6', glow: 'rgba(59, 130, 246, 0.9)',  coins: 13, highTier: true },
-      { name: 'Violet', color: '#a855f7', glow: 'rgba(168, 85, 247, 0.95)', coins: 17, highTier: true },
-      { name: 'Solar',  color: '#f43f5e', glow: 'rgba(244, 63, 94, 1.0)',   coins: 22, highTier: true }
+    const RAINBOW_COLOR_NAMES = [
+      'Red', 'Vermilion', 'Orange', 'Amber', 'Yellow', 'Lime',
+      'Green', 'Emerald', 'Teal', 'Cyan', 'Azure', 'Blue',
+      'Indigo', 'Violet', 'Purple', 'Magenta', 'Crimson', 'Solar'
     ];
-    // Returns the repeating rainbow zone and +1 per zone coin value for any infinite distance x
+
+    // Gradually transitions through every color of the rainbow spectrum and shrinks zone width by 20%
     function getZoneAtX(x) {
       const idx = Math.max(0, Math.floor((x - TRACK_START_X) / ZONE_WIDTH));
-      const cycle = Math.floor(idx / RAINBOW_ZONES.length);
-      const baseZone = RAINBOW_ZONES[idx % RAINBOW_ZONES.length];
-      // Each zone farther to the right increases by +1 coin, scaled so a good shot earns ~1 upgrade
+      const cycle = Math.floor(idx / RAINBOW_COLOR_NAMES.length);
+      const baseName = RAINBOW_COLOR_NAMES[idx % RAINBOW_COLOR_NAMES.length];
+      const hue = (idx * 20) % 360;
+      const color = `hsl(${hue}, 88%, 54%)`;
+      const glow = `hsla(${hue}, 92%, 60%, 0.85)`;
       const coinsForZone = (idx + 1) * 15;
       return {
-        ...baseZone,
         idx,
         cycle,
+        name: baseName,
+        color,
+        glow,
+        highTier: idx >= 5,
         coins: coinsForZone,
-        labelName: cycle > 0 ? `${baseZone.name} +${cycle}` : baseZone.name
+        labelName: cycle > 0 ? `${baseName} +${cycle}` : baseName
       };
     }
 
@@ -3509,6 +3608,19 @@
       ctx.fill();
       ctx.stroke();
 
+      // Draw Equipped Avatar piloting the cannon
+      const eqAvatar = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.avatar);
+      if (eqAvatar) {
+        ctx.save();
+        ctx.shadowColor = eqAvatar.aura || '#38bdf8';
+        ctx.shadowBlur = 12;
+        ctx.font = '24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(eqAvatar.icon, pivotX - 24, groundY - 22);
+        ctx.restore();
+      }
+
       // Draw Particles
       cannonState.particles = cannonState.particles.filter(p => {
         p.x += p.vx;
@@ -3637,7 +3749,31 @@
       document.getElementById('leaderboard-modal').classList.add('hidden');
     }
 
-    function submitLeaderboardName() {
+    window.__onRemoteLeaderboardUpdate = function (remoteEntries) {
+      const validRemote = remoteEntries.filter(e => sanitizePlayerName(e.name).valid);
+      const mergedMap = new Map();
+
+      DEFAULT_LEADERBOARD.forEach(d => {
+        mergedMap.set(d.name.toLowerCase(), { ...d });
+      });
+      validRemote.forEach(r => {
+        const key = r.name.toLowerCase();
+        const existing = mergedMap.get(key);
+        if (!existing || r.score >= existing.score) {
+          mergedMap.set(key, { name: r.name, score: r.score, badge: r.badge || '⭐' });
+        }
+      });
+
+      const sorted = Array.from(mergedMap.values()).sort((a, b) => b.score - a.score).slice(0, 15);
+      state.leaderboardEntries = sorted;
+      saveScores();
+      const lbModal = document.getElementById('leaderboard-modal');
+      if (lbModal && !lbModal.classList.contains('hidden')) {
+        renderLeaderboard();
+      }
+    };
+
+    async function submitLeaderboardName() {
       const input = document.getElementById('lb-name-input');
       const notice = document.getElementById('lb-filter-notice');
       const check = sanitizePlayerName(input ? input.value : '');
@@ -3660,7 +3796,23 @@
       );
       others.push({ name: state.playerName, score: state.totalScore, badge: '⭐', isPlayer: true });
       others.sort((a, b) => b.score - a.score);
-      state.leaderboardEntries = others.slice(0, 10);
+      state.leaderboardEntries = others.slice(0, 15);
+
+      // Push score to shared cloud leaderboard so other players see it immediately
+      try {
+        const cloud = window.__varlabCloud;
+        const avatarIcon = (COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.avatar) || { icon: '🧑‍🔬' }).icon;
+        if (cloud && cloud.ready && cloud.db) {
+          const docId = state.playerName.toLowerCase().replace(/[^a-z0-9]/g, '_');
+          await cloud.setDoc(
+            cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'varlab_leaderboard', docId),
+            { name: state.playerName, score: state.totalScore, badge: avatarIcon, updatedAt: Date.now() },
+            { merge: true }
+          );
+        }
+      } catch (err) {
+        console.warn('Cloud leaderboard write skipped:', err);
+      }
 
       sfx.playPurchase();
       saveScores();
@@ -3680,9 +3832,13 @@
         }`;
 
         const rankMedal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        const avIcon = isMe
+          ? (COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.avatar) || { icon: '🧑‍🔬' }).icon
+          : (entry.avatar || entry.badge || '🧑‍🔬');
         row.innerHTML = `
           <div class="flex items-center gap-3">
             <span class="font-mono-tech font-extrabold text-sm w-8 text-amber-300">${rankMedal}</span>
+            <span class="text-lg">${avIcon}</span>
             <span class="font-bold text-sm text-white">${entry.name}</span>
           </div>
           <span class="font-mono-tech font-extrabold text-sm text-emerald-400">${entry.score.toLocaleString()} pts</span>
@@ -3695,6 +3851,7 @@
       updateCoinDisplay();
       renderCrateTiers();
       renderCosmeticsLocker();
+      document.getElementById('crate-reveal-box').classList.add('hidden');
       document.getElementById('lootbox-modal').classList.remove('hidden');
     }
 
@@ -3826,6 +3983,7 @@
           card.addEventListener('click', () => {
             state.equippedCosmetics[item.slot] = item.id;
             saveScores();
+            updateAvatarHUD();
             renderCosmeticsLocker();
             sfx.playDing();
           });
