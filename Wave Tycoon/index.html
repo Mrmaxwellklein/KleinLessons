@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wave & Reflection Tycoon | KleinLessons Physics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <style>
+    :root {
+      --rbx-dark: #0b0f19;
+      --rbx-panel: #141c2f;
+      --rbx-green: #00b06f;
+      --rbx-blue: #00a2ff;
+      --rbx-gold: #ffd700;
+      --rbx-purple: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Fredoka', sans-serif;
+      background: radial-gradient(circle at top center, #1b2847 0%, #090d16 75%);
+      color: #f8fafc;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Roblox Stud Pattern Overlay */
+    .stud-bg {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 2px, transparent 2px);
+      background-size: 20px 20px;
+    }
+
+    .rbx-card {
+      background: linear-gradient(180deg, rgba(24, 34, 58, 0.96) 0%, rgba(14, 20, 36, 0.98) 100%);
+      border: 3px solid rgba(148, 163, 184, 0.25);
+      border-radius: 1.25rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .rbx-btn {
+      border-bottom-width: 4px;
+      transition: transform 0.1s ease, filter 0.12s ease;
+    }
+    .rbx-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .rbx-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 1px;
+    }
+
+    /* Glowing Roblox Tycoon Floor Pad */
+    @keyframes padPulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(0, 176, 111, 0.4); }
+      50% { box-shadow: 0 0 26px rgba(0, 176, 111, 0.95); }
+    }
+    .tycoon-pad-ready {
+      animation: padPulse 1.4s infinite ease-in-out;
+    }
+
+    /* Floating Cash Popups */
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.95); }
+      100% { opacity: 0; transform: translateY(-38px) scale(1.15); }
+    }
+    .cash-float {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 800;
+      z-index: 9999;
+      text-shadow: 0 3px 8px rgba(0, 0, 0, 0.9);
+      animation: floatUp 0.95s ease-out forwards;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #0f172a;
+      height: 11px;
+      border-radius: 999px;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #00b06f;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen stud-bg">
+
+  <!-- ==================== ROBLOX TOP LEADERSTAT HUD ==================== -->
+  <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md border-b-2 border-slate-800 px-3 sm:px-6 py-2">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+
+      <!-- Left: Home + Game Title + Rebirth Rank -->
+      <div class="flex items-center gap-2">
+        <a href="../" class="rbx-btn px-3 py-1.5 rounded-xl bg-slate-800 border-slate-950 text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-1">
+          <span>🏠</span><span class="hidden sm:inline">Home</span>
+        </a>
+        <div class="flex items-center gap-2 bg-emerald-500/15 border-2 border-emerald-400/50 px-3 py-1 rounded-xl">
+          <span class="text-xl">🧱</span>
+          <div>
+            <div class="text-xs sm:text-sm font-extrabold text-white leading-none">Wave &amp; Reflection Tycoon</div>
+            <div class="text-[10px] text-emerald-300 font-mono-tech font-bold">
+              Rebirth <span id="hud-rebirths">0</span> (<span id="hud-mult">1.0x</span> Cash)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Live Roblox Leaderstats Bar (Cash, Cash/Sec, Streak) -->
+      <div class="flex items-center gap-2 sm:gap-3 bg-slate-900/95 border-2 border-slate-700 px-3.5 py-1.5 rounded-xl">
+        <div class="flex items-center gap-1.5">
+          <span class="text-base">💵</span>
+          <div>
+            <div class="text-[9px] uppercase text-slate-400 font-bold leading-none">Tycoon Cash</div>
+            <div id="hud-cash" class="font-mono-tech font-extrabold text-sm sm:text-base text-emerald-400 leading-tight">$0</div>
+          </div>
+        </div>
+
+        <div class="h-6 w-px bg-slate-700"></div>
+
+        <div>
+          <div class="text-[9px] uppercase text-slate-400 font-bold leading-none">Dropper Rate</div>
+          <div id="hud-cps" class="font-mono-tech font-extrabold text-xs sm:text-sm text-cyan-300 leading-tight">$0/sec</div>
+        </div>
+
+        <div class="h-6 w-px bg-slate-700"></div>
+
+        <div>
+          <div class="text-[9px] uppercase text-slate-400 font-bold leading-none">Mastery Streak</div>
+          <div id="hud-streak" class="font-mono-tech font-extrabold text-xs sm:text-sm text-amber-300 leading-tight">🔥 0</div>
+        </div>
+      </div>
+
+      <!-- Right: Aura Crates, Rebirth Shop, Mute -->
+      <div class="flex items-center gap-2">
+        <button onclick="openAuraCrateModal()" class="rbx-btn px-3 py-1.5 rounded-xl bg-purple-600 border-purple-900 text-white font-bold text-xs sm:text-sm flex items-center gap-1">
+          <span>✨</span><span>Aura Crates</span>
+        </button>
+
+        <button onclick="openRebirthModal()" class="rbx-btn px-3 py-1.5 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1">
+          <span>⚡</span><span>Rebirth</span>
+        </button>
+
+        <button onclick="toggleMute()" class="rbx-btn w-9 h-9 rounded-xl bg-slate-800 border-slate-950 flex items-center justify-center text-sm">
+          <span id="mute-icon">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN PLAYABLE TYCOON & LAB WORKSPACE ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- LEFT (7 Cols): INTERACTIVE PHYSICS LAB SANDBOX + TYCOON CONVEYOR VISUALIZER -->
+    <section class="lg:col-span-7 rbx-card p-4 sm:p-5 space-y-3.5">
+
+      <!-- Lab Mode Switcher Tabs (All Core Exam Demonstrations Built-In!) -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-3">
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="switchLabMode('doppler')" id="tab-doppler"
+            class="px-3 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs transition">
+            🚑 Doppler &amp; Wave Speed
+          </button>
+          <button onclick="switchLabMode('reflection')" id="tab-reflection"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs transition">
+            🪞 Normal Reflection
+          </button>
+          <button onclick="switchLabMode('pendulum')" id="tab-pendulum"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs transition">
+            ⏱️ Pendulum &amp; Accel Graph
+          </button>
+          <button onclick="switchLabMode('matter')" id="tab-matter"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs transition">
+            🧊 Solid / Liquid / Gas
+          </button>
+        </div>
+        <span class="text-[11px] font-mono-tech text-emerald-300 font-bold">Lab Multiplier: +25% Cash</span>
+      </div>
+
+      <!-- Interactive Canvas Stage -->
+      <div class="relative w-full h-[330px] sm:h-[370px] rounded-2xl overflow-hidden border-2 border-slate-700 bg-slate-950">
+        <canvas id="tycoonLabCanvas"></canvas>
+
+        <!-- Equipped Roblox Aura Badge -->
+        <div class="absolute top-2.5 right-2.5 bg-slate-950/85 border border-purple-400/50 px-2.5 py-1 rounded-xl text-[11px] font-bold text-purple-200 flex items-center gap-1.5 pointer-events-none">
+          <span id="canvas-aura-icon">✨</span>
+          <span id="canvas-aura-name">Starter Spark Aura</span>
+        </div>
+      </div>
+
+      <!-- Dynamic Controls for Active Interactive Lab -->
+      <div id="lab-controls-panel" class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3.5">
+        <!-- Populated dynamically per active lab tab -->
+      </div>
+
+      <!-- ROBLOX TYCOON FLOOR BUTTONS (STEP ON PADS TO UPGRADE FACTORY!) -->
+      <div class="space-y-2 pt-1">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-1.5">
+            <span>🟩</span> Step on Tycoon Pads to Upgrade Your Lab Factory
+          </h3>
+          <span class="text-[11px] font-mono-tech text-slate-400">Auto-collects every second</span>
+        </div>
+
+        <div id="tycoon-pads-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <!-- Tycoon Floor Pads rendered via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT (5 Cols): EXAM MASTERY QUESTS (EARN BIG CASH BURSTS & UNLOCK BLUEPRINTS) -->
+    <section class="lg:col-span-5 space-y-4">
+
+      <!-- Exam Challenge Terminal -->
+      <div class="rbx-card p-4 sm:p-5 space-y-3 border-cyan-400/50">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-2.5">
+          <div>
+            <span id="q-category-pill" class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-[10px] font-extrabold uppercase tracking-wider">
+              Doppler Shift
+            </span>
+            <h2 class="text-base sm:text-lg font-extrabold text-white mt-1">Physics Blueprint Challenge</h2>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[10px] text-slate-400 font-bold uppercase">Cash Reward</div>
+            <div id="q-reward-label" class="font-mono-tech font-extrabold text-sm text-emerald-400">+$120</div>
+          </div>
+        </div>
+
+        <!-- Question Text -->
+        <p id="q-text" class="text-xs sm:text-sm font-semibold text-slate-100 leading-relaxed">
+          Loading physics challenge...
+        </p>
+
+        <!-- Formula Hint Toggle -->
+        <div>
+          <button onclick="toggleLabHint()" class="text-xs font-bold text-amber-300 hover:text-amber-200 flex items-center gap-1">
+            <span>💡</span><span>Need a Formula Hint?</span>
+          </button>
+          <div id="q-hint-box" class="hidden mt-1.5 p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/40 text-xs text-amber-200"></div>
+        </div>
+
+        <!-- Multiple Choice Buttons -->
+        <div id="q-choices-grid" class="space-y-2"></div>
+
+        <!-- Feedback & Next Button -->
+        <div id="q-feedback-panel" class="hidden p-3 rounded-xl text-xs leading-relaxed space-y-2">
+          <div id="q-feedback-msg"></div>
+          <button onclick="loadNextQuestion()" class="rbx-btn px-4 py-1.5 rounded-xl bg-emerald-400 border-emerald-600 text-slate-950 font-extrabold text-xs">
+            Next Blueprint →
+          </button>
+        </div>
+      </div>
+
+      <!-- Exam Concept Mastery Checklist (Tracks All 8 Test Topics!) -->
+      <div class="rbx-card p-4 sm:p-5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-extrabold text-white">📋 Exam Concept Mastery Badges</h3>
+          <span id="mastery-count-badge" class="text-xs font-mono-tech font-bold text-amber-300">0 / 8 Mastered</span>
+        </div>
+        <div id="mastery-badges-grid" class="grid grid-cols-2 gap-2 text-xs">
+          <!-- Mastery pills injected via JS -->
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================== AURA CRATES MODAL (ROBLOX RNG COSMETICS) ==================== -->
+  <div id="aura-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rbx-card max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto border-purple-500/60">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-purple-300">✨ Roblox Aura Crates &amp; Multipliers</h2>
+          <p class="text-xs text-slate-300">Roll for rare Roblox character auras that boost your Tycoon Cash multiplier!</p>
+        </div>
+        <button onclick="closeModal('aura-modal')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">✕ Close</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-slate-950/90 border-2 border-cyan-500/50 rounded-2xl p-4 text-center space-y-2">
+          <div class="text-4xl">🎲</div>
+          <h3 class="font-extrabold text-white text-base">Standard Wave Crate</h3>
+          <p class="text-[11px] text-slate-300">60% Common • 28% Rare • 10% Epic • 2% Mythic</p>
+          <button onclick="rollAuraCrate(150, false)" class="rbx-btn w-full py-2 rounded-xl bg-cyan-400 border-cyan-600 text-slate-950 font-extrabold text-xs">
+            Roll Crate ($150)
+          </button>
+        </div>
+
+        <div class="bg-slate-950/90 border-2 border-amber-400/60 rounded-2xl p-4 text-center space-y-2">
+          <div class="text-4xl">👑</div>
+          <h3 class="font-extrabold text-amber-300 text-base">Supernova Mythic Crate</h3>
+          <p class="text-[11px] text-slate-300">No Commons • 45% Rare • 38% Epic • 17% Mythic</p>
+          <button onclick="rollAuraCrate(600, true)" class="rbx-btn w-full py-2 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">
+            Roll Mythic ($600)
+          </button>
+        </div>
+      </div>
+
+      <div id="aura-roll-banner" class="hidden bg-slate-950 border-2 border-purple-400 rounded-2xl p-3 text-center">
+        <div id="aura-roll-result" class="text-sm font-extrabold text-white"></div>
+      </div>
+
+      <div id="aura-locker-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== REBIRTH MODAL ==================== -->
+  <div id="rebirth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rbx-card max-w-md w-full p-5 sm:p-6 space-y-4 text-center border-amber-400/60">
+      <div class="text-5xl">⚡</div>
+      <h2 class="text-xl font-extrabold text-amber-300">Tycoon Rebirth</h2>
+      <p class="text-xs sm:text-sm text-slate-300">
+        Reset your Tycoon Cash and Factory Pads to gain a permanent <strong class="text-emerald-300">+0.5x Cash Multiplier</strong> on all droppers and physics questions!
+      </p>
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono-tech text-xs space-y-1">
+        <div>Current Rebirth: <strong id="reb-cur" class="text-white">0</strong> (<span id="reb-cur-mult">1.0x</span>)</div>
+        <div>Next Rebirth Cost: <strong id="reb-cost" class="text-amber-300">$2,500</strong></div>
+      </div>
+      <div class="flex gap-2 justify-center">
+        <button onclick="closeModal('rebirth-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">Cancel</button>
+        <button id="confirm-rebirth-btn" onclick="performRebirth()" class="rbx-btn px-5 py-2 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">
+          ⚡ Rebirth Now!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. SOUND FX
+       ========================================================================= */
+    class TycoonAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.sirenOsc = null;
+        this.sirenGain = null;
+        this.dopplerAudioOn = true;
+      }
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      updateDopplerTone(freq, isActive) {
+        if (this.muted || !this.dopplerAudioOn || !isActive) {
+          if (this.sirenGain && this.ctx) {
+            this.sirenGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.05);
+          }
+          return;
+        }
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (!this.sirenOsc) {
+          this.sirenOsc = this.ctx.createOscillator();
+          this.sirenGain = this.ctx.createGain();
+          this.sirenOsc.type = 'triangle';
+          this.sirenOsc.frequency.setValueAtTime(freq, now);
+          this.sirenGain.gain.setValueAtTime(0.0001, now);
+          this.sirenOsc.connect(this.sirenGain);
+          this.sirenGain.connect(this.ctx.destination);
+          this.sirenOsc.start(now);
+        }
+        const clampedFreq = Math.min(1600, Math.max(120, freq));
+        this.sirenOsc.frequency.setTargetAtTime(clampedFreq, now, 0.04);
+        this.sirenGain.gain.setTargetAtTime(0.045, now, 0.06);
+      }
+      playCash() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.05);
+          gain.gain.setValueAtTime(0.15, now + i * 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.05);
+          osc.stop(now + i * 0.05 + 0.28);
+        });
+      }
+      playWrong() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.linearRampToValueAtTime(95, now + 0.22);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+    }
+
+    const sfx = new TycoonAudio();
+    function toggleMute() {
+      sfx.muted = !sfx.muted;
+      document.getElementById('mute-icon').textContent = sfx.muted ? '🔇' : '🔊';
+      if (sfx.muted) {
+        sfx.updateDopplerTone(440, false);
+      }
+    }
+
+    function toggleDopplerSound() {
+      sfx.init();
+      sfx.dopplerAudioOn = !sfx.dopplerAudioOn;
+      if (!sfx.dopplerAudioOn) {
+        sfx.updateDopplerTone(440, false);
+      }
+      renderLabControls();
+    }
+
+    function renderLatexIn(el) {
+      if (!el || !window.katex) return;
+      el.querySelectorAll('.latex-math').forEach(node => {
+        const tex = node.getAttribute('data-tex');
+        if (tex) {
+          node.innerHTML = window.katex.renderToString(tex, { throwOnError: false });
+        }
+      });
+    }
+
+    /* =========================================================================
+       2. EXAM QUESTIONS BANK (ALL 8 EXAM TOPICS)
+       ========================================================================= */
+    const EXAM_TOPICS = [
+      { id: 'pendulum_earth', label: 'Earth Pendulum (130 cm)' },
+      { id: 'reflection',     label: 'Angle of Reflection' },
+      { id: 'pendulum_moon',  label: 'Moon Pendulum (g=1.6)' },
+      { id: 'accel_graph',    label: 'Pendulum Accel Graph' },
+      { id: 'seismic_p',      label: 'Seismic P-Waves' },
+      { id: 'doppler_bell',   label: 'Doppler Shift (880 Hz)' },
+      { id: 'wave_speed',     label: 'Wave Speed (v = fλ)' },
+      { id: 'matter_sound',   label: 'Sound in Solids' }
+    ];
+
+    const QUESTION_POOL = [
+      {
+        topicId: 'pendulum_earth',
+        category: 'Simple Pendulum • Earth',
+        prompt: 'What is the period of a simple pendulum near Earth’s surface (g = 9.8 m/s²) that is 130 cm long?',
+        hint: 'Convert 130 cm to 1.30 m first! Then calculate T = 2π√(L / g) = 2π√(1.30 / 9.8).',
+        options: [
+          { text: '2.29 s', correct: true },
+          { text: '22.9 s (forgot to convert cm to m)', correct: false },
+          { text: '0.44 s (inverted L and g)', correct: false },
+          { text: '1.30 s', correct: false }
+        ],
+        explain: 'Converting 130 cm = 1.30 m gives T = 2π√(1.30 / 9.8) = 2.29 s.'
+      },
+      {
+        topicId: 'reflection',
+        category: 'Law of Reflection • Normal Line',
+        prompt: 'An incident light ray strikes a flat mirror at 40° measured from the dashed NORMAL line. What is the angle of reflection?',
+        hint: 'Angles of incidence and reflection are ALWAYS measured from the perpendicular normal line, and θ_r = θ_i.',
+        options: [
+          { text: '40° measured from the normal line', correct: true },
+          { text: '50° measured from the normal line', correct: false },
+          { text: '40° measured from the mirror surface', correct: false },
+          { text: '80° measured from the incident ray', correct: false }
+        ],
+        explain: 'By the Law of Reflection, θ_r = θ_i = 40° measured from the perpendicular normal line.'
+      },
+      {
+        topicId: 'pendulum_moon',
+        category: 'Simple Pendulum • Moon',
+        prompt: 'If a simple pendulum has a period of 1.0 s on the Moon (g = 1.6 N/kg), what is the length of the pendulum?',
+        hint: 'Rearrange T = 2π√(L / g) to solve for L: L = g · T² / (4π²).',
+        options: [
+          { text: '0.041 m (4.1 cm)', correct: true },
+          { text: '0.25 m (25 cm)', correct: false },
+          { text: '1.60 m', correct: false },
+          { text: '0.16 m', correct: false }
+        ],
+        explain: 'L = g · (T / 2π)² = 1.6 × (1.0 / 6.283)² = 0.0405 m (about 4.1 cm).'
+      },
+      {
+        topicId: 'accel_graph',
+        category: 'Simple Harmonic Motion Graph',
+        prompt: 'On a displacement vs. time sine graph of a swinging pendulum, where does the pendulum bob have the GREATEST acceleration?',
+        hint: 'Acceleration is proportional to restoring force, which is largest when displacement from equilibrium is at its maximum (peaks and troughs).',
+        options: [
+          { text: 'At the peaks & troughs (maximum displacement turning points)', correct: true },
+          { text: 'At the center equilibrium crossings (displacement = 0)', correct: false },
+          { text: 'Acceleration is constant throughout the entire swing', correct: false },
+          { text: 'Only when moving downward', correct: false }
+        ],
+        explain: 'At the turning points (peaks/troughs), the bob is farthest from equilibrium so gravity’s restoring acceleration is greatest.'
+      },
+      {
+        topicId: 'seismic_p',
+        category: 'Seismic Waves',
+        prompt: 'Which type of seismic wave causes a low rumbling noise that PRECEDES the other earthquake waves?',
+        hint: 'P-Wave = Primary = Precedes = Previous = Past ("Pasado").',
+        options: [
+          { text: 'P-Wave (Primary longitudinal wave)', correct: true },
+          { text: 'S-Wave (Secondary transverse wave)', correct: false },
+          { text: 'Surface Love Wave', correct: false },
+          { text: 'Rayleigh Wave', correct: false }
+        ],
+        explain: 'P-Waves travel fastest through Earth’s interior and arrive first, preceding S-waves and Surface waves.'
+      },
+      {
+        topicId: 'doppler_bell',
+        category: 'Doppler Effect',
+        prompt: 'A bell with a fundamental frequency of 880 Hz moves toward an observer at 3.5 m/s (v_sound = 343 m/s). What pitch is heard?',
+        hint: 'Use f_obs = f_0 · (v / (v - v_s)) = 880 · (343 / (343 - 3.5)).',
+        options: [
+          { text: '889 Hz', correct: true },
+          { text: '871 Hz', correct: false },
+          { text: '880 Hz', correct: false },
+          { text: '912 Hz', correct: false }
+        ],
+        explain: 'f_obs = 880 × (343 / 339.5) = 889.1 Hz—higher pitch because wavefronts compress ahead of the moving bell.'
+      },
+      {
+        topicId: 'wave_speed',
+        category: 'Wave Speed Formula',
+        prompt: 'A sound wave travels through air at 343 m/s with a wavelength of 0.75 m. What is its frequency?',
+        hint: 'Solve v = f · λ for frequency: f = v / λ = 343 / 0.75.',
+        options: [
+          { text: '457 Hz', correct: true },
+          { text: '257 Hz', correct: false },
+          { text: '343.75 Hz', correct: false },
+          { text: '0.0022 Hz', correct: false }
+        ],
+        explain: 'f = v / λ = 343 m/s ÷ 0.75 m = 457.3 Hz.'
+      },
+      {
+        topicId: 'matter_sound',
+        category: 'Speed of Sound in Matter',
+        prompt: 'In which phase of matter does sound travel fastest, and what are the two physical reasons why?',
+        hint: 'Compare particle spacing and bond stiffness between solids, liquids, and gases.',
+        options: [
+          { text: 'Solid — particles are packed closest together AND held by rigid, elastic bonds', correct: true },
+          { text: 'Gas — empty space lets sound waves travel unobstructed', correct: false },
+          { text: 'Liquid — molecules flow freely without friction', correct: false },
+          { text: 'All phases transmit sound at 343 m/s', correct: false }
+        ],
+        explain: 'Sound travels fastest in solids (~5,000 m/s) because tightly packed particles and strong intermolecular bonds transfer vibrations rapidly.'
+      }
+    ];
+
+    /* =========================================================================
+       3. ROBLOX TYCOON STATE, PADS, AURAS & REBIRTHS
+       ========================================================================= */
+    const TYCOON_PADS = [
+      { id: 'dropper1', name: 'Wave Dropper Lv.1', baseCost: 120,  cps: 1,   icon: '🔊' },
+      { id: 'mirror1',  name: 'Laser Reflector',   baseCost: 320,  cps: 3,   icon: '🪞' },
+      { id: 'pendulum1',name: 'Harmonic Clock',    baseCost: 750,  cps: 8,   icon: '⏱️' },
+      { id: 'seismic1', name: 'P-Wave Drill',      baseCost: 1650, cps: 18,  icon: '🌋' },
+      { id: 'doppler1', name: 'Supersonic Jet',    baseCost: 3600, cps: 42,  icon: '🚀' },
+      { id: 'crystal1', name: 'Solid Lattice Core',baseCost: 8000, cps: 95,  icon: '💎' }
+    ];
+
+    const AURA_CATALOG = [
+      { id: 'aura_spark',   name: 'Starter Spark Aura', rarity: 'COMMON', mult: 1.0, icon: '✨', color: '#38bdf8' },
+      { id: 'aura_emerald', name: 'Robux Emerald Aura', rarity: 'RARE',   mult: 1.25,icon: '💚', color: '#10b981' },
+      { id: 'aura_plasma',  name: 'Doppler Shock Aura', rarity: 'EPIC',   mult: 1.6, icon: '⚡', color: '#c084fc' },
+      { id: 'aura_omega',   name: 'Dominus Solar Aura', rarity: 'MYTHIC', mult: 2.5, icon: '👑', color: '#facc15' }
+    ];
+
+    const tycoon = {
+      cash: 0,
+      rebirths: 0,
+      streak: 0,
+      wrongStreak: 0,
+      padLevels: {},
+      masteredTopics: new Set(),
+      unlockedAuras: new Set(['aura_spark']),
+      equippedAura: 'aura_spark',
+      activeLab: 'doppler',
+      qIdx: 0,
+      hintShown: false,
+      // Interactive Lab Parameters
+      dopplerX: 60,
+      dopplerSpeed: 35,
+      dopplerFreq: 440,
+      incidentAngle: 35,
+      pendulumLen: 1.30,
+      pendulumGrav: 9.8,
+      matterPhase: 'solid'
+    };
+
+    function getTotalMultiplier() {
+      const auraObj = AURA_CATALOG.find(a => a.id === tycoon.equippedAura) || AURA_CATALOG[0];
+      const rebirthMult = 1 + tycoon.rebirths * 0.5;
+      const masteryBonus = 1 + tycoon.masteredTopics.size * 0.05;
+      return rebirthMult * auraObj.mult * masteryBonus;
+    }
+
+    function getCashPerSec() {
+      let base = 0;
+      TYCOON_PADS.forEach(p => {
+        const lvl = tycoon.padLevels[p.id] || 0;
+        base += lvl * p.cps;
+      });
+      return Math.floor(base * getTotalMultiplier());
+    }
+
+    // Passive Tycoon Dropper Income every second
+    setInterval(() => {
+      const cps = getCashPerSec();
+      if (cps > 0) {
+        tycoon.cash += cps;
+        updateHUD();
+        renderTycoonPads();
+      }
+    }, 1000);
+
+    function updateHUD() {
+      document.getElementById('hud-cash').textContent = `$${Math.floor(tycoon.cash).toLocaleString()}`;
+      document.getElementById('hud-cps').textContent = `$${getCashPerSec().toLocaleString()}/sec`;
+      document.getElementById('hud-rebirths').textContent = String(tycoon.rebirths);
+      document.getElementById('hud-mult').textContent = `${getTotalMultiplier().toFixed(2)}x`;
+      document.getElementById('hud-streak').textContent = `🔥 ${tycoon.streak}`;
+
+      const auraObj = AURA_CATALOG.find(a => a.id === tycoon.equippedAura) || AURA_CATALOG[0];
+      document.getElementById('canvas-aura-icon').textContent = auraObj.icon;
+      document.getElementById('canvas-aura-name').textContent = `${auraObj.name} (${auraObj.mult}x)`;
+    }
+
+    function renderTycoonPads() {
+      const grid = document.getElementById('tycoon-pads-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      TYCOON_PADS.forEach(pad => {
+        const lvl = tycoon.padLevels[pad.id] || 0;
+        const cost = Math.round(pad.baseCost * Math.pow(1.45, lvl));
+        const canBuy = tycoon.cash >= cost;
+
+        const btn = document.createElement('button');
+        btn.disabled = !canBuy;
+        btn.className = `rbx-btn p-3 rounded-xl border-2 text-left transition flex flex-col justify-between gap-1 ${
+          canBuy
+            ? 'bg-emerald-500/20 border-emerald-400 text-white cursor-pointer tycoon-pad-ready'
+            : 'bg-slate-950/90 border-slate-800 text-slate-400 cursor-not-allowed'
+        }`;
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="text-xs font-extrabold">${pad.icon} ${pad.name}</span>
+            <span class="px-1.5 py-0.5 rounded bg-slate-900 font-mono-tech text-[10px] text-amber-300">Lv ${lvl}</span>
+          </div>
+          <div class="flex items-center justify-between w-full text-[11px] font-mono-tech mt-1">
+            <span class="text-cyan-300">+$${pad.cps}/s</span>
+            <span class="${canBuy ? 'text-emerald-300 font-extrabold' : 'text-slate-500'}">Buy $${cost.toLocaleString()}</span>
+          </div>
+        `;
+
+        if (canBuy) {
+          btn.onclick = () => {
+            if (tycoon.cash < cost) return;
+            tycoon.cash -= cost;
+            tycoon.padLevels[pad.id] = lvl + 1;
+            sfx.playCash();
+            spawnFloat(`Upgraded ${pad.name}!`, '#34d399');
+            updateHUD();
+            renderTycoonPads();
+          };
+        }
+
+        grid.appendChild(btn);
+      });
+    }
+
+    /* =========================================================================
+       4. INTERACTIVE LAB MODES & CANVAS RENDERER
+       ========================================================================= */
+    function switchLabMode(mode) {
+      tycoon.activeLab = mode;
+      ['doppler', 'reflection', 'pendulum', 'matter'].forEach(m => {
+        const btn = document.getElementById(`tab-${m}`);
+        if (!btn) return;
+        btn.className = m === mode
+          ? 'px-3 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs transition'
+          : 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs transition';
+      });
+      renderLabControls();
+    }
+
+    function renderLabControls() {
+      const panel = document.getElementById('lab-controls-panel');
+      if (!panel) return;
+
+      if (tycoon.activeLab === 'doppler') {
+        const fAhead = Math.round(tycoon.dopplerFreq * (343 / (343 - tycoon.dopplerSpeed)));
+        const fBehind = Math.round(tycoon.dopplerFreq * (343 / (343 + tycoon.dopplerSpeed)));
+        const lambda = (343 / tycoon.dopplerFreq).toFixed(2);
+        const soundBtnClass = sfx.dopplerAudioOn
+          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+          : 'bg-slate-800 border-slate-600 text-slate-400';
+
+        panel.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <div class="flex justify-between items-center font-bold mb-1">
+                <span class="text-amber-300">Source Velocity (<span class="latex-math" data-tex="v_s"></span>):</span>
+                <span id="doppler-vs-val" class="font-mono-tech text-white">${tycoon.dopplerSpeed} m/s</span>
+              </div>
+              <input type="range" min="0" max="140" value="${tycoon.dopplerSpeed}" class="w-full"
+                oninput="updateDopplerSlider('speed', this.value)" />
+            </div>
+            <div>
+              <div class="flex justify-between items-center font-bold mb-1">
+                <span class="text-cyan-300">Source Pitch (<span class="latex-math" data-tex="f_0"></span>):</span>
+                <span id="doppler-f0-val" class="font-mono-tech text-white">${tycoon.dopplerFreq} Hz (<span class="latex-math" data-tex="\\lambda"></span> = ${lambda} m)</span>
+              </div>
+              <input type="range" min="220" max="880" step="20" value="${tycoon.dopplerFreq}" class="w-full"
+                oninput="updateDopplerSlider('freq', this.value)" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-800 text-xs font-mono-tech">
+            <span class="text-sky-300">Ahead (Approaching): <strong id="doppler-fahead-val">${fAhead} Hz</strong></span>
+            <span class="text-rose-300">Behind (Receding): <strong id="doppler-fbehind-val">${fBehind} Hz</strong></span>
+            <button type="button" onclick="toggleDopplerSound()"
+              class="px-2.5 py-1 rounded-lg border font-bold text-[11px] transition ${soundBtnClass}">
+              ${sfx.dopplerAudioOn ? '🔊 Observer Sound: ON' : '🔇 Observer Sound: OFF'}
+            </button>
+          </div>
+        `;
+        renderLatexIn(panel);
+      } else if (tycoon.activeLab === 'reflection') {
+        panel.innerHTML = `
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between font-bold">
+              <span class="text-amber-300">Angle of Incidence from Normal Line (<span class="latex-math" data-tex="\\theta_i"></span>):</span>
+              <span class="font-mono-tech text-cyan-300"><span class="latex-math" data-tex="\\theta_i"></span> = ${tycoon.incidentAngle}° &nbsp;⇒&nbsp; <span class="latex-math" data-tex="\\theta_r"></span> = ${tycoon.incidentAngle}°</span>
+            </div>
+            <input type="range" min="10" max="75" value="${tycoon.incidentAngle}" class="w-full"
+              oninput="tycoon.incidentAngle = parseInt(this.value,10); renderLabControls();" />
+            <p class="text-[11px] text-slate-400">Notice both angles are measured from the perpendicular dashed Normal Line (90° to mirror).</p>
+          </div>
+        `;
+        renderLatexIn(panel);
+      } else if (tycoon.activeLab === 'pendulum') {
+        const period = (2 * Math.PI * Math.sqrt(tycoon.pendulumLen / tycoon.pendulumGrav)).toFixed(2);
+        panel.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold mb-1">
+                <span class="text-cyan-300">String Length (<span class="latex-math" data-tex="L"></span>):</span>
+                <span class="font-mono-tech text-white">${tycoon.pendulumLen.toFixed(2)} m (${Math.round(tycoon.pendulumLen * 100)} cm)</span>
+              </div>
+              <input type="range" min="0.10" max="2.20" step="0.05" value="${tycoon.pendulumLen}" class="w-full"
+                oninput="tycoon.pendulumLen = parseFloat(this.value); renderLabControls();" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold mb-1">
+                <span class="text-amber-300">Gravity Environment (<span class="latex-math" data-tex="g"></span>):</span>
+                <span class="font-mono-tech text-emerald-300">Period <span class="latex-math" data-tex="T"></span> = ${period} s</span>
+              </div>
+              <select onchange="tycoon.pendulumGrav = parseFloat(this.value); renderLabControls();"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 font-bold text-white">
+                <option value="9.8" ${tycoon.pendulumGrav === 9.8 ? 'selected' : ''}>🌍 Earth (9.8 m/s²)</option>
+                <option value="1.6" ${tycoon.pendulumGrav === 1.6 ? 'selected' : ''}>🌙 Moon (1.6 N/kg)</option>
+              </select>
+            </div>
+          </div>
+        `;
+        renderLatexIn(panel);
+      } else {
+        panel.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex gap-2">
+              <button onclick="tycoon.matterPhase='solid'; renderLabControls();" class="px-3 py-1.5 rounded-lg font-extrabold ${tycoon.matterPhase==='solid'?'bg-emerald-500 text-slate-950':'bg-slate-800 text-slate-300'}">🧊 Solid (~5,100 m/s)</button>
+              <button onclick="tycoon.matterPhase='liquid'; renderLabControls();" class="px-3 py-1.5 rounded-lg font-extrabold ${tycoon.matterPhase==='liquid'?'bg-cyan-500 text-slate-950':'bg-slate-800 text-slate-300'}">💧 Liquid (~1,480 m/s)</button>
+              <button onclick="tycoon.matterPhase='gas'; renderLabControls();" class="px-3 py-1.5 rounded-lg font-extrabold ${tycoon.matterPhase==='gas'?'bg-amber-400 text-slate-950':'bg-slate-800 text-slate-300'}">💨 Gas (~343 m/s)</button>
+            </div>
+            <span class="text-[11px] text-slate-300">Tighter spacing + stiffer bonds = fastest sound!</span>
+          </div>
+        `;
+      }
+    }
+
+    function updateDopplerSlider(kind, rawVal) {
+      sfx.init();
+      if (kind === 'speed') {
+        tycoon.dopplerSpeed = parseInt(rawVal, 10);
+      } else if (kind === 'freq') {
+        tycoon.dopplerFreq = parseInt(rawVal, 10);
+      }
+      const fAhead = Math.round(tycoon.dopplerFreq * (343 / (343 - tycoon.dopplerSpeed)));
+      const fBehind = Math.round(tycoon.dopplerFreq * (343 / (343 + tycoon.dopplerSpeed)));
+      const lambda = (343 / tycoon.dopplerFreq).toFixed(2);
+
+      const vsEl = document.getElementById('doppler-vs-val');
+      const f0El = document.getElementById('doppler-f0-val');
+      const faEl = document.getElementById('doppler-fahead-val');
+      const fbEl = document.getElementById('doppler-fbehind-val');
+
+      if (vsEl) vsEl.textContent = `${tycoon.dopplerSpeed} m/s`;
+      if (f0El) {
+        f0El.innerHTML = `${tycoon.dopplerFreq} Hz (<span class="latex-math" data-tex="\\lambda"></span> = ${lambda} m)`;
+        renderLatexIn(f0El);
+      }
+      if (faEl) faEl.textContent = `${fAhead} Hz`;
+      if (fbEl) fbEl.textContent = `${fBehind} Hz`;
+    }
+
+    let animTick = 0;
+    function renderLabCanvas() {
+      const c = document.getElementById('tycoonLabCanvas');
+      if (!c) return;
+      const parent = c.parentElement;
+      if (c.width !== parent.clientWidth || c.height !== parent.clientHeight) {
+        c.width = parent.clientWidth;
+        c.height = parent.clientHeight;
+      }
+      const ctx = c.getContext('2d');
+      const w = c.width;
+      const h = c.height;
+      animTick++;
+
+      ctx.clearRect(0, 0, w, h);
+
+      if (tycoon.activeLab === 'doppler') {
+        // Roadway & Observer Setup
+        const roadY = h * 0.56;
+        const obsX = w * 0.54;
+        const obsY = roadY + 46;
+
+        // Advance ambulance position continuously (no jump when velocity changes!)
+        const pxPerFrame = tycoon.dopplerSpeed * 0.045;
+        tycoon.dopplerX += pxPerFrame;
+        if (tycoon.dopplerX > w + 70) {
+          tycoon.dopplerX = -70;
+        }
+        const srcX = tycoon.dopplerX;
+        const srcY = roadY - 8;
+
+        // Draw Road & Dashed Lane Markings
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, roadY - 26, w, 46);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, roadY - 26);
+        ctx.lineTo(w, roadY - 26);
+        ctx.moveTo(0, roadY + 20);
+        ctx.lineTo(w, roadY + 20);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.setLineDash([16, 14]);
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(0, roadY - 3);
+        ctx.lineTo(w, roadY - 3);
+        ctx.stroke();
+        ctx.restore();
+
+        // Concentric Sound Wavefronts (compressed ahead, stretched behind)
+        const ringCount = 9;
+        for (let i = 1; i <= ringCount; i++) {
+          const age = (animTick * 0.85 + i * 15) % 135;
+          const cx = srcX - (tycoon.dopplerSpeed * 0.014) * age;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0, 1 - age / 135) * 0.65})`;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(cx, srcY, age * 1.45, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Compute exact radial velocity toward stationary observer for live audio & HUD readout
+        const dxObs = obsX - srcX;
+        const dyObs = obsY - srcY;
+        const distObs = Math.hypot(dxObs, dyObs) || 1;
+        const vRadial = tycoon.dopplerSpeed * (dxObs / distObs); // positive when approaching observer, negative when receding
+        const fHeard = Math.round(tycoon.dopplerFreq * (343 / (343 - vRadial)));
+        const isApproaching = dxObs >= 0;
+
+        // Update live Doppler audio pitch heard by the observer
+        sfx.updateDopplerTone(fHeard, true);
+
+        // Draw Observer & Acoustic Ear Waves
+        ctx.save();
+        ctx.strokeStyle = isApproaching ? 'rgba(56, 189, 248, 0.55)' : 'rgba(244, 63, 94, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(obsX, obsY - 12, 22 + Math.sin(animTick * 0.2) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.font = '30px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🧍', obsX, obsY - 8);
+
+        // Observer Heard Pitch Badge
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.strokeStyle = isApproaching ? '#38bdf8' : '#f43f5e';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(obsX - 88, obsY + 14, 176, 26, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isApproaching ? '#7dd3fc' : '#fda4af';
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.fillText(`Observer Hears: ${fHeard} Hz`, obsX, obsY + 28);
+        ctx.restore();
+
+        // Draw Ambulance Facing Right (direction of travel)
+        ctx.save();
+        ctx.translate(srcX, srcY);
+        ctx.scale(-1, 1);
+        ctx.font = '34px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🚑', 0, 0);
+        ctx.restore();
+      } else if (tycoon.activeLab === 'reflection') {
+        sfx.updateDopplerTone(440, false);
+        const cx = w / 2;
+        const mirrorY = h - 42;
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(40, mirrorY, w - 80, 8);
+
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, 25);
+        ctx.lineTo(cx, mirrorY);
+        ctx.stroke();
+        ctx.restore();
+
+        const rad = (tycoon.incidentAngle * Math.PI) / 180;
+        const rayLen = 190;
+        // Incident
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - Math.sin(rad) * rayLen, mirrorY - Math.cos(rad) * rayLen);
+        ctx.lineTo(cx, mirrorY);
+        ctx.stroke();
+
+        // Reflected
+        ctx.strokeStyle = '#34d399';
+        ctx.beginPath();
+        ctx.moveTo(cx, mirrorY);
+        ctx.lineTo(cx + Math.sin(rad) * rayLen, mirrorY - Math.cos(rad) * rayLen);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 13px monospace';
+        ctx.fillText(`θi = ${tycoon.incidentAngle}°`, cx - 82, mirrorY - 85);
+        ctx.fillText(`θr = ${tycoon.incidentAngle}°`, cx + 24, mirrorY - 85);
+      } else if (tycoon.activeLab === 'pendulum') {
+        sfx.updateDopplerTone(440, false);
+        // Left: Swinging Pendulum | Right: Live Displacement vs Time Sine Graph showing Max Acceleration at Turning Points
+        const pivX = w * 0.24;
+        const pivY = 30;
+        const lenPx = 70 + tycoon.pendulumLen * 70;
+        const omega = Math.sqrt(tycoon.pendulumGrav / tycoon.pendulumLen);
+        const theta = Math.sin(animTick * 0.035 * omega) * 0.45;
+        const bx = pivX + Math.sin(theta) * lenPx;
+        const by = pivY + Math.cos(theta) * lenPx;
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(pivX, pivY);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(bx, by, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sine graph on right half
+        const gx0 = w * 0.50;
+        const gw = w * 0.45;
+        const midY = h * 0.5;
+        ctx.strokeStyle = '#475569';
+        ctx.beginPath();
+        ctx.moveTo(gx0, midY);
+        ctx.lineTo(gx0 + gw, midY);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let px = 0; px <= gw; px++) {
+          const ph = (px / gw) * Math.PI * 2;
+          const py = midY - Math.sin(ph) * 68;
+          if (px === 0) ctx.moveTo(gx0 + px, py);
+          else ctx.lineTo(gx0 + px, py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#f43f5e';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('Max Accel (Peak)', gx0 + gw * 0.16, midY - 78);
+        ctx.fillText('Max Accel (Trough)', gx0 + gw * 0.64, midY + 86);
+      } else {
+        sfx.updateDopplerTone(440, false);
+        // Solid / Liquid / Gas pulse visualizer
+        const speed = tycoon.matterPhase === 'solid' ? 9.5 : tycoon.matterPhase === 'liquid' ? 4.2 : 1.7;
+        const pulseX = 30 + ((animTick * speed) % (w - 60));
+        const cols = tycoon.matterPhase === 'solid' ? 16 : tycoon.matterPhase === 'liquid' ? 12 : 8;
+        const rows = tycoon.matterPhase === 'solid' ? 5 : tycoon.matterPhase === 'liquid' ? 4 : 3;
+
+        for (let r = 0; r < rows; r++) {
+          for (let col = 0; col < cols; col++) {
+            const x = 40 + col * ((w - 80) / cols);
+            const y = 45 + r * ((h - 90) / rows);
+            const dist = Math.abs(x - pulseX);
+            const shift = dist < 35 ? Math.cos((dist / 35) * Math.PI * 0.5) * 10 : 0;
+            ctx.fillStyle = shift > 1 ? '#34d399' : '#64748b';
+            ctx.beginPath();
+            ctx.arc(x + shift, y, 7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      requestAnimationFrame(renderLabCanvas);
+    }
+
+    /* =========================================================================
+       5. QUESTION ENGINE, MASTERY TRACKER, AURA CRATES & REBIRTHS
+       ========================================================================= */
+    function renderCurrentQuestion() {
+      const q = QUESTION_POOL[tycoon.qIdx % QUESTION_POOL.length];
+      tycoon.hintShown = false;
+      document.getElementById('q-category-pill').textContent = q.category;
+      document.getElementById('q-text').textContent = q.prompt;
+      const reward = Math.round((150 + tycoon.streak * 25) * getTotalMultiplier());
+      document.getElementById('q-reward-label').textContent = `+$${reward.toLocaleString()}`;
+
+      const hintBox = document.getElementById('q-hint-box');
+      hintBox.textContent = q.hint;
+      hintBox.classList.add('hidden');
+
+      const fb = document.getElementById('q-feedback-panel');
+      fb.classList.add('hidden');
+
+      const grid = document.getElementById('q-choices-grid');
+      grid.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'rbx-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-950/90 border-2 border-slate-700 hover:border-cyan-400 text-xs font-bold text-slate-100';
+        btn.textContent = opt.text;
+
+        btn.onclick = () => {
+          if (opt.correct) {
+            grid.querySelectorAll('button').forEach(b => (b.disabled = true));
+            btn.classList.remove('border-slate-700');
+            btn.classList.add('border-emerald-400', 'bg-emerald-500/20', 'text-emerald-200');
+
+            const earned = Math.round((150 + tycoon.streak * 25) * getTotalMultiplier());
+            tycoon.cash += earned;
+            tycoon.streak += 1;
+            tycoon.wrongStreak = 0;
+            tycoon.masteredTopics.add(q.topicId);
+
+            sfx.playCash();
+            spawnFloat(`+$${earned.toLocaleString()}!`, '#34d399');
+            updateHUD();
+            renderTycoonPads();
+            renderMasteryBadges();
+
+            fb.className = 'p-3 rounded-xl text-xs leading-relaxed space-y-2 bg-emerald-500/15 border border-emerald-400/50 text-emerald-200';
+            document.getElementById('q-feedback-msg').textContent = `✓ +$${earned.toLocaleString()}! ${q.explain}`;
+            fb.classList.remove('hidden');
+          } else {
+            btn.disabled = true;
+            btn.classList.add('border-rose-500', 'bg-rose-500/20', 'text-rose-200');
+            tycoon.streak = 0;
+            tycoon.wrongStreak += 1;
+
+            const rawPenalty = 60 * tycoon.wrongStreak;
+            const actualLost = Math.min(tycoon.cash, rawPenalty);
+            tycoon.cash = Math.max(0, tycoon.cash - rawPenalty);
+
+            sfx.playWrong();
+            spawnFloat(actualLost > 0 ? `-$${actualLost.toLocaleString()} (${tycoon.wrongStreak}x Wrong!)` : 'Streak Lost! ($0 floor)', '#f87171');
+            updateHUD();
+            renderTycoonPads();
+
+            fb.className = 'p-2.5 rounded-xl text-xs bg-rose-500/15 border border-rose-400/50 text-rose-200';
+            document.getElementById('q-feedback-msg').textContent = actualLost > 0
+              ? `✗ Wrong (${tycoon.wrongStreak} in a row)! Lost -$${actualLost.toLocaleString()} and reset your streak. Check the formula hint!`
+              : `✗ Wrong (${tycoon.wrongStreak} in a row)! Streak reset (cash cannot drop below $0). Check the formula hint!`;
+            fb.classList.remove('hidden');
+          }
+        };
+
+        grid.appendChild(btn);
+      });
+    }
+
+    function toggleLabHint() {
+      tycoon.hintShown = !tycoon.hintShown;
+      document.getElementById('q-hint-box').classList.toggle('hidden', !tycoon.hintShown);
+    }
+
+    function loadNextQuestion() {
+      tycoon.qIdx = (tycoon.qIdx + 1) % QUESTION_POOL.length;
+      renderCurrentQuestion();
+    }
+
+    function renderMasteryBadges() {
+      const grid = document.getElementById('mastery-badges-grid');
+      const countEl = document.getElementById('mastery-count-badge');
+      if (!grid) return;
+      grid.innerHTML = '';
+      countEl.textContent = `${tycoon.masteredTopics.size} / ${EXAM_TOPICS.length} Mastered`;
+
+      EXAM_TOPICS.forEach(t => {
+        const done = tycoon.masteredTopics.has(t.id);
+        const pill = document.createElement('div');
+        pill.className = `px-2.5 py-1.5 rounded-xl border font-bold flex items-center gap-1.5 ${
+          done
+            ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
+            : 'bg-slate-950/70 border-slate-800 text-slate-400'
+        }`;
+        pill.innerHTML = `<span>${done ? '✅' : '⬜'}</span><span class="truncate">${t.label}</span>`;
+        grid.appendChild(pill);
+      });
+    }
+
+    function openAuraCrateModal() {
+      renderAuraLocker();
+      document.getElementById('aura-roll-banner').classList.add('hidden');
+      document.getElementById('aura-modal').classList.remove('hidden');
+    }
+
+    function rollAuraCrate(cost, isMythicBox) {
+      if (tycoon.cash < cost) {
+        sfx.playWrong();
+        spawnFloat(`Need $${cost}!`, '#f87171');
+        return;
+      }
+      tycoon.cash -= cost;
+      const r = Math.random() * 100;
+      let chosen = AURA_CATALOG[0];
+      if (isMythicBox) {
+        if (r < 17) chosen = AURA_CATALOG[3];
+        else if (r < 55) chosen = AURA_CATALOG[2];
+        else chosen = AURA_CATALOG[1];
+      } else {
+        if (r < 2) chosen = AURA_CATALOG[3];
+        else if (r < 12) chosen = AURA_CATALOG[2];
+        else if (r < 40) chosen = AURA_CATALOG[1];
+        else chosen = AURA_CATALOG[0];
+      }
+
+      tycoon.unlockedAuras.add(chosen.id);
+      tycoon.equippedAura = chosen.id;
+      sfx.playCash();
+      updateHUD();
+      renderTycoonPads();
+      renderAuraLocker();
+
+      const banner = document.getElementById('aura-roll-banner');
+      const res = document.getElementById('aura-roll-result');
+      res.textContent = `🎉 Unlocked & Equipped: ${chosen.icon} ${chosen.name} (${chosen.rarity} • ${chosen.mult}x Cash)!`;
+      banner.classList.remove('hidden');
+    }
+
+    function renderAuraLocker() {
+      const list = document.getElementById('aura-locker-list');
+      if (!list) return;
+      list.innerHTML = '';
+      AURA_CATALOG.forEach(a => {
+        const unlocked = tycoon.unlockedAuras.has(a.id);
+        const eq = tycoon.equippedAura === a.id;
+        const btn = document.createElement('button');
+        btn.disabled = !unlocked;
+        btn.className = `p-2.5 rounded-xl border text-left ${
+          eq ? 'bg-purple-500/25 border-purple-400' : unlocked ? 'bg-slate-950 border-slate-700' : 'bg-slate-950/40 border-slate-800 opacity-50'
+        }`;
+        btn.innerHTML = `
+          <div class="text-xl">${unlocked ? a.icon : '🔒'}</div>
+          <div class="text-xs font-extrabold text-white mt-1">${a.name}</div>
+          <div class="text-[10px] font-mono-tech text-amber-300">${a.mult}x Cash • ${eq ? 'Equipped' : unlocked ? 'Tap to Equip' : 'Locked'}</div>
+        `;
+        if (unlocked && !eq) {
+          btn.onclick = () => {
+            tycoon.equippedAura = a.id;
+            updateHUD();
+            renderAuraLocker();
+          };
+        }
+        list.appendChild(btn);
+      });
+    }
+
+    function openRebirthModal() {
+      const cost = Math.round(2500 * Math.pow(2.2, tycoon.rebirths));
+      document.getElementById('reb-cur').textContent = String(tycoon.rebirths);
+      document.getElementById('reb-cur-mult').textContent = `${(1 + tycoon.rebirths * 0.5).toFixed(1)}x`;
+      document.getElementById('reb-cost').textContent = `$${cost.toLocaleString()}`;
+      document.getElementById('rebirth-modal').classList.remove('hidden');
+    }
+
+    function performRebirth() {
+      const cost = Math.round(2500 * Math.pow(2.2, tycoon.rebirths));
+      if (tycoon.cash < cost) {
+        sfx.playWrong();
+        spawnFloat(`Need $${cost.toLocaleString()} to Rebirth!`, '#f87171');
+        return;
+      }
+      tycoon.cash = 0;
+      tycoon.padLevels = {};
+      tycoon.rebirths += 1;
+      sfx.playCash();
+      closeModal('rebirth-modal');
+      updateHUD();
+      renderTycoonPads();
+      spawnFloat(`⚡ REBIRTH ${tycoon.rebirths}! Permanent +0.5x Multiplier!`, '#facc15');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function spawnFloat(text, color = '#34d399') {
+      const el = document.createElement('div');
+      el.className = 'cash-float text-sm px-3 py-1 rounded-xl bg-slate-950/90 border border-white/20';
+      el.style.color = color;
+      el.style.left = '50%';
+      el.style.top = '16%';
+      el.style.transform = 'translateX(-50%)';
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 980);
+    }
+
+    window.onload = function () {
+      updateHUD();
+      renderTycoonPads();
+      renderLabControls();
+      renderCurrentQuestion();
+      renderMasteryBadges();
+      requestAnimationFrame(renderLabCanvas);
+    };
+  </script>
+</body>
+</html>
