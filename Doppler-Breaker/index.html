@@ -1,0 +1,2654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doppler Breaker: Rocket Wave Lab | KleinLessons Physics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <style>
+    :root {
+      --bg-space: #070b14;
+      --panel-bg: #0f172a;
+      --accent-cyan: #38bdf8;
+      --accent-orange: #f97316;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #131f3a 0%, #070b14 70%);
+      color: #f8fafc;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    #arenaCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 1rem;
+      background: linear-gradient(180deg, #050912 0%, #0b1326 65%, #111b36 100%);
+      cursor: ew-resize;
+    }
+
+    @keyframes fuelPulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(249, 115, 22, 0.5); }
+      50% { box-shadow: 0 0 26px rgba(250, 204, 21, 0.95); }
+    }
+    .fuel-ready {
+      animation: fuelPulse 1.1s infinite ease-in-out;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e293b;
+      height: 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- ==================== TOP HUD BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-2">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Left: Home + Brand -->
+      <div class="flex items-center gap-2">
+        <a href="../" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-1 transition">
+          <span>🏠</span><span class="hidden sm:inline">Home</span>
+        </a>
+        <div class="flex items-center gap-2 bg-cyan-500/10 border border-cyan-400/40 px-3 py-1 rounded-xl">
+          <span class="text-lg">🚀</span>
+          <div>
+            <div class="text-xs sm:text-sm font-extrabold text-white leading-tight">Doppler Breaker</div>
+            <div class="text-[10px] text-cyan-300 font-mono-tech">Rocket Wave Lab</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Rocket Fuel Tank Progress + Launch Button -->
+      <div class="flex-1 max-w-md flex items-center gap-2 bg-slate-900/90 border border-slate-700 px-3 py-1.5 rounded-xl">
+        <span class="text-sm">⛽</span>
+        <div class="flex-1">
+          <div class="flex justify-between text-[10px] font-mono-tech font-bold mb-0.5">
+            <span class="text-amber-300">ROCKET FUEL</span>
+            <span id="hud-fuel-text" class="text-white">0 / 100 L</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+            <div id="hud-fuel-bar" class="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+        <button id="launch-rocket-btn" onclick="launchRocket()" disabled
+          class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-500 font-extrabold text-xs transition cursor-not-allowed whitespace-nowrap">
+          🚀 Launch
+        </button>
+      </div>
+
+      <!-- Right: Research Data Currency, Launches Count, Sound -->
+      <div class="flex items-center gap-2">
+        <div class="bg-slate-900 border border-yellow-400/50 px-2.5 py-1 rounded-xl flex items-center gap-1 text-xs font-mono-tech">
+          <span>🪙</span>
+          <strong id="hud-coins" class="text-yellow-300">0</strong>
+        </div>
+        <button onclick="openRocketCrateModal()"
+          class="px-2.5 py-1 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/50 text-purple-200 font-bold text-xs flex items-center gap-1 transition">
+          <span>🎁</span><span class="hidden sm:inline">Crates</span>
+        </button>
+        <div class="bg-slate-900 border border-purple-400/40 px-2.5 py-1 rounded-xl text-xs font-mono-tech hidden md:block">
+          <span class="text-slate-400">Flights:</span>
+          <strong id="hud-launches" class="text-purple-300">0</strong>
+        </div>
+        <div class="bg-slate-900 border border-cyan-400/50 px-3 py-1 rounded-xl flex items-center gap-1.5">
+          <span class="text-sm">💠</span>
+          <span id="hud-research" class="font-mono-tech font-extrabold text-sm text-cyan-300">0</span>
+        </div>
+        <button onclick="toggleMute()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-xs">
+          <span id="mute-icon">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN TWO-COLUMN PLAYABLE ARENA ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- LEFT (7 Cols): IDLE PONG / WAVE BREAKER CANVAS + EMITTER CONTROLS + SEISMIC POWERUPS -->
+    <section class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-2xl space-y-3">
+
+      <!-- Clear Doppler Shift Equation & Live Telemetry Strip -->
+      <div class="bg-slate-950/95 border border-cyan-500/40 px-3.5 py-2.5 rounded-xl space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/90 pb-1.5">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">Doppler Shift Formula:</span>
+          <div class="text-sm sm:text-base font-bold text-white">
+            <span class="latex-inline" data-tex="f_{\text{obs}} = f_0 \left(\frac{v_{\text{sound}}}{v_{\text{sound}} \mp v_s}\right)"></span>
+          </div>
+          <span class="text-[10px] font-mono-tech text-slate-400">(<span class="latex-inline" data-tex="v_{\text{sound}} = 343\text{ m/s}"></span>)</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-mono-tech">
+          <div>
+            <span class="text-slate-400">Source</span> <span class="latex-inline text-cyan-300" data-tex="f_0"></span>:
+            <strong id="tel-f0" class="text-white">320 Hz</strong>
+          </div>
+          <div>
+            <span class="text-slate-400">Ball Speed</span> <span class="latex-inline text-amber-300" data-tex="v_s"></span>:
+            <strong id="tel-vs" class="text-amber-300">23 m/s</strong>
+          </div>
+          <div>
+            <span class="text-slate-400">Ahead (−):</span>
+            <strong id="tel-f-ahead" class="text-sky-400">343 Hz</strong>
+          </div>
+          <div>
+            <span class="text-slate-400">Behind (+):</span>
+            <strong id="tel-f-behind" class="text-rose-400">300 Hz</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Canvas Wrapper -->
+      <div class="relative w-full h-[370px] sm:h-[430px] rounded-2xl border border-slate-700/80 overflow-hidden bg-slate-950 flex">
+        <div class="relative flex-1 h-full overflow-hidden">
+          <canvas id="arenaCanvas"></canvas>
+
+          <!-- Auto-Pilot & Wave Visibility Pills -->
+          <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 z-10">
+            <button id="autopilot-btn" onclick="toggleAutopilot()"
+              class="px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-600 text-slate-300 text-[11px] font-bold backdrop-blur-sm">
+              🔒 Paddle: Locked (Buy in Shop)
+            </button>
+            <button id="waves-btn" onclick="toggleWaveRings()"
+              class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/60 text-cyan-200 text-[11px] font-bold backdrop-blur-sm">
+              〰️ Sound Rings: ON
+            </button>
+          </div>
+
+          <!-- Excavation Depth Pill -->
+          <div class="absolute top-2.5 right-2.5 bg-slate-950/85 border border-slate-700 px-2.5 py-1 rounded-lg text-[11px] font-mono-tech text-amber-300 font-bold z-10">
+            Depth: <span id="hud-altitude">0 m</span>
+          </div>
+        </div>
+
+        <!-- Side Rocket Launchpad & Vertical Fuel Gauge -->
+        <div class="w-24 sm:w-28 h-full bg-slate-950/95 border-l border-slate-800 p-2 flex flex-col items-center justify-between shrink-0 z-10">
+          <div class="text-center">
+            <div class="text-[10px] font-mono-tech font-extrabold text-amber-300 uppercase tracking-wider">Stage <span id="side-stage-num">1</span></div>
+            <div id="side-fuel-pct" class="text-[11px] font-mono-tech font-bold text-white">0%</div>
+          </div>
+
+          <!-- Rocket Silo + Vertical Fuel Bar -->
+          <div class="flex-1 w-full my-1.5 flex items-stretch justify-center gap-2 min-h-0">
+            <!-- Vertical Fuel Tank Gauge -->
+            <div class="w-4 sm:w-5 bg-slate-900 rounded-full border border-slate-700 p-0.5 flex flex-col justify-end relative overflow-hidden">
+              <div id="side-vertical-fuel-fill"
+                class="w-full rounded-full bg-gradient-to-t from-rose-500 via-amber-400 to-emerald-400 transition-all duration-200"
+                style="height: 0%"></div>
+            </div>
+
+            <!-- Launch Tower & Animated Rocket -->
+            <div class="relative flex-1 bg-slate-900/70 rounded-xl border border-slate-800 overflow-hidden flex flex-col items-center justify-end pb-2">
+              <!-- Gantry ticks -->
+              <div class="absolute inset-y-2 left-1.5 w-0.5 bg-slate-700/60"></div>
+              <div id="side-rocket-vessel"
+                class="relative z-10 flex flex-col items-center transition-transform duration-100"
+                style="transform: translateY(0px)">
+                <div class="text-2xl sm:text-3xl leading-none select-none">🚀</div>
+                <div id="side-rocket-flame" class="hidden text-lg leading-none -mt-1 animate-pulse">🔥</div>
+              </div>
+              <!-- Launchpad base -->
+              <div class="w-10 h-1.5 rounded-full bg-slate-600 mt-1"></div>
+            </div>
+          </div>
+
+          <button id="side-launch-btn" onclick="launchRocket()" disabled
+            class="w-full py-1.5 px-1 rounded-lg bg-slate-800 text-slate-500 font-black text-[10px] uppercase tracking-wider transition cursor-not-allowed">
+            Fueling...
+          </button>
+        </div>
+
+        <!-- Doodle Jump Style Interactive Rocket Flight HUD Overlay -->
+        <div id="rocket-flight-hud" class="hidden absolute inset-x-0 top-0 p-3 flex items-center justify-between pointer-events-none z-20">
+          <div class="bg-slate-950/90 border border-amber-400/60 px-3 py-1.5 rounded-xl shadow-lg">
+            <div class="text-[10px] font-mono-tech uppercase text-amber-300 font-bold">🚀 Steer Left / Right (Mouse, Touch, or ←/→)</div>
+            <div class="text-xs font-mono-tech text-white font-extrabold">
+              Altitude: <span id="flight-alt-text" class="text-cyan-300">0 km</span> • Coins: <span id="flight-coins-text" class="text-yellow-300">+0 🪙</span>
+            </div>
+          </div>
+          <div class="bg-slate-950/90 border border-rose-400/50 px-2.5 py-1 rounded-xl text-xs font-mono-tech font-extrabold text-rose-300">
+            Burn: <span id="flight-timer-text">10.0s</span>
+          </div>
+        </div>
+
+        <!-- Rocket Launch Summary Overlay -->
+        <div id="rocket-launch-overlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 z-20">
+          <div class="text-center space-y-2.5 bg-slate-900/95 border border-amber-400/60 px-6 py-5 rounded-2xl shadow-2xl max-w-sm w-full">
+            <div class="text-4xl animate-bounce">🚀🪙</div>
+            <div class="text-lg sm:text-xl font-black text-amber-300 tracking-wide">ORBIT INSERTION COMPLETE!</div>
+            <div id="launch-bonus-text" class="text-xs font-mono-tech text-emerald-300 leading-relaxed">+150 💠 Research Data • +0 🪙</div>
+            <div class="flex justify-center gap-2 pt-2">
+              <button onclick="openRocketCrateModal()"
+                class="px-4 py-2 rounded-xl bg-purple-500/25 hover:bg-purple-500/35 border border-purple-400 text-purple-200 font-extrabold text-xs transition">
+                🎁 Open Crates
+              </button>
+              <button onclick="dismissLaunchSummary()"
+                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">
+                Continue Mining →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ball Emitter Physics Controls (Pitch Slider + Upgrade-Driven Emitter Speed) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950/85 p-3 rounded-xl border border-slate-800">
+        <div class="flex flex-col justify-center bg-slate-900/90 border border-slate-700/80 px-3 py-2 rounded-lg">
+          <div class="flex justify-between items-center text-xs font-bold">
+            <span class="text-amber-300">Emitter Velocity (<span class="latex-inline" data-tex="v_{\text{ball}}"></span>)</span>
+            <span id="lbl-ball-speed" class="font-mono-tech text-white">0.65x (Base)</span>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-0.5">Solve problems to earn 💠 &amp; upgrade <strong class="text-amber-200">⚡ Emitter Velocity</strong>!</p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-cyan-300">Emitter Pitch (<span class="latex-inline" data-tex="f_0"></span>) — Audio &amp; <span class="latex-inline" data-tex="\lambda"></span></span>
+            <span id="lbl-ball-freq" class="font-mono-tech text-white">320 Hz</span>
+          </div>
+          <input id="slider-ball-freq" type="range" min="200" max="880" step="20" value="320" class="w-full" oninput="updateEmitterSliders(true)" />
+        </div>
+      </div>
+
+      <!-- SEISMIC WAVE POWERUPS BAR (Charged by Hovering Over Rare Glowing Drops) -->
+      <div class="bg-slate-950/90 border border-slate-800 p-3 rounded-xl space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">🌋 Seismic &amp; Acoustic Powerups (Hover Orbs to Charge!)</span>
+          <span class="text-[10px] font-mono-tech text-slate-400">Mach 1 &gt; 343 m/s</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button id="pwr-pwave" onclick="triggerSeismicPowerup('pwave')" disabled
+            class="p-2 rounded-xl bg-slate-900/90 border border-slate-700 text-left transition cursor-not-allowed">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-sky-300">⚡ P-Wave</span>
+              <span id="cd-pwave" class="text-[10px] font-mono-tech text-slate-400 font-bold">0%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden my-1 border border-slate-800">
+              <div id="bar-pwave" class="h-full bg-sky-400 transition-all duration-200" style="width: 0%"></div>
+            </div>
+            <div class="text-[10px] text-slate-400 leading-tight">Precedes; pierces column.</div>
+          </button>
+
+          <button id="pwr-swave" onclick="triggerSeismicPowerup('swave')" disabled
+            class="p-2 rounded-xl bg-slate-900/90 border border-slate-700 text-left transition cursor-not-allowed">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-purple-300">〰️ S-Wave</span>
+              <span id="cd-swave" class="text-[10px] font-mono-tech text-slate-400 font-bold">0%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden my-1 border border-slate-800">
+              <div id="bar-swave" class="h-full bg-purple-400 transition-all duration-200" style="width: 0%"></div>
+            </div>
+            <div class="text-[10px] text-slate-400 leading-tight">Shear wave splits 3 balls.</div>
+          </button>
+
+          <button id="pwr-surface" onclick="triggerSeismicPowerup('surface')" disabled
+            class="p-2 rounded-xl bg-slate-900/90 border border-slate-700 text-left transition cursor-not-allowed">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-rose-300">🌊 Surface</span>
+              <span id="cd-surface" class="text-[10px] font-mono-tech text-slate-400 font-bold">0%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden my-1 border border-slate-800">
+              <div id="bar-surface" class="h-full bg-rose-400 transition-all duration-200" style="width: 0%"></div>
+            </div>
+            <div class="text-[10px] text-slate-400 leading-tight">Arrives last; crushes base.</div>
+          </button>
+
+          <button id="pwr-sonic" onclick="triggerSeismicPowerup('sonic')" disabled
+            class="p-2 rounded-xl bg-slate-900/90 border border-slate-700 text-left transition cursor-not-allowed">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-300">💥 Sonic Boom</span>
+              <span id="cd-sonic" class="text-[10px] font-mono-tech text-slate-400 font-bold">0%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden my-1 border border-slate-800">
+              <div id="bar-sonic" class="h-full bg-amber-400 transition-all duration-200" style="width: 0%"></div>
+            </div>
+            <div class="text-[10px] text-slate-400 leading-tight">Mach 1.2 shock cone (6s).</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT (5 Cols): INSTRUCTIVE TEST PREP LAB + UPGRADE SHOP -->
+    <section class="lg:col-span-5 space-y-4">
+
+      <!-- Instructive Test-Prep Problem Card -->
+      <div class="bg-slate-900/95 border border-cyan-500/40 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+          <div>
+            <span id="q-topic-badge" class="px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-[10px] font-extrabold uppercase tracking-wider">
+              Doppler Effect
+            </span>
+            <h2 class="text-sm sm:text-base font-extrabold text-white mt-1">Solve to Earn Upgrade Research 💠</h2>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/40 font-mono-tech text-xs font-extrabold text-cyan-300 shrink-0">
+            +90 💠
+          </span>
+        </div>
+
+        <!-- Optional Visual Diagram for Reflection / Pendulum Sine Graph / Matter Phases -->
+        <div id="q-diagram-box" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex items-center justify-center">
+          <canvas id="questionDiagramCanvas" width="360" height="145" class="max-w-full h-auto"></canvas>
+        </div>
+
+        <!-- Problem Prompt -->
+        <p id="q-prompt" class="text-xs sm:text-sm font-semibold text-slate-100 leading-relaxed">
+          Loading problem...
+        </p>
+
+        <!-- Formula Hint Toggle -->
+        <div>
+          <button onclick="toggleQuestionHint()" class="text-[11px] font-bold text-amber-300 hover:text-amber-200 flex items-center gap-1">
+            <span>💡</span><span>Show Formula &amp; Concept Hint</span>
+          </button>
+          <div id="q-hint-panel" class="hidden mt-1.5 p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/40 text-xs text-amber-200"></div>
+        </div>
+
+        <!-- Multiple-Choice Options -->
+        <div id="q-options" class="space-y-2"></div>
+
+        <!-- Instructive Explanation & Next Problem Button -->
+        <div id="q-feedback" class="hidden p-3 rounded-xl text-xs leading-relaxed space-y-2">
+          <div id="q-feedback-text"></div>
+          <button onclick="nextLabProblem()" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">
+            Next Problem →
+          </button>
+        </div>
+      </div>
+
+      <!-- Idle Miner & Rocket Upgrades Shop -->
+      <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-extrabold text-white">🛠️ Wave &amp; Rocket Upgrades</h3>
+          <span class="text-[11px] text-slate-400">Spend 💠 Research</span>
+        </div>
+
+        <div id="upgrades-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================== BELOW GAME: INTERACTIVE CONCEPT EXPLORER (SOLID/LIQUID/GAS SOUND + TEST SUMMARY) ==================== -->
+  <footer class="bg-slate-950/95 border-t border-slate-800 py-8 px-4 sm:px-6 text-slate-300">
+    <div class="max-w-7xl mx-auto space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[11px] font-mono-tech uppercase tracking-wider text-emerald-400 font-bold">Interactive PhET-Style Concept Sandbox</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">Speed of Sound in Solids, Liquids &amp; Gases + Exam Study Guide</h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+        <div class="lg:col-span-5 space-y-3">
+          <h3 class="text-base font-extrabold text-cyan-300">Why Does Sound Travel Fastest in Solids?</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Click each phase of matter below to watch how fast a longitudinal sound vibration passes from particle to particle:
+          </p>
+          <div class="flex gap-2">
+            <button onclick="setMediumPhase('solid')" id="btn-phase-solid" class="flex-1 py-2 px-3 rounded-xl bg-emerald-500/25 border-2 border-emerald-400 text-emerald-200 font-extrabold text-xs">
+              🧊 Solid (~5,100 m/s)
+            </button>
+            <button onclick="setMediumPhase('liquid')" id="btn-phase-liquid" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-300 font-extrabold text-xs">
+              💧 Liquid (~1,480 m/s)
+            </button>
+            <button onclick="setMediumPhase('gas')" id="btn-phase-gas" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-300 font-extrabold text-xs">
+              💨 Gas (~343 m/s)
+            </button>
+          </div>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4">
+            <li><strong class="text-emerald-300">Reason 1 — Tighter Particle Spacing:</strong> Atoms in a solid are packed closely together, so collisions transfer vibrational energy almost instantaneously.</li>
+            <li><strong class="text-cyan-300">Reason 2 — Stronger Intermolecular Bonds (Elasticity):</strong> Rigid chemical bonds in solids act like stiff springs that snap back rapidly, propagating waves much faster than weak gas collisions.</li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <canvas id="mediumSandboxCanvas" width="600" height="170" class="w-full h-[170px] rounded-lg"></canvas>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== ROCKET COSMETIC LOOTBOX CRATES MODAL ==================== -->
+  <div id="rocket-crate-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-slate-900 border border-purple-500/50 rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-300 text-[10px] font-bold uppercase tracking-wider">
+            Orbital Hangar • Rocket Skins &amp; Plumes
+          </span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white mt-1">🎁 Cosmic Lootboxes &amp; Rocket Hangar</h2>
+          <p class="text-xs text-slate-400">Spend coins collected during Doodle Jump rocket flights to unlock rare rocket hulls &amp; exhaust trails!</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="bg-slate-950 border border-yellow-500/40 rounded-xl px-3.5 py-1.5 text-right">
+            <div class="text-[10px] uppercase font-bold text-yellow-400">Star Coins</div>
+            <div id="crate-modal-coins" class="text-base font-mono-tech font-extrabold text-yellow-300">0 🪙</div>
+          </div>
+          <button onclick="closeRocketCrateModal()"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs">
+            ✕ Close
+          </button>
+        </div>
+      </div>
+
+      <!-- Crate Purchase Options -->
+      <div id="rocket-crate-tiers" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+      <!-- Rolling Slot Animation Box -->
+      <div id="rocket-crate-reveal" class="hidden bg-slate-950 border-2 border-purple-400/60 rounded-2xl p-4 text-center space-y-2.5 overflow-hidden">
+        <div id="rocket-spin-label" class="text-xs font-mono-tech uppercase tracking-widest text-purple-300 font-bold">Opening Cosmic Crate...</div>
+        <div id="rocket-slot-window" class="relative max-w-md mx-auto h-20 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden">
+          <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-1 bg-amber-400 z-20 shadow-[0_0_10px_#facc15]"></div>
+          <div id="rocket-slot-track" class="flex items-center h-full will-change-transform"></div>
+        </div>
+        <div id="rocket-reward-details" class="hidden space-y-1 pt-1">
+          <div id="rocket-reward-icon" class="text-4xl">🚀</div>
+          <div id="rocket-reward-rarity" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase">RARE</div>
+          <h3 id="rocket-reward-name" class="text-base font-extrabold text-white">Rocket Skin</h3>
+          <p id="rocket-reward-desc" class="text-xs text-slate-300"></p>
+        </div>
+      </div>
+
+      <!-- Equipped & Unlocked Rocket Cosmetics -->
+      <div class="space-y-2 pt-2 border-t border-slate-800">
+        <h3 class="text-sm font-extrabold text-white">Rocket Hangar Locker (Click to Equip)</h3>
+        <div id="rocket-locker-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO SYNTHESIZER
+       ========================================================================= */
+    class WaveAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      playBounce(freq = 440) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(Math.min(1400, Math.max(160, freq)), now);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+      playPitchPreview(freq = 320) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(Math.min(1200, Math.max(150, freq)), now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+      playOrbCollect(chargeRatio = 0.5) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const base = 580 + chargeRatio * 420;
+        [base, base * 1.25].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.045);
+          gain.gain.setValueAtTime(0.14, now + i * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 0.2);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.045);
+          osc.stop(now + i * 0.045 + 0.22);
+        });
+      }
+      playSeismic(type) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (type === 'sonic') {
+          // Supersonic Mach-cone crack + low pressure boom
+          const sub = this.ctx.createOscillator();
+          const subGain = this.ctx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(160, now);
+          sub.frequency.exponentialRampToValueAtTime(34, now + 0.55);
+          subGain.gain.setValueAtTime(0.32, now);
+          subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
+          sub.connect(subGain);
+          subGain.connect(this.ctx.destination);
+          sub.start(now);
+          sub.stop(now + 0.6);
+
+          const crack = this.ctx.createOscillator();
+          const crackGain = this.ctx.createGain();
+          crack.type = 'sawtooth';
+          crack.frequency.setValueAtTime(1150, now);
+          crack.frequency.exponentialRampToValueAtTime(180, now + 0.16);
+          crackGain.gain.setValueAtTime(0.22, now);
+          crackGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+          crack.connect(crackGain);
+          crackGain.connect(this.ctx.destination);
+          crack.start(now);
+          crack.stop(now + 0.2);
+          return;
+        }
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type === 'surface' ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(type === 'pwave' ? 520 : type === 'swave' ? 280 : 95, now);
+        osc.frequency.exponentialRampToValueAtTime(type === 'pwave' ? 920 : 55, now + 0.35);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      }
+      playSuccess() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.055);
+          gain.gain.setValueAtTime(0.15, now + i * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 0.28);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 0.3);
+        });
+      }
+      playRocketLaunch() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.9);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.0);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.05);
+      }
+      playWrong() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.linearRampToValueAtTime(92, now + 0.22);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      }
+    }
+
+    const sfx = new WaveAudio();
+    function toggleMute() {
+      sfx.muted = !sfx.muted;
+      document.getElementById('mute-icon').textContent = sfx.muted ? '🔇' : '🔊';
+    }
+
+    /* =========================================================================
+       2. TEST-ALIGNED INSTRUCTIVE QUESTION BANK (ALL 8 TEST CONCEPTS)
+       ========================================================================= */
+    const LAB_QUESTIONS = [
+      {
+        topic: 'Doppler Effect • Approaching Source',
+        diagram: null,
+        prompt: 'A bell with a fundamental frequency of 880 Hz is moving toward an observer at 3.5 m/s. If the speed of sound is 343 m/s, what pitch would be heard by the observer?',
+        hint: 'When a sound source moves TOWARD a stationary observer, wavefronts compress and pitch increases: f_obs = f_0 · (v / (v - v_s)) = 880 · (343 / (343 - 3.5)).',
+        options: [
+          { text: '889 Hz (higher pitch because wavefronts compress)', correct: true },
+          { text: '871 Hz (lower pitch because wavefronts stretch)', correct: false },
+          { text: '880 Hz (pitch never changes unless observer moves)', correct: false },
+          { text: '915 Hz (add 3.5 m/s directly to 880 Hz)', correct: false }
+        ],
+        explain: 'Correct! f_obs = 880 × (343 / 339.5) = 889.1 Hz. Approaching sources compress wavelengths, increasing observed frequency.'
+      },
+      {
+        topic: 'Wave Speed Equation (v = f λ)',
+        diagram: null,
+        prompt: 'A sound wave travels through the air at a speed of 343 m/s. If the wavelength of the wave is 0.75 meters, what is the frequency of the sound wave?',
+        hint: 'Use v = f · λ and solve for frequency: f = v / λ = 343 / 0.75.',
+        options: [
+          { text: '457 Hz', correct: true },
+          { text: '257 Hz', correct: false },
+          { text: '0.0022 Hz', correct: false },
+          { text: '343.75 Hz', correct: false }
+        ],
+        explain: 'Correct! Dividing wave speed (343 m/s) by wavelength (0.75 m) gives f = 343 / 0.75 = 457.3 Hz.'
+      },
+      {
+        topic: 'Simple Pendulum on Earth (Unit Conversion)',
+        diagram: null,
+        prompt: 'What is the period of a simple pendulum near Earth’s surface (g = 9.8 m/s²) that is 130 cm long?',
+        hint: 'First convert 130 cm to meters (L = 1.30 m), then apply T = 2π√(L / g) = 2π√(1.30 / 9.8).',
+        options: [
+          { text: '2.29 s', correct: true },
+          { text: '22.9 s (forgot to convert cm to meters)', correct: false },
+          { text: '0.44 s (inverted L and g)', correct: false },
+          { text: '0.83 s', correct: false }
+        ],
+        explain: 'Correct! Converting 130 cm → 1.30 m gives T = 2π√(1.30 / 9.8) = 2.29 seconds.'
+      },
+      {
+        topic: 'Simple Pendulum on the Moon (Solving for L)',
+        diagram: null,
+        prompt: 'If a simple pendulum has a period of 1.0 s on the Moon (g = 1.6 N/kg), what is the length of the pendulum?',
+        hint: 'Square both sides of T = 2π√(L / g) to isolate L: L = g · (T / 2π)² = 1.6 · (1.0 / 6.283)².',
+        options: [
+          { text: '0.041 m (4.1 cm)', correct: true },
+          { text: '0.25 m (25 cm)', correct: false },
+          { text: '1.60 m (160 cm)', correct: false },
+          { text: '0.16 m (16 cm)', correct: false }
+        ],
+        explain: 'Correct! L = g · T² / (4π²) = 1.6 × 1.0² / 39.48 = 0.0405 m (about 4.1 cm).'
+      },
+      {
+        topic: 'Pendulum Displacement vs. Time Graph',
+        diagram: 'sine_pendulum',
+        prompt: 'The sine graph above shows the displacement vs. time of a swinging pendulum. At which labeled point does the pendulum bob have the GREATEST magnitude of acceleration?',
+        hint: 'Restoring force and acceleration are greatest where the pendulum is stretched farthest from equilibrium (at the turning points / peaks & troughs of the sine wave), where velocity is momentarily zero.',
+        options: [
+          { text: 'Point A & Point C (maximum displacement turning points)', correct: true },
+          { text: 'Point B (crossing the center equilibrium line)', correct: false },
+          { text: 'Acceleration is constant at all points A, B, and C', correct: false },
+          { text: 'Halfway between Point A and Point B', correct: false }
+        ],
+        explain: 'Correct! At the extremes (Points A and C), displacement from equilibrium is largest, so gravity pulls hardest back toward center (maximum acceleration, zero speed).'
+      },
+      {
+        topic: 'Law of Reflection • Normal Line',
+        diagram: 'reflection',
+        prompt: 'An incident light ray strikes a flat mirror at 35° measured from the dashed NORMAL line (perpendicular to the mirror). What is the angle of reflection, and how is it measured?',
+        hint: 'Both the angle of incidence (θ_i) and angle of reflection (θ_r) are ALWAYS measured from the perpendicular NORMAL line, never from the mirror surface.',
+        options: [
+          { text: '35° measured from the normal line (θ_r = θ_i)', correct: true },
+          { text: '55° measured from the normal line', correct: false },
+          { text: '35° measured from the flat mirror surface', correct: false },
+          { text: '90° measured from the incident ray', correct: false }
+        ],
+        explain: 'Correct! By the Law of Reflection, θ_r = θ_i = 35°, and both angles are defined relative to the dashed normal line.'
+      },
+      {
+        topic: 'Seismic Waves • Earthquake Arrival Order',
+        diagram: null,
+        prompt: 'Which type of seismic wave travels fastest through Earth’s crust and causes a low rumbling noise that PRECEDES the other earthquake waves?',
+        hint: 'Memory trick: P-Wave = Primary = Precedes = Previous = Past ("Pasado").',
+        options: [
+          { text: 'P-Wave (Primary longitudinal compression wave)', correct: true },
+          { text: 'S-Wave (Secondary transverse shear wave)', correct: false },
+          { text: 'Surface Love Wave', correct: false },
+          { text: 'Rayleigh Rolling Wave', correct: false }
+        ],
+        explain: 'Correct! P-Waves (Primary waves) are the fastest seismic waves, arriving first ("preceding" the destructive S-waves and Surface waves).'
+      },
+      {
+        topic: 'Speed of Sound in Phases of Matter',
+        diagram: null,
+        prompt: 'In which phase of matter (solid, liquid, or gas) does sound typically travel the fastest, and why?',
+        hint: 'Think about how close the particles are packed and how stiff the intermolecular bonds are in each phase.',
+        options: [
+          { text: 'Solid — particles are packed closest together AND held by rigid, elastic bonds', correct: true },
+          { text: 'Gas — particles move freely with empty space so nothing blocks the wave', correct: false },
+          { text: 'Liquid — molecules slide past each other with zero friction', correct: false },
+          { text: 'All phases transmit sound at 343 m/s regardless of density', correct: false }
+        ],
+        explain: 'Correct! Sound travels fastest in SOLIDS (~5,000 m/s in steel vs. 343 m/s in air) because closely spaced atoms and stiff intermolecular bonds transfer vibrations rapidly.'
+      }
+    ];
+
+    /* =========================================================================
+       3. GAME STATE & UPGRADES
+       ========================================================================= */
+    const state = {
+      research: 0,
+      coins: 0,
+      fuel: 0,
+      maxFuel: 100,
+      launches: 0,
+      rocketRebuilding: false,
+      rebuildQuestionsDone: 0,
+      rebuildQuestionsNeeded: 3,
+      autopilot: true,
+      showWaves: true,
+      speedMult: 0.65,
+      f0: 320,
+      currentQIdx: 0,
+      hintOpen: false,
+      upgrades: {
+        emitterSpeed: 0,
+        paddleUnlock: 0,
+        fuelDrill: 0,
+        waveRadius: 0,
+        seismicDropRate: 0,
+        seismicBoost: 0
+      },
+      powerupCharge: {
+        pwave: 0,
+        swave: 0,
+        surface: 0,
+        sonic: 0
+      },
+      sonicBoomFrames: 0,
+      unlockedRocketItems: new Set(['hull_classic', 'plume_fire']),
+      equippedRocket: {
+        hull: 'hull_classic',
+        plume: 'plume_fire'
+      }
+    };
+
+    const ROCKET_COSMETICS = [
+      { id: 'hull_classic',  slot: 'hull',  rarity: 'COMMON',    icon: '🚀', name: 'Apollo V Hull',       bodyColor: '#f8fafc', noseColor: '#ef4444', finColor: '#3b82f6', desc: 'Classic orbital launch vehicle.' },
+      { id: 'hull_cobalt',   slot: 'hull',  rarity: 'RARE',      icon: '🛸', name: 'Cobalt Interceptor',  bodyColor: '#38bdf8', noseColor: '#1d4ed8', finColor: '#e0f2fe', desc: 'Aerodynamic supersonic alloy hull.' },
+      { id: 'hull_emerald',  slot: 'hull',  rarity: 'EPIC',      icon: '🛰️', name: 'Quantum Cruiser',     bodyColor: '#34d399', noseColor: '#059669', finColor: '#fef08a', desc: 'Magneto-shielded deep-space craft.' },
+      { id: 'hull_gold',     slot: 'hull',  rarity: 'LEGENDARY', icon: '👑', name: 'Solar Sovereign',     bodyColor: '#fde047', noseColor: '#f59e0b', finColor: '#ffffff', desc: '24K gilded flagship star-rocket.' },
+      { id: 'plume_fire',    slot: 'plume', rarity: 'COMMON',    icon: '🔥', name: 'Kerosene Flame',      colors: ['#f97316', '#fde047', '#ffffff'], desc: 'Standard high-thrust rocket exhaust.' },
+      { id: 'plume_cryo',    slot: 'plume', rarity: 'RARE',      icon: '❄️', name: 'Cryo Ion Plume',      colors: ['#0284c7', '#38bdf8', '#e0f2fe'], desc: 'Sub-zero blue xenon ion jet.' },
+      { id: 'plume_rainbow', slot: 'plume', rarity: 'EPIC',      icon: '🌈', name: 'Doppler Spectrum',    colors: ['#f43f5e', '#facc15', '#22c55e', '#38bdf8', '#a855f7'], desc: 'Full-spectrum shifted exhaust ribbon.' },
+      { id: 'plume_nova',    slot: 'plume', rarity: 'LEGENDARY', icon: '✨', name: 'Supernova Plasma',    colors: ['#c084fc', '#f472b6', '#ffffff'], desc: 'Blinding stellar fusion wake.' }
+    ];
+
+    const ROCKET_CRATE_TIERS = [
+      {
+        id: 'rcrate_orb',
+        name: 'Orbital Supply Crate',
+        icon: '📦',
+        cost: 15,
+        odds: '55% Common • 30% Rare • 12% Epic • 3% Legendary',
+        weights: { COMMON: 55, RARE: 30, EPIC: 12, LEGENDARY: 3 }
+      },
+      {
+        id: 'rcrate_galaxy',
+        name: 'Galactic Star Vault',
+        icon: '🌌',
+        cost: 40,
+        odds: 'No Commons • 45% Rare • 35% Epic • 20% Legendary',
+        weights: { COMMON: 0, RARE: 45, EPIC: 35, LEGENDARY: 20 }
+      }
+    ];
+
+    /* =========================================================================
+       4. CLOSED-BOX IDLE BREAKER & INFINITE UPWARD FUEL STONE STRATA
+       ========================================================================= */
+    const arena = {
+      paddleX: 250,
+      paddleW: 110,
+      paddleH: 13,
+      balls: [],
+      blocks: [],
+      drops: [],
+      highestRowGenerated: 0,
+      stonesCrushed: 0,
+      floorY: 380,
+      waveRings: [],
+      seismicBeams: [],
+      caveDust: [],
+      shake: { type: null, timer: 0, maxTimer: 1, intensity: 0, phase: 0 },
+      particles: [],
+      rocketLiftoffY: 0,
+      rocketLaunching: false,
+      flight: {
+        active: false,
+        x: 240,
+        y: 310,
+        targetX: 240,
+        vx: 0,
+        tilt: 0,
+        altitudeKm: 0,
+        coinsCollected: 0,
+        timeLeft: 10.0,
+        maxTime: 10.0,
+        coins: [],
+        hazards: [],
+        stars: [],
+        boostFlash: 0
+      },
+      frameCount: 0
+    };
+
+    function ensureCanvasSize() {
+      const canvas = document.getElementById('arenaCanvas');
+      if (!canvas || !canvas.parentElement) return false;
+      const cw = canvas.parentElement.clientWidth || 500;
+      const ch = canvas.parentElement.clientHeight || 400;
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+        arena.floorY = ch - 18;
+      }
+      return true;
+    }
+
+    // Generates a random hidden fuel payload averaging ~1.0 fuel per stone (with several 0-fuel barren stones)
+    function rollStoneFuel() {
+      const r = Math.random();
+      if (r < 0.42) return 0;      // 42% barren rock (0 fuel)
+      if (r < 0.76) return 1;      // 34% standard trace (1 fuel)
+      if (r < 0.92) return 2;      // 16% rich vein (2 fuel)
+      return 3;                    // 8% high-grade pocket (3 fuel)
+    }
+
+    const STONE_PALETTES = [
+      { base: '#334155', light: '#64748b', dark: '#1e293b', vein: '#38bdf8' },
+      { base: '#3f3f46', light: '#71717a', dark: '#27272a', vein: '#fbbf24' },
+      { base: '#44403c', light: '#78716c', dark: '#292524', vein: '#f97316' }
+    ];
+
+    function generateStoneRowsUpTo(targetRows, canvasWidth) {
+      const cols = 10;
+      const sidePad = 12;
+      const usableW = Math.max(200, canvasWidth - sidePad * 2);
+      const cellSize = usableW / cols;
+
+      while (arena.highestRowGenerated < targetRows) {
+        const r = arena.highestRowGenerated;
+        const rowY = 48 - r * cellSize;
+        for (let c = 0; c < cols; c++) {
+          const pal = STONE_PALETTES[(r + c) % STONE_PALETTES.length];
+          const maxHp = 2 + Math.floor(r / 6);
+          arena.blocks.push({
+            x: sidePad + c * cellSize + 1,
+            y: rowY,
+            w: cellSize - 2,
+            h: cellSize - 2,
+            hp: maxHp,
+            maxHp,
+            fuelYield: rollStoneFuel(),
+            pal,
+            chipFlash: 0,
+            destroyed: false
+          });
+        }
+        arena.highestRowGenerated++;
+      }
+    }
+
+    // Mouse paddle control + hover collection for glowing seismic orbs + Doodle Jump rocket steering
+    document.getElementById('arenaCanvas').addEventListener('mousemove', (e) => {
+      const rect = e.target.getBoundingClientRect();
+      const scaleX = e.target.width / (rect.width || 1);
+      const scaleY = e.target.height / (rect.height || 1);
+      const relX = (e.clientX - rect.left) * scaleX;
+      const relY = (e.clientY - rect.top) * scaleY;
+
+      if (arena.flight.active) {
+        arena.flight.targetX = Math.max(26, Math.min(e.target.width - 26, relX));
+        return;
+      }
+
+      // Hovering mouse over any glowing seismic drop collects it!
+      arena.drops.forEach(drop => {
+        if (!drop.collected && Math.hypot(relX - drop.x, relY - drop.y) <= drop.r + 16) {
+          collectSeismicDrop(drop);
+        }
+      });
+
+      if (state.upgrades.paddleUnlock <= 0 || state.autopilot) return;
+      const pw = arena.paddleW + (state.upgrades.paddleUnlock - 1) * 18;
+      arena.paddleX = Math.max(12, Math.min(e.target.width - pw - 12, relX - pw / 2));
+    });
+
+    document.getElementById('arenaCanvas').addEventListener('touchmove', (e) => {
+      if (!arena.flight.active || !e.touches[0]) return;
+      e.preventDefault();
+      const rect = e.target.getBoundingClientRect();
+      const scaleX = e.target.width / (rect.width || 1);
+      const relX = (e.touches[0].clientX - rect.left) * scaleX;
+      arena.flight.targetX = Math.max(26, Math.min(e.target.width - 26, relX));
+    }, { passive: false });
+
+    window.addEventListener('keydown', (e) => {
+      if (!arena.flight.active) return;
+      const canvas = document.getElementById('arenaCanvas');
+      const maxW = canvas ? canvas.width - 26 : 460;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        arena.flight.targetX = Math.max(26, arena.flight.targetX - 34);
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        arena.flight.targetX = Math.min(maxW, arena.flight.targetX + 34);
+      }
+    });
+
+    function initArena() {
+      ensureCanvasSize();
+      const canvas = document.getElementById('arenaCanvas');
+      if (!canvas) return;
+
+      arena.floorY = canvas.height - 18;
+      arena.blocks = [];
+      arena.drops = [];
+      arena.highestRowGenerated = 0;
+      arena.particles = [];
+      arena.paddleX = canvas.width / 2 - arena.paddleW / 2;
+
+      // Start slow and uncontrolled inside the invincible chamber
+      arena.balls = [{
+        x: canvas.width * 0.42,
+        y: arena.floorY - 70,
+        vx: 1.45,
+        vy: -1.85,
+        r: 9.5,
+        isClone: false
+      }];
+
+      generateStoneRowsUpTo(12, canvas.width);
+    }
+
+    function updateEmitterSliders(playSound = false) {
+      const speedLvl = state.upgrades.emitterSpeed || 0;
+      const isSonic = state.sonicBoomFrames > 0;
+      const baseSpeed = 0.65 + speedLvl * 0.22;
+      state.speedMult = Number((isSonic ? Math.max(3.6, baseSpeed * 2.15) : baseSpeed).toFixed(2));
+      state.f0 = parseInt(document.getElementById('slider-ball-freq').value, 10);
+
+      if (playSound) {
+        sfx.playPitchPreview(state.f0);
+      }
+
+      const speedTag = isSonic ? ' (MACH 1.2!)' : (speedLvl === 0 ? ' (Base)' : ` (Lv ${speedLvl})`);
+      document.getElementById('lbl-ball-speed').textContent = `${state.speedMult.toFixed(2)}x${speedTag}`;
+      document.getElementById('lbl-ball-freq').textContent = `${state.f0} Hz`;
+
+      const vsMeters = isSonic ? 412 : Math.round(baseSpeed * 35);
+      const vSound = 343;
+      const fAhead = isSonic ? Infinity : Math.round(state.f0 * (vSound / (vSound - vsMeters)));
+      const fBehind = Math.round(state.f0 * (vSound / (vSound + vsMeters)));
+
+      document.getElementById('tel-f0').textContent = `${state.f0} Hz`;
+      document.getElementById('tel-vs').textContent = isSonic ? `${vsMeters} m/s (Mach 1.2)` : `${vsMeters} m/s`;
+      document.getElementById('tel-f-ahead').textContent = isSonic ? 'SHOCK CONE' : `${fAhead} Hz`;
+      document.getElementById('tel-f-behind').textContent = `${fBehind} Hz`;
+    }
+
+    function toggleAutopilot() {
+      if (state.upgrades.paddleUnlock <= 0) {
+        return;
+      }
+      state.autopilot = !state.autopilot;
+      updatePaddleButtonUI();
+    }
+
+    function updatePaddleButtonUI() {
+      const btn = document.getElementById('autopilot-btn');
+      if (!btn) return;
+      if (state.upgrades.paddleUnlock <= 0) {
+        btn.textContent = '🔒 Paddle: Locked (Buy in Shop)';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-600 text-slate-300 text-[11px] font-bold backdrop-blur-sm';
+      } else if (state.autopilot) {
+        btn.textContent = '🤖 Paddle: Auto-Track';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-[11px] font-bold backdrop-blur-sm';
+      } else {
+        btn.textContent = '🖱️ Paddle: Mouse Control';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/60 text-cyan-200 text-[11px] font-bold backdrop-blur-sm';
+      }
+    }
+
+    function toggleWaveRings() {
+      state.showWaves = !state.showWaves;
+      const btn = document.getElementById('waves-btn');
+      if (btn) {
+        btn.textContent = state.showWaves ? '〰️ Sound Rings: ON' : '〰️ Sound Rings: OFF';
+        btn.className = state.showWaves
+          ? 'px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/60 text-cyan-200 text-[11px] font-bold backdrop-blur-sm'
+          : 'px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-600 text-slate-400 text-[11px] font-bold backdrop-blur-sm';
+      }
+    }
+
+    function addFuel(amount) {
+      if (state.rocketRebuilding) return;
+      const drillBonus = 1 + state.upgrades.fuelDrill * 0.25;
+      state.fuel = Math.min(state.maxFuel, state.fuel + amount * drillBonus);
+      updateFuelHUD();
+    }
+
+    function updateFuelHUD() {
+      const bar = document.getElementById('hud-fuel-bar');
+      const launchBtn = document.getElementById('launch-rocket-btn');
+      const sideFill = document.getElementById('side-vertical-fuel-fill');
+      const sidePct = document.getElementById('side-fuel-pct');
+      const sideStage = document.getElementById('side-stage-num');
+      const sideBtn = document.getElementById('side-launch-btn');
+      const vesselEl = document.getElementById('side-rocket-vessel');
+
+      if (sideStage) sideStage.textContent = String(state.launches + 1);
+
+      // If rocket launched, require 3 physics questions to rebuild before fueling resumes
+      if (state.rocketRebuilding) {
+        const done = state.rebuildQuestionsDone;
+        const needed = state.rebuildQuestionsNeeded;
+        const buildPct = Math.round((done / needed) * 100);
+        document.getElementById('hud-fuel-text').textContent = `REBUILDING (${done}/${needed} Qs)`;
+        bar.style.width = `${buildPct}%`;
+        bar.classList.remove('fuel-ready');
+        launchBtn.disabled = true;
+        launchBtn.textContent = `🔧 ${done}/${needed} Qs`;
+        launchBtn.className = 'px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold text-xs cursor-not-allowed whitespace-nowrap';
+
+        if (sideFill) sideFill.style.height = `${buildPct}%`;
+        if (sidePct) sidePct.textContent = `${done}/${needed} Qs`;
+        if (vesselEl) {
+          vesselEl.style.opacity = String(0.3 + (done / needed) * 0.7);
+        }
+        if (sideBtn) {
+          sideBtn.disabled = true;
+          sideBtn.textContent = `Build ${done}/${needed}`;
+          sideBtn.className = 'w-full py-1.5 px-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 font-black text-[10px] uppercase tracking-wider cursor-not-allowed';
+        }
+        return;
+      }
+
+      if (vesselEl) vesselEl.style.opacity = '1';
+
+      const pct = Math.min(100, Math.round((state.fuel / state.maxFuel) * 100));
+      document.getElementById('hud-fuel-text').textContent = `${Math.floor(state.fuel)} / ${state.maxFuel} L`;
+      bar.style.width = `${pct}%`;
+
+      if (sideFill) sideFill.style.height = `${pct}%`;
+      if (sidePct) sidePct.textContent = `${pct}%`;
+
+      if (state.fuel >= state.maxFuel) {
+        bar.classList.add('fuel-ready');
+        launchBtn.disabled = false;
+        launchBtn.textContent = '🚀 Launch';
+        launchBtn.className = 'px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow-lg cursor-pointer animate-pulse whitespace-nowrap';
+        if (sideBtn) {
+          sideBtn.disabled = false;
+          sideBtn.textContent = 'LAUNCH!';
+          sideBtn.className = 'w-full py-1.5 px-1 rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-[10px] uppercase tracking-wider shadow cursor-pointer animate-pulse';
+        }
+      } else {
+        bar.classList.remove('fuel-ready');
+        launchBtn.disabled = true;
+        launchBtn.textContent = '🚀 Launch';
+        launchBtn.className = 'px-3 py-1.5 rounded-lg bg-slate-800 text-slate-500 font-extrabold text-xs cursor-not-allowed whitespace-nowrap';
+        if (sideBtn) {
+          sideBtn.disabled = true;
+          sideBtn.textContent = 'Fueling...';
+          sideBtn.className = 'w-full py-1.5 px-1 rounded-lg bg-slate-800 text-slate-500 font-black text-[10px] uppercase tracking-wider cursor-not-allowed';
+        }
+      }
+    }
+
+    function launchRocket() {
+      if (state.fuel < state.maxFuel || state.rocketRebuilding || arena.rocketLaunching || arena.flight.active) return;
+      sfx.playRocketLaunch();
+
+      const canvas = document.getElementById('arenaCanvas');
+      const w = canvas ? canvas.width : 480;
+      const h = canvas ? canvas.height : 400;
+
+      const flameEl = document.getElementById('side-rocket-flame');
+      const flightHud = document.getElementById('rocket-flight-hud');
+      const overlayEl = document.getElementById('rocket-launch-overlay');
+      if (flameEl) flameEl.classList.remove('hidden');
+      if (overlayEl) overlayEl.classList.add('hidden');
+      if (flightHud) flightHud.classList.remove('hidden');
+
+      state.fuel = 0;
+      state.maxFuel = Math.round(state.maxFuel * 1.25);
+
+      // Initialize Doodle Jump-style interactive vertical flight!
+      arena.flight.active = true;
+      arena.flight.x = w / 2;
+      arena.flight.targetX = w / 2;
+      arena.flight.y = h - 78;
+      arena.flight.vx = 0;
+      arena.flight.tilt = 0;
+      arena.flight.altitudeKm = 0;
+      arena.flight.coinsCollected = 0;
+      arena.flight.timeLeft = 10.0;
+      arena.flight.maxTime = 10.0;
+      arena.flight.boostFlash = 0;
+      arena.flight.coins = [];
+      arena.flight.hazards = [];
+      arena.flight.stars = Array.from({ length: 40 }, (_, i) => ({
+        x: (i * 97) % w,
+        y: (i * 61) % h,
+        speed: 3 + (i % 5) * 1.6,
+        size: 1.5 + (i % 3)
+      }));
+
+      // Seed initial coin arcs & speed rings
+      for (let i = 0; i < 14; i++) {
+        const laneX = 45 + ((Math.sin(i * 0.85) + 1) * 0.5) * (w - 90);
+        arena.flight.coins.push({
+          x: laneX,
+          y: -i * 58,
+          r: 12,
+          value: i % 5 === 4 ? 3 : 1,
+          collected: false,
+          spin: i * 0.5
+        });
+      }
+    }
+
+    function finishDoodleRocketFlight() {
+      arena.flight.active = false;
+      const flameEl = document.getElementById('side-rocket-flame');
+      const flightHud = document.getElementById('rocket-flight-hud');
+      const overlayEl = document.getElementById('rocket-launch-overlay');
+      const bonusTextEl = document.getElementById('launch-bonus-text');
+
+      if (flameEl) flameEl.classList.add('hidden');
+      if (flightHud) flightHud.classList.add('hidden');
+
+      const researchReward = 150 + state.launches * 40;
+      const coinsWon = arena.flight.coinsCollected;
+      state.research += researchReward;
+      state.coins += coinsWon;
+      state.launches += 1;
+      state.rocketRebuilding = true;
+      state.rebuildQuestionsDone = 0;
+
+      document.getElementById('hud-research').textContent = String(state.research);
+      document.getElementById('hud-coins').textContent = String(state.coins);
+      document.getElementById('hud-launches').textContent = String(state.launches);
+      updateFuelHUD();
+      renderUpgrades();
+
+      if (bonusTextEl) {
+        bonusTextEl.textContent = `+${researchReward} 💠 Research Data • +${coinsWon} 🪙 Star Coins Collected! Answer 3 Qs to Rebuild Stage ${state.launches + 1}.`;
+      }
+      if (overlayEl) overlayEl.classList.remove('hidden');
+    }
+
+    function dismissLaunchSummary() {
+      const overlayEl = document.getElementById('rocket-launch-overlay');
+      if (overlayEl) overlayEl.classList.add('hidden');
+    }
+
+    let rocketCrateSpinning = false;
+
+    function openRocketCrateModal() {
+      document.getElementById('crate-modal-coins').textContent = `${state.coins} 🪙`;
+      renderRocketCrateTiers();
+      renderRocketLocker();
+      document.getElementById('rocket-crate-reveal').classList.add('hidden');
+      document.getElementById('rocket-crate-modal').classList.remove('hidden');
+    }
+
+    function closeRocketCrateModal() {
+      document.getElementById('rocket-crate-modal').classList.add('hidden');
+    }
+
+    function renderRocketCrateTiers() {
+      const grid = document.getElementById('rocket-crate-tiers');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      ROCKET_CRATE_TIERS.forEach(crate => {
+        const canAfford = state.coins >= crate.cost && !rocketCrateSpinning;
+        const card = document.createElement('div');
+        card.className = 'bg-slate-950/90 border-2 border-purple-500/40 rounded-2xl p-4 flex flex-col justify-between gap-2.5 text-center';
+        card.innerHTML = `
+          <div>
+            <div class="text-3xl">${crate.icon}</div>
+            <h3 class="font-extrabold text-white text-sm mt-1">${crate.name}</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">${crate.odds}</p>
+          </div>
+          <button ${canAfford ? '' : 'disabled'}
+            class="w-full py-2 rounded-xl font-extrabold text-xs transition ${
+              canAfford
+                ? 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white cursor-pointer'
+                : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+            }">
+            ${rocketCrateSpinning ? 'Rolling...' : `Open Crate • ${crate.cost} 🪙`}
+          </button>
+        `;
+        if (canAfford) {
+          card.querySelector('button').onclick = () => openRocketCrate(crate);
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    function openRocketCrate(crate) {
+      if (state.coins < crate.cost || rocketCrateSpinning) return;
+      rocketCrateSpinning = true;
+      state.coins -= crate.cost;
+      document.getElementById('hud-coins').textContent = String(state.coins);
+      document.getElementById('crate-modal-coins').textContent = `${state.coins} 🪙`;
+      renderRocketCrateTiers();
+
+      const r = Math.random() * 100;
+      let rarity = 'COMMON';
+      if (r < crate.weights.LEGENDARY) rarity = 'LEGENDARY';
+      else if (r < crate.weights.LEGENDARY + crate.weights.EPIC) rarity = 'EPIC';
+      else if (r < crate.weights.LEGENDARY + crate.weights.EPIC + crate.weights.RARE) rarity = 'RARE';
+
+      const pool = ROCKET_COSMETICS.filter(c => c.rarity === rarity);
+      const activePool = pool.length > 0 ? pool : ROCKET_COSMETICS;
+      const reward = activePool[Math.floor(Math.random() * activePool.length)];
+
+      const TOTAL_TILES = 30;
+      const WIN_IDX = 25;
+      const TILE_W = 88;
+      const track = document.getElementById('rocket-slot-track');
+      const winEl = document.getElementById('rocket-slot-window');
+      const revealEl = document.getElementById('rocket-crate-reveal');
+      const detailsEl = document.getElementById('rocket-reward-details');
+
+      revealEl.classList.remove('hidden');
+      detailsEl.classList.add('hidden');
+      document.getElementById('rocket-spin-label').textContent = '🎰 Rolling Cosmic Crate...';
+      track.innerHTML = '';
+      track.style.transform = 'translateX(0px)';
+
+      for (let i = 0; i < TOTAL_TILES; i++) {
+        const item = i === WIN_IDX ? reward : ROCKET_COSMETICS[Math.floor(Math.random() * ROCKET_COSMETICS.length)];
+        const tile = document.createElement('div');
+        tile.style.width = `${TILE_W - 6}px`;
+        tile.style.margin = '0 3px';
+        tile.className = 'h-16 shrink-0 rounded-xl border border-slate-600 bg-slate-800/90 flex flex-col items-center justify-center p-1 text-center';
+        tile.innerHTML = `<span class="text-xl">${item.icon}</span><span class="text-[9px] font-bold text-slate-200 truncate w-full">${item.name.split(' ')[0]}</span>`;
+        track.appendChild(tile);
+      }
+
+      const winW = winEl.clientWidth || 380;
+      const targetX = WIN_IDX * TILE_W + TILE_W / 2 - winW / 2;
+      const startTime = performance.now();
+      const duration = 2600;
+      let lastIdx = -1;
+
+      function animReel(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - p, 4);
+        const curX = eased * targetX;
+        track.style.transform = `translateX(${-curX}px)`;
+
+        const idx = Math.floor((curX + winW / 2) / TILE_W);
+        if (idx !== lastIdx) {
+          lastIdx = idx;
+          sfx.playBounce(320 + (1 - p) * 260);
+        }
+
+        if (p < 1) {
+          requestAnimationFrame(animReel);
+        } else {
+          rocketCrateSpinning = false;
+          const isDup = state.unlockedRocketItems.has(reward.id);
+          const refund = Math.round(crate.cost * 0.4);
+          if (isDup) {
+            state.coins += refund;
+          } else {
+            state.unlockedRocketItems.add(reward.id);
+            state.equippedRocket[reward.slot] = reward.id;
+          }
+          sfx.playSuccess();
+          document.getElementById('hud-coins').textContent = String(state.coins);
+          document.getElementById('crate-modal-coins').textContent = `${state.coins} 🪙`;
+          renderRocketCrateTiers();
+          renderRocketLocker();
+
+          detailsEl.classList.remove('hidden');
+          document.getElementById('rocket-spin-label').textContent = isDup
+            ? `Duplicate! Refunded +${refund} 🪙`
+            : '✨ UNLOCKED & EQUIPPED!';
+          document.getElementById('rocket-reward-icon').textContent = reward.icon;
+          document.getElementById('rocket-reward-rarity').textContent = reward.rarity;
+          document.getElementById('rocket-reward-name').textContent = reward.name;
+          document.getElementById('rocket-reward-desc').textContent = reward.desc;
+        }
+      }
+      requestAnimationFrame(animReel);
+    }
+
+    function renderRocketLocker() {
+      const grid = document.getElementById('rocket-locker-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      ROCKET_COSMETICS.forEach(item => {
+        const unlocked = state.unlockedRocketItems.has(item.id);
+        const equipped = state.equippedRocket[item.slot] === item.id;
+        const btn = document.createElement('button');
+        btn.disabled = !unlocked;
+        btn.className = `p-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition ${
+          equipped
+            ? 'bg-purple-500/20 border-purple-400'
+            : unlocked
+              ? 'bg-slate-950 border-slate-700 hover:border-purple-400 cursor-pointer'
+              : 'bg-slate-950/40 border-slate-800 opacity-50 cursor-not-allowed'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xl">${unlocked ? item.icon : '🔒'}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">${item.name}</div>
+              <div class="text-[10px] text-slate-400">${item.rarity}</div>
+            </div>
+          </div>
+          <span class="text-[10px] font-mono-tech font-bold ${equipped ? 'text-emerald-300' : 'text-slate-400'}">
+            ${equipped ? '✓ Equipped' : unlocked ? 'Equip' : 'Locked'}
+          </span>
+        `;
+        if (unlocked && !equipped) {
+          btn.onclick = () => {
+            state.equippedRocket[item.slot] = item.id;
+            renderRocketLocker();
+            sfx.playBounce(520);
+          };
+        }
+        grid.appendChild(btn);
+      });
+    }
+
+    function collectSeismicDrop(drop) {
+      if (drop.collected) return;
+      drop.collected = true;
+      const boostPerOrb = 35 + (state.upgrades.seismicBoost || 0) * 13;
+      state.powerupCharge[drop.type] = Math.min(100, (state.powerupCharge[drop.type] || 0) + boostPerOrb);
+      const ratio = state.powerupCharge[drop.type] / 100;
+      sfx.playOrbCollect(ratio);
+      updateSeismicPowerupUI();
+
+      for (let i = 0; i < 12; i++) {
+        arena.particles.push({
+          x: drop.x,
+          y: drop.y,
+          vx: (Math.random() - 0.5) * 5,
+          vy: (Math.random() - 0.5) * 5,
+          size: 3.5,
+          color: drop.color,
+          life: 1.0
+        });
+      }
+    }
+
+    function updateSeismicPowerupUI() {
+      const types = ['pwave', 'swave', 'surface', 'sonic'];
+      types.forEach(t => {
+        const pct = Math.min(100, Math.round(state.powerupCharge[t] || 0));
+        const btn = document.getElementById(`pwr-${t}`);
+        const cd = document.getElementById(`cd-${t}`);
+        const bar = document.getElementById(`bar-${t}`);
+        if (cd) cd.textContent = pct >= 100 ? 'READY!' : `${pct}%`;
+        if (bar) bar.style.width = `${pct}%`;
+        if (btn) {
+          if (pct >= 100) {
+            btn.disabled = false;
+            btn.className = 'p-2 rounded-xl bg-amber-500/20 border-2 border-amber-400 text-left transition cursor-pointer shadow-lg animate-pulse';
+          } else {
+            btn.disabled = true;
+            btn.className = 'p-2 rounded-xl bg-slate-900/90 border border-slate-700 text-left transition cursor-not-allowed';
+          }
+        }
+      });
+    }
+
+    function spawnCaveDust(canvasWidth, count) {
+      for (let i = 0; i < count; i++) {
+        arena.caveDust.push({
+          x: 14 + Math.random() * (canvasWidth - 28),
+          y: Math.random() * 60,
+          vy: 1.4 + Math.random() * 2.5,
+          size: 2 + Math.random() * 3,
+          alpha: 0.85
+        });
+      }
+    }
+
+    function triggerSeismicPowerup(type) {
+      if ((state.powerupCharge[type] || 0) < 100) return;
+      state.powerupCharge[type] = 0;
+      updateSeismicPowerupUI();
+
+      const canvas = document.getElementById('arenaCanvas');
+      sfx.playSeismic(type);
+
+      if (type === 'pwave') {
+        // Primary Longitudinal Compression Wave: push-pull parallel to vertical travel path
+        const primary = arena.balls[0];
+        if (primary) {
+          arena.blocks.forEach(blk => {
+            if (Math.abs((blk.x + blk.w / 2) - primary.x) < 62 && blk.y > primary.y - 380) {
+              blk.hp -= 3;
+              if (blk.hp <= 0) handleStoneDestroyed(blk);
+            }
+          });
+          arena.seismicBeams.push({
+            type: 'pwave',
+            x: primary.x,
+            y: arena.floorY,
+            targetY: 0,
+            progress: 0,
+            life: 1.0
+          });
+          arena.shake = { type: 'pwave', timer: 32, maxTimer: 32, intensity: 8, phase: 0 };
+          spawnCaveDust(canvas.width, 16);
+        }
+      } else if (type === 'swave') {
+        // Secondary Transverse Shear Wave: side-to-side perpendicular oscillation + 8s temporary balls
+        const primary = arena.balls[0];
+        if (primary) {
+          const tempLifeFrames = 480; // ~8 seconds at 60fps
+          if (arena.balls.length < 5) {
+            arena.balls.push(
+              { x: primary.x, y: primary.y, vx: -Math.abs(primary.vx) - 0.7, vy: -Math.abs(primary.vy), r: 8, isClone: true, life: tempLifeFrames, maxLife: tempLifeFrames },
+              { x: primary.x, y: primary.y, vx: Math.abs(primary.vx) + 0.7, vy: -Math.abs(primary.vy), r: 8, isClone: true, life: tempLifeFrames, maxLife: tempLifeFrames }
+            );
+          } else {
+            // Refresh timer on existing temporary S-wave balls
+            arena.balls.forEach(b => {
+              if (b.isClone) b.life = tempLifeFrames;
+            });
+          }
+          arena.seismicBeams.push({
+            type: 'swave',
+            x: primary.x,
+            y: arena.floorY,
+            progress: 0,
+            life: 1.0
+          });
+          arena.shake = { type: 'swave', timer: 42, maxTimer: 42, intensity: 11, phase: 0 };
+          spawnCaveDust(canvas.width, 22);
+        }
+      } else if (type === 'surface') {
+        // Rayleigh / Love Surface Wave: rolling elliptical ground tremor across lower strata
+        let lowestY = -Infinity;
+        arena.blocks.forEach(b => { if (b.y > lowestY) lowestY = b.y; });
+        arena.blocks.forEach(b => {
+          if (Math.abs(b.y - lowestY) < 52) {
+            b.hp -= 4;
+            if (b.hp <= 0) handleStoneDestroyed(b);
+          }
+        });
+        arena.seismicBeams.push({
+          type: 'surface',
+          y: lowestY + 12,
+          progress: 0,
+          life: 1.0
+        });
+        arena.shake = { type: 'surface', timer: 55, maxTimer: 55, intensity: 14, phase: 0 };
+        spawnCaveDust(canvas.width, 32);
+      } else if (type === 'sonic') {
+        // Sonic Boom Powerup: accelerates ball past Mach 1 (343 m/s) for 6 seconds with shockwave cone!
+        state.sonicBoomFrames = 360;
+        updateEmitterSliders(false);
+        arena.shake = { type: 'pwave', timer: 38, maxTimer: 38, intensity: 12, phase: 0 };
+        spawnCaveDust(canvas.width, 28);
+        const primary = arena.balls[0];
+        if (primary) {
+          for (let k = 0; k < 24; k++) {
+            arena.particles.push({
+              x: primary.x,
+              y: primary.y,
+              vx: (Math.random() - 0.5) * 8,
+              vy: (Math.random() - 0.5) * 8,
+              size: 4,
+              color: k % 2 === 0 ? '#fde047' : '#38bdf8',
+              life: 1.0
+            });
+          }
+        }
+      }
+      arena.blocks = arena.blocks.filter(b => b.hp > 0);
+    }
+
+    function handleStoneDestroyed(blk) {
+      if (blk.destroyed) return;
+      blk.destroyed = true;
+      arena.stonesCrushed += 1;
+
+      const altEl = document.getElementById('hud-altitude');
+      if (altEl) altEl.textContent = `${arena.stonesCrushed} m`;
+
+      // Award hidden fuel payload (averages ~1 fuel per stone; some yield 0)
+      if (blk.fuelYield > 0) {
+        addFuel(blk.fuelYield);
+      }
+
+      const cx = blk.x + blk.w / 2;
+      const cy = blk.y + blk.h / 2;
+
+      // Rare chance to drop a glowing Seismic Powerup Orb that player hovers over to collect
+      const dropChance = 0.08 + (state.upgrades.seismicDropRate || 0) * 0.04;
+      if (Math.random() < dropChance) {
+        const types = [
+          { type: 'pwave',   icon: '⚡', label: 'P', color: '#38bdf8' },
+          { type: 'swave',   icon: '〰️', label: 'S', color: '#c084fc' },
+          { type: 'surface', icon: '🌊', label: 'L', color: '#f43f5e' },
+          { type: 'sonic',   icon: '💥', label: 'M1', color: '#fbbf24' }
+        ];
+        const chosen = types[Math.floor(Math.random() * types.length)];
+        arena.drops.push({
+          x: cx,
+          y: cy,
+          vy: 0.72,
+          r: 14,
+          type: chosen.type,
+          icon: chosen.icon,
+          color: chosen.color,
+          pulse: Math.random() * Math.PI * 2,
+          collected: false
+        });
+      }
+
+      // Spawn stone debris + golden fuel droplet particles if fuelYield > 0
+      for (let p = 0; p < 6; p++) {
+        arena.particles.push({
+          x: cx,
+          y: cy,
+          vx: (Math.random() - 0.5) * 3.8,
+          vy: (Math.random() - 0.5) * 3.8 - 0.6,
+          size: 3 + Math.random() * 3,
+          color: p < blk.fuelYield * 2 ? '#fbbf24' : blk.pal.light,
+          life: 1.0
+        });
+      }
+    }
+
+    const UPGRADES = [
+      {
+        id: 'emitterSpeed',
+        name: '⚡ Emitter Velocity',
+        max: 8,
+        baseCost: 60,
+        desc: (lvl) => `Increases ball velocity to ${(0.65 + (lvl + 1) * 0.22).toFixed(2)}x for faster stone breaking.`
+      },
+      {
+        id: 'paddleUnlock',
+        name: '🏓 Kinetic Paddle',
+        max: 4,
+        baseCost: 90,
+        desc: (lvl) => lvl === 0 ? 'Unlocks the rebound paddle at the bottom of the chamber.' : `Widens kinetic paddle (+18 px) & boosts upward rebound.`
+      },
+      {
+        id: 'fuelDrill',
+        name: '⛽ Fuel Extractor',
+        max: 6,
+        baseCost: 80,
+        desc: (lvl) => `Increases rocket fuel extracted from fuel-bearing stones by +${(lvl + 1) * 25}%.`
+      },
+      {
+        id: 'waveRadius',
+        name: '〰️ Wave Amplifier',
+        max: 5,
+        baseCost: 100,
+        desc: (lvl) => `Sound wave rings expand wider and deal ${((lvl + 1) * 0.18).toFixed(2)} chip damage to stones.`
+      },
+      {
+        id: 'seismicDropRate',
+        name: '📡 Fault Detector',
+        max: 5,
+        baseCost: 85,
+        desc: (lvl) => `Increases glowing seismic orb drop chance to ${8 + (lvl + 1) * 4}%.`
+      },
+      {
+        id: 'seismicBoost',
+        name: '🌋 Seismic Resonator',
+        max: 5,
+        baseCost: 95,
+        desc: (lvl) => `Each hovered orb charges +${35 + (lvl + 1) * 13}% powerup energy.`
+      }
+    ];
+
+    function renderUpgrades() {
+      const grid = document.getElementById('upgrades-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      UPGRADES.forEach(u => {
+        const lvl = state.upgrades[u.id] || 0;
+        const isMax = lvl >= u.max;
+        const cost = Math.round(u.baseCost * Math.pow(1.6, lvl));
+        const canAfford = !isMax && state.research >= cost;
+
+        const card = document.createElement('div');
+        card.className = 'bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-col justify-between gap-2';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-white">${u.name}</span>
+              <span class="text-[10px] font-mono-tech text-amber-300 font-bold">Lv ${lvl}/${u.max}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1 leading-snug">${u.desc(lvl)}</p>
+          </div>
+          <button ${isMax || !canAfford ? 'disabled' : ''}
+            class="w-full py-1.5 rounded-lg font-extrabold text-xs transition ${
+              isMax
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                : canAfford
+                  ? 'bg-cyan-400 hover:bg-cyan-300 text-slate-950 cursor-pointer'
+                  : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+            }">
+            ${isMax ? '✓ MAXED' : `Upgrade • ${cost} 💠`}
+          </button>
+        `;
+
+        if (!isMax && canAfford) {
+          card.querySelector('button').onclick = () => {
+            if (state.research < cost) return;
+            state.research -= cost;
+            state.upgrades[u.id] = lvl + 1;
+            document.getElementById('hud-research').textContent = String(state.research);
+            sfx.playSuccess();
+            updateEmitterSliders();
+            updatePaddleButtonUI();
+            renderUpgrades();
+          };
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    /* =========================================================================
+       6. MAIN CANVAS ANIMATION LOOP (STEADY CAMERA + DOWNWARD CONVEYOR STONES)
+       ========================================================================= */
+    function stepDoodleRocketFlight(ctx, w, h) {
+      const fl = arena.flight;
+      fl.timeLeft -= 1 / 60;
+      if (fl.timeLeft <= 0) {
+        finishDoodleRocketFlight();
+        return;
+      }
+
+      const climbSpeed = fl.boostFlash > 0 ? 8.5 : 5.4;
+      if (fl.boostFlash > 0) fl.boostFlash--;
+      fl.altitudeKm += climbSpeed * 0.35;
+
+      // Update side rocket progress & top flight HUD
+      const pctDone = Math.max(0, Math.min(100, (fl.timeLeft / fl.maxTime) * 100));
+      const sideFill = document.getElementById('side-vertical-fuel-fill');
+      const vesselEl = document.getElementById('side-rocket-vessel');
+      if (sideFill) sideFill.style.height = `${pctDone}%`;
+      if (vesselEl) vesselEl.style.transform = `translateY(${-(1 - pctDone / 100) * 240}px)`;
+
+      document.getElementById('flight-alt-text').textContent = `${Math.round(fl.altitudeKm)} km`;
+      document.getElementById('flight-coins-text').textContent = `+${fl.coinsCollected} 🪙`;
+      document.getElementById('flight-timer-text').textContent = `${Math.max(0, fl.timeLeft).toFixed(1)}s`;
+
+      // Sky transitions from deep blue atmosphere into starry space as altitude climbs
+      const spaceRatio = Math.min(1, fl.altitudeKm / 120);
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+      skyGrad.addColorStop(0, spaceRatio > 0.5 ? '#03050c' : '#0b1e3d');
+      skyGrad.addColorStop(1, spaceRatio > 0.7 ? '#090d1f' : '#1d4ed8');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Rushing stars & clouds
+      fl.stars.forEach(st => {
+        st.y += st.speed + climbSpeed * 0.7;
+        if (st.y > h) {
+          st.y = -6;
+          st.x = Math.random() * w;
+        }
+        ctx.fillStyle = spaceRatio > 0.35 ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.22)';
+        ctx.fillRect(st.x, st.y, st.size, st.size * 2.5);
+      });
+
+      // Smooth Doodle-Jump horizontal steering + tilt
+      const dx = fl.targetX - fl.x;
+      fl.vx = dx * 0.16;
+      fl.x += fl.vx;
+      fl.tilt = Math.max(-0.48, Math.min(0.48, fl.vx * 0.045));
+
+      // Spawn new coins & speed rings continuously at top
+      if (arena.frameCount % 16 === 0) {
+        const waveX = w / 2 + Math.sin(arena.frameCount * 0.06) * (w * 0.36);
+        fl.coins.push({
+          x: Math.max(30, Math.min(w - 30, waveX + (Math.random() - 0.5) * 40)),
+          y: -18,
+          r: 12,
+          value: Math.random() < 0.22 ? 3 : 1,
+          collected: false,
+          spin: 0
+        });
+      }
+
+      // Move & render collectible coins
+      fl.coins = fl.coins.filter(c => {
+        c.y += climbSpeed;
+        c.spin += 0.14;
+        if (c.y > h + 20 || c.collected) return false;
+
+        // Check rocket collision with coin
+        if (Math.hypot(c.x - fl.x, c.y - fl.y) <= c.r + 22) {
+          c.collected = true;
+          fl.coinsCollected += c.value;
+          fl.boostFlash = 10;
+          sfx.playOrbCollect(0.85);
+          for (let p = 0; p < 8; p++) {
+            arena.particles.push({
+              x: c.x,
+              y: c.y,
+              vx: (Math.random() - 0.5) * 5,
+              vy: (Math.random() - 0.5) * 5,
+              size: 3.5,
+              color: '#fde047',
+              life: 1.0
+            });
+          }
+          return false;
+        }
+
+        // Draw spinning gold Star-Coin
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        const scaleX = Math.max(0.3, Math.abs(Math.cos(c.spin)));
+        ctx.scale(scaleX, 1);
+        ctx.fillStyle = c.value > 1 ? '#f59e0b' : '#facc15';
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = '#facc15';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(0, 0, c.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#451a03';
+        ctx.font = '900 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(c.value > 1 ? '+3' : '$', 0, 1);
+        ctx.restore();
+        return true;
+      });
+
+      // Emit equipped exhaust plume particles
+      const eqPlume = ROCKET_COSMETICS.find(c => c.id === state.equippedRocket.plume) || ROCKET_COSMETICS[4];
+      for (let i = 0; i < 3; i++) {
+        arena.particles.push({
+          x: fl.x - Math.sin(fl.tilt) * 26 + (Math.random() - 0.5) * 8,
+          y: fl.y + Math.cos(fl.tilt) * 26,
+          vx: -Math.sin(fl.tilt) * 2 + (Math.random() - 0.5) * 1.8,
+          vy: 3.5 + Math.random() * 3.5,
+          size: 5 + Math.random() * 4,
+          color: eqPlume.colors[i % eqPlume.colors.length],
+          life: 1.0
+        });
+      }
+
+      // Render particles
+      arena.particles = arena.particles.filter(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.04;
+        if (p.life <= 0) return false;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return true;
+      });
+
+      // Draw Doodle Jump Rocket Vessel
+      const eqHull = ROCKET_COSMETICS.find(c => c.id === state.equippedRocket.hull) || ROCKET_COSMETICS[0];
+      ctx.save();
+      ctx.translate(fl.x, fl.y);
+      ctx.rotate(fl.tilt);
+
+      // Left & Right Fins
+      ctx.fillStyle = eqHull.finColor;
+      ctx.beginPath();
+      ctx.moveTo(-12, 8);
+      ctx.lineTo(-22, 24);
+      ctx.lineTo(-10, 22);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(12, 8);
+      ctx.lineTo(22, 24);
+      ctx.lineTo(10, 22);
+      ctx.closePath();
+      ctx.fill();
+
+      // Main Fuselage
+      ctx.fillStyle = eqHull.bodyColor;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 13, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Nose Cone
+      ctx.fillStyle = eqHull.noseColor;
+      ctx.beginPath();
+      ctx.moveTo(-11, -12);
+      ctx.lineTo(0, -30);
+      ctx.lineTo(11, -12);
+      ctx.closePath();
+      ctx.fill();
+
+      // Porthole Window
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, -3, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function stepArena() {
+      ensureCanvasSize();
+      const canvas = document.getElementById('arenaCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      arena.frameCount++;
+
+      ctx.clearRect(0, 0, w, h);
+
+      if (arena.flight.active) {
+        stepDoodleRocketFlight(ctx, w, h);
+        requestAnimationFrame(stepArena);
+        return;
+      }
+
+      // Compute authentic seismic screen shake offset inside the underground cave
+      let shakeX = 0;
+      let shakeY = 0;
+      if (arena.shake.timer > 0) {
+        arena.shake.timer--;
+        arena.shake.phase += 0.65;
+        const decay = arena.shake.timer / arena.shake.maxTimer;
+        const amp = arena.shake.intensity * decay;
+        if (arena.shake.type === 'pwave') {
+          // Longitudinal compression along vertical propagation axis
+          shakeY = Math.sin(arena.shake.phase * 1.6) * amp;
+          shakeX = (Math.random() - 0.5) * amp * 0.2;
+        } else if (arena.shake.type === 'swave') {
+          // Transverse shear perpendicular (side-to-side) to vertical wave travel
+          shakeX = Math.sin(arena.shake.phase * 1.1) * amp;
+          shakeY = Math.cos(arena.shake.phase * 0.8) * amp * 0.2;
+        } else if (arena.shake.type === 'surface') {
+          // Retrograde elliptical Rayleigh ground roll
+          shakeX = Math.cos(arena.shake.phase * 0.75) * amp;
+          shakeY = Math.sin(arena.shake.phase * 0.75) * amp * 0.85;
+        }
+      }
+
+      ctx.save();
+      ctx.translate(shakeX, shakeY);
+
+      // Underground Cave Rock Strata Background
+      const caveGrad = ctx.createLinearGradient(0, 0, 0, h);
+      caveGrad.addColorStop(0, '#090707');
+      caveGrad.addColorStop(0.55, '#14100e');
+      caveGrad.addColorStop(1, '#1c1714');
+      ctx.fillStyle = caveGrad;
+      ctx.fillRect(-20, -20, w + 40, h + 40);
+
+      // Subtle subterranean rock strata bands
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.02)';
+      for (let sy = 24; sy < h; sy += 46) {
+        ctx.fillRect(0, sy, w, 10);
+      }
+
+      // Find lowest remaining stone row; smoothly feed stones DOWNWARD so camera never jolts
+      let lowestY = -Infinity;
+      let highestY = Infinity;
+      arena.blocks.forEach(b => {
+        if (b.y > lowestY) lowestY = b.y;
+        if (b.y < highestY) highestY = b.y;
+      });
+
+      const targetCeilingY = arena.floorY - 195;
+      if (arena.blocks.length === 0 || lowestY < targetCeilingY) {
+        const slideSpeed = 0.75;
+        arena.blocks.forEach(b => {
+          b.y += slideSpeed;
+        });
+      }
+
+      if (highestY > -220) {
+        generateStoneRowsUpTo(arena.highestRowGenerated + 2, w);
+      }
+
+      const ampLvl = state.upgrades.waveRadius || 0;
+      const paddleLevel = state.upgrades.paddleUnlock || 0;
+      const activePaddleW = arena.paddleW + Math.max(0, paddleLevel - 1) * 18;
+      const paddleY = arena.floorY - 26;
+
+      if (state.sonicBoomFrames > 0) {
+        state.sonicBoomFrames--;
+        if (state.sonicBoomFrames === 0) {
+          updateEmitterSliders(false);
+        }
+      }
+
+      if (paddleLevel > 0 && state.autopilot && arena.balls.length > 0) {
+        let targetBall = arena.balls[0];
+        arena.balls.forEach(b => {
+          if (b.y > targetBall.y) targetBall = b;
+        });
+        const desiredX = targetBall.x - activePaddleW / 2;
+        arena.paddleX += (desiredX - arena.paddleX) * 0.14;
+        arena.paddleX = Math.max(12, Math.min(w - activePaddleW - 12, arena.paddleX));
+      }
+
+      // Emit concentric sound wavefront rings from moving emitter balls
+      const ringInterval = Math.max(6, Math.round(28 - (state.f0 / 880) * 16));
+      if (state.showWaves && arena.frameCount % ringInterval === 0) {
+        arena.balls.forEach(b => {
+          arena.waveRings.push({
+            x: b.x,
+            y: b.y,
+            r: b.r + 2,
+            maxR: 95 + ampLvl * 32,
+            color: state.sonicBoomFrames > 0 ? '#fde047' : (b.isClone ? '#c084fc' : '#38bdf8'),
+            alpha: 0.22 + ampLvl * 0.04,
+            chippedIds: new Set()
+          });
+        });
+      }
+
+      // Draw Invincible Underground Cave Walls (Left, Right, and Bedrock Floor)
+      ctx.save();
+      ctx.fillStyle = '#292524';
+      ctx.strokeStyle = '#78716c';
+      ctx.lineWidth = 2;
+
+      ctx.fillRect(0, -10, 10, h + 20);
+      ctx.strokeRect(0, -10, 10, h + 20);
+
+      ctx.fillRect(w - 10, -10, 10, h + 20);
+      ctx.strokeRect(w - 10, -10, 10, h + 20);
+
+      ctx.fillRect(0, arena.floorY, w, h - arena.floorY + 20);
+      ctx.strokeRect(0, arena.floorY, w, h - arena.floorY + 20);
+      ctx.restore();
+
+      // Draw Falling Cave Dust from Seismic Tremors
+      arena.caveDust = arena.caveDust.filter(d => {
+        d.y += d.vy;
+        d.alpha -= 0.014;
+        if (d.alpha <= 0 || d.y > arena.floorY) return false;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, d.alpha);
+        ctx.fillStyle = '#a8a29e';
+        ctx.fillRect(d.x, d.y, d.size, d.size);
+        ctx.restore();
+        return true;
+      });
+
+      // Draw Expanding Sound Wave Rings (and deal chip damage to stones at higher Wave Amplifier levels)
+      arena.waveRings = arena.waveRings.filter(ring => {
+        ring.r += 1.9;
+        ring.life = 1 - ring.r / ring.maxR;
+        if (ring.life <= 0) return false;
+
+        if (ampLvl > 0) {
+          const chipDamage = ampLvl * 0.18;
+          arena.blocks.forEach((blk) => {
+            if (blk.destroyed || ring.chippedIds.has(blk)) return;
+            const bx = blk.x + blk.w / 2;
+            const by = blk.y + blk.h / 2;
+            const dist = Math.hypot(bx - ring.x, by - ring.y);
+            if (Math.abs(dist - ring.r) <= blk.w * 0.55) {
+              ring.chippedIds.add(blk);
+              blk.hp -= chipDamage;
+              blk.chipFlash = 5;
+              if (blk.hp <= 0) {
+                handleStoneDestroyed(blk);
+              }
+            }
+          });
+          arena.blocks = arena.blocks.filter(blk => blk.hp > 0);
+        }
+
+        ctx.save();
+        ctx.strokeStyle = ring.color;
+        ctx.globalAlpha = Math.max(0, ring.life * ring.alpha);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        return true;
+      });
+
+      // Draw Literal Seismic Wave Beams (P-wave longitudinal, S-wave transverse, Surface roll)
+      arena.seismicBeams = arena.seismicBeams.filter(beam => {
+        beam.life -= 0.025;
+        beam.progress += 0.06;
+        if (beam.life <= 0) return false;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, beam.life);
+        if (beam.type === 'pwave') {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 4;
+          for (let k = 0; k < 6; k++) {
+            const py = arena.floorY - ((beam.progress * 380 + k * 45) % 400);
+            ctx.beginPath();
+            ctx.moveTo(beam.x - 42, py);
+            ctx.lineTo(beam.x + 42, py);
+            ctx.stroke();
+          }
+        } else if (beam.type === 'swave') {
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          for (let y = arena.floorY; y > 20; y -= 8) {
+            const sx = beam.x + Math.sin(y * 0.08 + beam.progress * 14) * 34;
+            if (y === arena.floorY) ctx.moveTo(sx, y);
+            else ctx.lineTo(sx, y);
+          }
+          ctx.stroke();
+        } else if (beam.type === 'surface') {
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          for (let x = 12; x < w - 12; x += 10) {
+            const sy = beam.y + Math.sin(x * 0.06 + beam.progress * 12) * 14;
+            if (x === 12) ctx.moveTo(x, sy);
+            else ctx.lineTo(x, sy);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+        return true;
+      });
+
+      // Draw Square Textured Stone Blocks
+      arena.blocks.forEach(blk => {
+        if (blk.chipFlash > 0) blk.chipFlash--;
+        ctx.save();
+        ctx.fillStyle = blk.chipFlash > 0 ? '#38bdf8' : blk.pal.base;
+        ctx.fillRect(blk.x, blk.y, blk.w, blk.h);
+
+        // Beveled stone highlight & shadow
+        ctx.strokeStyle = blk.pal.light;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(blk.x + 1, blk.y + 1, blk.w - 2, blk.h - 2);
+
+        // Subtle mineral fleck
+        ctx.fillStyle = blk.pal.vein;
+        ctx.globalAlpha = 0.25;
+        ctx.fillRect(blk.x + blk.w * 0.28, blk.y + blk.h * 0.32, 4, 4);
+        ctx.globalAlpha = 1;
+
+        // Progressive fracture cracks when damaged
+        if (blk.hp < blk.maxHp) {
+          ctx.strokeStyle = '#090707';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(blk.x + 4, blk.y + 4);
+          ctx.lineTo(blk.x + blk.w * 0.55, blk.y + blk.h * 0.5);
+          ctx.lineTo(blk.x + blk.w - 5, blk.y + blk.h * 0.78);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      // Draw Glowing Falling Seismic Orbs
+      arena.drops = arena.drops.filter(drop => {
+        if (drop.collected) return false;
+        drop.y += drop.vy;
+        drop.pulse += 0.12;
+        if (drop.y > arena.floorY - 8) return false;
+
+        ctx.save();
+        const glowR = drop.r + Math.sin(drop.pulse) * 3;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.strokeStyle = drop.color;
+        ctx.lineWidth = 2.5;
+        ctx.shadowColor = drop.color;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(drop.x, drop.y, glowR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(drop.icon, drop.x, drop.y + 1);
+        ctx.restore();
+        return true;
+      });
+
+      // Draw Unlockable Kinetic Paddle (if unlocked)
+      if (paddleLevel > 0) {
+        ctx.save();
+        ctx.fillStyle = '#38bdf8';
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.roundRect(arena.paddleX, paddleY, activePaddleW, arena.paddleH, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw Stone & Fuel Burst Particles
+      arena.particles = arena.particles.filter(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.035;
+        if (p.life <= 0) return false;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+        ctx.restore();
+        return true;
+      });
+
+      // Move & Collide Emitter Balls + Draw Each Ball
+      arena.balls = arena.balls.filter(b => {
+        if (b.isClone) {
+          b.life--;
+          if (b.life <= 0) return false;
+        }
+
+        const speedScale = state.speedMult;
+        const subSteps = state.sonicBoomFrames > 0 ? 4 : 2;
+        for (let s = 0; s < subSteps; s++) {
+          b.x += (b.vx * speedScale) / subSteps;
+          b.y += (b.vy * speedScale) / subSteps;
+
+          // Invincible Left / Right Chamber Walls
+          if (b.x - b.r < 10) {
+            b.x = 10 + b.r;
+            b.vx = Math.abs(b.vx);
+            sfx.playBounce(state.f0);
+          } else if (b.x + b.r > w - 10) {
+            b.x = w - 10 - b.r;
+            b.vx = -Math.abs(b.vx);
+            sfx.playBounce(state.f0);
+          }
+
+          // Top Ceiling / Bedrock Floor Bounce
+          if (b.y - b.r < 6) {
+            b.y = 6 + b.r;
+            b.vy = Math.abs(b.vy);
+          } else if (b.y + b.r > arena.floorY) {
+            b.y = arena.floorY - b.r;
+            b.vy = -Math.abs(b.vy);
+            sfx.playBounce(state.f0 * 0.92);
+          }
+
+          // Kinetic Paddle Rebound
+          if (paddleLevel > 0 && b.vy > 0 &&
+              b.y + b.r >= paddleY && b.y - b.r <= paddleY + arena.paddleH &&
+              b.x >= arena.paddleX - b.r && b.x <= arena.paddleX + activePaddleW + b.r) {
+            b.y = paddleY - b.r;
+            const hitOffset = (b.x - (arena.paddleX + activePaddleW / 2)) / (activePaddleW / 2);
+            const mag = Math.hypot(b.vx, b.vy);
+            b.vx = hitOffset * mag * 0.85;
+            b.vy = -Math.sqrt(Math.max(1.2, mag * mag - b.vx * b.vx));
+            sfx.playBounce(state.f0 * 1.15);
+          }
+
+          // Stone Block Collisions
+          for (let i = 0; i < arena.blocks.length; i++) {
+            const blk = arena.blocks[i];
+            if (blk.destroyed) continue;
+            if (b.x + b.r > blk.x && b.x - b.r < blk.x + blk.w &&
+                b.y + b.r > blk.y && b.y - b.r < blk.y + blk.h) {
+              if (state.sonicBoomFrames > 0) {
+                // Supersonic Mach 1.2 ball pierces right through stones!
+                blk.hp = 0;
+              } else {
+                blk.hp -= 1;
+                const overlapLeft = (b.x + b.r) - blk.x;
+                const overlapRight = (blk.x + blk.w) - (b.x - b.r);
+                const overlapTop = (b.y + b.r) - blk.y;
+                const overlapBottom = (blk.y + blk.h) - (b.y - b.r);
+                const minOverlap = Math.min(overlapLeft, overlapRight, overlapTop, overlapBottom);
+                if (minOverlap === overlapLeft || minOverlap === overlapRight) {
+                  b.vx = -b.vx;
+                } else {
+                  b.vy = -b.vy;
+                }
+              }
+
+              const dopplerFactor = b.vy < 0 ? 1.08 : 0.93;
+              sfx.playBounce(state.f0 * dopplerFactor);
+
+              if (blk.hp <= 0) {
+                handleStoneDestroyed(blk);
+              }
+              break;
+            }
+          }
+          arena.blocks = arena.blocks.filter(blk => blk.hp > 0);
+        }
+
+        // Draw High-Contrast Visible Emitter Ball (with Mach 1 shock cone when Sonic Boom is active!)
+        ctx.save();
+        if (state.sonicBoomFrames > 0) {
+          const heading = Math.atan2(b.vy, b.vx);
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(heading);
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 3;
+          ctx.shadowColor = '#f97316';
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.moveTo(-48, -34);
+          ctx.lineTo(b.r + 4, 0);
+          ctx.lineTo(-48, 34);
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (b.isClone && b.maxLife) {
+          const frac = Math.max(0, b.life / b.maxLife);
+          if (frac < 0.25 && Math.floor(b.life / 5) % 2 === 0) {
+            ctx.globalAlpha = 0.4;
+          }
+          ctx.strokeStyle = '#e879f9';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+          ctx.stroke();
+        }
+        ctx.fillStyle = b.isClone ? '#c084fc' : '#facc15';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = b.isClone ? '#c084fc' : '#f97316';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        return true;
+      });
+
+      ctx.restore();
+      requestAnimationFrame(stepArena);
+    }
+
+    /* =========================================================================
+       7. TEST-PREP LAB QUESTIONS, DIAGRAMS & MATTER PHASE SANDBOX
+       ========================================================================= */
+    function renderLabQuestion() {
+      const q = LAB_QUESTIONS[state.currentQIdx % LAB_QUESTIONS.length];
+      if (!q) return;
+      state.hintOpen = false;
+      document.getElementById('q-topic-badge').textContent = q.topic;
+      document.getElementById('q-prompt').textContent = q.prompt;
+
+      const hintPanel = document.getElementById('q-hint-panel');
+      hintPanel.textContent = q.hint;
+      hintPanel.classList.add('hidden');
+
+      const diagBox = document.getElementById('q-diagram-box');
+      if (q.diagram) {
+        diagBox.classList.remove('hidden');
+        drawQuestionDiagram(q.diagram);
+      } else {
+        diagBox.classList.add('hidden');
+      }
+
+      const fb = document.getElementById('q-feedback');
+      fb.classList.add('hidden');
+
+      const optsContainer = document.getElementById('q-options');
+      optsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 hover:border-cyan-400 text-xs font-semibold text-slate-100 transition';
+        btn.textContent = opt.text;
+
+        btn.onclick = () => {
+          if (opt.correct) {
+            optsContainer.querySelectorAll('button').forEach(b => (b.disabled = true));
+            btn.classList.remove('border-slate-700');
+            btn.classList.add('border-emerald-400', 'bg-emerald-500/20', 'text-emerald-200');
+            state.research += 90;
+            document.getElementById('hud-research').textContent = String(state.research);
+            sfx.playSuccess();
+            renderUpgrades();
+
+            let rebuildStatusMsg = '';
+            if (state.rocketRebuilding) {
+              state.rebuildQuestionsDone += 1;
+              if (state.rebuildQuestionsDone >= state.rebuildQuestionsNeeded) {
+                state.rocketRebuilding = false;
+                state.rebuildQuestionsDone = 0;
+                rebuildStatusMsg = ` 🚀 Stage ${state.launches + 1} Rocket Rebuilt & Ready to Fuel!`;
+              } else {
+                const rem = state.rebuildQuestionsNeeded - state.rebuildQuestionsDone;
+                rebuildStatusMsg = ` 🔧 Rocket Rebuild: ${state.rebuildQuestionsDone}/${state.rebuildQuestionsNeeded} complete (${rem} more to go)!`;
+              }
+              updateFuelHUD();
+            }
+
+            fb.className = 'p-3 rounded-xl text-xs leading-relaxed space-y-2 bg-emerald-500/15 border border-emerald-400/50 text-emerald-200';
+            document.getElementById('q-feedback-text').textContent = `✓ +90 💠! ${q.explain}${rebuildStatusMsg}`;
+            fb.classList.remove('hidden');
+          } else {
+            btn.disabled = true;
+            btn.classList.remove('border-slate-700');
+            btn.classList.add('border-rose-500', 'bg-rose-500/20', 'text-rose-200');
+            sfx.playWrong();
+
+            // Negative consequence: deduct 35 Research Data points and shake quiz panel
+            const penalty = Math.min(state.research, 35);
+            state.research = Math.max(0, state.research - 35);
+            document.getElementById('hud-research').textContent = String(state.research);
+            renderUpgrades();
+
+            const cardEl = optsContainer.closest('div.bg-slate-900\\/95');
+            if (cardEl && cardEl.animate) {
+              cardEl.animate(
+                [
+                  { transform: 'translateX(0px)' },
+                  { transform: 'translateX(-7px)' },
+                  { transform: 'translateX(7px)' },
+                  { transform: 'translateX(-4px)' },
+                  { transform: 'translateX(0px)' }
+                ],
+                { duration: 300 }
+              );
+            }
+
+            fb.className = 'p-2.5 rounded-xl text-xs leading-relaxed bg-rose-500/15 border border-rose-400/50 text-rose-200';
+            document.getElementById('q-feedback-text').textContent =
+              `✗ Incorrect! Lost -${penalty} 💠 Research Data. Review the formula hint and try again!`;
+            fb.classList.remove('hidden');
+          }
+        };
+
+        optsContainer.appendChild(btn);
+      });
+    }
+
+    function toggleQuestionHint() {
+      state.hintOpen = !state.hintOpen;
+      document.getElementById('q-hint-panel').classList.toggle('hidden', !state.hintOpen);
+    }
+
+    function nextLabProblem() {
+      state.currentQIdx = (state.currentQIdx + 1) % LAB_QUESTIONS.length;
+      renderLabQuestion();
+    }
+
+    function drawQuestionDiagram(type) {
+      const c = document.getElementById('questionDiagramCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const w = c.width;
+      const h = c.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (type === 'sine_pendulum') {
+        const midY = h / 2;
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(25, midY);
+        ctx.lineTo(w - 20, midY);
+        ctx.moveTo(35, 14);
+        ctx.lineTo(35, h - 14);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText('+x', 12, 24);
+        ctx.fillText('0', 22, midY + 4);
+        ctx.fillText('-x', 14, h - 18);
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let x = 35; x <= w - 25; x++) {
+          const phase = ((x - 35) / (w - 60)) * Math.PI * 2;
+          const y = midY - Math.sin(phase) * 46;
+          if (x === 35) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        const pts = [
+          { label: 'A', phase: Math.PI * 0.5, color: '#facc15' },
+          { label: 'B', phase: Math.PI, color: '#34d399' },
+          { label: 'C', phase: Math.PI * 1.5, color: '#f43f5e' }
+        ];
+        pts.forEach(pt => {
+          const px = 35 + (pt.phase / (Math.PI * 2)) * (w - 60);
+          const py = midY - Math.sin(pt.phase) * 46;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(px, py, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillText(pt.label, px - 4, py - 9);
+        });
+      } else if (type === 'reflection') {
+        const cx = w / 2;
+        const my = h - 26;
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(40, my, w - 80, 6);
+
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, 18);
+        ctx.lineTo(cx, my);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText('Normal (90°)', cx + 6, 28);
+
+        // Incident Ray
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 75, 28);
+        ctx.lineTo(cx, my);
+        ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.fillText('35°', cx - 26, my - 46);
+
+        // Reflected Ray
+        ctx.strokeStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(cx, my);
+        ctx.lineTo(cx + 75, 28);
+        ctx.stroke();
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText('θr = ?', cx + 10, my - 46);
+      }
+    }
+
+    let activePhase = 'solid';
+    let sandboxPulseX = 20;
+
+    function setMediumPhase(phase) {
+      activePhase = phase;
+      sandboxPulseX = 20;
+      ['solid', 'liquid', 'gas'].forEach(p => {
+        const btn = document.getElementById(`btn-phase-${p}`);
+        if (!btn) return;
+        if (p === phase) {
+          btn.className = 'flex-1 py-2 px-3 rounded-xl bg-emerald-500/25 border-2 border-emerald-400 text-emerald-200 font-extrabold text-xs';
+        } else {
+          btn.className = 'flex-1 py-2 px-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-300 font-extrabold text-xs';
+        }
+      });
+    }
+
+    function stepMediumSandbox() {
+      const c = document.getElementById('mediumSandboxCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const w = c.width;
+      const h = c.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const speed = activePhase === 'solid' ? 9.5 : activePhase === 'liquid' ? 4.2 : 1.7;
+      sandboxPulseX += speed;
+      if (sandboxPulseX > w - 20) sandboxPulseX = 20;
+
+      // Speaker source on left
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(10, h / 2 - 22, 12, 44);
+
+      if (activePhase === 'solid') {
+        // Tightly packed crystal lattice with stiff spring bonds
+        const cols = 18;
+        const rows = 4;
+        for (let r = 0; r < rows; r++) {
+          for (let col = 0; col < cols; col++) {
+            const baseX = 48 + col * 30;
+            const baseY = 34 + r * 34;
+            const dist = Math.abs(baseX - sandboxPulseX);
+            const disp = dist < 32 ? Math.cos((dist / 32) * Math.PI * 0.5) * 8 : 0;
+
+            ctx.fillStyle = disp > 1 ? '#34d399' : '#64748b';
+            ctx.beginPath();
+            ctx.arc(baseX + disp, baseY, 7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      } else if (activePhase === 'liquid') {
+        // Medium spacing, sliding molecules
+        for (let i = 0; i < 42; i++) {
+          const baseX = 45 + (i % 14) * 39 + Math.sin(performance.now() * 0.002 + i) * 4;
+          const baseY = 32 + Math.floor(i / 14) * 50 + Math.cos(performance.now() * 0.002 + i) * 4;
+          const dist = Math.abs(baseX - sandboxPulseX);
+          const disp = dist < 36 ? Math.cos((dist / 36) * Math.PI * 0.5) * 9 : 0;
+
+          ctx.fillStyle = disp > 1 ? '#38bdf8' : '#475569';
+          ctx.beginPath();
+          ctx.arc(baseX + disp, baseY, 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Sparse gas molecules far apart
+        for (let i = 0; i < 20; i++) {
+          const baseX = 55 + (i % 10) * 54 + Math.sin(performance.now() * 0.003 + i * 2) * 12;
+          const baseY = 45 + Math.floor(i / 10) * 75 + Math.cos(performance.now() * 0.003 + i * 2) * 12;
+          const dist = Math.abs(baseX - sandboxPulseX);
+          const disp = dist < 40 ? Math.cos((dist / 40) * Math.PI * 0.5) * 11 : 0;
+
+          ctx.fillStyle = disp > 1 ? '#facc15' : '#475569';
+          ctx.beginPath();
+          ctx.arc(baseX + disp, baseY, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Compression wavefront line
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(sandboxPulseX, 12);
+      ctx.lineTo(sandboxPulseX, h - 12);
+      ctx.stroke();
+
+      requestAnimationFrame(stepMediumSandbox);
+    }
+
+    window.onload = function () {
+      initArena();
+      updateEmitterSliders(false);
+      updatePaddleButtonUI();
+      updateSeismicPowerupUI();
+      renderLabQuestion();
+      renderUpgrades();
+      document.querySelectorAll('.latex-inline').forEach(el => {
+        const tex = el.getAttribute('data-tex');
+        if (tex && window.katex) {
+          el.innerHTML = window.katex.renderToString(tex, { throwOnError: false });
+        }
+      });
+      requestAnimationFrame(stepArena);
+      requestAnimationFrame(stepMediumSandbox);
+    };
+  </script>
+</body>
+</html>
