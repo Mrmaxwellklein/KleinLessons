@@ -3174,6 +3174,10 @@
       updateCoinDisplay(true);
       renderCrateTiers();
 
+      try {
+        sfx.init();
+      } catch (e) {}
+
       const roll = Math.random() * 100;
       let rarity = 'common';
       if (roll < crate.weights.legendary) rarity = 'legendary';
@@ -3234,61 +3238,75 @@
         track.appendChild(tile);
       });
 
-      const windowWidth = slotWindow.clientWidth || 440;
+      const windowWidth = (slotWindow && slotWindow.getBoundingClientRect().width) || 440;
       const jitter = (Math.random() - 0.5) * (TILE_WIDTH * 0.42);
       const targetOffset = (WIN_INDEX * TILE_WIDTH) + (TILE_WIDTH / 2) - (windowWidth / 2) + jitter;
-      const durationMs = 3600;
+      const durationMs = 3200;
       const startTime = performance.now();
       let lastTickIdx = -1;
+      let finalized = false;
+
+      function finalizeCrateReward() {
+        if (finalized) return;
+        finalized = true;
+        crateSpinning = false;
+        track.style.transform = `translateX(${-targetOffset}px)`;
+
+        const isDuplicate = state.unlockedCosmetics.has(reward.id);
+        const refund = isDuplicate ? Math.round(crate.cost * 0.35) : 0;
+        if (isDuplicate) {
+          state.coins += refund;
+        } else {
+          state.unlockedCosmetics.add(reward.id);
+          state.equippedCosmetics[reward.slot] = reward.id;
+        }
+
+        try {
+          sfx.playCrateWin(reward.rarity);
+        } catch (e) {}
+        saveScores();
+        updateCoinDisplay(true);
+        updateAvatarHUD();
+        renderCrateTiers();
+        renderCosmeticsLocker();
+
+        const rStyle = RARITY_STYLES[reward.rarity] || RARITY_STYLES.common;
+        resultDetails.classList.remove('hidden');
+        document.getElementById('crate-spin-label').textContent = isDuplicate
+          ? (state.lang === 'es' ? `¡Duplicado! Reembolso +${refund} 🪙` : `Duplicate! Refunded +${refund} 🪙`)
+          : (state.lang === 'es' ? '¡NUEVO COSMÉTICO DESBLOQUEADO Y EQUIPADO!' : 'NEW COSMETIC UNLOCKED & EQUIPPED!');
+        document.getElementById('crate-reward-icon').textContent = reward.icon;
+        const rarBadge = document.getElementById('crate-reward-rarity');
+        rarBadge.textContent = rStyle.label;
+        rarBadge.className = `inline-block px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${rStyle.badge}`;
+        document.getElementById('crate-reward-name').textContent = state.lang === 'es' ? reward.esName : reward.name;
+        document.getElementById('crate-reward-desc').textContent = reward.desc;
+      }
+
+      // Guaranteed completion fallback timer
+      setTimeout(finalizeCrateReward, durationMs + 150);
 
       function animateSlotRoll(now) {
+        if (finalized) return;
         const elapsed = now - startTime;
         const progress = Math.min(1, elapsed / durationMs);
-        // Smooth quintic ease-out deceleration
         const eased = 1 - Math.pow(1 - progress, 4);
         const currentX = eased * targetOffset;
         track.style.transform = `translateX(${-currentX}px)`;
 
-        // Play ticking sound every time a new slot tile crosses the center needle
         const centerNeedlePos = currentX + windowWidth / 2;
         const currentTileIdx = Math.floor(centerNeedlePos / TILE_WIDTH);
         if (currentTileIdx !== lastTickIdx) {
           lastTickIdx = currentTileIdx;
-          sfx.playSlotTick(1 - progress);
+          try {
+            sfx.playSlotTick(1 - progress);
+          } catch (e) {}
         }
 
         if (progress < 1) {
           requestAnimationFrame(animateSlotRoll);
         } else {
-          // Finalize unlock and play rarity fanfare
-          crateSpinning = false;
-          const isDuplicate = state.unlockedCosmetics.has(reward.id);
-          const refund = isDuplicate ? Math.round(crate.cost * 0.35) : 0;
-          if (isDuplicate) {
-            state.coins += refund;
-          } else {
-            state.unlockedCosmetics.add(reward.id);
-            state.equippedCosmetics[reward.slot] = reward.id;
-          }
-
-          sfx.playCrateWin(reward.rarity);
-          saveScores();
-          updateCoinDisplay(true);
-          updateAvatarHUD();
-          renderCrateTiers();
-          renderCosmeticsLocker();
-
-          const rStyle = RARITY_STYLES[reward.rarity];
-          resultDetails.classList.remove('hidden');
-          document.getElementById('crate-spin-label').textContent = isDuplicate
-            ? (state.lang === 'es' ? `¡Duplicado! Reembolso +${refund} 🪙` : `Duplicate! Refunded +${refund} 🪙`)
-            : (state.lang === 'es' ? '¡NUEVO COSMÉTICO DESBLOQUEADO Y EQUIPADO!' : 'NEW COSMETIC UNLOCKED & EQUIPPED!');
-          document.getElementById('crate-reward-icon').textContent = reward.icon;
-          const rarBadge = document.getElementById('crate-reward-rarity');
-          rarBadge.textContent = rStyle.label;
-          rarBadge.className = `inline-block px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${rStyle.badge}`;
-          document.getElementById('crate-reward-name').textContent = state.lang === 'es' ? reward.esName : reward.name;
-          document.getElementById('crate-reward-desc').textContent = reward.desc;
+          finalizeCrateReward();
         }
       }
 
@@ -4132,6 +4150,7 @@
     }
 
     function openLootboxModal() {
+      crateSpinning = false;
       updateCoinDisplay();
       renderCrateTiers();
       renderCosmeticsLocker();
@@ -4140,6 +4159,7 @@
     }
 
     function closeLootboxModal() {
+      crateSpinning = false;
       document.getElementById('lootbox-modal').classList.add('hidden');
     }
 
