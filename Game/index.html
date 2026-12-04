@@ -12,11 +12,19 @@
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const SHARED_KV_URL = 'https://kvdb.io/8vQ9nK4mP2xL7rT5wZ1cB3/kleinlessons_varlab_leaderboard_v1';
+    // Public persistent JSONBlob endpoint for cross-player sync on static GitHub Pages
+    const PUBLIC_BLOB_ID = '1339184729104564224';
+    const PUBLIC_BLOB_URL = `https://jsonblob.com/api/jsonBlob/${PUBLIC_BLOB_ID}`;
+    const FALLBACK_BLOB_CREATE_URL = 'https://jsonblob.com/api/jsonBlob';
+
+    function getActiveBlobUrl() {
+      return localStorage.getItem('varlab_custom_blob_url') || PUBLIC_BLOB_URL;
+    }
 
     window.__varlabCloud = {
       ready: false,
       mode: 'connecting',
+      statusText: 'Connecting to Global Server...',
       db: null,
       auth: null,
       appId: 'default-app-id',
@@ -34,53 +42,96 @@
           );
           return true;
         }
-        // Static GitHub Pages shared global store fallback
+
+        // Static GitHub Pages shared global store (JSONBlob REST API with full CORS)
         try {
           let current = [];
-          const getRes = await fetch(SHARED_KV_URL, { cache: 'no-store' });
+          let targetUrl = getActiveBlobUrl();
+          const getRes = await fetch(targetUrl, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+            cache: 'no-store'
+          });
+
           if (getRes.ok) {
             const parsed = await getRes.json();
             if (Array.isArray(parsed)) current = parsed;
+            else if (parsed && Array.isArray(parsed.scores)) current = parsed.scores;
+          } else if (getRes.status === 404) {
+            // Auto-provision a fresh public blob if the default one expired
+            const createRes = await fetch(FALLBACK_BLOB_CREATE_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ scores: [] })
+            });
+            const loc = createRes.headers.get('Location');
+            if (createRes.ok && loc) {
+              targetUrl = loc.replace(/^http:/, 'https:');
+              localStorage.setItem('varlab_custom_blob_url', targetUrl);
+            }
           }
+
           const map = new Map();
           current.forEach(item => {
             if (item && typeof item.name === 'string' && typeof item.score === 'number') {
               map.set(item.name.toLowerCase(), item);
             }
           });
+
           const key = entry.name.toLowerCase();
           const prev = map.get(key);
           if (!prev || entry.score >= prev.score) {
-            map.set(key, { name: entry.name, score: entry.score, badge: entry.badge || '🧑‍🔬', updatedAt: Date.now() });
+            map.set(key, {
+              name: entry.name,
+              score: entry.score,
+              badge: entry.badge || '🧑‍🔬',
+              updatedAt: Date.now()
+            });
           }
-          const updatedList = Array.from(map.values()).sort((a, b) => b.score - a.score).slice(0, 25);
-          const putRes = await fetch(SHARED_KV_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(updatedList)
+
+          const updatedList = Array.from(map.values())
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 25);
+
+          const putRes = await fetch(targetUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ scores: updatedList })
           });
-          if (putRes.ok && typeof window.__onRemoteLeaderboardUpdate === 'function') {
-            window.__onRemoteLeaderboardUpdate(updatedList);
+
+          if (putRes.ok) {
+            this.mode = 'global-live';
+            this.statusText = '🟢 Live Global Sync Active';
+            if (typeof window.__onRemoteLeaderboardUpdate === 'function') {
+              window.__onRemoteLeaderboardUpdate(updatedList);
+            }
             return true;
           }
         } catch (err) {
-          console.warn('Shared KV write failed:', err);
+          console.warn('Global leaderboard write failed:', err);
+          this.statusText = '⚠️ Offline Mode (Local Only)';
         }
         return false;
       },
       fetchRemoteScores: async function () {
         if (this.ready && this.db) return;
         try {
-          const res = await fetch(SHARED_KV_URL, { cache: 'no-store' });
+          const res = await fetch(getActiveBlobUrl(), {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+            cache: 'no-store'
+          });
           if (res.ok) {
-            const list = await res.json();
-            if (Array.isArray(list) && typeof window.__onRemoteLeaderboardUpdate === 'function') {
-              this.mode = 'global-kv';
+            const parsed = await res.json();
+            const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.scores) ? parsed.scores : []);
+            this.mode = 'global-live';
+            this.statusText = '🟢 Live Global Sync Active';
+            if (typeof window.__onRemoteLeaderboardUpdate === 'function') {
               window.__onRemoteLeaderboardUpdate(list);
             }
           }
         } catch (err) {
-          console.warn('Shared KV fetch failed:', err);
+          console.warn('Global leaderboard fetch failed:', err);
         }
       }
     };
@@ -103,6 +154,7 @@
           if (auth.currentUser) {
             window.__varlabCloud.ready = true;
             window.__varlabCloud.mode = 'firebase';
+            window.__varlabCloud.statusText = '🟢 Live Cloud Sync Active';
             window.__varlabCloud.db = db;
             window.__varlabCloud.auth = auth;
             window.__varlabCloud.appId = appId;
@@ -131,14 +183,14 @@
           }
         }
       } catch (e) {
-        console.warn('Firebase not configured, switching to GitHub Pages shared global store:', e);
+        console.warn('Firebase not configured, using GitHub Pages global sync:', e);
       }
 
-      // Initialize shared global store for GitHub Pages and poll every 6 seconds
+      // Initialize shared global store for GitHub Pages and poll every 5 seconds
       await window.__varlabCloud.fetchRemoteScores();
       setInterval(() => {
         window.__varlabCloud.fetchRemoteScores();
-      }, 6000);
+      }, 5000);
     })();
   </script>
   <!-- Google Fonts: Inter & JetBrains Mono for crisp variables and math -->
@@ -881,8 +933,11 @@
       <!-- Submit Player Name & Score Form -->
       <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
         <div class="flex items-center justify-between text-xs">
-          <span class="text-slate-400 font-semibold" data-i18n="yourScoreLbl">Your Career Score:</span>
-          <span id="lb-player-score" class="font-mono-tech font-extrabold text-cyan-400 text-sm">0 pts</span>
+          <span id="lb-sync-status" class="font-mono-tech text-[11px] text-emerald-400 font-bold">🟢 Live Global Sync</span>
+          <div>
+            <span class="text-slate-400 font-semibold" data-i18n="yourScoreLbl">Your Career Score:</span>
+            <span id="lb-player-score" class="font-mono-tech font-extrabold text-cyan-400 text-sm ml-1">0 pts</span>
+          </div>
         </div>
         <div class="flex flex-col sm:flex-row gap-2">
           <input id="lb-name-input" type="text" maxlength="18" placeholder="Enter your display name..."
@@ -3822,6 +3877,10 @@
 
     function openLeaderboardModal() {
       document.getElementById('lb-player-score').textContent = `${state.totalScore.toLocaleString()} pts`;
+      const statusEl = document.getElementById('lb-sync-status');
+      if (statusEl && window.__varlabCloud) {
+        statusEl.textContent = window.__varlabCloud.statusText || '🟢 Live Global Sync';
+      }
       const input = document.getElementById('lb-name-input');
       if (input && state.playerName) input.value = state.playerName;
       document.getElementById('lb-filter-notice').classList.add('hidden');
@@ -3854,6 +3913,10 @@
       const sorted = Array.from(mergedMap.values()).sort((a, b) => b.score - a.score).slice(0, 15);
       state.leaderboardEntries = sorted;
       saveScores();
+      const statusEl = document.getElementById('lb-sync-status');
+      if (statusEl && window.__varlabCloud) {
+        statusEl.textContent = window.__varlabCloud.statusText;
+      }
       const lbModal = document.getElementById('leaderboard-modal');
       if (lbModal && !lbModal.classList.contains('hidden')) {
         renderLeaderboard();
@@ -3897,84 +3960,14 @@
           score: state.totalScore,
           badge: avatarIcon
         });
+        const statusEl = document.getElementById('lb-sync-status');
+        if (statusEl) {
+          statusEl.textContent = window.__varlabCloud.statusText;
+        }
         if (synced) {
           showToast(state.lang === 'es' ? '🌐 ¡Puntuación publicada globalmente!' : '🌐 Score synced to Global Leaderboard!');
         }
       }
-    }
-
-    function closeLeaderboardModal() {
-      document.getElementById('leaderboard-modal').classList.add('hidden');
-    }
-
-    window.__onRemoteLeaderboardUpdate = function (remoteEntries) {
-      const validRemote = remoteEntries.filter(e => sanitizePlayerName(e.name).valid);
-      const mergedMap = new Map();
-
-      DEFAULT_LEADERBOARD.forEach(d => {
-        mergedMap.set(d.name.toLowerCase(), { ...d });
-      });
-      validRemote.forEach(r => {
-        const key = r.name.toLowerCase();
-        const existing = mergedMap.get(key);
-        if (!existing || r.score >= existing.score) {
-          mergedMap.set(key, { name: r.name, score: r.score, badge: r.badge || '⭐' });
-        }
-      });
-
-      const sorted = Array.from(mergedMap.values()).sort((a, b) => b.score - a.score).slice(0, 15);
-      state.leaderboardEntries = sorted;
-      saveScores();
-      const lbModal = document.getElementById('leaderboard-modal');
-      if (lbModal && !lbModal.classList.contains('hidden')) {
-        renderLeaderboard();
-      }
-    };
-
-    async function submitLeaderboardName() {
-      const input = document.getElementById('lb-name-input');
-      const notice = document.getElementById('lb-filter-notice');
-      const check = sanitizePlayerName(input ? input.value : '');
-
-      if (!check.valid) {
-        if (check.reason === 'profanity') {
-          notice.classList.remove('hidden');
-          sfx.playBuzz();
-        } else {
-          showToast(state.lang === 'es' ? 'Ingresa un nombre válido.' : 'Please enter a display name.');
-        }
-        return;
-      }
-
-      notice.classList.add('hidden');
-      state.playerName = check.cleanName;
-
-      const others = state.leaderboardEntries.filter(
-        e => e.name.toLowerCase() !== state.playerName.toLowerCase()
-      );
-      others.push({ name: state.playerName, score: state.totalScore, badge: '⭐', isPlayer: true });
-      others.sort((a, b) => b.score - a.score);
-      state.leaderboardEntries = others.slice(0, 15);
-
-      // Push score to shared cloud leaderboard so other players see it immediately
-      try {
-        const cloud = window.__varlabCloud;
-        const avatarIcon = (COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.avatar) || { icon: '🧑‍🔬' }).icon;
-        if (cloud && cloud.ready && cloud.db) {
-          const docId = state.playerName.toLowerCase().replace(/[^a-z0-9]/g, '_');
-          await cloud.setDoc(
-            cloud.doc(cloud.db, 'artifacts', cloud.appId, 'public', 'data', 'varlab_leaderboard', docId),
-            { name: state.playerName, score: state.totalScore, badge: avatarIcon, updatedAt: Date.now() },
-            { merge: true }
-          );
-        }
-      } catch (err) {
-        console.warn('Cloud leaderboard write skipped:', err);
-      }
-
-      sfx.playPurchase();
-      saveScores();
-      renderLeaderboard();
     }
 
     function renderLeaderboard() {
