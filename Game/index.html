@@ -7,29 +7,126 @@
   <!-- Tailwind CSS for clean responsive layout and utility styling -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Global Cross-Player Leaderboard Sync (Supports both hosted Firebase and static GitHub Pages) -->
+<!-- Global Cross-Player Leaderboard Sync & Google Sign-In (kleinlessons-4881d) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInAnonymously,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      query,
+      orderBy,
+      limit,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD9crMTHqdO30LV1DBEk60YFCaIjCcC1RM",
+      authDomain: "kleinlessons-4881d.firebaseapp.com",
+      projectId: "kleinlessons-4881d",
+      storageBucket: "kleinlessons-4881d.firebasestorage.app",
+      messagingSenderId: "457353156488",
+      appId: "1:457353156488:web:3a91c924f4015d26ab4c3d",
+      measurementId: "G-P594MEYSRZ"
+    };
+
+    const APP_ID = "kleinlessons-live";
+    const googleProvider = new GoogleAuthProvider();
 
     window.__varlabCloud = {
       ready: false,
       mode: 'local',
-      statusText: '🟢 Local & Classroom Sync Active',
+      statusText: '🟡 Connecting to Cloud...',
       db: null,
       auth: null,
-      appId: 'default-app-id',
+      user: null,
+      appId: APP_ID,
       doc,
       setDoc,
       collection,
       onSnapshot,
+
+      isGoogleUser: function () {
+        return Boolean(this.user && !this.user.isAnonymous);
+      },
+
+      signInWithGoogle: async function () {
+        if (!this.auth) return;
+        try {
+          const result = await signInWithPopup(this.auth, googleProvider);
+          this.user = result.user;
+          this.updateAuthUI();
+          await this.loadCloudSave();
+        } catch (err) {
+          console.error("Google Sign-In error:", err);
+          alert("Sign-in popup closed or blocked. Verify mrmaxwellklein.github.io is in Firebase Authorized Domains.");
+        }
+      },
+
+      signOutUser: async function () {
+        if (!this.auth) return;
+        await signOut(this.auth);
+        await signInAnonymously(this.auth);
+        this.updateAuthUI();
+      },
+
+      syncCloudSave: async function (saveObj) {
+        if (!this.ready || !this.db || !this.isGoogleUser() || !saveObj) return;
+        try {
+          const ref = doc(this.db, 'artifacts', this.appId, 'users', this.user.uid, 'profile', 'saveData');
+          await setDoc(ref, {
+            ...saveObj,
+            displayName: (this.user.displayName || saveObj.name || 'Student').slice(0, 18),
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          console.warn("Cloud profile save skipped:", err.message);
+        }
+      },
+
+      loadCloudSave: async function () {
+        if (!this.ready || !this.db || !this.isGoogleUser()) return null;
+        try {
+          const ref = doc(this.db, 'artifacts', this.appId, 'users', this.user.uid, 'profile', 'saveData');
+          const snap = await getDoc(ref);
+          if (snap.exists() && typeof window.__onCloudSaveLoaded === 'function') {
+            window.__onCloudSaveLoaded(snap.data());
+          }
+          return snap.exists() ? snap.data() : null;
+        } catch (err) {
+          console.warn("Cloud profile load error:", err.message);
+          return null;
+        }
+      },
+
       pushRemoteScore: async function (entry) {
-        if (this.ready && this.db) {
+        if (this.ready && this.db && this.user) {
           try {
-            const docId = entry.name.toLowerCase().replace(/[^a-z0-9]/g, '_');
+            const docId = this.user.uid;
+            const cleanName = (this.isGoogleUser() && this.user.displayName)
+              ? this.user.displayName.slice(0, 18)
+              : String(entry.name || 'Student').slice(0, 18);
+            const safeScore = Math.max(0, Math.min(50000000, Math.floor(Number(entry.score) || 0)));
+
             await this.setDoc(
               this.doc(this.db, 'artifacts', this.appId, 'public', 'data', 'varlab_leaderboard', docId),
-              { name: entry.name, score: entry.score, badge: entry.badge, updatedAt: Date.now() },
+              {
+                name: cleanName,
+                score: safeScore,
+                badge: entry.badge || '🧑‍🔬',
+                verified: this.isGoogleUser(),
+                updatedAt: Date.now()
+              },
               { merge: true }
             );
             return true;
@@ -39,57 +136,75 @@
         }
         return false;
       },
+
       fetchRemoteScores: async function () {
-        // Handled via Firebase snapshot listener when configured; localStorage handles static hosting cleanly without network errors
         return;
+      },
+
+      updateAuthUI: function () {
+        const badge = document.getElementById('varlab-google-btn');
+        if (!badge) return;
+        if (this.isGoogleUser()) {
+          badge.textContent = `🟢 ${this.user.displayName || 'Signed In'}`;
+          badge.title = 'Click to sign out';
+        } else {
+          badge.textContent = '🔑 Google Sign-In';
+          badge.title = 'Sign in with Google to save inventory across devices';
+        }
       }
     };
 
-    (async function initCloudLeaderboard() {
+    (function initCloudLeaderboard() {
       try {
-        if (typeof __firebase_config !== 'undefined') {
-          const firebaseConfig = JSON.parse(__firebase_config);
-          const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-          const app = initializeApp(firebaseConfig);
-          const auth = getAuth(app);
-          const db = getFirestore(app);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        let unsubTop10 = null;
 
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
+        onAuthStateChanged(auth, async (user) => {
+          if (!user) {
             await signInAnonymously(auth);
+            return;
           }
 
-          if (auth.currentUser) {
-            window.__varlabCloud.ready = true;
-            window.__varlabCloud.mode = 'firebase';
-            window.__varlabCloud.statusText = '🟢 Live Cloud Sync Active';
-            window.__varlabCloud.db = db;
-            window.__varlabCloud.auth = auth;
-            window.__varlabCloud.appId = appId;
+          window.__varlabCloud.ready = true;
+          window.__varlabCloud.mode = 'firebase';
+          window.__varlabCloud.auth = auth;
+          window.__varlabCloud.db = db;
+          window.__varlabCloud.user = user;
+          window.__varlabCloud.statusText = user.isAnonymous
+            ? '🟢 Live Top-10 Cloud Active (Guest)'
+            : `🟢 Signed in as ${user.displayName || 'Student'}`;
+          window.__varlabCloud.updateAuthUI();
 
-            const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'varlab_leaderboard');
-            onSnapshot(lbCol, (snapshot) => {
-              const remoteEntries = [];
-              snapshot.forEach((docSnap) => {
-                const data = docSnap.data();
-                if (data && typeof data.name === 'string' && typeof data.score === 'number') {
-                  remoteEntries.push({
-                    id: docSnap.id,
-                    name: data.name,
-                    score: data.score,
-                    badge: data.badge || '🧑‍🔬'
-                  });
-                }
-              });
-              if (typeof window.__onRemoteLeaderboardUpdate === 'function') {
-                window.__onRemoteLeaderboardUpdate(remoteEntries);
+          if (!user.isAnonymous) {
+            await window.__varlabCloud.loadCloudSave();
+          }
+
+          if (unsubTop10) unsubTop10();
+          const lbCol = collection(db, 'artifacts', APP_ID, 'public', 'data', 'varlab_leaderboard');
+          const top10Query = query(lbCol, orderBy('score', 'desc'), limit(10));
+
+          unsubTop10 = onSnapshot(top10Query, (snapshot) => {
+            const remoteEntries = [];
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              if (data && typeof data.name === 'string' && typeof data.score === 'number') {
+                remoteEntries.push({
+                  id: docSnap.id,
+                  name: data.verified ? `${data.name} ✓` : data.name,
+                  score: data.score,
+                  badge: data.badge || '🧑‍🔬'
+                });
               }
-            }, () => {
-              // Silent fallback to local rankings
             });
-          }
-        }
+            if (typeof window.__onRemoteLeaderboardUpdate === 'function') {
+              window.__onRemoteLeaderboardUpdate(remoteEntries);
+            }
+          }, (err) => {
+            console.warn("Top-10 listener error:", err.message);
+          });
+        });
       } catch (e) {
         window.__varlabCloud.statusText = '🟢 Local Leaderboard Active';
       }
@@ -491,6 +606,10 @@
               <span>🏆</span>
               <span class="hidden md:inline" data-i18n="ranksBtn">Ranks</span>
             </button>
+            <button id="varlab-google-btn" onclick="window.__varlabCloud.isGoogleUser() ? window.__varlabCloud.signOutUser() : window.__varlabCloud.signInWithGoogle()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-100">
+              🔑 Google Sign-In
+            </button>
+            
 
             <div class="bg-slate-950/90 border border-yellow-500/40 rounded-lg px-2 py-1 flex items-center gap-1">
               <span class="text-xs">🪙</span>
@@ -2184,6 +2303,17 @@
           equippedCosmetics: state.equippedCosmetics,
           leaderboardEntries: state.leaderboardEntries
         }));
+        if (window.__varlabCloud && window.__varlabCloud.isGoogleUser()) {
+        window.__varlabCloud.syncCloudSave({
+          totalScore: state.totalScore,
+          highScore: state.highScore,
+          coins: state.coins,
+          playerName: state.playerName,
+          upgrades: state.upgrades,
+          unlockedCosmetics: Array.from(state.unlockedCosmetics),
+          equippedCosmetics: state.equippedCosmetics
+        });
+      }
       } catch (e) {
         console.warn('Could not save state:', e);
       }
