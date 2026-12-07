@@ -3673,13 +3673,34 @@
       });
     }
 
+function areInterchangeableVars(keyA, keyB) {
+      if (keyA === keyB) return true;
+      const symmetricPairs = [
+        ['m1', 'm2'],
+        ['q1', 'q2']
+      ];
+      return symmetricPairs.some(([a, b]) => (keyA === a && keyB === b) || (keyA === b && keyB === a));
+    }
+
     function attemptMatch(chipVarKey, targetSlot, ev) {
       const q = state.currentQuestion;
       const segs = getActiveSegments(q);
       const totalVars = segs.filter(s => Boolean(s.v)).length;
 
-      if (!targetSlot.isDistractor && chipVarKey === targetSlot.v) {
-        state.matchedVarKeys.add(chipVarKey);
+      if (!targetSlot.isDistractor && areInterchangeableVars(chipVarKey, targetSlot.v)) {
+        // If m1 was dropped onto m2 (or vice versa), swap the displayed chip text on the segments
+        // so each slot shows the actual value the student placed into it
+        if (chipVarKey !== targetSlot.v) {
+          const chipSeg = segs.find(s => s.v === chipVarKey);
+          const slotSeg = segs.find(s => s.v === targetSlot.v);
+          if (chipSeg && slotSeg) {
+            const tempText = chipSeg.t;
+            chipSeg.t = slotSeg.t;
+            slotSeg.t = tempText;
+          }
+        }
+
+        state.matchedVarKeys.add(targetSlot.v);
         state.selectedChipKey = null;
         sfx.playDing();
         awardPoints(40, ev);
