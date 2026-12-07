@@ -952,10 +952,7 @@
               class="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-orange-500/30 transition transform active:scale-95" data-i18n="fireBtn">
               🔥 FIRE CANNON!
             </button>
-            <button id="fire-cannon-btn" onclick="fireCannon()"
-              class="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-orange-500/30 transition transform active:scale-95" data-i18n="fireBtn">
-              🔥 FIRE CANNON!
-            </button>
+
 
             <!-- Mid-Flight Fast Forward & Instant Skip Controls -->
             <div id="cannon-skip-controls" class="hidden flex items-center gap-2 w-full sm:w-auto">
@@ -4198,12 +4195,12 @@
         labelName: cycle > 0 ? `${baseName} +${cycle}` : baseName
       };
     }
-
-    const cannonState = {
+const cannonState = {
       animId: null,
       angleDeg: 45,
       fired: false,
       finished: false,
+      simSpeed: 1,
       activeMultiplier: 1,
       hitMultIds: new Set(),
       cameraX: 0,
@@ -4213,6 +4210,48 @@
       bounceCount: 0,
       stopFrames: 0
     };
+
+    function updateSkipControlsUI() {
+      const fireBtn = document.getElementById('fire-cannon-btn');
+      const skipWrap = document.getElementById('cannon-skip-controls');
+      const ffBtn = document.getElementById('cannon-ff-btn');
+      if (!fireBtn || !skipWrap) return;
+
+      if (cannonState.fired && !cannonState.finished) {
+        fireBtn.classList.add('hidden');
+        skipWrap.classList.remove('hidden');
+        if (ffBtn) ffBtn.textContent = `⏩ Speed: ${cannonState.simSpeed}×`;
+      } else {
+        fireBtn.classList.remove('hidden');
+        skipWrap.classList.add('hidden');
+      }
+    }
+
+    function toggleCannonFastForward() {
+      if (!cannonState.fired || cannonState.finished) return;
+      cannonState.simSpeed = cannonState.simSpeed === 1 ? 4 : cannonState.simSpeed === 4 ? 16 : 1;
+      updateSkipControlsUI();
+    }
+
+    function skipCannonAnimation() {
+      if (!cannonState.fired || cannonState.finished) return;
+      const canvas = document.getElementById('cannonCanvas');
+      const w = canvas ? canvas.width : 800;
+      const h = canvas ? canvas.height : 400;
+      const groundY = h - 46;
+
+      let safetySteps = 0;
+      while (!cannonState.finished && safetySteps < 15000) {
+        stepCannonPhysics(w, groundY, true);
+        safetySteps++;
+      }
+
+      if (!cannonState.finished) finishCannonShot();
+
+      cannonState.cameraX = Math.max(0, cannonState.ball.x - w * 0.5);
+      updateSkipControlsUI();
+      if (canvas) drawCannonScene(canvas.getContext('2d'), w, h, groundY);
+    }
 
     function getFlameTierInfo(score) {
       if (score >= 650) return { label: 'Blue Plasma', size: 11, colors: ['#38bdf8', '#e0f2fe', '#c084fc'] };
@@ -4245,6 +4284,7 @@
       const canvas = document.getElementById('cannonCanvas');
       cannonState.fired = false;
       cannonState.finished = false;
+      cannonState.simSpeed = 1;
       cannonState.activeMultiplier = 1;
       cannonState.hitMultIds = new Set();
       cannonState.bounceCount = 0;
@@ -4252,6 +4292,7 @@
       cannonState.particles = [];
       cannonState.cameraX = 0;
       cannonState.targets = [];
+      updateSkipControlsUI();
 
       const groundY = canvas.height - 46;
       cannonState.ball = {
@@ -4323,6 +4364,8 @@
     function fireCannon() {
       if (cannonState.fired) return;
       cannonState.fired = true;
+      cannonState.simSpeed = 1;
+      updateSkipControlsUI();
 
       const fireBtn = document.getElementById('fire-cannon-btn');
       fireBtn.disabled = true;
@@ -4359,42 +4402,22 @@
       }
     }
 
-    function animateCannon() {
-      const canvas = document.getElementById('cannonCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
-      const groundY = h - 46;
-
+    function stepCannonPhysics(w, groundY, silent = false) {
       cannonState.targets.forEach(t => {
         t.phase += t.speed;
         const maxAmp = Math.min(t.amp, (groundY - 95) * 0.45);
         t.y = Math.max(44, Math.min(groundY - 65, t.baseY + Math.sin(t.phase) * maxAmp));
       });
 
-      if (Math.random() < 0.35) {
-        const sparkX = cannonState.cameraX + TRACK_START_X + Math.random() * w;
-        const z = getZoneAtX(sparkX);
-        if (z.highTier) {
-          cannonState.particles.push({
-            x: sparkX,
-            y: groundY - 2,
-            vx: (Math.random() - 0.5) * 0.6,
-            vy: -0.9 - Math.random() * 1.4,
-            life: 1,
-            decay: 0.02,
-            size: 3 + Math.random() * 3,
-            color: z.color
-          });
-        }
-      }
-
       const b = cannonState.ball;
-      if (cannonState.fired && !cannonState.finished) {
+      if (!cannonState.fired || cannonState.finished) return;
+
+      if (!silent || b.trail.length < 34) {
         b.trail.push({ x: b.x, y: b.y, life: 1.0 });
         if (b.trail.length > 34) b.trail.shift();
+      }
 
+      if (!silent) {
         const equippedTrail = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.trail);
         const flameInfo = getFlameTierInfo(state.roundScore);
         const trailColors = equippedTrail ? equippedTrail.colors : flameInfo.colors;
@@ -4416,23 +4439,24 @@
             additive: true
           });
         }
+      }
 
-        b.vy += 0.32;
-        b.x += b.vx;
-        b.y += b.vy;
+      b.vy += 0.32;
+      b.x += b.vx;
+      b.y += b.vy;
 
-        const desiredCam = Math.max(0, b.x - w * 0.32);
-        cannonState.cameraX += (desiredCam - cannonState.cameraX) * 0.14;
+      const desiredCam = Math.max(0, b.x - w * 0.32);
+      cannonState.cameraX += (desiredCam - cannonState.cameraX) * 0.14;
 
-        cannonState.targets.forEach(t => {
-          if (!cannonState.hitMultIds.has(t.id)) {
-            const half = t.size / 2 + b.radius;
-            if (Math.abs(b.x - t.x) <= half && Math.abs(b.y - t.y) <= half) {
-              cannonState.hitMultIds.add(t.id);
-              cannonState.activeMultiplier *= t.mult;
-              document.getElementById('cannon-mult-display').textContent = `${cannonState.activeMultiplier}x`;
+      cannonState.targets.forEach(t => {
+        if (!cannonState.hitMultIds.has(t.id)) {
+          const half = t.size / 2 + b.radius;
+          if (Math.abs(b.x - t.x) <= half && Math.abs(b.y - t.y) <= half) {
+            cannonState.hitMultIds.add(t.id);
+            cannonState.activeMultiplier *= t.mult;
+            document.getElementById('cannon-mult-display').textContent = `${cannonState.activeMultiplier}x`;
+            if (!silent) {
               sfx.playMultiplierHit(t.mult);
-
               const eqEff = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.effect);
               const burstCol = eqEff ? eqEff.burstColor : t.color;
               for (let k = 0; k < 22; k++) {
@@ -4449,35 +4473,69 @@
               }
             }
           }
-        });
-
-        if (b.y + b.radius >= groundY) {
-          b.y = groundY - b.radius;
-          const bounceBoost = 0.56 + (state.upgrades.cannonBounce || 0) * 0.04;
-          if (Math.abs(b.vy) > 1.35) {
-            b.vy = -Math.abs(b.vy) * Math.min(0.84, bounceBoost);
-            b.vx *= 0.88;
-            sfx.playBounce(cannonState.bounceCount++);
-          } else {
-            b.vy = 0;
-            b.vx *= 0.91;
-          }
         }
+      });
 
-        const currentZone = getZoneAtX(b.x);
+      if (b.y + b.radius >= groundY) {
+        b.y = groundY - b.radius;
+        const bounceBoost = 0.56 + (state.upgrades.cannonBounce || 0) * 0.04;
+        if (Math.abs(b.vy) > 1.35) {
+          b.vy = -Math.abs(b.vy) * Math.min(0.84, bounceBoost);
+          b.vx *= 0.88;
+          if (!silent) sfx.playBounce(cannonState.bounceCount++);
+        } else {
+          b.vy = 0;
+          b.vx *= 0.91;
+        }
+      }
+
+      if (Math.hypot(b.vx, b.vy) < 0.38 && b.y + b.radius >= groundY - 1) {
+        cannonState.stopFrames++;
+        if (cannonState.stopFrames > 28) {
+          finishCannonShot();
+        }
+      } else {
+        cannonState.stopFrames = 0;
+      }
+    }
+
+    function animateCannon() {
+      const canvas = document.getElementById('cannonCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const groundY = h - 46;
+
+      if (Math.random() < 0.35) {
+        const sparkX = cannonState.cameraX + TRACK_START_X + Math.random() * w;
+        const z = getZoneAtX(sparkX);
+        if (z.highTier) {
+          cannonState.particles.push({
+            x: sparkX,
+            y: groundY - 2,
+            vx: (Math.random() - 0.5) * 0.6,
+            vy: -0.9 - Math.random() * 1.4,
+            life: 1,
+            decay: 0.02,
+            size: 3 + Math.random() * 3,
+            color: z.color
+          });
+        }
+      }
+
+      const steps = (cannonState.fired && !cannonState.finished) ? cannonState.simSpeed : 1;
+      for (let s = 0; s < steps; s++) {
+        stepCannonPhysics(w, groundY, s > 0);
+        if (cannonState.finished) break;
+      }
+
+      if (cannonState.fired && !cannonState.finished) {
+        const currentZone = getZoneAtX(cannonState.ball.x);
         const magnetMult = 1 + (state.upgrades.cannonCoinMult || 0) * 0.12;
         const energyCoinFactor = 1 + state.roundScore / 1200;
         const estCoins = Math.max(1, Math.round(currentZone.coins * energyCoinFactor * cannonState.activeMultiplier * magnetMult));
-        document.getElementById('cannon-final-coins').textContent = `${estCoins} 🪙`;
-
-        if (Math.hypot(b.vx, b.vy) < 0.38 && b.y + b.radius >= groundY - 1) {
-          cannonState.stopFrames++;
-          if (cannonState.stopFrames > 28) {
-            finishCannonShot();
-          }
-        } else {
-          cannonState.stopFrames = 0;
-        }
+        document.getElementById('cannon-final-coins').textContent = `${estCoins.toLocaleString()} 🪙`;
       }
 
       drawCannonScene(ctx, w, h, groundY);
