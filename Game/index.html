@@ -9,6 +9,7 @@
   <!-- Global Cross-Player Leaderboard Sync (Supports both hosted Firebase and static GitHub Pages) -->
 <!-- Global Cross-Player Leaderboard Sync & Google Sign-In (kleinlessons-4881d) -->
  <!-- Global Cross-Player Leaderboard Sync & Google Sign-In (kleinlessons-4881d) -->
+<!-- Global Cross-Player Leaderboard Sync, Google Sign-In & Email/Password Auth (kleinlessons-4881d) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -16,6 +17,11 @@
       GoogleAuthProvider,
       signInWithPopup,
       signInAnonymously,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      updateProfile,
+      sendEmailVerification,
+      sendPasswordResetEmail,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -60,7 +66,12 @@
       collection,
       onSnapshot,
 
+      // True for any permanent account (Google OR Email/Password)
       isGoogleUser: function () {
+        return Boolean(this.user && !this.user.isAnonymous);
+      },
+
+      isSignedInAccount: function () {
         return Boolean(this.user && !this.user.isAnonymous);
       },
 
@@ -70,10 +81,46 @@
           this.user = result.user;
           this.updateAuthUI();
           await this.loadCloudSave();
+          this.closeAuthModal();
         } catch (err) {
           console.error("Google Sign-In error:", err);
-          alert("Google Sign-In failed (" + (err.code || err.message) + "). Check Firebase Authentication > Settings > Authorized domains for mrmaxwellklein.github.io.");
+          alert("Google Sign-In failed (" + (err.code || err.message) + ").");
         }
+      },
+
+      registerWithEmail: async function (username, email, password) {
+        const cleanUser = String(username || '').trim().slice(0, 18);
+        if (!cleanUser) throw new Error("Please enter a display username.");
+        const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        await updateProfile(cred.user, { displayName: cleanUser });
+        await sendEmailVerification(cred.user);
+        this.user = cred.user;
+        this.updateAuthUI();
+        await this.loadCloudSave();
+        return cred.user;
+      },
+
+      signInWithEmail: async function (email, password) {
+        const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+        this.user = cred.user;
+        this.updateAuthUI();
+        await this.loadCloudSave();
+        return cred.user;
+      },
+
+      resendVerificationEmail: async function () {
+        if (!this.user || this.user.isAnonymous) return;
+        await sendEmailVerification(this.user);
+        alert("Verification email sent to " + this.user.email + "! Check your inbox (and spam folder).");
+      },
+
+      sendResetEmail: async function (email) {
+        if (!email || !email.trim()) {
+          alert("Enter your email address first, then click Forgot Password.");
+          return;
+        }
+        await sendPasswordResetEmail(auth, email.trim());
+        alert("Password reset email sent to " + email.trim() + "!");
       },
 
       signOutUser: async function () {
@@ -82,8 +129,23 @@
         this.updateAuthUI();
       },
 
+      openAuthModal: function () {
+        const modal = document.getElementById('varlab-auth-modal');
+        if (!modal) return;
+        this.updateAuthUI();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      },
+
+      closeAuthModal: function () {
+        const modal = document.getElementById('varlab-auth-modal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      },
+
       syncCloudSave: async function (saveObj) {
-        if (!this.isGoogleUser() || !saveObj) return;
+        if (!this.isSignedInAccount() || !saveObj) return;
         try {
           const ref = doc(db, 'artifacts', APP_ID, 'users', this.user.uid, 'profile', 'saveData');
           await setDoc(ref, {
@@ -97,7 +159,7 @@
       },
 
       loadCloudSave: async function () {
-        if (!this.isGoogleUser()) return null;
+        if (!this.isSignedInAccount()) return null;
         try {
           const ref = doc(db, 'artifacts', APP_ID, 'users', this.user.uid, 'profile', 'saveData');
           const snap = await getDoc(ref);
@@ -123,7 +185,7 @@
         }
         try {
           const docId = this.user.uid;
-          const cleanName = (this.isGoogleUser() && this.user.displayName)
+          const cleanName = (this.isSignedInAccount() && this.user.displayName)
             ? this.user.displayName.slice(0, 18)
             : String(entry.name || 'Student').slice(0, 18);
           const safeScore = Math.max(0, Math.min(50000000, Math.floor(Number(entry.score) || 0)));
@@ -134,7 +196,7 @@
               name: cleanName,
               score: safeScore,
               badge: entry.badge || '🧑‍🔬',
-              verified: this.isGoogleUser(),
+              verified: this.isSignedInAccount() && this.user.emailVerified,
               updatedAt: Date.now()
             },
             { merge: true }
@@ -142,7 +204,7 @@
           return true;
         } catch (err) {
           console.error("Firestore write failed:", err);
-          alert("Score upload blocked (" + (err.code || err.message) + "). Make sure you clicked Publish on your Firestore Rules!");
+          alert("Score upload blocked (" + (err.code || err.message) + ").");
           return false;
         }
       },
@@ -153,13 +215,27 @@
 
       updateAuthUI: function () {
         const badge = document.getElementById('varlab-google-btn');
-        if (!badge) return;
-        if (this.isGoogleUser()) {
-          badge.textContent = `🟢 ${this.user.displayName || 'Signed In'}`;
-          badge.title = 'Click to sign out';
+        const statusBox = document.getElementById('varlab-auth-account-info');
+        const formsBox = document.getElementById('varlab-auth-forms');
+        const verifyRow = document.getElementById('varlab-verify-row');
+
+        if (this.isSignedInAccount()) {
+          const label = this.user.displayName || this.user.email || 'Signed In';
+          const verified = this.user.emailVerified;
+          if (badge) badge.textContent = `${verified ? '🟢' : '🟡'} ${label}`;
+          if (statusBox) {
+            statusBox.classList.remove('hidden');
+            document.getElementById('varlab-auth-user-label').textContent =
+              `${label} (${this.user.email || 'Google'}) • ${verified ? 'Email Verified ✓' : 'Email Unverified'}`;
+          }
+          if (verifyRow) {
+            verifyRow.classList.toggle('hidden', verified);
+          }
+          if (formsBox) formsBox.classList.add('hidden');
         } else {
-          badge.textContent = '🔑 Google Sign-In';
-          badge.title = 'Sign in with Google to save inventory across devices';
+          if (badge) badge.textContent = '🔑 Sign In';
+          if (statusBox) statusBox.classList.add('hidden');
+          if (formsBox) formsBox.classList.remove('hidden');
         }
       }
     };
@@ -172,8 +248,8 @@
 
       unsubTop10 = onSnapshot(top10Query, (snapshot) => {
         window.__varlabCloud.ready = true;
-        window.__varlabCloud.statusText = window.__varlabCloud.isGoogleUser()
-          ? `🟢 Signed in as ${window.__varlabCloud.user.displayName || 'Student'}`
+        window.__varlabCloud.statusText = window.__varlabCloud.isSignedInAccount()
+          ? `🟢 Signed in as ${window.__varlabCloud.user.displayName || window.__varlabCloud.user.email}`
           : '🟢 Live Top-10 Cloud Active';
 
         const remoteEntries = [];
@@ -192,7 +268,6 @@
           window.__onRemoteLeaderboardUpdate(remoteEntries);
         }
       }, (err) => {
-        console.error("Firestore listener error:", err);
         window.__varlabCloud.statusText = `🔴 Cloud Error: ${err.code || err.message}`;
       });
     }
@@ -210,8 +285,7 @@
         try {
           await signInAnonymously(auth);
         } catch (err) {
-          console.warn("Anonymous sign-in disabled or blocked:", err.code || err.message);
-          window.__varlabCloud.statusText = `🟡 Sign in with Google to post (${err.code || 'guest off'})`;
+          window.__varlabCloud.statusText = `🟡 Sign in to post (${err.code || 'guest off'})`;
         }
       }
     });
