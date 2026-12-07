@@ -524,62 +524,213 @@
     /* =========================================================================
        2. PET SPECIES, EGG TIERS, GROWTH STAGES & SAVE STATE
        ========================================================================= */
-    const GROWTH_STAGES = [
-      { name: 'Newborn',   minTasks: 0 },
-      { name: 'Junior',    minTasks: 2 },
-      { name: 'Pre-Teen',  minTasks: 4 },
-      { name: 'Teen',      minTasks: 6 },
-      { name: 'Post-Teen', minTasks: 8 },
-      { name: 'Full Grown',minTasks: 10 }
-    ];
+  <!-- Pokémon DS-Style Evolution / Hatching Overlay -->
+<div id="ds-evo-overlay" style="display:none; position:fixed; inset:0; z-index:9999; background:radial-gradient(circle at center, #1e1b4b 0%, #020617 100%); flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:1.5rem;">
+  <canvas id="ds-evo-canvas" width="420" height="320" style="max-width:100%; border-radius:20px; border:2px solid rgba(129,140,248,0.4); box-shadow:0 0 45px rgba(99,102,241,0.45);"></canvas>
+  <div id="ds-evo-dialogue" style="margin-top:1.25rem; max-width:440px; width:100%; background:#0f172a; border:3px solid #e2e8f0; border-radius:14px; padding:1rem 1.25rem; font-family:'JetBrains Mono', monospace; font-size:0.95rem; font-weight:700; color:#f8fafc; box-shadow:0 10px 25px rgba(0,0,0,0.6);">
+    What? Your Egg is hatching!
+  </div>
+  <button id="ds-evo-continue-btn" onclick="closePokemonDSEvolution()" style="display:none; margin-top:1rem; padding:0.7rem 1.6rem; border-radius:12px; border:none; background:linear-gradient(135deg,#22c55e,#06b6d4); color:#041f18; font-weight:900; font-size:0.95rem; cursor:pointer;">
+    Awesome! →
+  </button>
+</div>
 
-    const EGG_CATALOG = [
-      {
-        id: 'egg_starter',
-        name: 'Harmonic Egg',
-        icon: '🥚',
-        cost: 100,
-        tasksToHatch: 3,
-        desc: 'Hatches Common & Uncommon pendulum buddies!',
-        pool: [
-          { speciesId: 'p_galileo_pup', weight: 55 },
-          { speciesId: 'p_metronome_cat', weight: 45 }
-        ]
-      },
-      {
-        id: 'egg_celestial',
-        name: 'Gravity Egg',
-        icon: '🪐',
-        cost: 280,
-        tasksToHatch: 4,
-        desc: 'High chance for Rare & Ultra-Rare orbital pets!',
-        pool: [
-          { speciesId: 'p_metronome_cat', weight: 25 },
-          { speciesId: 'p_lunar_fox', weight: 45 },
-          { speciesId: 'p_foucault_owl', weight: 30 }
-        ]
-      },
-      {
-        id: 'egg_quantum',
-        name: 'Isochronous Royal Egg',
-        icon: '👑',
-        cost: 650,
-        tasksToHatch: 5,
-        desc: 'Guaranteed Ultra-Rare or Legendary Harmonic Dragon!',
-        pool: [
-          { speciesId: 'p_foucault_owl', weight: 55 },
-          { speciesId: 'p_chrono_dragon', weight: 45 }
-        ]
-      }
-    ];
+<script>
+function playPokemonDSEvolution({ fromIcon = '🥚', toIcon = '🐈‍⬛', toName = 'Balerion', rarity = 'legendary', stageText = 'What? Your Egg is hatching!' }) {
+  const overlay = document.getElementById('ds-evo-overlay');
+  const canvas = document.getElementById('ds-evo-canvas');
+  const ctx = canvas.getContext('2d');
+  const dialogue = document.getElementById('ds-evo-dialogue');
+  const continueBtn = document.getElementById('ds-evo-continue-btn');
 
-    const SPECIES_CATALOG = {
-      p_galileo_pup:   { name: 'Galileo Pup',      icon: '🐶', rarity: 'COMMON',     color: '#34d399' },
-      p_metronome_cat: { name: 'Metronome Kitty',  icon: '🐱', rarity: 'UNCOMMON',   color: '#38bdf8' },
-      p_lunar_fox:     { name: 'Lunar Orbit Fox',  icon: '🦊', rarity: 'RARE',       color: '#fbbf24' },
-      p_foucault_owl:  { name: 'Foucault Owl',     icon: '🦉', rarity: 'ULTRA-RARE', color: '#c084fc' },
-      p_chrono_dragon: { name: 'Chrono Dragon',    icon: '🐉', rarity: 'LEGENDARY',  color: '#f43f5e' }
-    };
+  overlay.style.display = 'flex';
+  continueBtn.style.display = 'none';
+  dialogue.textContent = stageText;
+
+  // Synthesize DS Evolution Chime via Web Audio API
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) {
+      const ac = new AudioCtx();
+      const notes = [440, 554.37, 659.25, 440, 554.37, 659.25, 880, 1108.73];
+      notes.forEach((f, idx) => {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, ac.currentTime + idx * 0.24);
+        gain.gain.setValueAtTime(0.14, ac.currentTime + idx * 0.24);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + idx * 0.24 + 0.22);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(ac.currentTime + idx * 0.24);
+        osc.stop(ac.currentTime + idx * 0.24 + 0.23);
+      });
+    }
+  } catch (_) {}
+
+  const orbs = Array.from({ length: 28 }, (_, i) => ({
+    angle: (i / 28) * Math.PI * 2,
+    radius: 130 + (i % 4) * 18,
+    speed: 0.04 + (i % 3) * 0.015,
+    size: 3 + (i % 3) * 1.5
+  }));
+
+  const start = performance.now();
+  const duration = 3400;
+
+  function renderFrame(now) {
+    const elapsed = now - start;
+    const p = Math.min(1, elapsed / duration);
+    const w = canvas.width;
+    const h = canvas.height;
+    const cx = w / 2;
+    const cy = h / 2;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Classic DS Speed-Lines / Swirling Tunnel Backdrop
+    const bgGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 220);
+    bgGrad.addColorStop(0, p > 0.72 ? '#fef08a' : '#312e81');
+    bgGrad.addColorStop(1, '#020617');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Converging Light Orbs
+    orbs.forEach(o => {
+      o.angle += o.speed * (1 + p * 3);
+      const r = o.radius * (1 - p * 0.85);
+      const ox = cx + Math.cos(o.angle) * r;
+      const oy = cy + Math.sin(o.angle) * r;
+      ctx.fillStyle = '#e0f2fe';
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(ox, oy, o.size, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.shadowBlur = 0;
+
+    // Alternating Silhouette Morph (Accelerates just like Pokémon Diamond/Pearl/Platinum!)
+    const freq = 6 + p * 28;
+    const showNew = p >= 0.82 ? true : Math.sin(p * Math.PI * freq) > 0;
+    const scale = p >= 0.82
+      ? 1 + Math.sin((p - 0.82) * Math.PI * 5) * 0.12
+      : (showNew ? 0.65 + p * 0.45 : 1.15 - p * 0.45);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.font = '84px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // Glowing White Silhouette during morph phase (p < 0.82)
+    if (p < 0.82) {
+      ctx.filter = 'brightness(0) invert(1) drop-shadow(0 0 18px #ffffff)';
+    } else {
+      ctx.filter = rarity === 'legendary'
+        ? 'drop-shadow(0 0 22px #fbbf24)'
+        : 'drop-shadow(0 0 16px #38bdf8)';
+    }
+    ctx.fillText(showNew ? toIcon : fromIcon, 0, 0);
+    ctx.restore();
+
+    // Peak White Screen Flash at 80%
+    if (p > 0.74 && p < 0.88) {
+      const flashAlpha = 1 - Math.abs(p - 0.81) / 0.07;
+      ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0, flashAlpha)})`;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    if (p < 1) {
+      requestAnimationFrame(renderFrame);
+    } else {
+      const rarBadge = rarity === 'legendary' ? '★ LEGENDARY ★ ' : '';
+      dialogue.textContent = `🎉 Congratulations! ${rarBadge}${toName} has emerged!`;
+      continueBtn.style.display = 'inline-block';
+    }
+  }
+
+  requestAnimationFrame(renderFrame);
+}
+
+function closePokemonDSEvolution() {
+  document.getElementById('ds-evo-overlay').style.display = 'none';
+}
+</script>
+  
+    const PET_SPECIES = [
+  // COMMON
+  { id: 'pet_pup',       name: 'Harmonic Pup',        icon: '🐶', rarity: 'common',    egg: 'basic',     aura: '#94a3b8' },
+  { id: 'pet_kit',       name: 'Isochronous Kit',     icon: '🐱', rarity: 'common',    egg: 'basic',     aura: '#94a3b8' },
+  { id: 'pet_bun',       name: 'Oscillator Bunny',    icon: '🐰', rarity: 'common',    egg: 'basic',     aura: '#94a3b8' },
+  { id: 'pet_chick',     name: 'Bobber Chick',        icon: '🐤', rarity: 'common',    egg: 'basic',     aura: '#94a3b8' },
+  { id: 'pet_frog',      name: 'Amplitude Frog',      icon: '🐸', rarity: 'common',    egg: 'basic',     aura: '#94a3b8' },
+
+  // RARE
+  { id: 'pet_fox',       name: 'Fourier Fox',         icon: '🦊', rarity: 'rare',      egg: 'orbital',   aura: '#38bdf8' },
+  { id: 'pet_owl',       name: 'Pendulum Owl',        icon: '🦉', rarity: 'rare',      egg: 'orbital',   aura: '#38bdf8' },
+  { id: 'pet_otter',     name: 'Wavefront Otter',     icon: '🦦', rarity: 'rare',      egg: 'orbital',   aura: '#38bdf8' },
+  { id: 'pet_penguin',   name: 'Cryo Penguin',        icon: '🐧', rarity: 'rare',      egg: 'orbital',   aura: '#38bdf8' },
+  { id: 'pet_panda',     name: 'Equilibrium Panda',   icon: '🐼', rarity: 'rare',      egg: 'orbital',   aura: '#38bdf8' },
+  { id: 'pet_wolf',      name: 'Frequency Wolf',      icon: '🐺', rarity: 'rare',      egg: 'orbital',   aura: '#38bdf8' },
+
+  // EPIC
+  { id: 'pet_unicorn',   name: 'Phase-Shift Unicorn', icon: '🦄', rarity: 'epic',      egg: 'quantum',   aura: '#a855f7' },
+  { id: 'pet_peacock',   name: 'Spectrum Peacock',    icon: '🦚', rarity: 'epic',      egg: 'quantum',   aura: '#a855f7' },
+  { id: 'pet_octopus',   name: 'Tensor Octopus',      icon: '🐙', rarity: 'epic',      egg: 'quantum',   aura: '#a855f7' },
+  { id: 'pet_trex',      name: 'Resonance Rex',       icon: '🦖', rarity: 'epic',      egg: 'quantum',   aura: '#a855f7' },
+  { id: 'pet_griffin',   name: 'Gravitas Eagle',      icon: '🦅', rarity: 'epic',      egg: 'quantum',   aura: '#a855f7' },
+  { id: 'pet_shark',     name: 'Apex Vector Shark',   icon: '🦈', rarity: 'epic',      egg: 'quantum',   aura: '#a855f7' },
+
+  // LEGENDARY (Includes Balerion & Strawberry Elephant)
+  { id: 'pet_balerion',  name: 'Balerion (Shadow Cat)', icon: '🐈‍⬛', rarity: 'legendary', egg: 'celestial', aura: '#f43f5e' },
+  { id: 'pet_strawberry_elephant', name: 'Strawberry Elephant', icon: '🍓🐘', rarity: 'legendary', egg: 'celestial', aura: '#fb7185' },
+  { id: 'pet_dragon',    name: 'Solar Wyvern',        icon: '🐉', rarity: 'legendary', egg: 'celestial', aura: '#fbbf24' },
+  { id: 'pet_phoenix',   name: 'Singularity Phoenix', icon: '🔥🦅', rarity: 'legendary', egg: 'celestial', aura: '#f97316' },
+  { id: 'pet_kraken',    name: 'Abyssal Leviathan',   icon: '🦑', rarity: 'legendary', egg: 'celestial', aura: '#38bdf8' },
+  { id: 'pet_crown_lion',name: 'Sovereign Chimera',   icon: '🦁👑', rarity: 'legendary', egg: 'celestial', aura: '#eab308' }
+];
+
+// Different Eggs Require Different Specialized Pendulum Tasks!
+const EGG_TYPES = [
+  {
+    id: 'basic',
+    name: 'Standard Lab Egg',
+    icon: '🥚',
+    cost: 100,
+    requiredTasks: ['length_tune', 'period_measure', 'small_angle'],
+    taskRuleText: 'Requires: Length Tuning, Period Stopwatch & Small-Angle Check',
+    weights: { common: 75, rare: 20, epic: 4.5, legendary: 0.5 }
+  },
+  {
+    id: 'orbital',
+    name: 'Planetary Gravity Egg',
+    icon: '🪐',
+    cost: 280,
+    requiredTasks: ['moon_gravity', 'mars_gravity', 'jupiter_gravity'],
+    taskRuleText: 'Requires: Off-World Gravity Trials (Moon, Mars & Jupiter)',
+    weights: { common: 25, rare: 55, epic: 18, legendary: 2.0 }
+  },
+  {
+    id: 'quantum',
+    name: 'Quantum Resonance Egg',
+    icon: '🔮',
+    cost: 650,
+    requiredTasks: ['frequency_match', 'energy_conserve', 'inverse_solve'],
+    taskRuleText: 'Requires: Frequency Matching, Energy Conservation & Inverse L/g Solve',
+    weights: { common: 0, rare: 40, epic: 54, legendary: 6.0 }
+  },
+  {
+    id: 'celestial',
+    name: 'Mythic Eclipse Egg',
+    icon: '🌑',
+    cost: 1500,
+    requiredTasks: ['extreme_gravity', 'double_period', 'precision_cal'],
+    taskRuleText: 'Requires: Extreme Gravity, Period-Doubling (4L) & High-Precision Calibration (High Balerion & Strawberry Elephant odds!)',
+    weights: { common: 0, rare: 15, epic: 60, legendary: 25.0 }
+  }
+];
 
     const PET_NEED_TASKS = [
       {
