@@ -942,6 +942,10 @@
           explain: `Mass cancels out in T = 2π√(L/g)—changing mass from ${m1} kg to ${m2} kg leaves T = ${T} s unchanged!`
         })
       ];
+
+      return generators[Math.floor(Math.random() * generators.length)]();
+    }
+
 const SAVE_KEY = 'pendulum_pets_save_v1';
 
     const game = {
@@ -1612,5 +1616,3 @@ const SAVE_KEY = 'pendulum_pets_save_v1';
   </script>
 </body>
 </html>
-      return generators[Math.floor(Math.random() * generators.length)]();
-    }
