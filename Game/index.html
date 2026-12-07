@@ -952,6 +952,22 @@
               class="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-orange-500/30 transition transform active:scale-95" data-i18n="fireBtn">
               🔥 FIRE CANNON!
             </button>
+            <button id="fire-cannon-btn" onclick="fireCannon()"
+              class="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-orange-500/30 transition transform active:scale-95" data-i18n="fireBtn">
+              🔥 FIRE CANNON!
+            </button>
+
+            <!-- Mid-Flight Fast Forward & Instant Skip Controls -->
+            <div id="cannon-skip-controls" class="hidden flex items-center gap-2 w-full sm:w-auto">
+              <button id="cannon-ff-btn" onclick="toggleCannonFastForward()"
+                class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/60 text-cyan-200 font-extrabold text-xs sm:text-sm transition active:scale-95">
+                ⏩ Speed: 1×
+              </button>
+              <button id="cannon-skip-btn" onclick="skipCannonAnimation()"
+                class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/25 transition active:scale-95">
+                ⏭️ Skip to Payout
+              </button>
+            </div>
           </div>
         </div>
       </section>
