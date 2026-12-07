@@ -8,6 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Global Cross-Player Leaderboard Sync (Supports both hosted Firebase and static GitHub Pages) -->
 <!-- Global Cross-Player Leaderboard Sync & Google Sign-In (kleinlessons-4881d) -->
+ <!-- Global Cross-Player Leaderboard Sync & Google Sign-In (kleinlessons-4881d) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -41,14 +42,17 @@
     };
 
     const APP_ID = "kleinlessons-live";
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
 
     window.__varlabCloud = {
       ready: false,
-      mode: 'local',
+      mode: 'firebase',
       statusText: '🟡 Connecting to Cloud...',
-      db: null,
-      auth: null,
+      db,
+      auth,
       user: null,
       appId: APP_ID,
       doc,
@@ -61,32 +65,30 @@
       },
 
       signInWithGoogle: async function () {
-        if (!this.auth) return;
         try {
-          const result = await signInWithPopup(this.auth, googleProvider);
+          const result = await signInWithPopup(auth, googleProvider);
           this.user = result.user;
           this.updateAuthUI();
           await this.loadCloudSave();
         } catch (err) {
           console.error("Google Sign-In error:", err);
-          alert("Sign-in popup closed or blocked. Verify mrmaxwellklein.github.io is in Firebase Authorized Domains.");
+          alert("Google Sign-In failed (" + (err.code || err.message) + "). Check Firebase Authentication > Settings > Authorized domains for mrmaxwellklein.github.io.");
         }
       },
 
       signOutUser: async function () {
-        if (!this.auth) return;
-        await signOut(this.auth);
-        await signInAnonymously(this.auth);
+        await signOut(auth);
+        try { await signInAnonymously(auth); } catch (_) {}
         this.updateAuthUI();
       },
 
       syncCloudSave: async function (saveObj) {
-        if (!this.ready || !this.db || !this.isGoogleUser() || !saveObj) return;
+        if (!this.isGoogleUser() || !saveObj) return;
         try {
-          const ref = doc(this.db, 'artifacts', this.appId, 'users', this.user.uid, 'profile', 'saveData');
+          const ref = doc(db, 'artifacts', APP_ID, 'users', this.user.uid, 'profile', 'saveData');
           await setDoc(ref, {
             ...saveObj,
-            displayName: (this.user.displayName || saveObj.name || 'Student').slice(0, 18),
+            displayName: (this.user.displayName || saveObj.playerName || 'Student').slice(0, 18),
             updatedAt: Date.now()
           }, { merge: true });
         } catch (err) {
@@ -95,9 +97,9 @@
       },
 
       loadCloudSave: async function () {
-        if (!this.ready || !this.db || !this.isGoogleUser()) return null;
+        if (!this.isGoogleUser()) return null;
         try {
-          const ref = doc(this.db, 'artifacts', this.appId, 'users', this.user.uid, 'profile', 'saveData');
+          const ref = doc(db, 'artifacts', APP_ID, 'users', this.user.uid, 'profile', 'saveData');
           const snap = await getDoc(ref);
           if (snap.exists() && typeof window.__onCloudSaveLoaded === 'function') {
             window.__onCloudSaveLoaded(snap.data());
@@ -110,31 +112,39 @@
       },
 
       pushRemoteScore: async function (entry) {
-        if (this.ready && this.db && this.user) {
+        if (!this.user) {
           try {
-            const docId = this.user.uid;
-            const cleanName = (this.isGoogleUser() && this.user.displayName)
-              ? this.user.displayName.slice(0, 18)
-              : String(entry.name || 'Student').slice(0, 18);
-            const safeScore = Math.max(0, Math.min(50000000, Math.floor(Number(entry.score) || 0)));
-
-            await this.setDoc(
-              this.doc(this.db, 'artifacts', this.appId, 'public', 'data', 'varlab_leaderboard', docId),
-              {
-                name: cleanName,
-                score: safeScore,
-                badge: entry.badge || '🧑‍🔬',
-                verified: this.isGoogleUser(),
-                updatedAt: Date.now()
-              },
-              { merge: true }
-            );
-            return true;
-          } catch (err) {
+            const cred = await signInAnonymously(auth);
+            this.user = cred.user;
+          } catch (e) {
+            alert("Unable to authenticate with Firebase (" + (e.code || e.message) + ").");
             return false;
           }
         }
-        return false;
+        try {
+          const docId = this.user.uid;
+          const cleanName = (this.isGoogleUser() && this.user.displayName)
+            ? this.user.displayName.slice(0, 18)
+            : String(entry.name || 'Student').slice(0, 18);
+          const safeScore = Math.max(0, Math.min(50000000, Math.floor(Number(entry.score) || 0)));
+
+          await setDoc(
+            doc(db, 'artifacts', APP_ID, 'public', 'data', 'varlab_leaderboard', docId),
+            {
+              name: cleanName,
+              score: safeScore,
+              badge: entry.badge || '🧑‍🔬',
+              verified: this.isGoogleUser(),
+              updatedAt: Date.now()
+            },
+            { merge: true }
+          );
+          return true;
+        } catch (err) {
+          console.error("Firestore write failed:", err);
+          alert("Score upload blocked (" + (err.code || err.message) + "). Make sure you clicked Publish on your Firestore Rules!");
+          return false;
+        }
       },
 
       fetchRemoteScores: async function () {
@@ -154,61 +164,57 @@
       }
     };
 
-    (function initCloudLeaderboard() {
-      try {
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        let unsubTop10 = null;
+    let unsubTop10 = null;
+    function attachTop10Listener() {
+      if (unsubTop10) unsubTop10();
+      const lbCol = collection(db, 'artifacts', APP_ID, 'public', 'data', 'varlab_leaderboard');
+      const top10Query = query(lbCol, orderBy('score', 'desc'), limit(10));
 
-        onAuthStateChanged(auth, async (user) => {
-          if (!user) {
-            await signInAnonymously(auth);
-            return;
-          }
+      unsubTop10 = onSnapshot(top10Query, (snapshot) => {
+        window.__varlabCloud.ready = true;
+        window.__varlabCloud.statusText = window.__varlabCloud.isGoogleUser()
+          ? `🟢 Signed in as ${window.__varlabCloud.user.displayName || 'Student'}`
+          : '🟢 Live Top-10 Cloud Active';
 
-          window.__varlabCloud.ready = true;
-          window.__varlabCloud.mode = 'firebase';
-          window.__varlabCloud.auth = auth;
-          window.__varlabCloud.db = db;
-          window.__varlabCloud.user = user;
-          window.__varlabCloud.statusText = user.isAnonymous
-            ? '🟢 Live Top-10 Cloud Active (Guest)'
-            : `🟢 Signed in as ${user.displayName || 'Student'}`;
-          window.__varlabCloud.updateAuthUI();
-
-          if (!user.isAnonymous) {
-            await window.__varlabCloud.loadCloudSave();
-          }
-
-          if (unsubTop10) unsubTop10();
-          const lbCol = collection(db, 'artifacts', APP_ID, 'public', 'data', 'varlab_leaderboard');
-          const top10Query = query(lbCol, orderBy('score', 'desc'), limit(10));
-
-          unsubTop10 = onSnapshot(top10Query, (snapshot) => {
-            const remoteEntries = [];
-            snapshot.forEach((docSnap) => {
-              const data = docSnap.data();
-              if (data && typeof data.name === 'string' && typeof data.score === 'number') {
-                remoteEntries.push({
-                  id: docSnap.id,
-                  name: data.verified ? `${data.name} ✓` : data.name,
-                  score: data.score,
-                  badge: data.badge || '🧑‍🔬'
-                });
-              }
+        const remoteEntries = [];
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (data && typeof data.name === 'string' && typeof data.score === 'number') {
+            remoteEntries.push({
+              id: docSnap.id,
+              name: data.verified ? `${data.name} ✓` : data.name,
+              score: data.score,
+              badge: data.badge || '🧑‍🔬'
             });
-            if (typeof window.__onRemoteLeaderboardUpdate === 'function') {
-              window.__onRemoteLeaderboardUpdate(remoteEntries);
-            }
-          }, (err) => {
-            console.warn("Top-10 listener error:", err.message);
-          });
+          }
         });
-      } catch (e) {
-        window.__varlabCloud.statusText = '🟢 Local Leaderboard Active';
+        if (typeof window.__onRemoteLeaderboardUpdate === 'function') {
+          window.__onRemoteLeaderboardUpdate(remoteEntries);
+        }
+      }, (err) => {
+        console.error("Firestore listener error:", err);
+        window.__varlabCloud.statusText = `🔴 Cloud Error: ${err.code || err.message}`;
+      });
+    }
+
+    attachTop10Listener();
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        window.__varlabCloud.user = user;
+        window.__varlabCloud.updateAuthUI();
+        if (!user.isAnonymous) {
+          await window.__varlabCloud.loadCloudSave();
+        }
+      } else {
+        try {
+          await signInAnonymously(auth);
+        } catch (err) {
+          console.warn("Anonymous sign-in disabled or blocked:", err.code || err.message);
+          window.__varlabCloud.statusText = `🟡 Sign in with Google to post (${err.code || 'guest off'})`;
+        }
       }
-    })();
+    });
   </script>
   <!-- Google Fonts: Inter & JetBrains Mono for crisp variables and math -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
