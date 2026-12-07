@@ -145,6 +145,25 @@
       box-shadow: 0 0 22px rgba(59, 130, 246, 0.65);
     }
 
+    .nav-account-btn {
+      cursor: pointer;
+      color: #e0e7ff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      background: rgba(99, 102, 241, 0.22);
+      border: 1px solid rgba(129, 140, 248, 0.5);
+      transition: all 0.18s ease;
+    }
+
+    .nav-account-btn:hover {
+      background: rgba(99, 102, 241, 0.38);
+      border-color: #a5b4fc;
+      transform: translateY(-1px);
+    }
+
     /* Main Container */
     main {
       max-width: 1140px;
@@ -380,44 +399,6 @@
       border: 1px solid rgba(255, 255, 255, 0.15);
     }
 
-    /* 3-Column Interactive Simulations Grid */
-    .sim-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.25rem;
-    }
-
-    @media (max-width: 900px) {
-      .sim-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .sim-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: var(--bg-card);
-      border-radius: 14px;
-      padding: 1.35rem;
-      border: 2px solid var(--border-subtle);
-      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
-    }
-
-    .sim-card:hover {
-      transform: translateY(-3px);
-      background: var(--bg-card-hover);
-    }
-
-    .sim-card.pendulum { border-color: rgba(6, 182, 212, 0.45); }
-    .sim-card.pendulum:hover { border-color: var(--accent-cyan); }
-
-    .sim-card.boltzmann { border-color: rgba(139, 92, 246, 0.45); }
-    .sim-card.boltzmann:hover { border-color: var(--accent-violet); }
-
-    .sim-card.specific-heat { border-color: rgba(244, 63, 94, 0.45); }
-    .sim-card.specific-heat:hover { border-color: var(--accent-rose); }
-
     .sim-top-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -463,43 +444,248 @@
       margin-bottom: 0.6rem;
     }
 
-    .sim-icon {
-      font-size: 1.75rem;
-      margin-bottom: 0.5rem;
+    /* Account & Cross-Game Inventory Modal */
+    .kl-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px);
     }
 
-    .sim-card h3 {
-      font-size: 1.25rem;
+    .kl-modal-backdrop.open {
+      display: flex;
+    }
+
+    .kl-modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 18px;
+      padding: 1.5rem;
+      color: #f8fafc;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .kl-modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.9rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .kl-close-btn {
+      cursor: pointer;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .kl-close-btn:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    .kl-google-btn {
+      cursor: pointer;
+      width: 100%;
+      padding: 0.72rem 1rem;
+      border-radius: 10px;
+      border: none;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.88rem;
       font-weight: 800;
-      margin-bottom: 0.4rem;
-      color: var(--text-main);
+      transition: background 0.15s ease;
     }
 
-    .sim-card p {
-      color: var(--text-muted);
-      font-size: 0.92rem;
-      margin-bottom: 1.25rem;
+    .kl-google-btn:hover {
+      background: #e2e8f0;
     }
 
-    .sim-btn {
+    .kl-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1rem 0;
+      color: #64748b;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .kl-divider::before,
+    .kl-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(148, 163, 184, 0.18);
+    }
+
+    .kl-input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 0.6rem;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #020617;
+      color: #f8fafc;
+      font-size: 0.85rem;
+    }
+
+    .kl-input:focus {
+      outline: none;
+      border-color: #6366f1;
+    }
+
+    .kl-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-top: 0.35rem;
+    }
+
+    .kl-btn-signin {
+      cursor: pointer;
+      padding: 0.65rem;
+      border: none;
+      border-radius: 10px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .kl-btn-signin:hover { background: #6366f1; }
+
+    .kl-btn-register {
+      cursor: pointer;
+      padding: 0.65rem;
+      border: none;
+      border-radius: 10px;
+      background: #10b981;
+      color: #041f18;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .kl-btn-register:hover { background: #34d399; }
+
+    .kl-reset-link {
+      cursor: pointer;
       display: block;
       width: 100%;
+      margin-top: 0.75rem;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.78rem;
       text-align: center;
-      padding: 0.75rem 1rem;
+    }
+
+    .kl-reset-link:hover { color: #e2e8f0; }
+
+    .kl-profile-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      margin-bottom: 0.85rem;
+    }
+
+    .kl-signout-btn {
+      cursor: pointer;
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .kl-verify-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.7rem 0.9rem;
       border-radius: 10px;
-      font-weight: 800;
-      font-size: 0.95rem;
-      text-decoration: none;
-      transition: filter 0.15s ease;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      font-size: 0.78rem;
+      margin-bottom: 0.85rem;
     }
 
-    .sim-btn:hover {
-      filter: brightness(1.12);
+    .kl-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1rem;
     }
 
-    .btn-cyan { background: var(--accent-cyan); color: #042127; }
-    .btn-violet { background: var(--accent-violet); color: #ffffff; }
-    .btn-rose { background: var(--accent-rose); color: #ffffff; }
+    .kl-stat-box {
+      background: #090f1e;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 0.7rem;
+      text-align: center;
+    }
+
+    .kl-inv-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+
+    @media (max-width: 600px) {
+      .kl-inv-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kl-inv-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0.65rem 0.45rem;
+      border-radius: 12px;
+      background: #131c31;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .kl-inv-item.epic {
+      border-color: rgba(168, 85, 247, 0.65);
+      background: rgba(168, 85, 247, 0.12);
+    }
+
+    .kl-inv-item.legendary {
+      border-color: #fbbf24;
+      background: rgba(245, 158, 11, 0.16);
+    }
 
     footer {
       text-align: center;
@@ -509,6 +695,232 @@
       border-top: 1px solid var(--border-subtle);
     }
   </style>
+
+  <!-- KleinLessons Unified Account & Cross-Game Inventory (kleinlessons-4881d) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      updateProfile,
+      sendEmailVerification,
+      sendPasswordResetEmail,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD9crMTHqdO30LV1DBEk60YFCaIjCcC1RM",
+      authDomain: "kleinlessons-4881d.firebaseapp.com",
+      projectId: "kleinlessons-4881d",
+      storageBucket: "kleinlessons-4881d.firebasestorage.app",
+      messagingSenderId: "457353156488",
+      appId: "1:457353156488:web:3a91c924f4015d26ab4c3d",
+      measurementId: "G-P594MEYSRZ"
+    };
+
+    const APP_ID = "kleinlessons-live";
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    const ITEM_CATALOG = {
+      avatar_scientist: { name: 'Lab Scientist', icon: '🧑‍🔬', rarity: 'Common', type: 'Avatar' },
+      avatar_student: { name: 'Varsity Cadet', icon: '🧑‍🎓', rarity: 'Common', type: 'Avatar' },
+      avatar_astronaut: { name: 'Orbital Astronaut', icon: '🧑‍🚀', rarity: 'Rare', type: 'Avatar' },
+      avatar_ninja: { name: 'Vector Ninja', icon: '🥷', rarity: 'Rare', type: 'Avatar' },
+      avatar_bot: { name: 'Newton-9 Droid', icon: '🤖', rarity: 'Rare', type: 'Avatar' },
+      avatar_wizard: { name: 'Quantum Archmage', icon: '🧙‍♂️', rarity: 'Epic', type: 'Avatar' },
+      avatar_alien: { name: 'Andromeda Visitor', icon: '👽', rarity: 'Epic', type: 'Avatar' },
+      avatar_dragon: { name: 'Solar Wyvern', icon: '🐉', rarity: 'Epic', type: 'Avatar' },
+      avatar_strawberry_elephant: { name: 'Strawberry Elephant', icon: '🍓🐘', rarity: '0.1% Legendary', type: 'Avatar' },
+      avatar_phoenix: { name: 'Cosmic Phoenix', icon: '🔥🦅', rarity: '0.1% Legendary', type: 'Avatar' },
+      ball_steel: { name: 'Steel Sphere', icon: '⚪', rarity: 'Common', type: 'Projectile' },
+      ball_tennis: { name: 'Fluorescent Orb', icon: '🎾', rarity: 'Common', type: 'Projectile' },
+      ball_comet: { name: 'Cobalt Comet', icon: '☄️', rarity: 'Rare', type: 'Projectile' },
+      ball_magma: { name: 'Magma Core', icon: '🌋', rarity: 'Rare', type: 'Projectile' },
+      ball_supernova: { name: 'Supernova Star', icon: '🌟', rarity: 'Epic', type: 'Projectile' },
+      ball_blackhole: { name: 'Event Horizon', icon: '🕳️', rarity: 'Epic', type: 'Projectile' },
+      ball_singularity: { name: 'Omega Singularity', icon: '🌌', rarity: '0.1% Legendary', type: 'Projectile' },
+      trail_smoke: { name: 'Chalk Smoke', icon: '💨', rarity: 'Common', type: 'Trail' },
+      trail_laser: { name: 'Cyan Laser Beam', icon: '💠', rarity: 'Rare', type: 'Trail' },
+      trail_emerald: { name: 'Emerald Ion Wake', icon: '🔋', rarity: 'Rare', type: 'Trail' },
+      trail_rainbow: { name: 'Prismatic Spectrum', icon: '🌈', rarity: 'Epic', type: 'Trail' },
+      trail_lightning: { name: 'Tesla Arc Discharge', icon: '⚡', rarity: 'Epic', type: 'Trail' },
+      trail_tachyon: { name: 'Zero-Point Tachyon', icon: '✨', rarity: '0.1% Legendary', type: 'Trail' },
+      cannon_iron: { name: 'Cast Iron Barrel', icon: '💣', rarity: 'Common', type: 'Cannon' },
+      cannon_gold: { name: 'Gilded Brass Cannon', icon: '🎺', rarity: 'Rare', type: 'Cannon' },
+      cannon_plasma: { name: 'Hyperion Turret', icon: '🛸', rarity: 'Epic', type: 'Cannon' },
+      cannon_celestial: { name: 'Celestial Overlord', icon: '👑', rarity: '0.1% Legendary', type: 'Cannon' }
+    };
+
+    window.KleinHomeAccount = {
+      user: null,
+      profileData: null,
+
+      isSignedIn() {
+        return Boolean(this.user && !this.user.isAnonymous);
+      },
+
+      openModal() {
+        const modal = document.getElementById('home-account-modal');
+        if (!modal) return;
+        this.refreshModalUI();
+        modal.classList.add('open');
+      },
+
+      closeModal() {
+        const modal = document.getElementById('home-account-modal');
+        if (!modal) return;
+        modal.classList.remove('open');
+      },
+
+      async signInWithGoogle() {
+        try {
+          const res = await signInWithPopup(auth, googleProvider);
+          this.user = res.user;
+          await this.fetchProfileAndInventory();
+          this.refreshModalUI();
+        } catch (err) {
+          alert("Google Sign-In failed: " + (err.code || err.message));
+        }
+      },
+
+      async registerWithEmail(username, email, password) {
+        const cleanName = String(username || '').trim().slice(0, 18);
+        if (!cleanName) throw new Error("Please enter a username.");
+        const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        await updateProfile(cred.user, { displayName: cleanName });
+        await sendEmailVerification(cred.user);
+        this.user = cred.user;
+        await this.fetchProfileAndInventory();
+        this.refreshModalUI();
+        alert("Account created! Verification email sent to " + email + ".");
+      },
+
+      async signInWithEmail(email, password) {
+        const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+        this.user = cred.user;
+        await this.fetchProfileAndInventory();
+        this.refreshModalUI();
+      },
+
+      async resendVerification() {
+        if (!this.isSignedIn()) return;
+        await sendEmailVerification(this.user);
+        alert("Verification email resent to " + this.user.email + "!");
+      },
+
+      async resetPassword(email) {
+        if (!email || !email.trim()) {
+          alert("Type your email address first, then click Forgot Password.");
+          return;
+        }
+        await sendPasswordResetEmail(auth, email.trim());
+        alert("Password reset email sent to " + email.trim() + "!");
+      },
+
+      async signOutUser() {
+        await signOut(auth);
+        this.user = null;
+        this.profileData = null;
+        this.refreshModalUI();
+      },
+
+      async fetchProfileAndInventory() {
+        if (!this.isSignedIn()) return;
+        try {
+          const ref = doc(db, 'artifacts', APP_ID, 'users', this.user.uid, 'profile', 'saveData');
+          const snap = await getDoc(ref);
+          this.profileData = snap.exists() ? snap.data() : null;
+        } catch (err) {
+          console.warn("Could not load cloud profile:", err.message);
+        }
+      },
+
+      getMergedInventoryIds() {
+        const cloudIds = (this.profileData && Array.isArray(this.profileData.unlockedCosmetics))
+          ? this.profileData.unlockedCosmetics
+          : [];
+        let localIds = [];
+        try {
+          const raw = localStorage.getItem('varlab_save_v3');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.unlockedCosmetics)) localIds = parsed.unlockedCosmetics;
+          }
+        } catch (_) {}
+        return Array.from(new Set(['avatar_scientist', 'ball_steel', 'trail_smoke', 'cannon_iron', ...cloudIds, ...localIds]));
+      },
+
+      refreshModalUI() {
+        const navBtn = document.getElementById('home-account-btn');
+        const signedInView = document.getElementById('home-signed-in-view');
+        const guestView = document.getElementById('home-guest-view');
+        const verifyBanner = document.getElementById('home-verify-banner');
+
+        if (this.isSignedIn()) {
+          const name = this.user.displayName || this.user.email || 'Student';
+          if (navBtn) navBtn.textContent = `🎒 Account (${name})`;
+          if (signedInView) signedInView.style.display = 'block';
+          if (guestView) guestView.style.display = 'none';
+
+          document.getElementById('home-account-name').textContent = name;
+          document.getElementById('home-account-email').textContent =
+            `${this.user.email || 'Google Account'} • ${this.user.emailVerified ? 'Verified ✓' : 'Unverified'}`;
+          if (verifyBanner) {
+            verifyBanner.style.display = this.user.emailVerified ? 'none' : 'flex';
+          }
+
+          const p = this.profileData || {};
+          document.getElementById('home-stat-coins').textContent = Number(p.coins || 0).toLocaleString();
+          document.getElementById('home-stat-best').textContent = Number(p.highScore || 0).toLocaleString();
+          document.getElementById('home-stat-total').textContent = Number(p.totalScore || 0).toLocaleString();
+
+          const grid = document.getElementById('home-inventory-grid');
+          const ids = this.getMergedInventoryIds();
+          document.getElementById('home-inv-count').textContent = `${ids.length} Items Unlocked`;
+
+          grid.innerHTML = ids.map(id => {
+            const meta = ITEM_CATALOG[id] || { name: id.replace(/_/g, ' '), icon: '✨', rarity: 'Unlocked', type: 'Item' };
+            const tierClass = meta.rarity.includes('Legendary') ? 'legendary' : (meta.rarity === 'Epic' ? 'epic' : '');
+            return `
+              <div class="kl-inv-item ${tierClass}">
+                <span style="font-size:0.65rem; font-weight:800; text-transform:uppercase; color:#cbd5e1;">${meta.rarity}</span>
+                <span style="font-size:1.5rem; margin:0.25rem 0;">${meta.icon}</span>
+                <span style="font-size:0.78rem; font-weight:800; color:#f8fafc;">${meta.name}</span>
+                <span style="font-size:0.68rem; color:#94a3b8;">${meta.type}</span>
+              </div>
+            `;
+          }).join('');
+        } else {
+          if (navBtn) navBtn.textContent = `🔑 Account & Inventory`;
+          if (signedInView) signedInView.style.display = 'none';
+          if (guestView) guestView.style.display = 'block';
+        }
+      }
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user && !user.isAnonymous) {
+        window.KleinHomeAccount.user = user;
+        await window.KleinHomeAccount.fetchProfileAndInventory();
+      } else {
+        window.KleinHomeAccount.user = null;
+        window.KleinHomeAccount.profileData = null;
+      }
+      window.KleinHomeAccount.refreshModalUI();
+    });
+  </script>
 </head>
 <body>
 
@@ -526,6 +938,7 @@
         <a href="https://mrmaxwellklein.github.io/KleinLessons/pendulum/" class="nav-link">⏱️ Pendulum</a>
         <a href="https://mrmaxwellklein.github.io/KleinLessons/Temperature/" class="nav-link">⚛️ 2D Boltzmann</a>
         <a href="https://mrmaxwellklein.github.io/KleinLessons/Specific-Heat/" class="nav-link">🔥 Specific Heat</a>
+        <button id="home-account-btn" class="nav-account-btn" onclick="window.KleinHomeAccount.openModal()">🔑 Account &amp; Inventory</button>
       </nav>
     </div>
   </header>
@@ -648,7 +1061,109 @@
     KleinLessons • High School Physics Interactive Lab Suite
   </footer>
 
+  <!-- Homepage Student Account & Cross-Game Inventory Modal -->
+  <div id="home-account-modal" class="kl-modal-backdrop" onclick="if(event.target===this) window.KleinHomeAccount.closeModal()">
+    <div class="kl-modal-card">
+      <div class="kl-modal-header">
+        <div>
+          <h2 style="font-size:1.15rem; font-weight:800;">🎒 KleinLessons Student Account &amp; Inventory</h2>
+          <p style="font-size:0.8rem; color:#94a3b8;">Your login and unlocked items sync across Variable Quest &amp; Wave Tycoon</p>
+        </div>
+        <button class="kl-close-btn" onclick="window.KleinHomeAccount.closeModal()">✕ Close</button>
+      </div>
+
+      <!-- Signed-In Profile + Inventory View -->
+      <div id="home-signed-in-view" style="display:none;">
+        <div class="kl-profile-banner">
+          <div>
+            <div id="home-account-name" style="font-size:0.98rem; font-weight:800; color:#ffffff;">Student</div>
+            <div id="home-account-email" style="font-size:0.78rem; color:#6ee7b7;">Verified ✓</div>
+          </div>
+          <button class="kl-signout-btn" onclick="window.KleinHomeAccount.signOutUser()">Sign Out</button>
+        </div>
+
+        <div id="home-verify-banner" class="kl-verify-banner">
+          <span>⚠️ Email not verified yet. Check your inbox to earn your ✓ badge.</span>
+          <button onclick="window.KleinHomeAccount.resendVerification()" style="cursor:pointer; background:#fbbf24; color:#0f172a; border:none; border-radius:6px; padding:0.3rem 0.65rem; font-weight:800; font-size:0.75rem;">
+            Resend Email
+          </button>
+        </div>
+
+        <div class="kl-stats-grid">
+          <div class="kl-stat-box">
+            <div style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:#94a3b8;">Coins</div>
+            <div id="home-stat-coins" style="font-size:1.05rem; font-weight:800; color:#fcd34d; margin-top:0.15rem;">0</div>
+          </div>
+          <div class="kl-stat-box">
+            <div style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:#94a3b8;">Best Score</div>
+            <div id="home-stat-best" style="font-size:1.05rem; font-weight:800; color:#a5b4fc; margin-top:0.15rem;">0</div>
+          </div>
+          <div class="kl-stat-box">
+            <div style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:#94a3b8;">Career Points</div>
+            <div id="home-stat-total" style="font-size:1.05rem; font-weight:800; color:#6ee7b7; margin-top:0.15rem;">0</div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.35rem;">
+          <span style="font-size:0.78rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:#cbd5e1;">Unlocked Cosmetics Inventory</span>
+          <span id="home-inv-count" style="font-size:0.78rem; font-weight:700; color:#a5b4fc;">0 Items</span>
+        </div>
+        <div id="home-inventory-grid" class="kl-inv-grid"></div>
+      </div>
+
+      <!-- Guest Sign-In / Sign-Up View -->
+      <div id="home-guest-view">
+        <button class="kl-google-btn" onclick="window.KleinHomeAccount.signInWithGoogle()">
+          Continue with Google
+        </button>
+
+        <div class="kl-divider">or sign in / create account with email</div>
+
+        <input id="home-username-input" class="kl-input" type="text" maxlength="18" placeholder="Display Username (for new accounts)" />
+        <input id="home-email-input" class="kl-input" type="email" placeholder="Email address" />
+        <input id="home-password-input" class="kl-input" type="password" placeholder="Password (6+ characters)" />
+        <div id="home-auth-error" style="display:none; color:#fb7185; font-size:0.78rem; font-weight:700; margin-bottom:0.5rem;"></div>
+
+        <div class="kl-btn-row">
+          <button class="kl-btn-signin" onclick="submitHomeEmailSignIn()">Sign In</button>
+          <button class="kl-btn-register" onclick="submitHomeEmailRegister()">Create Account</button>
+        </div>
+
+        <button class="kl-reset-link" onclick="window.KleinHomeAccount.resetPassword(document.getElementById('home-email-input').value)">
+          Forgot password? Send reset email
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    async function submitHomeEmailSignIn() {
+      const email = document.getElementById('home-email-input').value;
+      const pass = document.getElementById('home-password-input').value;
+      const errBox = document.getElementById('home-auth-error');
+      errBox.style.display = 'none';
+      try {
+        await window.KleinHomeAccount.signInWithEmail(email, pass);
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = 'block';
+      }
+    }
+
+    async function submitHomeEmailRegister() {
+      const user = document.getElementById('home-username-input').value;
+      const email = document.getElementById('home-email-input').value;
+      const pass = document.getElementById('home-password-input').value;
+      const errBox = document.getElementById('home-auth-error');
+      errBox.style.display = 'none';
+      try {
+        await window.KleinHomeAccount.registerWithEmail(user, email, pass);
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = 'block';
+      }
+    }
+
     // Live Mini Simulation Previews (Top Concise Row)
     const simPendCanvas = document.getElementById("simPendulumMini");
     const spCtx = simPendCanvas.getContext("2d");
@@ -667,7 +1182,6 @@
     const shCtx = simHeatCanvas.getContext("2d");
 
     function drawTopSimMinis() {
-      // 1. Pendulum Lab Mini
       spCtx.clearRect(0, 0, 320, 84);
       const px = 160, py = 10, len = 54;
       const ang = Math.sin(t * 0.05) * 0.55;
@@ -683,7 +1197,6 @@
       spCtx.fillStyle = "#06b6d4";
       spCtx.beginPath(); spCtx.arc(bx, by, 9, 0, Math.PI * 2); spCtx.fill();
 
-      // 2. 2D Boltzmann Gas Mini
       sbCtx.clearRect(0, 0, 320, 84);
       gasDots.forEach(d => {
         d.x += d.vx; d.y += d.vy;
@@ -693,14 +1206,12 @@
         sbCtx.beginPath(); sbCtx.arc(d.x, d.y, 4.5, 0, Math.PI * 2); sbCtx.fill();
       });
 
-      // 3. Specific Heat Mini
       shCtx.clearRect(0, 0, 320, 84);
       const heatRatio = (Math.sin(t * 0.03) + 1) * 0.5;
       shCtx.fillStyle = `rgb(${Math.round(60 + heatRatio * 190)}, ${Math.round(90 - heatRatio * 40)}, ${Math.round(180 - heatRatio * 140)})`;
       shCtx.fillRect(65, 22, 74, 42);
       shCtx.strokeStyle = "#fda4af";
       shCtx.strokeRect(65, 22, 74, 42);
-      // Thermometer bar
       shCtx.fillStyle = "#1e293b";
       shCtx.fillRect(185, 16, 14, 52);
       shCtx.fillStyle = "#f43f5e";
@@ -708,22 +1219,18 @@
       shCtx.fillRect(188, 66 - th, 8, th);
     }
 
-    // Live Mini Cannon Preview Animation
     const canvas = document.getElementById("cannonPreview");
     const ctx = canvas.getContext("2d");
     const rainbow = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7"];
     let t = 0;
 
-    // Live Pendulum Pets Preview Animation
     const petsCanvas = document.getElementById("petsPreview");
     const pCtx = petsCanvas.getContext("2d");
     const petCycleIcons = ["🥚", "🐶", "🦊", "🦉", "🐉"];
 
-    // Live Doppler Breaker Preview Animation
     const dopplerCanvas = document.getElementById("dopplerPreview");
     const dCtx = dopplerCanvas.getContext("2d");
 
-    // Live Wave & Reflection Tycoon Preview Animation
     const tycoonCanvas = document.getElementById("tycoonPreview");
     const tCtx = tycoonCanvas.getContext("2d");
 
@@ -738,7 +1245,6 @@
       tCtx.fillStyle = bg;
       tCtx.fillRect(0, 0, w, h);
 
-      // Road & Ambulance Doppler waves
       const roadY = 74;
       tCtx.fillStyle = "#0f172a";
       tCtx.fillRect(0, roadY - 18, w, 34);
@@ -763,7 +1269,6 @@
       tCtx.fillText("🚑", 0, 0);
       tCtx.restore();
 
-      // Tycoon Dropper Pads row at bottom
       const pads = ["🔊 Lv.2", "🪞 Lv.1", "⏱️ Lv.3", "👑 Rebirth"];
       const padW = (w - 50) / pads.length;
       pads.forEach((label, idx) => {
@@ -785,14 +1290,12 @@
       const h = dopplerCanvas.height;
       dCtx.clearRect(0, 0, w, h);
 
-      // Underground cave background
       const cave = dCtx.createLinearGradient(0, 0, 0, h);
       cave.addColorStop(0, "#090707");
       cave.addColorStop(1, "#1c1714");
       dCtx.fillStyle = cave;
       dCtx.fillRect(0, 0, w, h);
 
-      // Top stone blocks
       const cols = 10;
       const blockW = (w - 90) / cols;
       for (let r = 0; r < 2; r++) {
@@ -808,7 +1311,6 @@
         }
       }
 
-      // Moving emitter ball with compressed Doppler wavefronts
       const ballX = 180 + Math.sin(t * 0.04) * 115;
       const ballY = 112 + Math.cos(t * 0.055) * 26;
       const vxDir = Math.cos(t * 0.04);
@@ -825,7 +1327,6 @@
         dCtx.stroke();
       }
 
-      // Glowing yellow emitter ball
       dCtx.save();
       dCtx.fillStyle = "#facc15";
       dCtx.strokeStyle = "#ffffff";
@@ -838,7 +1339,6 @@
       dCtx.stroke();
       dCtx.restore();
 
-      // Side vertical fuel tank & mini rocket
       const siloX = w - 64;
       dCtx.fillStyle = "#0f172a";
       dCtx.fillRect(siloX, 10, 52, h - 20);
@@ -860,20 +1360,17 @@
       const h = petsCanvas.height;
       pCtx.clearRect(0, 0, w, h);
 
-      // Twilight Hatchery Park Sky
       const bg = pCtx.createLinearGradient(0, 0, 0, h);
       bg.addColorStop(0, "#160d2b");
       bg.addColorStop(1, "#1e1b4b");
       pCtx.fillStyle = bg;
       pCtx.fillRect(0, 0, w, h);
 
-      // Decorative stars
       pCtx.fillStyle = "rgba(255, 255, 255, 0.3)";
       for (let i = 0; i < 18; i++) {
         pCtx.fillRect((i * 73) % w, (i * 41) % (h - 30), 2, 2);
       }
 
-      // Period formula badge
       pCtx.fillStyle = "rgba(15, 23, 42, 0.85)";
       pCtx.strokeStyle = "rgba(244, 114, 182, 0.5)";
       pCtx.lineWidth = 1.5;
@@ -890,7 +1387,6 @@
       pCtx.textAlign = "left";
       pCtx.fillText("T = 2π√(L/g)", 24, 32);
 
-      // Swinging Pendulum with Pet Carrier Bob
       const pivotX = w * 0.54;
       const pivotY = 22;
       const ropeLen = 104;
@@ -898,7 +1394,6 @@
       const bobX = pivotX + Math.sin(theta) * ropeLen;
       const bobY = pivotY + Math.cos(theta) * ropeLen;
 
-      // Dashed equilibrium guide
       pCtx.save();
       pCtx.setLineDash([4, 4]);
       pCtx.strokeStyle = "rgba(148, 163, 184, 0.25)";
@@ -908,7 +1403,6 @@
       pCtx.stroke();
       pCtx.restore();
 
-      // Top beam & rope
       pCtx.fillStyle = "#475569";
       pCtx.fillRect(pivotX - 42, pivotY - 6, 84, 6);
 
@@ -924,7 +1418,6 @@
       pCtx.fillStyle = "#fbbf24";
       pCtx.fill();
 
-      // Glowing Neon Pet Bubble
       const hue = (t * 2.5) % 360;
       pCtx.save();
       pCtx.shadowColor = `hsl(${hue}, 90%, 62%)`;
@@ -951,21 +1444,18 @@
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      // Sky gradient
       const sky = ctx.createLinearGradient(0, 0, 0, h);
       sky.addColorStop(0, "#090f1e");
       sky.addColorStop(1, "#162442");
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
-      // Rainbow track segments
       const segW = w / rainbow.length;
       rainbow.forEach((color, i) => {
         ctx.fillStyle = color;
         ctx.fillRect(i * segW, h - 18, segW + 1, 18);
       });
 
-      // Moving x2 and x3 target squares
       const y2 = 45 + Math.sin(t * 0.05) * 28;
       const y3 = 65 + Math.cos(t * 0.065) * 32;
 
@@ -985,7 +1475,6 @@
       ctx.fillStyle = "#fffbeb";
       ctx.fillText("x3", 352, y3 + 19);
 
-      // Cannon base & barrel
       ctx.save();
       ctx.translate(42, h - 26);
       ctx.rotate(-0.62);
@@ -998,7 +1487,6 @@
       ctx.fillStyle = "#334155";
       ctx.fill();
 
-      // Projectile with smooth tapered flame wake
       const cycle = (t % 120) / 120;
       const bx = 65 + cycle * (w - 85);
       const bounce = Math.abs(Math.sin(cycle * Math.PI * 2.5)) * (1 - cycle * 0.45);
