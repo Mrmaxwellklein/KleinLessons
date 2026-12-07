@@ -68,7 +68,6 @@
           const existing = snap.exists() ? snap.data() : {};
           const existingCosmetics = Array.isArray(existing.unlockedCosmetics) ? existing.unlockedCosmetics : [];
 
-          // Collect all unlocked pet species IDs so they appear in the Homepage Account & Inventory modal!
           const petSpeciesIds = gameObj.pets
             .filter(p => !p.isEgg && p.speciesId)
             .map(p => p.speciesId);
@@ -131,7 +130,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" onload="window.renderLatexLabels && window.renderLatexLabels()"></script>
 
   <style>
     :root {
@@ -196,8 +195,8 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
     }
     @keyframes floatPop {
-      0% { opacity: 1; transform: translateY(0) scale(0.9); }
-      100% { opacity: 0; transform: translateY(-42px) scale(1.15); }
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -42px) scale(1.15); }
     }
     .bucks-float {
       position: fixed;
@@ -205,7 +204,7 @@
       font-weight: 800;
       z-index: 9999;
       text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
-      animation: floatPop 1.05s ease-out forwards;
+      animation: floatPop 1.15s ease-out forwards;
     }
   </style>
 </head>
@@ -274,7 +273,7 @@
         <div class="flex items-start gap-3">
           <div id="need-icon" class="w-11 h-11 rounded-2xl bg-sky-500/30 border-2 border-sky-300 flex items-center justify-center text-2xl shrink-0">⏱️</div>
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">Pet Need Task</span>
               <span id="need-reward-badge" class="text-xs font-mono-tech font-bold text-emerald-300">+45 💵 • +1 Task</span>
             </div>
@@ -282,10 +281,16 @@
             <p id="need-desc" class="text-xs sm:text-sm text-slate-200 mt-0.5"></p>
           </div>
         </div>
-        <button id="check-task-btn" onclick="checkPetNeedTask()"
-          class="adopt-btn px-4 py-2.5 rounded-2xl bg-emerald-400 border-emerald-600 text-slate-950 font-extrabold text-xs sm:text-sm whitespace-nowrap shrink-0">
-          ✓ Complete Need!
-        </button>
+        <div class="flex sm:flex-col gap-2 shrink-0">
+          <button id="check-task-btn" onclick="checkPetNeedTask()"
+            class="adopt-btn px-4 py-2 rounded-2xl bg-emerald-400 border-emerald-600 text-slate-950 font-extrabold text-xs sm:text-sm whitespace-nowrap">
+            ✓ Complete Need!
+          </button>
+          <button onclick="renderCurrentNeed()"
+            class="adopt-btn px-3 py-1.5 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-[11px] whitespace-nowrap">
+            🔄 New Need
+          </button>
+        </div>
       </div>
 
       <div class="relative w-full h-[310px] sm:h-[360px] rounded-2xl overflow-hidden border-2 border-slate-700/80 bg-slate-950">
@@ -628,7 +633,6 @@
         });
         ctx.shadowBlur = 0;
 
-        // Accelerating DS silhouette morph between Egg/Stage 1 and Evolved form
         const freq = 6 + p * 28;
         const showNew = p >= 0.82 ? true : Math.sin(p * Math.PI * freq) > 0;
         const scale = p >= 0.82
@@ -677,30 +681,26 @@
     }
 
     /* =========================================================================
-       2. EXPANDED PET CATALOG, EGG TYPES (WITH SPECIALIZED TASKS) & RANDOMIZED TASKS
+       2. EXPANDED PET CATALOG, EGG TYPES & PROCEDURAL TASK GENERATOR
        ========================================================================= */
     const SPECIES_CATALOG = {
-      // Common
       p_galileo_pup:   { name: 'Harmonic Pup',           icon: '🐶', rarity: 'COMMON' },
       p_iso_kit:       { name: 'Isochronous Kit',        icon: '🐱', rarity: 'COMMON' },
       p_osc_bun:       { name: 'Oscillator Bunny',       icon: '🐰', rarity: 'COMMON' },
       p_bobber_chick:  { name: 'Bobber Chick',           icon: '🐤', rarity: 'COMMON' },
       p_amp_frog:      { name: 'Amplitude Frog',         icon: '🐸', rarity: 'COMMON' },
-      // Rare
       p_fourier_fox:   { name: 'Fourier Fox',            icon: '🦊', rarity: 'RARE' },
       p_pendulum_owl:  { name: 'Pendulum Owl',           icon: '🦉', rarity: 'RARE' },
       p_wave_otter:    { name: 'Wavefront Otter',        icon: '🦦', rarity: 'RARE' },
       p_cryo_penguin:  { name: 'Cryo Penguin',           icon: '🐧', rarity: 'RARE' },
       p_eq_panda:      { name: 'Equilibrium Panda',      icon: '🐼', rarity: 'RARE' },
       p_freq_wolf:     { name: 'Frequency Wolf',         icon: '🐺', rarity: 'RARE' },
-      // Epic
       p_phase_unicorn: { name: 'Phase-Shift Unicorn',    icon: '🦄', rarity: 'EPIC' },
       p_spec_peacock:  { name: 'Spectrum Peacock',       icon: '🦚', rarity: 'EPIC' },
       p_tensor_octo:   { name: 'Tensor Octopus',         icon: '🐙', rarity: 'EPIC' },
       p_res_rex:       { name: 'Resonance Rex',          icon: '🦖', rarity: 'EPIC' },
       p_grav_eagle:    { name: 'Gravitas Eagle',         icon: '🦅', rarity: 'EPIC' },
       p_apex_shark:    { name: 'Apex Vector Shark',      icon: '🦈', rarity: 'EPIC' },
-      // Legendary (Includes Balerion & Strawberry Elephant!)
       pet_balerion:            { name: 'Balerion (Shadow Cat)', icon: '🐈‍⬛', rarity: 'LEGENDARY' },
       pet_strawberry_elephant: { name: 'Strawberry Elephant',   icon: '🍓🐘', rarity: 'LEGENDARY' },
       p_solar_wyvern:          { name: 'Solar Wyvern',          icon: '🐉',   rarity: 'LEGENDARY' },
@@ -799,7 +799,6 @@
       }
     ];
 
-    // Procedural Pet Need Task Generator (Matched to Equipped Egg's Required Task Type!)
     const WORLDS = [
       { name: 'Earth Park', g: 9.8, tag: 'earth' },
       { name: 'Moon Crater', g: 1.62, tag: 'gravity' },
@@ -807,12 +806,15 @@
       { name: 'Jupiter Cloud', g: 24.8, tag: 'gravity' }
     ];
 
+    const OFF_EARTH_WORLDS = WORLDS.filter(w => w.tag === 'gravity');
+
     function generateRandomNeedTask(eggTag = null) {
       const targetL = Number((0.35 + Math.floor(Math.random() * 42) * 0.05).toFixed(2));
-      const world = WORLDS[Math.floor(Math.random() * WORLDS.length)];
+      const offEarthWorld = OFF_EARTH_WORLDS[Math.floor(Math.random() * OFF_EARTH_WORLDS.length)];
       const earthT = 2 * Math.PI * Math.sqrt(targetL / 9.8);
-      const worldT = 2 * Math.PI * Math.sqrt(targetL / world.g);
-      const targetFreq = Number((0.45 + Math.random() * 0.75).toFixed(2));
+      const worldT = 2 * Math.PI * Math.sqrt(targetL / offEarthWorld.g);
+      // Bounded frequency (0.55 - 1.15 Hz) reachable on Earth (up to 0.99 Hz) or Jupiter (up to 1.58 Hz)
+      const targetFreq = Number((0.55 + Math.random() * 0.60).toFixed(2));
       const minMass = Number((4.0 + Math.floor(Math.random() * 11) * 0.5).toFixed(1));
       const minAngle = Math.floor(25 + Math.random() * 16);
       const minSwings = Math.floor(2 + Math.random() * 3);
@@ -825,22 +827,22 @@
           desc: `Tune String Length L on Earth Park (g = 9.8 m/s²) until Period T = ${earthT.toFixed(2)} s (±0.08 s).`,
           rewardBucks: 50,
           check: (p) => Math.abs(p.gravity - 9.8) < 0.05 && Math.abs(p.period - earthT) <= 0.08,
-          failHint: (p) => `On Earth, T is ${p.period.toFixed(2)} s. Try L ≈ ${targetL.toFixed(2)} m!`
+          failHint: (p) => `On Earth (9.8 m/s²), T is ${p.period.toFixed(2)} s. Try L ≈ ${targetL.toFixed(2)} m!`
         },
         {
           tag: 'gravity',
           icon: '🪐',
-          title: `${world.name} Calibration!`,
-          desc: `Travel to ${world.name} (g = ${world.g} m/s²) and set String Length L = ${targetL.toFixed(2)} m (±0.05 m) so T ≈ ${worldT.toFixed(2)} s!`,
+          title: `${offEarthWorld.name} Calibration!`,
+          desc: `Travel to ${offEarthWorld.name} (g = ${offEarthWorld.g} m/s²) and set String Length L = ${targetL.toFixed(2)} m (±0.05 m) so T ≈ ${worldT.toFixed(2)} s!`,
           rewardBucks: 65,
-          check: (p) => Math.abs(p.gravity - world.g) < 0.05 && Math.abs(p.length - targetL) <= 0.05,
-          failHint: (p) => `Select ${world.name} (${world.g} m/s²) and set L = ${targetL.toFixed(2)} m!`
+          check: (p) => Math.abs(p.gravity - offEarthWorld.g) < 0.05 && Math.abs(p.length - targetL) <= 0.05,
+          failHint: (p) => `Select ${offEarthWorld.name} (${offEarthWorld.g} m/s²) and set L = ${targetL.toFixed(2)} m!`
         },
         {
           tag: 'frequency',
           icon: '⚡',
           title: `Harmonic Frequency ≥ ${targetFreq.toFixed(2)} Hz!`,
-          desc: `Give your companion a fast rhythm: reach Frequency f ≥ ${targetFreq.toFixed(2)} Hz with Pet Mass ≥ ${minMass} kg!`,
+          desc: `Reach Frequency f ≥ ${targetFreq.toFixed(2)} Hz with Pet Mass ≥ ${minMass} kg (shorten L or switch to Jupiter Cloud)!`,
           rewardBucks: 60,
           check: (p) => p.freq >= targetFreq && p.mass >= minMass,
           failHint: (p) => `Current f = ${p.freq.toFixed(2)} Hz, mass = ${p.mass.toFixed(1)} kg. Shorten L or pick Jupiter!`
@@ -849,7 +851,7 @@
           tag: 'extreme',
           icon: '🎢',
           title: `High-Energy ${minSwings}-Swing Trial!`,
-          desc: `Pull back to Release Angle θ₀ ≥ ${minAngle}° with Mass ≥ ${minMass} kg and complete at least ${minSwings} full swings!`,
+          desc: `Set Release Angle θ₀ ≥ ${minAngle}° with Mass ≥ ${minMass} kg and let it complete ${minSwings} full swings!`,
           rewardBucks: 75,
           check: (p) => p.angleDeg >= minAngle && p.mass >= minMass && p.swings >= minSwings,
           failHint: (p) => `Angle = ${p.angleDeg}°, Mass = ${p.mass.toFixed(1)} kg, Swings = ${p.swings}. Adjust & let it swing!`
@@ -861,7 +863,6 @@
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    // 10x Randomized Academy Questions Generator (Dynamic Inputs Every Time!)
     function generateRandomSchoolQuestion() {
       const L = Number((0.40 + Math.floor(Math.random() * 40) * 0.05).toFixed(2));
       const world = WORLDS[Math.floor(Math.random() * WORLDS.length)];
@@ -875,7 +876,6 @@
       const sqrtMult = Math.sqrt(mult);
 
       const generators = [
-        // 1. Calculate Period T from L and g
         () => ({
           q: `A ${m1} kg pet swings on a ${L} m pendulum at ${world.name} (g = ${world.g} m/s²). What is its period T?`,
           options: [
@@ -886,7 +886,6 @@
           ],
           explain: `T = 2π√(L/g) = 2π√(${L} / ${world.g}) = ${T} s (mass ${m1} kg cancels out!).`
         }),
-        // 2. Calculate Required Length L from T and g
         () => ({
           q: `You want a pendulum on ${world.name} (g = ${world.g} m/s²) to have a period of T = ${T} s. What string length L is needed?`,
           options: [
@@ -897,7 +896,6 @@
           ],
           explain: `Rearranging T = 2π√(L/g) gives L = g·T² / (4π²) = ${L} m.`
         }),
-        // 3. Calculate Gravity g from Stopwatch Cycles
         () => ({
           q: `On an unknown exoplanet, a ${L} m pendulum completes ${cycles} full swings in ${totalTime} s. What is the planet's gravity g?`,
           options: [
@@ -908,7 +906,6 @@
           ],
           explain: `Single-swing period T = ${totalTime} s / ${cycles} = ${T} s, and g = 4π²L / T² = ${world.g} m/s².`
         }),
-        // 4. Calculate Frequency f from L and g
         () => ({
           q: `A ${L} m harmonic swing on ${world.name} (g = ${world.g} m/s²) has a period of ${T} s. What is its frequency f?`,
           options: [
@@ -919,7 +916,6 @@
           ],
           explain: `Frequency is the reciprocal of period: f = 1 / T = 1 / ${T} s = ${f} Hz.`
         }),
-        // 5. Scaling L by 4x or 9x
         () => ({
           q: `A pendulum on ${world.name} has a period of ${T} s. If you increase the string length by ${mult}× (to ${(L * mult).toFixed(2)} m), what is the new period?`,
           options: [
@@ -930,7 +926,6 @@
           ],
           explain: `Because T ∝ √L, multiplying L by ${mult} multiplies period T by √${mult} = ${sqrtMult}.`
         }),
-        // 6. Mass Independence Check with Randomized Masses
         () => ({
           q: `A ${m1} kg pet on a ${L} m string at ${world.name} has period ${T} s. If a ${m2} kg pet rides the same string, what is the new period?`,
           options: [
@@ -946,7 +941,7 @@
       return generators[Math.floor(Math.random() * generators.length)]();
     }
 
-const SAVE_KEY = 'pendulum_pets_save_v1';
+    const SAVE_KEY = 'pendulum_pets_save_v1';
 
     const game = {
       bucks: 150,
@@ -981,13 +976,25 @@ const SAVE_KEY = 'pendulum_pets_save_v1';
       if (!cloudPets) return;
       game.bucks = Math.max(game.bucks || 0, cloudPets.bucks || 0);
       if (Array.isArray(cloudPets.pets) && cloudPets.pets.length > 0) {
-        const existingUids = new Set(game.pets.map(p => p.uid));
-        cloudPets.pets.forEach(cp => {
-          if (!existingUids.has(cp.uid)) game.pets.push(cp);
-        });
+        // Remove untouched default starter egg if cloud save already has pets
+        const isOnlyUntouchedStarter =
+          game.pets.length === 1 &&
+          game.pets[0].uid === 'pet_init_1' &&
+          game.pets[0].isEgg &&
+          game.pets[0].tasks === 0;
+        if (isOnlyUntouchedStarter) {
+          game.pets = [...cloudPets.pets];
+          if (cloudPets.equippedUid) game.equippedUid = cloudPets.equippedUid;
+        } else {
+          const existingUids = new Set(game.pets.map(p => p.uid));
+          cloudPets.pets.forEach(cp => {
+            if (!existingUids.has(cp.uid)) game.pets.push(cp);
+          });
+        }
       }
       saveGame();
       renderAllUI();
+      renderCurrentNeed();
     };
 
     function saveGame() {
@@ -1589,30 +1596,31 @@ const SAVE_KEY = 'pendulum_pets_save_v1';
       el.style.color = color;
       el.style.left = '50%';
       el.style.top = '18%';
-      el.style.transform = 'translateX(-50%)';
       el.textContent = msg;
       document.body.appendChild(el);
-      setTimeout(() => el.remove(), 1100);
+      setTimeout(() => el.remove(), 1200);
     }
 
-    function renderLatexLabels() {
+    window.renderLatexLabels = function () {
+      if (!window.katex) return;
       document.querySelectorAll('.latex-inline').forEach(el => {
         const tex = el.getAttribute('data-tex');
-        if (tex && window.katex) {
+        if (tex) {
           el.innerHTML = window.katex.renderToString(tex, { throwOnError: false });
         }
       });
-    }
+    };
 
-    window.onload = function () {
+    window.addEventListener('DOMContentLoaded', () => {
       loadGame();
       updatePendulumParams();
+      sim.theta = (sim.angleDeg * Math.PI) / 180;
       renderAllUI();
       renderCurrentNeed();
       renderSchoolQuiz();
-      renderLatexLabels();
+      window.renderLatexLabels();
       requestAnimationFrame(stepPendulum);
-    };
+    });
   </script>
 </body>
 </html>
