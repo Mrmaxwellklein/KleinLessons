@@ -658,7 +658,6 @@
     function round2(v) { return Math.round(v * 100) / 100; }
     function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-    // Renders KaTeX math ($...$, $$...$$, \(...\), \[...\]) AND smart physics superscripts/subscripts cleanly
     function renderMathText(el, rawText) {
       if (!el) return;
       const text = String(rawText || '');
@@ -668,7 +667,6 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
 
-      // Fallback HTML formatter for inline physics notation outside $...$ (e.g., 10^6, m/s^2, v_i, v_f, \Delta x)
       const formatPlainSegment = (seg) => {
         let out = escapeHtml(seg);
         out = out.replace(/\\Delta\b/g, 'Δ')
@@ -680,16 +678,13 @@
                  .replace(/\\ge\b/g, '≥')
                  .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
                  .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)');
-        // Exponents like 10^6, 10^{-6}, s^2, t^2
         out = out.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
         out = out.replace(/\^(-?\d+)/g, '<sup>$1</sup>');
-        // Subscripts like v_i, v_f, x_i, x_f, v_{i}
         out = out.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
         out = out.replace(/\b([vxatFd])_([if0-9]+)\b/g, '$1<sub>$2</sub>');
         return out;
       };
 
-      // Split on $$...$$, $...$, \[...\], or \(...\)
       const tokenRegex = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\))/g;
       const parts = text.split(tokenRegex);
 
@@ -767,7 +762,6 @@
       return null;
     }
 
-    // Safely interpolates {var} and {=mathExpr} tokens without breaking LaTeX braces like 10^{-6} or \frac{a}{b}
     // Safely interpolates {var} and {=mathExpr} tokens without colliding with LaTeX braces like \frac{...}{a}
     function instantiateTemplateLine(rawObj) {
       const vars = {};
@@ -788,7 +782,6 @@
       const interpolate = (str) => {
         if (!str) return '';
 
-        // 1. Evaluate {=expression} math blocks first
         let out = str.replace(/\{=([^}]+)\}/g, (_, expr) => {
           try {
             const keys = Object.keys(vars);
@@ -799,62 +792,11 @@
           } catch (_) { return '0'; }
         });
 
-        // 2. Only replace {varName} for variables explicitly declared in varsSpec (so LaTeX {a} in \frac{...}{a} stays untouched)
         if (Object.keys(vars).length > 0) {
           out = out.replace(/(?<![\\^_])\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g, (match, name) => {
             return Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : match;
           });
         }
-
-        return out;
-      };
-
-      return {
-        key: rawObj.key,
-        topic: interpolate(rawObj.topic),
-        prompt: interpolate(rawObj.prompt),
-        correct: interpolate(rawObj.correct),
-        wrongs: rawObj.wrongs.map(interpolate),
-        explain: interpolate(rawObj.explain),
-        diagram: buildHydratedDiagram(rawObj.diagram, vars)
-      };
-    }
-
-      // Auto-populate common variable names if a line used {a}, {b}, etc. without a varsSpec column
-      const allText = [rawObj.prompt, rawObj.correct, ...(rawObj.wrongs || []), rawObj.explain].join(' ');
-      const usedTokens = allText.match(/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g) || [];
-      usedTokens.forEach(tok => {
-        const name = tok.slice(1, -1);
-        if (vars[name] === undefined) {
-          if (name === 'a') vars.a = randInt(40, 90, 10);
-          else if (name === 'b') vars.b = randInt(10, 35, 5);
-          else if (name === 'c') vars.c = randInt(15, 45, 5);
-          else if (name === 'd') vars.d = randInt(60, 180, 20);
-          else if (name === 't') vars.t = randInt(4, 12, 2);
-          else if (name === 'v' || name === 'vi') vars[name] = randInt(4, 16, 2);
-          else if (name === 'vf') vars.vf = randInt(20, 40, 4);
-          else vars[name] = randInt(5, 25, 5);
-        }
-      });
-
-      // Replace {=expression} and {varName} while ignoring LaTeX commands like \frac{...} or 10^{-6}
-      const interpolate = (str) => {
-        if (!str) return '';
-        // 1. Evaluate {= ... } expressions first (supports nested braces or strings)
-        let out = str.replace(/\{=([^}]+)\}/g, (_, expr) => {
-          try {
-            const keys = Object.keys(vars);
-            const vals = Object.values(vars);
-            const fn = new Function(...keys, 'round1', 'round2', 'hypot', 'abs', 'sqrt', `return (${expr.trim()});`);
-            const res = fn(...vals, round1, round2, Math.hypot, Math.abs, Math.sqrt);
-            return typeof res === 'number' ? String(round2(res)) : String(res);
-          } catch (_) { return '0'; }
-        });
-
-        // 2. Replace {varName} ONLY when NOT preceded by '\' or '^' or '_' (so LaTeX \frac{a}{b} and x^{2} stay intact)
-        out = out.replace(/(?<![\\^_])\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g, (match, name) => {
-          return vars[name] !== undefined ? String(vars[name]) : match;
-        });
 
         return out;
       };
@@ -917,7 +859,6 @@
         });
     }
 
-    // Complete 60-template Unit 1 & Kinematics bank with LaTeX formatting (works even via file://)
     const BUILTIN_UNIT1_BANK_EN = `
 Scientific Notation | Which of the following is equal to $\${a},000,000$? | $\${a} \\times 10^{6}$ | $\${a} \\times 10^{-6}$ | $\${a} \\times 10^{5}$ | $\${a} \\times 10^{-5}$ | Moving the decimal 6 places to the left gives $\${a} \\times 10^{6}$. | a=randDec(1.5,9.5) |
 Scientific Notation | Which standard decimal number is equal to $\${a} \\times 10^{-3}$? | {=a/1000} | {=a*1000} | {=a/100} | {=a*100} | A negative exponent of $-3$ moves the decimal 3 places to the left. | a=randInt(2,9,1) |
@@ -940,48 +881,8 @@ Vector Addition | What is the resultant vector of the two perpendicular vectors 
 Distance vs. Displacement | Tina rides a bus {a} m west, {b} m south, and {a} m west. How does the magnitude of her displacement compare to the distance traveled? | The displacement is less than the distance. | The distance and displacement have the same magnitude. | The displacement is greater than the distance. | There is not enough information to determine that. | Because the bus changes direction, the straight-line resultant is shorter than the sum of all path segments. | a=randInt(40,80,10); b=randInt(80,140,10) | BUS_PATH
 Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ oval track, completing {laps} full laps and finishing at the exact starting line. What is his displacement? | 0 m | {=laps*400} m | 400 m | {=laps*200} m | Since Miguel starts and ends at the exact same position, his net displacement is $0\\text{ m}$. | laps=randInt(2,6,1) |
 2D Vector Displacement | Twins Gary and Glenn bike to the park. Gary rides {a} km east and {b} km south. Glenn bikes directly to the park as shown. What is Glenn's displacement? | {=round1(hypot(a,b))} km SE | {=round1(a+b)} km SE | {=round1(abs(a-b)+0.4)} km SE | {=round1(a*a+b*b)} km SE | Using the Pythagorean theorem: $\\sqrt{{a}^{2} + {b}^{2}} \\approx {=round1(hypot(a,b))}\\text{ km SE}$. | a=randDec(3.0,8.0); b=randDec(3.0,8.0) | PYTHAG
-2D Vector Displacement | The riverboat Mississippi Queen sails due east {a} m while the river current pushes it south {b} m. What is the magnitude of its displacement? | {=round1(hypot(a,b))} m | {=round1(a+b)} m | {=round1(a-b)} m | {=round1(a/2)} m | Perpendicular components combine via Pythagoras: $\\sqrt{{a}^{2} + {b}^{2}} \\approx {=round1(hypot(a,b))}\\text{ m}$. | a=randInt(300,600,50); b=randInt(150,350,50) |
-Multi-Leg 2D Resultant | A jet fighter flies {w} km west, turns north for {n} km, and then heads east for {e} km. What is the magnitude of the jet's net displacement? | {=round1(hypot(e-w,n))} km | {=round1(w+n+e)} km | {=round1((e-w)+n)} km | {=round1(w+e-n)} km | Net east-west displacement is $\${e} - {w} = {=e-w}\\text{ km east}$, combined with $\${n}\\text{ km north}$: $\\sqrt{{=e-w}^{2} + {n}^{2}} \\approx {=round1(hypot(e-w,n))}\\text{ km}$. | w=randInt(150,250,25); n=randInt(300,450,25); e=randInt(500,650,25) |
-Multi-Leg 2D Distance | A jet fighter flies {w} km west, turns north for {n} km, and then heads east for {e} km. What is the total DISTANCE traveled by the jet? | {=w+n+e} km | {=round1(hypot(e-w,n))} km | {=e-w+n} km | {=e+w-n} km | Total distance sums all three flight legs: $\${w} + {n} + {e} = {=w+n+e}\\text{ km}$. | w=randInt(150,250,25); n=randInt(300,450,25); e=randInt(500,650,25) |
-Concept Check | Under what condition are an object's distance traveled and magnitude of displacement exactly equal? | When the object moves in a straight line without changing direction. | Whenever the object returns to its starting point. | Whenever the object moves at a constant speed around a circle. | Distance and displacement can never be equal. | Without turning or curving, the path length equals the straight-line distance between start and finish. | |
-Frame of Reference | Kyle jogs at $\${v1}\\text{ m/s}$ east on a cruise ship moving $\${v2}\\text{ m/s}$ east parallel to the shore. From Kathryn's frame of reference on the shore, how fast is Kyle moving? | {=v1+v2} m/s | {=v2-v1} m/s | {v1} m/s | {v2} m/s | Both velocities point east, so they add from the shore frame: $\${v1} + {v2} = {=v1+v2}\\text{ m/s}$. | v1=randInt(2,6,1); v2=randInt(15,30,5) |
-Frame of Reference | A boat has a maximum speed of $\${b}\\text{ m/s}$ in still water and points upstream against a $\${c}\\text{ m/s}$ river current. Which way does the boat move relative to the shore? | Downstream at {=c-b} m/s | Upstream at {=b+c} m/s | Upstream at {=c-b} m/s | Stationary (0 m/s) | Because the downstream current ($\${c}\\text{ m/s}$) is stronger than the boat ($\${b}\\text{ m/s}$), net velocity is $\${c} - {b} = {=c-b}\\text{ m/s}$ downstream. | b=randInt(2,5,1); c=randInt(6,10,1) |
-Frame of Reference | Omar runs $\${v1}\\text{ m/s}$ left while Lamar runs $\${v2}\\text{ m/s}$ right. From Omar's frame of reference, how fast is Lamar moving away? | {=v1+v2} m/s | {=abs(v2-v1)} m/s | {v2} m/s | {v1} m/s | Moving in opposite directions increases relative separation speed: $\${v1} + {v2} = {=v1+v2}\\text{ m/s}$. | v1=randDec(1.5,3.5); v2=randDec(2.5,5.0) |
-Instantaneous vs. Average | Which of these is an example of INSTANTANEOUS speed? | Brandon's speedometer reads {v} mph right now. | Karen traveled 750 miles in 2 days. | Kim drove 20 miles in 30 minutes. | A baby took 8 minutes to crawl 10 meters. | Instantaneous speed is the speed at one exact instant in time (such as a speedometer reading). | v=randInt(30,75,5) |
-Instantaneous vs. Average | Which scenario represents AVERAGE speed rather than instantaneous speed? | Flying {d} miles in {t} hours. | Getting a speeding ticket from a radar gun. | Glancing at a car's speedometer at a green light. | A baseball crossing home plate at 92 mph. | Average speed is calculated over an extended time interval ($v_{\\text{avg}} = \\frac{\\Delta d}{\\Delta t}$). | d=randInt(400,900,100); t=randInt(2,4,1) |
-Speed vs. Velocity | Which statement describes VELOCITY rather than just speed? | A car moves at {v} m/s east. | A bike moves at 8 m/s. | A bird flies at 20 m/s. | A ball rolls at 10 m/s. | Velocity is a vector requiring both speed ($\${v}\\text{ m/s}$) and direction (east). | v=randInt(15,35,5) |
-Speed & Race Comparison | Ball A rolls at $\${v1}\\text{ m/s}$ and Ball B rolls at $\${v2}\\text{ m/s}$. Which ball travels {d} meters first? | Ball A | Ball B | They arrive at the exact same time. | Neither ball can reach {d} meters. | Because Ball A has a greater speed ($\${v1}\\text{ m/s} > {v2}\\text{ m/s}$), it covers {d} m in less time. | v1=randInt(18,28,2); v2=randInt(10,16,2); d=randInt(100,300,50) |
-Average Speed Calculation | A dog runs a {d}-meter racecourse in {t} seconds. How far does the dog travel each second (average speed)? | {=round1(d/t)} m/s | {=round1(t/d)} m/s | {=round1(d*t)} m/s | {=round1(d-t)} m/s | Divide distance by time: $v = \\frac{{d}\\text{ m}}{{t}\\text{ s}} = {=round1(d/t)}\\text{ m/s}$. | d=randInt(60,120,20); t=randInt(15,30,5) |
-Travel Time Calculation | An object travels at $\${v}\\text{ m/s}$. How long does it take to travel {d} meters? | {=round1(d/v)} s | {=round1(d*v)} s | {=round1(v/d)} s | {=round1(d-v)} s | Use $t = \\frac{d}{v} = \\frac{{d}\\text{ m}}{{v}\\text{ m/s}} = {=round1(d/v)}\\text{ s}$. | v=randInt(10,20,2); d=randInt(200,360,20) |
-Distance from Velocity | A ladybug flies straight up a building at $\${v}\\text{ m/s}$ for {t} seconds. How tall is the building? | {=round1(v*t)} m | {=round1(v/t)} m | {=round1(t/v)} m | {=round1(v+t)} m | Multiply velocity by time: $\\Delta x = v \\cdot t = {v}\\text{ m/s} \\times {t}\\text{ s} = {=round1(v*t)}\\text{ m}$. | v=randDec(4.5,9.5); t=randInt(3,8,1) |
-Average Speed (Multi-Leg) | A driver travels {d1} miles in {t1} minutes to school, then {d2} miles in {t2} minutes to the grocery store. What is the average speed in mph? | {=round1((d1+d2)/((t1+t2)/60))} mph | {=round1((d1+d2)/(t1+t2))} mph | {=round1((t1+t2)/(d1+d2))} mph | {=round1((d1/t1)+(d2/t2))} mph | Total distance is {=d1+d2} miles and total time is {=t1+t2} min = {=round1((t1+t2)/60)} hr; divide distance by hours. | d1=randInt(6,12,2); t1=randInt(10,20,5); d2=randInt(12,24,3); t2=randInt(25,40,5) |
-Variables & Speed | If the distance traveled stays constant while the travel time decreases, what happens to the speed? | Speed increases | Speed decreases | Speed stays the same | Speed becomes zero | Since $v = \\frac{d}{t}$, dividing the same distance by a smaller time produces a greater speed. | |
-Variables & Speed | If the travel time stays constant while the distance traveled increases, what happens to the speed? | Speed increases | Speed decreases | Speed stays the same | Speed becomes negative | Since $v = \\frac{d}{t}$, covering more distance in the same amount of time means a higher speed. | |
-Motion Diagrams (Ticker Tape) | On a ticker-tape motion diagram (dots stamped every $0.1\\text{ s}$), how does CONSTANT SPEED appear? | Dots spaced equally apart from start to finish. | Dots getting progressively farther apart. | Dots getting progressively closer together. | A single dot in one location. | Equal spacing between equal time intervals indicates constant distance per unit time (constant speed). | |
-Motion Diagrams (Ticker Tape) | On a motion diagram moving left to right, dots that start close together and get farther apart indicate the object is: | Speeding up (accelerating) | Slowing down (decelerating) | Moving at constant velocity | At rest | Increasing spacing between equal time ticks shows increasing speed. | |
-P-T Graph Analysis | The P–T graph shows Rover's walk around home. What is Rover's distance traveled and displacement at $t = 90\\text{ s}$, respectively? | 80 m, 40 m | 40 m, 80 m | 60 m, 40 m | 80 m, 20 m | Rover walks out to $60\\text{ m}$ and back to $40\\text{ m}$: distance $= 60 + 20 = 80\\text{ m}$; displacement $= 40\\text{ m} - 0\\text{ m} = 40\\text{ m}$. | | PT_PIECEWISE
-P-T Graph Distance | What was the total distance traveled by the object during the $12.0\\text{ s}$ interval shown on the curved P–T graph? | 40 m | 25 m | 10 m | 0 m | The object moves from $0\\text{ m}$ up to a peak of $25\\text{ m}$, then back down to $10\\text{ m}$: $25 + (25 - 10) = 40\\text{ m}$. | | PT_CURVED
-P-T Graph Velocity | On a Position–Time (P–T) graph, what does a horizontal flat line represent? | Zero velocity (the object is stationary). | Constant positive acceleration. | Maximum forward speed. | Moving backward at constant speed. | Slope on a P–T graph equals velocity; a horizontal line has $\\text{slope} = 0\\text{ m/s}$. | |
-P-T Graph Velocity | On a Position–Time (P–T) graph, what does a straight line with a NEGATIVE downward slope indicate? | Constant velocity in the negative (backward) direction. | Slowing down to a stop. | Constant velocity in the positive (forward) direction. | Increasing acceleration. | A constant downward slope means position decreases at a steady rate (constant negative velocity). | |
-P-T Graph Acceleration | Which Position–Time (P–T) graph shape represents an object whose velocity is INCREASING? | A curve that bends upward (getting steeper over time). | A straight diagonal line sloping upward. | A flat horizontal line. | A straight diagonal line sloping downward. | Because $\\text{slope} = v$, an upward-curving parabola shows velocity increasing every second. | |
-P-T Graph Slope | An object moves from position $\${x1}\\text{ m}$ at $t = {t1}\\text{ s}$ to position $\${x2}\\text{ m}$ at $t = {t2}\\text{ s}$. What is its velocity during this interval? | {=round1((x2-x1)/(t2-t1))} m/s | {=round1((x1-x2)/(t2-t1))} m/s | {=round1((x2-x1)*(t2-t1))} m/s | {=round1(x2/t2)} m/s | Velocity is the slope $v = \\frac{\\Delta x}{\\Delta t} = \\frac{{x2} - {x1}}{{t2} - {t1}} = {=round1((x2-x1)/(t2-t1))}\\text{ m/s}$. | x1=randInt(20,40,10); x2=randInt(5,15,5); t1=randInt(2,4,2); t2=randInt(8,12,2) |
-P-T Graph Slope | A train starts at $0\\text{ m}$ at $t = 0\\text{ s}$ and reaches $\${x}\\text{ m}$ at $t = {t}\\text{ s}$, then stops from $t = {t}\\text{ s}$ to $t = 9\\text{ s}$. What is its velocity from $0$ to {t} s? | {=round1(x/t)} m/s | 0 m/s | {=round1(x*t)} m/s | {=round1(t/x)} m/s | Slope $= \\frac{\\Delta x}{\\Delta t} = \\frac{{x}\\text{ m} - 0\\text{ m}}{{t}\\text{ s} - 0\\text{ s}} = {=round1(x/t)}\\text{ m/s}$. | x=randInt(20,40,5); t=randInt(4,5,1) |
-Acceleration Definition | Why are BOTH slowing down and turning a corner at constant speed considered acceleration? | Acceleration is any change in velocity (magnitude OR direction). | Acceleration only occurs when speed increases. | Turning changes mass, which creates acceleration. | Slowing down is negative speed, not acceleration. | Velocity is a vector; changing either speed or direction changes velocity, which is acceleration. | |
-Acceleration Formula | A boat accelerates from $\${vi}\\text{ m/s}$ to $\${vf}\\text{ m/s}$ in {t} seconds. What is the boat's acceleration? | {=round1((vf-vi)/t)} m/s² | {=round1((vf+vi)/t)} m/s² | {=round1((vf-vi)*t)} m/s² | {=round1(t/(vf-vi))} m/s² | Use $a = \\frac{v_f - v_i}{t} = \\frac{{vf} - {vi}}{{t}} \\approx {=round1((vf-vi)/t)}\\text{ m/s}^{2}$. | vi=randDec(2.0,5.0); vf=randDec(10.0,22.0); t=randInt(4,10,2) |
-Deceleration / Braking | A truck traveling at $\${vi}\\text{ m/s}$ slows down to $\${vf}\\text{ m/s}$ in {t} seconds. What is the truck's acceleration? | {=round1((vf-vi)/t)} m/s² | {=round1((vi-vf)/t)} m/s² | {=round1((vi+vf)/t)} m/s² | {=round1((vf-vi)*t)} m/s² | Because the truck slows down, $v_f < v_i$: $a = \\frac{{vf} - {vi}}{{t}} = {=round1((vf-vi)/t)}\\text{ m/s}^{2}$. | vi=randInt(24,36,4); vf=randInt(8,16,4); t=randInt(4,8,2) |
-Emergency Braking | A train moving at $\${vi}\\text{ m/s}$ hits its emergency brake and comes to a complete stop in {t} seconds. What is its acceleration? | {=round1(-vi/t)} m/s² | {=round1(vi/t)} m/s² | {=round1(-vi*t)} m/s² | 0 m/s² | Stopping means $v_f = 0\\text{ m/s}$: $a = \\frac{0 - {vi}}{{t}} = {=round1(-vi/t)}\\text{ m/s}^{2}$. | vi=randInt(25,50,5); t=randInt(10,25,5) |
-Final Velocity | A car with an initial velocity of $\${vi}\\text{ m/s}$ experiences a constant acceleration of $\${a}\\text{ m/s}^{2}$ for {t} seconds. What is its final velocity? | {=round1(vi+a*t)} m/s | {=round1(vi+a+t)} m/s | {=round1(a*t)} m/s | {=round1(vi*t+a)} m/s | Use $v_f = v_i + at = {vi} + ({a})({t}) = {=round1(vi+a*t)}\\text{ m/s}$. | vi=randDec(2.0,6.0); a=randDec(1.5,4.0); t=randInt(4,8,1) |
-Displacement from Rest | A car starts from rest and accelerates uniformly at $\${a}\\text{ m/s}^{2}$ for {t} seconds. How far does the car travel? | {=round1(0.5*a*t*t)} m | {=round1(a*t*t)} m | {=round1(a*t)} m | {=round1(0.5*a*t)} m | With $v_i = 0$, $\\Delta x = \\frac{1}{2}at^{2} = 0.5 \\times {a} \\times {t}^{2} = {=round1(0.5*a*t*t)}\\text{ m}$. | a=randDec(2.0,5.0); t=randInt(4,10,2) |
-Kinematics Displacement | A fishing boat moving at $\${vi}\\text{ m/s}$ accelerates uniformly at $\${a}\\text{ m/s}^{2}$ for {t} seconds. How far does it travel? | {=round1(vi*t + 0.5*a*t*t)} m | {=round1(vi*t + a*t*t)} m | {=round1(vi + 0.5*a*t*t)} m | {=round1(vi*t + 0.5*a*t)} m | Use $\\Delta x = v_i t + \\frac{1}{2}at^{2} = ({vi})({t}) + 0.5({a})({t}^{2}) = {=round1(vi*t + 0.5*a*t*t)}\\text{ m}$. | vi=randDec(4.0,8.0); a=randDec(1.5,3.0); t=randInt(4,8,2) |
-Time from Rest | Starting from rest, a skateboarder travels {d} m while accelerating uniformly at $\${a}\\text{ m/s}^{2}$. How long does it take (round to 1 decimal)? | {=round1(sqrt(2*d/a))} s | {=round1(sqrt(d/a))} s | {=round1(2*d/a)} s | {=round1(d/(2*a))} s | Solve $\\Delta x = \\frac{1}{2}at^{2}$ for $t$: $t = \\sqrt{\\frac{2\\Delta x}{a}} = \\sqrt{\\frac{{=2*d}}{{a}}} \\approx {=round1(sqrt(2*d/a))}\\text{ s}$. | a=randDec(1.5,3.5); d=randInt(60,140,20) |
-Final Velocity (No Time) | An antelope moving at $\${vi}\\text{ m/s}$ accelerates uniformly at $\${a}\\text{ m/s}^{2}$ over a distance of {d} m. What is its final velocity (round to 1 decimal)? | {=round1(sqrt(vi*vi + 2*a*d))} m/s | {=round1(vi*vi + 2*a*d)} m/s | {=round1(sqrt(vi + 2*a*d))} m/s | {=round1(vi + 2*a*d)} m/s | Use $v_f^{2} = v_i^{2} + 2a\\Delta x = {vi}^{2} + 2({a})({d}) = {=round1(vi*vi+2*a*d)}$, then take the square root. | vi=randInt(3,6,1); a=randDec(1.5,3.0); d=randInt(10,25,5) |
-Acceleration (No Time) | A pitcher accelerates a baseball from rest to $\${vf}\\text{ m/s}$ over a distance of {d} m. What is the ball's acceleration (round to 1 decimal)? | {=round1((vf*vf)/(2*d))} m/s² | {=round1(vf/(2*d))} m/s² | {=round1((vf*vf)/d)} m/s² | {=round1(2*d*vf)} m/s² | With $v_i = 0$, $a = \\frac{v_f^{2}}{2\\Delta x} = \\frac{{vf}^{2}}{2 \\times {d}} \\approx {=round1((vf*vf)/(2*d))}\\text{ m/s}^{2}$. | vf=randInt(20,36,4); d=randDec(0.5,2.0) |
-Braking Acceleration | A shopping cart rolls to a stop from $\${vi}\\text{ m/s}$ over a distance of {d} m. What is the cart's acceleration (round to 1 decimal)? | {=round1(-(vi*vi)/(2*d))} m/s² | {=round1((vi*vi)/(2*d))} m/s² | {=round1(-vi/(2*d))} m/s² | {=round1(-(vi*vi)/d)} m/s² | With $v_f = 0$, $a = -\\frac{v_i^{2}}{2\\Delta x} = -\\frac{{vi}^{2}}{2 \\times {d}} \\approx {=round1(-(vi*vi)/(2*d))}\\text{ m/s}^{2}$. | vi=randDec(4.0,10.0); d=randDec(5.0,15.0) |
-V-T Graph Interpretation | On a Velocity–Time (V–T) graph, what does a horizontal line above the time axis (e.g., at $v = {v}\\text{ m/s}$) represent? | Constant positive velocity (zero acceleration). | The object is standing completely still. | Constant positive acceleration. | Moving backward at {v} m/s. | A flat line on a V–T graph means velocity is not changing ($a = 0\\text{ m/s}^{2}$), while $v = {v}\\text{ m/s} \\neq 0$. | v=randInt(5,20,5) |
-V-T Graph Slope | On a Velocity–Time (V–T) graph, what physical quantity does the slope of the line represent? | Acceleration | Displacement | Distance | Position | Slope on a V–T graph is $\\frac{\\Delta v}{\\Delta t}$, which is the definition of acceleration. | |
 `;
 
-    // Spanish Built-in Bank with LaTeX formatting
     const BUILTIN_UNIT1_BANK_ES = `
 Notación Científica | ¿Cuál de las siguientes expresiones es igual a $\${a},000,000$? | $\${a} \\times 10^{6}$ | $\${a} \\times 10^{-6}$ | $\${a} \\times 10^{5}$ | $\${a} \\times 10^{-5}$ | Mover el punto decimal 6 lugares a la izquierda da $\${a} \\times 10^{6}$. | a=randDec(1.5,9.5) |
 Conversiones de Unidades | Convierte {a} kilómetros a metros. | {=round1(a*1000)} m | {=round1(a*100)} m | {=round1(a/1000)} m | {=round1(a*10)} m | Multiplica kilómetros por $1,000\\text{ m/km}$: $\${a} \\times 1000 = {=round1(a*1000)}\\text{ m}$. | a=randDec(1.5,9.5) |
@@ -996,13 +897,6 @@ Desplazamiento 1D | Un estudiante camina {a} m al este y luego {b} m al oeste. �
 Distancia vs. Desplazamiento | Tina viaja en autobús {a} m al oeste, {b} m al sur y {a} m al oeste. ¿Cómo se compara la magnitud de su desplazamiento con la distancia total? | El desplazamiento es menor que la distancia. | La distancia y el desplazamiento tienen la misma magnitud. | El desplazamiento es mayor que la distancia. | No hay suficiente información. | Al cambiar de dirección, la línea recta entre inicio y fin es más corta que la trayectoria total. | a=randInt(40,80,10); b=randInt(80,140,10) | BUS_PATH
 Pista Cerrada | Miguel corre {=laps*400} metros en una pista ovalada de $400\\text{ m}$, completando {laps} vueltas completas y terminando en la línea de salida. ¿Cuál es su desplazamiento? | 0 m | {=laps*400} m | 400 m | {=laps*200} m | Al iniciar y terminar en el mismo punto, el desplazamiento neto es $0\\text{ m}$. | laps=randInt(2,6,1) |
 Desplazamiento 2D | Glenn va directo al parque recorriendo {a} km al este y {b} km al sur como se muestra. ¿Cuál es el desplazamiento de Glenn? | {=round1(hypot(a,b))} km SE | {=round1(a+b)} km SE | {=round1(abs(a-b)+0.4)} km SE | {=round1(a*a+b*b)} km SE | Teorema de Pitágoras: $\\sqrt{{a}^{2} + {b}^{2}} \\approx {=round1(hypot(a,b))}\\text{ km SE}$. | a=randDec(3.0,8.0); b=randDec(3.0,8.0) | PYTHAG
-Marco de Referencia | Kyle trota a $\${v1}\\text{ m/s}$ al este en un crucero que avanza a $\${v2}\\text{ m/s}$ al este. Desde la orilla, ¿qué tan rápido se mueve Kyle? | {=v1+v2} m/s | {=v2-v1} m/s | {v1} m/s | {v2} m/s | Ambas velocidades van al este y se suman: $\${v1} + {v2} = {=v1+v2}\\text{ m/s}$. | v1=randInt(2,6,1); v2=randInt(15,30,5) |
-Rapidez Promedio | Un perro corre una pista de {d} metros en {t} segundos. ¿Cuál es su rapidez promedio? | {=round1(d/t)} m/s | {=round1(t/d)} m/s | {=round1(d*t)} m/s | {=round1(d-t)} m/s | Divide distancia entre tiempo: $\\frac{{d}\\text{ m}}{{t}\\text{ s}} = {=round1(d/t)}\\text{ m/s}$. | d=randInt(60,120,20); t=randInt(15,30,5) |
-Gráfica P–T | La gráfica P–T muestra el recorrido de Rover. ¿Cuál fue su distancia recorrida y desplazamiento en $t = 90\\text{ s}$, respectivamente? | 80 m, 40 m | 40 m, 80 m | 60 m, 40 m | 80 m, 20 m | Camina hasta $60\\text{ m}$ y regresa a $40\\text{ m}$: distancia $= 60 + 20 = 80\\text{ m}$; desplazamiento $= 40\\text{ m}$. | | PT_PIECEWISE
-Gráfica P–T Curva | ¿Cuál fue la distancia total recorrida por el objeto durante los $12.0\\text{ s}$ mostrados en la gráfica P–T? | 40 m | 25 m | 10 m | 0 m | Sube de $0\\text{ m}$ a $25\\text{ m}$ y baja a $10\\text{ m}$: $25 + (25 - 10) = 40\\text{ m}$. | | PT_CURVED
-Aceleración | Un bote acelera de $\${vi}\\text{ m/s}$ a $\${vf}\\text{ m/s}$ en {t} segundos. ¿Cuál es su aceleración? | {=round1((vf-vi)/t)} m/s² | {=round1((vf+vi)/t)} m/s² | {=round1((vf-vi)*t)} m/s² | {=round1(t/(vf-vi))} m/s² | Usa $a = \\frac{v_f - v_i}{t} = \\frac{{vf} - {vi}}{{t}} \\approx {=round1((vf-vi)/t)}\\text{ m/s}^{2}$. | vi=randDec(2.0,5.0); vf=randDec(10.0,22.0); t=randInt(4,10,2) |
-Frenado | Un tren que viaja a $\${vi}\\text{ m/s}$ frena hasta detenerse por completo en {t} segundos. ¿Cuál es su aceleración? | {=round1(-vi/t)} m/s² | {=round1(vi/t)} m/s² | {=round1(-vi*t)} m/s² | 0 m/s² | Al detenerse $v_f = 0$: $a = \\frac{0 - {vi}}{{t}} = {=round1(-vi/t)}\\text{ m/s}^{2}$. | vi=randInt(25,50,5); t=randInt(10,25,5) |
-Cinemática | Partiendo del reposo, un auto acelera uniformemente a $\${a}\\text{ m/s}^{2}$ durante {t} segundos. ¿Qué distancia recorre? | {=round1(0.5*a*t*t)} m | {=round1(a*t*t)} m | {=round1(a*t)} m | {=round1(0.5*a*t)} m | Con $v_i = 0$, $\\Delta x = \\frac{1}{2}at^{2} = 0.5 \\times {a} \\times {t}^{2} = {=round1(0.5*a*t*t)}\\text{ m}$. | a=randDec(2.0,5.0); t=randInt(4,10,2) |
 `;
 
     async function loadUnitTemplates(unitNum) {
@@ -1440,14 +1334,12 @@ Cinemática | Partiendo del reposo, un auto acelera uniformemente a $\${a}\\text
       refreshUI();
     }
 
-// Guarantees all 4 multiple-choice options are strictly distinct
     function buildUniqueChoices(q) {
       const normalize = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
       const correctText = String(q.correct || '').trim();
       const seen = new Set([normalize(correctText)]);
       const uniqueWrongs = [];
 
-      // 1. Keep any provided distractors that do not collide with the correct answer or each other
       for (const w of (q.wrongs || [])) {
         const clean = String(w || '').trim();
         const key = normalize(clean);
@@ -1457,20 +1349,17 @@ Cinemática | Partiendo del reposo, un auto acelera uniformemente a $\${a}\\text
         }
       }
 
-      // 2. If any distractors collided (e.g., dist == disp at peak), synthesize distinct numerical variants
       const deltas = [5, 10, -5, 15, -10, 20, 2, -2, 25, 30];
       let attempt = 0;
       while (uniqueWrongs.length < 3 && attempt < 40) {
         const delta = deltas[attempt % deltas.length] * (Math.floor(attempt / deltas.length) + 1);
         let candidate = '';
 
-        // Match single or paired numbers (e.g. "60 m" or "40 m, 40 m") while preserving units
         const numMatches = [...correctText.matchAll(/-?\d+(?:\.\d+)?/g)];
         if (numMatches.length > 0) {
           let idx = 0;
           candidate = correctText.replace(/-?\d+(?:\.\d+)?/g, (numStr) => {
             idx++;
-            // Perturb the last number on even attempts, first number on odd attempts
             const targetIdx = (attempt % 2 === 0) ? numMatches.length : 1;
             if (idx !== targetIdx) return numStr;
             const val = parseFloat(numStr);
@@ -1532,6 +1421,7 @@ Cinemática | Partiendo del reposo, un auto acelera uniformemente a $\${a}\\text
         box.appendChild(b);
       });
     }
+
     function useClassSkill() {
       if (state.skillCharges <= 0 || state.turnLocked) return;
       state.skillCharges = 0;
@@ -2510,3 +2400,4 @@ Cinemática | Partiendo del reposo, un auto acelera uniformemente a $\${a}\\text
   </script>
 </body>
 </html>
+```[cite: 166]
