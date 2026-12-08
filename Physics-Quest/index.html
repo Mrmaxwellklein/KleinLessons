@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physics Quest: Summit Roguelite | KleinLessons Physics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Firebase Cloud Sync (kleinlessons-4881d) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyD9crMTHqdO30LV1DBEk60YFCaIjCcC1RM",
+      authDomain: "kleinlessons-4881d.firebaseapp.com",
+      projectId: "kleinlessons-4881d",
+      storageBucket: "kleinlessons-4881d.firebasestorage.app",
+      messagingSenderId: "457353156488",
+      appId: "1:457353156488:web:3a91c924f4015d26ab4c3d"
+    });
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    window.__questCloud = {
+      user: null,
+      isSignedIn() { return Boolean(this.user && !this.user.isAnonymous); },
+      async signInWithGoogle() {
+        try {
+          const res = await signInWithPopup(auth, provider);
+          this.user = res.user; this.updateAuthUI(); await this.loadCloudQuest();
+        } catch (e) { alert("Sign-In failed: " + e.message); }
+      },
+      async signOutUser() {
+        await signOut(auth);
+        try { await signInAnonymously(auth); } catch (_) {}
+        this.updateAuthUI();
+      },
+      async syncCloudQuest(s) {
+        if (!this.isSignedIn()) return;
+        try {
+          const ref = doc(db, 'artifacts', 'kleinlessons-live', 'users', this.user.uid, 'profile', 'saveData');
+          await setDoc(ref, {
+            displayName: (this.user.displayName || 'Student').slice(0, 18),
+            physicsQuest: {
+              coins: s.coins, chests: s.chests, level: s.level, xp: s.xp,
+              activeRealm: s.activeRealm, selectedClass: s.selectedClass,
+              equippedArmor: s.equippedArmor, unlockedClasses: s.unlockedClasses,
+              unlockedArmors: s.unlockedArmors, upgrades: s.upgrades,
+              cosmetics: s.cosmetics
+            },
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (_) {}
+      },
+      async loadCloudQuest() {
+        if (!this.isSignedIn()) return;
+        try {
+          const ref = doc(db, 'artifacts', 'kleinlessons-live', 'users', this.user.uid, 'profile', 'saveData');
+          const snap = await getDoc(ref);
+          if (snap.exists() && snap.data().physicsQuest && window.__onCloudQuestLoaded) {
+            window.__onCloudQuestLoaded(snap.data().physicsQuest);
+          }
+        } catch (_) {}
+      },
+      updateAuthUI() {
+        const btn = document.getElementById('quest-auth-btn');
+        if (btn) btn.textContent = this.isSignedIn() ? `🟢 ${this.user.displayName || 'Signed In'}` : '🔑 Sign In';
+      }
+    };
+
+    onAuthStateChanged(auth, async (u) => {
+      if (u) {
+        window.__questCloud.user = u;
+        window.__questCloud.updateAuthUI();
+        if (!u.isAnonymous) await window.__questCloud.loadCloudQuest();
+      } else { try { await signInAnonymously(auth); } catch (_) {} }
+    });
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body { font-family: 'Fredoka', sans-serif; background: radial-gradient(circle at top, #132a24 0%, #090d16 75%); color: #f8fafc; min-height: 100vh; margin: 0; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    .rpg-card { background: linear-gradient(180deg, rgba(22,33,56,0.96), rgba(12,19,34,0.98)); border: 3px solid rgba(148,163,184,0.25); border-radius: 1.3rem; box-shadow: 0 12px 28px rgba(0,0,0,0.45); }
+    .rpg-btn { border-bottom-width: 4px; transition: transform 0.1s ease, filter 0.1s ease; }
+    .rpg-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .rpg-btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 1px; }
+    @keyframes floatDmg { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -44px) scale(1.15); } }
+    .float-toast { position: fixed; pointer-events: none; font-weight: 800; z-index: 9999; text-shadow: 0 3px 10px #000; animation: floatDmg 1s ease-out forwards; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- TOP HUD -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b-2 border-slate-800 px-3 sm:px-5 py-2">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <a href="../" class="rpg-btn px-3 py-1.5 rounded-xl bg-slate-800 border-slate-950 text-slate-200 text-xs font-bold">🏠 Home</a>
+        <div class="bg-emerald-500/15 border-2 border-emerald-400/40 px-3 py-1 rounded-2xl">
+          <div class="text-sm font-bold text-white leading-none">⚔️ Physics Quest</div>
+          <div class="text-[10px] text-emerald-300">12-Realm Modular Roguelite</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openModal('realms-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-emerald-900/60 border-emerald-950 text-emerald-200 font-bold text-xs flex items-center gap-1.5">
+          <span id="hud-realm-icon">🌲</span>
+          <span id="hud-realm-label">Realm 1: Whispering Forest</span>
+          <span class="text-[10px] bg-emerald-500/30 px-1.5 py-0.5 rounded">12 Realms</span>
+        </button>
+        <button onclick="openModal('armory-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-indigo-600/40 border-indigo-950 text-white font-bold text-xs flex items-center gap-1.5">
+          <span id="hud-class-name">Vector Mage</span>
+          <span id="hud-level-pill" class="text-[10px] bg-amber-400 text-slate-950 font-mono-tech font-extrabold px-1.5 py-0.5 rounded">Lv. 1</span>
+          <span id="hud-skin-badge" class="text-[10px] bg-slate-900 px-1.5 py-0.5 rounded text-pink-300">Default Skin</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="devQuickTestBoost()" title="Quick Test Sandbox Boost" class="rpg-btn px-2.5 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-amber-300 font-mono-tech font-bold text-[11px]">🧪 +500🪙 / +5🧰</button>
+        <button id="desmos-toggle-btn" onclick="toggleDesmos()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-teal-500 border-teal-800 text-slate-950 font-extrabold text-xs">🧮 Desmos</button>
+        <button id="quest-auth-btn" onclick="window.__questCloud.isSignedIn() ? window.__questCloud.signOutUser() : window.__questCloud.signInWithGoogle()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-slate-100 font-bold text-xs">🔑 Sign In</button>
+        <div class="bg-slate-900 border-2 border-amber-400/60 rounded-2xl px-3 py-1 font-mono-tech font-extrabold text-sm text-amber-300">🪙 <span id="hud-coins">0</span></div>
+        <button onclick="openModal('loot-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-purple-600 border-purple-900 text-white font-bold text-xs">🧰 Loot (<span id="hud-chest-count">1</span>)</button>
+        <button onclick="openModal('shop-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-400 border-amber-600 text-slate-950 font-bold text-xs">🏪 Shop</button>
+        <button onclick="audio.muted=!audio.muted; this.textContent=audio.muted?'🔇':'🔊'" class="rpg-btn w-8 h-8 rounded-xl bg-slate-800 border-slate-950 text-xs">🔊</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORKSPACE: ARENA + DESMOS SCIENTIFIC SIDEBAR -->
+  <div class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 flex flex-col xl:flex-row gap-4 items-start">
+    <main class="flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT (7 cols): CANVAS STAGE -->
+      <section class="lg:col-span-7 rpg-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="stage-badge" class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold">UNIT 1 • ENCOUNTER 1/5</span>
+            <span id="streak-badge" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono-tech text-xs font-bold">🔥 0x</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="skins-module-status" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono-tech text-[10px] text-emerald-300">Default Renderer</span>
+            <span id="source-file-badge" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono-tech text-[10px] text-cyan-300">Unit1.txt</span>
+            <button onclick="startNewRun()" class="rpg-btn px-3 py-1 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">🔄 Restart</button>
+          </div>
+        </div>
+
+        <!-- Stage Canvas Container -->
+        <div id="stage-container" class="relative w-full h-[310px] sm:h-[345px] rounded-2xl overflow-hidden border-2 border-slate-700 bg-slate-950">
+          <canvas id="dungeonCanvas" class="block w-full h-full"></canvas>
+
+          <!-- Hero HUD -->
+          <div class="absolute top-2.5 left-2.5 bg-slate-950/85 border border-emerald-400/50 rounded-xl p-2 w-44 sm:w-52 pointer-events-none">
+            <div class="flex justify-between items-center text-[11px] font-bold">
+              <span id="canvas-hero-name" class="text-emerald-300 truncate">Vector Mage</span>
+              <span id="canvas-hero-lvl" class="font-mono-tech text-[10px] bg-amber-400/20 text-amber-300 px-1.5 rounded">LV 1/5</span>
+            </div>
+            <div class="flex justify-between text-[10px] font-mono-tech text-white mt-1"><span>HP</span><span id="canvas-hero-hp-text">100/100</span></div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-0.5"><div id="canvas-hero-hp-bar" class="h-full bg-emerald-400 transition-all" style="width:100%"></div></div>
+            <div class="flex justify-between text-[9px] font-mono-tech text-amber-300 mt-1">
+              <span>XP (<span id="xp-bonus-tag">+0%</span>)</span>
+              <span id="canvas-hero-xp-text">0/125</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-0.5"><div id="canvas-hero-xp-bar" class="h-full bg-amber-400 transition-all" style="width:0%"></div></div>
+            <div class="flex justify-between text-[10px] text-slate-300 font-mono-tech mt-1">
+              <span>⚔️ <strong id="stat-atk" class="text-amber-300">28</strong></span>
+              <span>🛡️ <strong id="stat-def" class="text-cyan-300">0%</strong></span>
+            </div>
+          </div>
+
+          <!-- Enemy HUD -->
+          <div class="absolute top-2.5 right-2.5 bg-slate-950/85 border border-rose-400/50 rounded-xl p-2 w-40 sm:w-52 pointer-events-none">
+            <div class="flex justify-between text-[11px] font-bold">
+              <span id="canvas-enemy-name" class="text-rose-300 truncate">Forest Slime</span>
+              <span id="canvas-enemy-hp-text" class="font-mono-tech text-white">55/55</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-1"><div id="canvas-enemy-hp-bar" class="h-full bg-rose-500 transition-all" style="width:100%"></div></div>
+            <div class="flex justify-between text-[10px] text-slate-300 font-mono-tech mt-1">
+              <span>💥 <strong id="enemy-dmg-stat" class="text-rose-300">22</strong></span>
+              <span id="enemy-tier-tag" class="text-amber-300">MINION</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+          <button id="class-skill-btn" onclick="useClassSkill()" class="sm:col-span-5 rpg-btn px-3 py-2.5 rounded-2xl bg-cyan-500 border-cyan-700 text-slate-950 font-extrabold text-xs flex justify-between">
+            <span id="skill-btn-label">⚡ Eliminate 2 Choices</span>
+            <span id="skill-charges" class="px-1.5 rounded bg-slate-950 text-cyan-300 font-mono-tech">1/1</span>
+          </button>
+          <div id="combat-log" class="sm:col-span-7 bg-slate-950/85 border border-slate-800 rounded-2xl px-3 py-2.5 text-xs text-slate-200 font-semibold truncate">
+            Ready for battle! Questions load dynamically from Unit1.txt.
+          </div>
+        </div>
+
+        <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-2.5">
+          <div class="flex justify-between text-[11px] font-bold text-slate-400 mb-1.5">
+            <span id="dungeon-path-label">REALM PATH</span>
+            <span id="run-accuracy-label" class="font-mono-tech text-cyan-300">Accuracy: 100% (0/0)</span>
+          </div>
+          <div id="dungeon-nodes" class="grid grid-cols-5 gap-1.5 text-center text-xs font-bold"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT (5 cols): MODULAR QUESTION CARD -->
+      <section class="lg:col-span-5 rpg-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span id="q-topic-badge" class="px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/50 text-indigo-200 text-xs font-bold">Unit1.txt</span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleDesmos()" class="px-2.5 py-1 rounded-full bg-teal-500/20 border border-teal-400/50 text-teal-200 text-xs font-bold">🧮 Sci Calc</button>
+            <span id="q-difficulty-badge" class="px-2.5 py-1 rounded-full bg-slate-800 text-amber-300 font-mono-tech text-xs font-bold">WAVE 1</span>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/85 border-2 border-slate-800 rounded-2xl p-4">
+          <p id="question-prompt" class="text-sm sm:text-base font-bold text-white leading-snug">Loading Unit1.txt...</p>
+        </div>
+
+        <div id="answer-options" class="space-y-2"></div>
+
+        <div id="explanation-box" class="hidden rounded-2xl p-3 text-xs space-y-2 border-2">
+          <div id="explanation-title" class="font-extrabold text-sm"></div>
+          <p id="explanation-text" class="leading-relaxed"></p>
+          <button id="next-turn-btn" onclick="advanceTurn()" class="rpg-btn w-full py-2 rounded-xl bg-emerald-400 border-emerald-600 text-slate-950 font-extrabold text-xs">Continue →</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- OPENABLE DESMOS SCIENTIFIC SIDEBAR -->
+    <aside id="desmos-sidebar" class="hidden w-full xl:w-[430px] shrink-0 rpg-card p-3 flex flex-col border-teal-400/50">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-2">
+        <span class="text-sm font-extrabold text-teal-300">🧮 Desmos Scientific Calculator</span>
+        <div class="flex gap-1.5">
+          <a href="https://www.desmos.com/calculator" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-slate-800 text-teal-200 text-[11px] font-bold hover:bg-slate-700">Full Graph ↗</a>
+          <button onclick="toggleDesmos()" class="px-2 py-1 rounded bg-rose-500/20 text-rose-200 text-xs font-bold">✕</button>
+        </div>
+      </div>
+      <div class="w-full h-[500px] rounded-xl overflow-hidden border-2 border-slate-700 bg-white">
+        <iframe id="desmos-iframe" src="https://www.desmos.com/scientific" class="w-full h-full border-0" title="Desmos Scientific Calculator"></iframe>
+      </div>
+    </aside>
+  </div>
+
+  <!-- SHOP MODAL -->
+  <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-2xl w-full p-5 space-y-4 border-amber-400/50">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <h2 class="text-lg font-extrabold text-amber-300">🏪 Roguelite Upgrade Shop</h2>
+        <button onclick="closeModal('shop-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕ Close</button>
+      </div>
+      <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- LOOT CHEST MODAL -->
+  <div id="loot-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-md w-full p-5 space-y-4 text-center border-purple-500/60">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <h2 class="text-lg font-extrabold text-purple-300">🧰 Relic &amp; Cosmetic Chests</h2>
+        <button onclick="closeModal('loot-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕ Close</button>
+      </div>
+      <div class="py-3 px-3 bg-slate-950/90 rounded-2xl border border-slate-800 flex flex-col items-center">
+        <canvas id="chestCanvas" width="260" height="175" class="rounded-xl"></canvas>
+        <div class="text-sm font-bold mt-1">Chests Available: <span id="modal-chest-num" class="text-amber-300">1</span></div>
+        <div id="chest-reward-banner" class="hidden mt-2.5 w-full px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold text-xs"></div>
+      </div>
+      <div class="flex flex-wrap gap-2 justify-center">
+        <button onclick="openTreasureChest()" class="rpg-btn px-5 py-2.5 rounded-xl bg-purple-500 border-purple-800 text-white font-extrabold text-xs">✨ Open Chest</button>
+        <button onclick="buyChestFromLootModal()" class="rpg-btn px-4 py-2.5 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">Buy (120 🪙)</button>
+        <button onclick="closeModal('loot-modal'); openModal('armory-modal');" class="rpg-btn px-4 py-2.5 rounded-xl bg-indigo-500 border-indigo-800 text-white font-extrabold text-xs">🎨 Wardrobe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARMORY & WARDROBE MODAL (LOADS skins.html ON DEMAND) -->
+  <div id="armory-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-4xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto border-indigo-400/50">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-indigo-300">⚔️ Classes, Armor &amp; Custom Wardrobe</h2>
+          <p class="text-[11px] text-slate-400">Custom skins, faces, emojis &amp; outfits load dynamically from <code>skins.html</code> to keep gameplay ultra-fast.</p>
+        </div>
+        <button onclick="closeModal('armory-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕ Close</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+        <!-- Live Character Preview Box -->
+        <div class="md:col-span-4 bg-slate-950 border-2 border-indigo-500/40 rounded-2xl p-3 flex flex-col items-center">
+          <div class="text-xs font-bold text-indigo-300 mb-1">LIVE CHARACTER PREVIEW</div>
+          <canvas id="wardrobePreviewCanvas" width="180" height="170" class="rounded-xl bg-slate-900/90 border border-slate-800"></canvas>
+          <button onclick="resetToDefaultSkin()" class="mt-2.5 rpg-btn w-full py-1.5 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">♻️ Reset to Default Skin</button>
+        </div>
+
+        <!-- Tabs & Selection Grids -->
+        <div class="md:col-span-8 space-y-3">
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setArmoryTab('gear')" id="tab-btn-gear" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">⚔️ Class &amp; Armor</button>
+            <button onclick="setArmoryTab('skins')" id="tab-btn-skins" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🌟 Full Skins</button>
+            <button onclick="setArmoryTab('faces')" id="tab-btn-faces" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">😎 Faces &amp; Emojis</button>
+            <button onclick="setArmoryTab('clothes')" id="tab-btn-clothes" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🧥 Outfits</button>
+          </div>
+
+          <div id="armory-tab-gear" class="space-y-3">
+            <div id="classes-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+            <div id="armors-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+          <div id="armory-tab-skins" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          <div id="armory-tab-faces" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          <div id="armory-tab-clothes" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12 REALMS MODAL -->
+  <div id="realms-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-4xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto border-emerald-400/50">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-emerald-300">🗺️ All 12 Physics Realms (Modular Unit1.txt – Unit12.txt)</h2>
+          <p class="text-xs text-slate-400">Click any realm to load its themed arena and fetch <code>UnitX.txt</code>.</p>
+        </div>
+        <button onclick="closeModal('realms-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕ Close</button>
+      </div>
+      <div id="realms-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- RUN END MODAL -->
+  <div id="run-end-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-md w-full p-6 space-y-4 text-center">
+      <div id="run-end-icon" class="text-5xl">🏆</div>
+      <h2 id="run-end-title" class="text-xl font-extrabold text-white">Run Complete!</h2>
+      <p id="run-end-desc" class="text-xs text-slate-300"></p>
+      <div class="flex gap-2 justify-center">
+        <button onclick="closeModal('run-end-modal'); openModal('shop-modal');" class="rpg-btn px-4 py-2 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">🏪 Shop</button>
+        <button onclick="closeModal('run-end-modal'); startNewRun();" class="rpg-btn px-4 py-2 rounded-xl bg-emerald-400 border-emerald-600 text-slate-950 font-extrabold text-xs">⚔️ Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==================== 1. AUDIO SYNTHESIZER & DESMOS ==================== */
+    const audio = {
+      ctx: null, muted: false,
+      tone(f, type = 'triangle', dur = 0.14, delay = 0, vol = 0.14) {
+        if (this.muted) return;
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur + 0.01);
+      },
+      playLevelUp() {
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        notes.forEach((n, idx) => this.tone(n, 'triangle', 0.22, idx * 0.075, 0.17));
+        this.tone(1046.50, 'sine', 0.45, 0.38, 0.15);
+      },
+      playChestOpen() {
+        this.tone(190, 'sawtooth', 0.14, 0, 0.1);
+        const fanfare = [440, 554.37, 659.25, 880, 1108.73];
+        fanfare.forEach((n, idx) => this.tone(n, 'triangle', 0.2, 0.14 + idx * 0.06, 0.16));
+      },
+      playHeal() {
+        [587.33, 739.99, 880].forEach((n, idx) => this.tone(n, 'sine', 0.18, idx * 0.06, 0.12));
+      }
+    };
+
+    let desmosOpen = false;
+    function toggleDesmos() {
+      desmosOpen = !desmosOpen;
+      document.getElementById('desmos-sidebar').classList.toggle('hidden', !desmosOpen);
+      setTimeout(resizeCanvas, 50);
+    }
+
+    /* ==================== 2. 12 THEMED REALMS & ENEMIES ==================== */
+    const REALMS = [
+      { unit: 1,  title: 'Introduction to Physics',       zone: 'Whispering Forest',      icon: '🌲', sky: ['#091a16','#133529'], ground: '#14532d', accent: '#22c55e', prop: 'trees',    boss: 'Summit Forest Overlord',   minions: ['Sig-Fig Slime','Metric Goblin','Parallax Wolf','Variable Treant'] },
+      { unit: 2,  title: 'Linear Motion',                 zone: 'Open Field of Horses',   icon: '🐎', sky: ['#0c4a6e','#7dd3fc'], ground: '#65a30d', accent: '#d97706', prop: 'horses',   boss: 'Summit Grand Stallion',    minions: ['Scalar Foal','Velocity Mustang','Reference Bronco','Kinematics Charger'] },
+      { unit: 3,  title: 'Projectiles',                   zone: 'Parabolic Peaks',        icon: '🏔️', sky: ['#1e1b4b','#4338ca'], ground: '#334155', accent: '#38bdf8', prop: 'peaks',    boss: 'Apex Trajectory Wyvern',   minions: ['Vector Hawk','Range Harpy','Hang-Time Griffon','45-Degree Roc'] },
+      { unit: 4,  title: 'Forces',                        zone: 'Newtonian Citadel',      icon: '🏰', sky: ['#27272a','#52525b'], ground: '#3f3f46', accent: '#f59e0b', prop: 'pillars',  boss: 'Grand Equilibrium Titan',  minions: ['Friction Imp','Normal Knight','Tension Warden','Net-Force Golem'] },
+      { unit: 5,  title: 'Gravitation & Circular Motion', zone: 'Orbital Ruins',          icon: '🪐', sky: ['#090d16','#1e1b4b'], ground: '#312e81', accent: '#a855f7', prop: 'planets',  boss: 'Keplerian Singularity',    minions: ['Centripetal Drone','Orbital Wraith','Period Sentinel','G-Field Colossus'] },
+      { unit: 6,  title: 'Work, Energy, and Power',       zone: 'Joule Foundry',          icon: '⚙️', sky: ['#451a03','#9a3412'], ground: '#292524', accent: '#f97316', prop: 'gears',    boss: 'Thermodynamic Automaton',  minions: ['Kinetic Spark','Spring Coil','Wattage Hound','Joule Juggernaut'] },
+      { unit: 7,  title: 'Momentum and Collisions',       zone: 'Impulse Cavern',         icon: '💎', sky: ['#042f2e','#115e59'], ground: '#134e4a', accent: '#2dd4bf', prop: 'crystals', boss: 'Elastic Crystal Leviathan',minions: ['Impulse Bat','Recoil Spider','Inelastic Ogre','Conservation Drake'] },
+      { unit: 8,  title: 'Electrostatics',                zone: 'Coulomb Spire',          icon: '⚡', sky: ['#172554','#1d4ed8'], ground: '#1e293b', accent: '#facc15', prop: 'coils',    boss: 'Archon of High Voltage',   minions: ['Dipole Wisp','Flux Elemental','Coulomb Gargoyle','Gauss Construct'] },
+      { unit: 9,  title: 'Circuits and Magnetism',        zone: 'Tesla Labyrinth',        icon: '🧲', sky: ['#3b0764','#6b21a8'], ground: '#1f2937', accent: '#ec4899', prop: 'magnets',  boss: 'Solenoid Hydra',           minions: ['Resistor Mimic','Ohm Phantom','Ampere Serpent','Lorentz Paladin'] },
+      { unit: 10, title: 'Waves and Sound',               zone: 'Harmonic Reef',          icon: '🌊', sky: ['#083344','#0e7490'], ground: '#155e75', accent: '#22d3ee', prop: 'waves',    boss: 'Doppler Abyssal Kraken',   minions: ['Node Jellyfish','Crest Siren','Resonance Shark','Decibel Mantis'] },
+      { unit: 11, title: 'Light and Optics',              zone: 'Prism Sanctum',          icon: '🔮', sky: ['#311042','#86198f'], ground: '#4a044e', accent: '#e879f9', prop: 'prisms',   boss: 'Refraction Sphinx',        minions: ['Photon Shade','Snell Mirror','Focal Prism','Diffraction Djinn'] },
+      { unit: 12, title: 'Quantum Physics',               zone: 'Schrödinger Void',       icon: '🌌', sky: ['#020617','#0f172a'], ground: '#1e1b4b', accent: '#34d399', prop: 'atoms',    boss: 'Planck Reality Weaver',    minions: ['Quark Glitch','Photon Packet','Wavefunction Orb','Entangled Reaper'] }
+    ];
+
+    const CLASSES = {
+      mage:   { id: 'mage',   name: 'Vector Mage',     cost: 0,   atk: 6,  hp: 0,  skill: '⚡ Eliminate 2 Choices', desc: '+6 ATK. Fires Arcane Vector Bolts.' },
+      knight: { id: 'knight', name: 'Scalar Paladin',  cost: 220, atk: 0,  hp: 45, skill: '💚 Heal +45 HP',         desc: '+45 HP. Golden Crescent Slash.' },
+      rogue:  { id: 'rogue',  name: 'Quantum Striker', cost: 350, atk: 12, hp: 15, skill: '💥 2.5× Crit Strike',    desc: '+12 ATK, +15 HP. Shadow-blink strike.' }
+    };
+
+    const ARMORS = {
+      cloth:    { id: 'cloth',    name: 'Lab Coat',           cost: 0,   def: 0,  hp: 0,  desc: '0% DEF.' },
+      leather:  { id: 'leather',  name: 'Vernier Leather',    cost: 140, def: 18, hp: 20, desc: '18% DEF, +20 HP.' },
+      titanium: { id: 'titanium', name: 'SI-Alloy Plate',     cost: 320, def: 34, hp: 45, desc: '34% DEF, +45 HP.' },
+      aegis:    { id: 'aegis',    name: 'Summit Aegis Armor', cost: 600, def: 48, hp: 80, desc: '48% DEF, +80 HP.' }
+    };
+
+    /* ==================== 3. COSMETIC CATALOG & LAZY skins.html LOADER ==================== */
+    const COSMETIC_CATALOG = {
+      skins: [
+        { id: 'default',   name: 'Classic Adventurer', rarity: 'Common',    icon: '🧑' },
+        { id: 'celestial', name: 'Celestial Archon',   rarity: 'Mythic',    icon: '🌌' },
+        { id: 'voidninja', name: 'Void Shadow Ninja',  rarity: 'Legendary', icon: '🥷' },
+        { id: 'mecha',     name: 'Mecha Scientist',    rarity: 'Epic',      icon: '🤖' },
+        { id: 'solarknight', name: 'Solar Phoenix',    rarity: 'Legendary', icon: '🔥' }
+      ],
+      faces: [
+        { id: 'default',   name: 'Standard Eyes',      rarity: 'Common',    icon: '🙂' },
+        { id: 'visor',     name: 'Neon Laser Visor',   rarity: 'Rare',      icon: '🥽' },
+        { id: 'catears',   name: 'Balerion Cat Ears',  rarity: 'Epic',      icon: '🐱' },
+        { id: 'cyber',     name: 'Bionic Scanner Eye', rarity: 'Rare',      icon: '👁️' },
+        { id: 'emoji_cool',name: 'Cool Shades Emoji',  rarity: 'Rare',      icon: '😎' },
+        { id: 'emoji_fox', name: 'Kitsune Fox Emoji',  rarity: 'Epic',      icon: '🦊' },
+        { id: 'emoji_alien',name:'Cosmic Alien Emoji', rarity: 'Epic',      icon: '👾' },
+        { id: 'emoji_bolt',name: 'High-Voltage Emoji', rarity: 'Legendary', icon: '⚡' }
+      ],
+      clothes: [
+        { id: 'default',   name: 'Class Tunic',        rarity: 'Common',    icon: '👕' },
+        { id: 'tux',       name: 'Quantum Tuxedo',     rarity: 'Rare',      icon: '🤵' },
+        { id: 'astral',    name: 'Astral Star Cloak',  rarity: 'Epic',      icon: '🧥' },
+        { id: 'dragon',    name: 'Dragon Scale Mail',  rarity: 'Legendary', icon: '🐉' },
+        { id: 'golden',    name: 'Royal Gold Plate',   rarity: 'Legendary', icon: '👑' }
+      ]
+    };
+
+    let externalSkinsEngine = null;
+    let skinsLoadPromise = null;
+
+    function isUsingCustomCosmetics() {
+      const c = state.cosmetics;
+      return c.skin !== 'default' || c.face !== 'default' || c.clothes !== 'default';
+    }
+
+    // Dynamically fetches and executes skins.html ONLY when a non-default cosmetic is needed
+    async function ensureSkinsModuleLoaded() {
+      if (externalSkinsEngine) return externalSkinsEngine;
+      if (skinsLoadPromise) return skinsLoadPromise;
+
+      const statusEl = document.getElementById('skins-module-status');
+      if (statusEl) statusEl.textContent = 'Loading skins.html...';
+
+      skinsLoadPromise = (async () => {
+        try {
+          const res = await fetch('./skins.html', { cache: 'no-store' });
+          if (!res.ok) throw new Error('skins.html not found');
+          const htmlText = await res.text();
+          const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+          doc.querySelectorAll('script').forEach(sc => {
+            if (sc.textContent.trim()) {
+              const runFn = new Function(sc.textContent);
+              runFn();
+            }
+          });
+          if (window.QuestSkins) {
+            externalSkinsEngine = window.QuestSkins;
+            if (statusEl) statusEl.textContent = 'skins.html Active';
+            return externalSkinsEngine;
+          }
+        } catch (err) {
+          console.warn('skins.html fetch skipped (local file:// or offline), using lightweight fallback:', err);
+        }
+        // Lightweight fallback if opened directly via file:// without HTTP server
+        externalSkinsEngine = {
+          drawCustomHero(ctx, x, y, tick, opts) {
+            drawDefaultHero(x, y, tick, opts, true);
+          }
+        };
+        if (statusEl) statusEl.textContent = 'Custom Fallback';
+        return externalSkinsEngine;
+      })();
+
+      return skinsLoadPromise;
+    }
+
+    /* ==================== 4. MODULAR QUESTION LOADER (Unit1.txt .. Unit12.txt) ==================== */
+    const unitQuestionCache = {};
+
+    async function loadUnitQuestions(unitNum) {
+      if (unitQuestionCache[unitNum]) return unitQuestionCache[unitNum];
+      const fileName = `Unit${unitNum}.txt`;
+      try {
+        const res = await fetch(`./${fileName}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('File not found');
+        const raw = await res.text();
+        let parsed = [];
+
+        if (raw.trim().startsWith('[')) {
+          parsed = JSON.parse(raw);
+        } else {
+          parsed = raw.split(/\r?\n/)
+            .map(l => l.trim())
+            .filter(l => l && !l.startsWith('#'))
+            .map(line => {
+              const [topic, prompt, correct, w1, w2, w3, explain] = line.split('|').map(s => (s || '').trim());
+              return {
+                topic: topic || `Unit ${unitNum}`,
+                prompt,
+                correct,
+                wrongs: [w1, w2, w3].filter(Boolean),
+                explain: explain || 'Review your Unit study guide notes for this concept.'
+              };
+            })
+            .filter(q => q.prompt && q.correct && q.wrongs.length >= 2);
+        }
+        if (parsed.length > 0) {
+          unitQuestionCache[unitNum] = parsed;
+          return parsed;
+        }
+      } catch (_) {}
+
+      const realm = REALMS[unitNum - 1];
+      return [{
+        topic: `${realm.icon} ${fileName} Ready`,
+        prompt: `[Modular Slot: ${fileName}] Upload ${fileName} in Physics-Quest/ (format: Topic | Question | Correct | Wrong1 | Wrong2 | Wrong3 | Explanation) to populate Unit ${unitNum}: ${realm.title}!`,
+        correct: `Continue Battle (${realm.zone})`,
+        wrongs: ['Placeholder Distractor A', 'Placeholder Distractor B', 'Placeholder Distractor C'],
+        explain: `Once ${fileName} is placed beside index.html, questions load automatically.`
+      }];
+    }
+
+    /* ==================== 5. GAME STATE & PROGRESSION ==================== */
+    const SAVE_KEY = 'physics_quest_modular_v2';
+    const state = {
+      coins: 0, chests: 1, level: 1, xp: 0, activeRealm: 1,
+      selectedClass: 'mage', equippedArmor: 'cloth',
+      unlockedClasses: ['mage'], unlockedArmors: ['cloth'],
+      upgrades: { atkLvl: 0, hpLvl: 0, coinLvl: 0, xpLvl: 0 },
+      cosmetics: {
+        skin: 'default',
+        face: 'default',
+        clothes: 'default',
+        unlockedSkins: ['default'],
+        unlockedFaces: ['default'],
+        unlockedClothes: ['default']
+      },
+      encounterIdx: 0, heroHp: 100, heroMaxHp: 100, enemyHp: 55, enemyMaxHp: 55,
+      combatDamageTaken: 0,
+      streak: 0, runCorrect: 0, runTotal: 0, skillCharges: 1, critPrimed: false,
+      currentQuestion: null, turnLocked: false,
+      heroDash: 0, enemyShake: 0, heroShake: 0, levelUpAnim: 0,
+      effects: [], particles: []
+    };
+
+    function getRealmMaxLevel() { return state.activeRealm * 5; }
+    function getXpNeeded(lvl) { return lvl * 125; }
+    function getXpMultiplier() { return 1 + (state.upgrades.xpLvl || 0) * 0.10; }
+
+    function getStats() {
+      const cls = CLASSES[state.selectedClass], arm = ARMORS[state.equippedArmor];
+      return {
+        maxHp: 95 + cls.hp + arm.hp + state.upgrades.hpLvl * 22 + (state.level - 1) * 12,
+        atk: 22 + cls.atk + state.upgrades.atkLvl * 7 + (state.level - 1) * 4,
+        def: arm.def,
+        coinMult: 1 + state.upgrades.coinLvl * 0.25,
+        xpMult: getXpMultiplier(),
+        cls, arm
+      };
+    }
+
+    function spawnLevelUpVisuals() {
+      state.levelUpAnim = 1.0;
+      audio.playLevelUp();
+      const rect = canvas.getBoundingClientRect();
+      toast(`⭐ LEVEL UP! Lv. ${state.level}`, rect.left + Math.max(95, W * 0.22), rect.top + H * 0.35, '#fde047');
+      const hx = Math.max(95, W * 0.22);
+      const hy = H - 78;
+      for (let i = 0; i < 36; i++) {
+        const angle = (Math.PI * 2 * i) / 36;
+        const speed = 1.5 + Math.random() * 3.5;
+        state.particles.push({
+          x: hx + (Math.random() - 0.5) * 26,
+          y: hy + (Math.random() - 0.5) * 30,
+          vx: Math.cos(angle) * speed * 0.7,
+          vy: -1.8 - Math.random() * 3.2,
+          life: 1.0,
+          size: 3 + Math.random() * 3.5,
+          color: i % 2 === 0 ? '#fde047' : '#38bdf8'
+        });
+      }
+    }
+
+    function grantXP(baseAmt) {
+      const cap = getRealmMaxLevel();
+      if (state.level >= cap) return 0;
+      const scaledAmt = Math.round(baseAmt * getXpMultiplier());
+      state.xp += scaledAmt;
+      let leveled = false;
+      while (state.level < cap && state.xp >= getXpNeeded(state.level)) {
+        state.xp -= getXpNeeded(state.level);
+        state.level++;
+        state.heroMaxHp = getStats().maxHp;
+        state.heroHp = Math.min(state.heroMaxHp, state.heroHp + 35);
+        leveled = true;
+      }
+      if (leveled) spawnLevelUpVisuals();
+      return scaledAmt;
+    }
+
+    function saveQuest() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        coins: state.coins, chests: state.chests, level: state.level, xp: state.xp,
+        activeRealm: state.activeRealm, selectedClass: state.selectedClass,
+        equippedArmor: state.equippedArmor, unlockedClasses: state.unlockedClasses,
+        unlockedArmors: state.unlockedArmors, upgrades: state.upgrades,
+        cosmetics: state.cosmetics
+      }));
+      if (window.__questCloud?.isSignedIn()) window.__questCloud.syncCloudQuest(state);
+    }
+
+    function loadQuest() {
+      try {
+        const p = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+        if (p) {
+          Object.assign(state, p);
+          state.upgrades = Object.assign({ atkLvl: 0, hpLvl: 0, coinLvl: 0, xpLvl: 0 }, p.upgrades || {});
+          state.cosmetics = Object.assign({
+            skin: 'default', face: 'default', clothes: 'default',
+            unlockedSkins: ['default'], unlockedFaces: ['default'], unlockedClothes: ['default']
+          }, p.cosmetics || {});
+        }
+      } catch (_) {}
+      if (isUsingCustomCosmetics()) ensureSkinsModuleLoaded();
+    }
+
+    window.__onCloudQuestLoaded = (c) => {
+      state.coins = Math.max(state.coins, c.coins || 0);
+      state.chests = Math.max(state.chests, c.chests || 0);
+      state.level = Math.max(state.level, c.level || 1);
+      if (c.cosmetics) {
+        state.cosmetics.unlockedSkins = Array.from(new Set([...state.cosmetics.unlockedSkins, ...(c.cosmetics.unlockedSkins || [])]));
+        state.cosmetics.unlockedFaces = Array.from(new Set([...state.cosmetics.unlockedFaces, ...(c.cosmetics.unlockedFaces || [])]));
+        state.cosmetics.unlockedClothes = Array.from(new Set([...state.cosmetics.unlockedClothes, ...(c.cosmetics.unlockedClothes || [])]));
+      }
+      saveQuest(); refreshUI();
+    };
+
+    function devQuickTestBoost() {
+      state.coins += 500;
+      state.chests += 5;
+      audio.tone(760, 'triangle', 0.14);
+      saveQuest();
+      refreshUI();
+      toast('🧪 +500 🪙 & +5 Chests!', window.innerWidth * 0.5, 90, '#fde047');
+    }
+
+    /* ==================== 6. COMBAT, CHIP DAMAGE & POST-COMBAT HEAL ==================== */
+    function getEnemyForWave(realmUnit, idx) {
+      const r = REALMS[realmUnit - 1];
+      const scale = 1 + (realmUnit - 1) * 0.35;
+      const isBoss = idx === 4;
+      return {
+        name: isBoss ? r.boss : r.minions[idx],
+        maxHp: Math.round((isBoss ? 240 : 55 + idx * 20) * scale),
+        dmg: Math.round((isBoss ? 46 : 22 + idx * 4) * scale),
+        reward: Math.round((isBoss ? 250 : 35 + idx * 12) * scale),
+        xp: isBoss ? 85 : 22 + idx * 6,
+        isBoss
+      };
+    }
+
+    function switchRealm(unitNum) {
+      state.activeRealm = unitNum;
+      saveQuest();
+      startNewRun();
+    }
+
+    function startNewRun() {
+      const st = getStats();
+      state.encounterIdx = 0; state.heroMaxHp = st.maxHp; state.heroHp = st.maxHp;
+      state.combatDamageTaken = 0;
+      state.streak = 0; state.runCorrect = 0; state.runTotal = 0;
+      loadEncounter(0);
+    }
+
+    async function loadEncounter(idx) {
+      state.encounterIdx = idx;
+      state.combatDamageTaken = 0;
+      const enemy = getEnemyForWave(state.activeRealm, idx);
+      state.enemyMaxHp = enemy.maxHp; state.enemyHp = enemy.maxHp;
+      state.skillCharges = 1; state.critPrimed = false;
+      await loadNextQuestion();
+      refreshUI();
+    }
+
+    async function loadNextQuestion() {
+      state.turnLocked = false;
+      const pool = await loadUnitQuestions(state.activeRealm);
+      const q = pool[Math.floor(Math.random() * pool.length)];
+      state.currentQuestion = q;
+
+      document.getElementById('q-topic-badge').textContent = q.topic;
+      document.getElementById('q-difficulty-badge').textContent = `WAVE ${state.encounterIdx + 1}`;
+      document.getElementById('question-prompt').textContent = q.prompt;
+      document.getElementById('explanation-box').classList.add('hidden');
+
+      const box = document.getElementById('answer-options');
+      box.innerHTML = '';
+      [{ text: q.correct, ok: true }, ...q.wrongs.map(w => ({ text: w, ok: false }))]
+        .sort(() => Math.random() - 0.5)
+        .forEach(c => {
+          const b = document.createElement('button');
+          b.className = 'rpg-btn w-full text-left px-4 py-3 rounded-2xl bg-slate-950/90 border-2 border-slate-700 hover:border-cyan-400 text-xs sm:text-sm font-bold text-slate-100';
+          b.dataset.ok = c.ok ? '1' : '0';
+          b.textContent = c.text;
+          b.onclick = () => handleAnswer(b, c.ok);
+          box.appendChild(b);
+        });
+    }
+
+    function useClassSkill() {
+      if (state.skillCharges <= 0 || state.turnLocked) return;
+      state.skillCharges = 0;
+      if (state.selectedClass === 'mage') {
+        Array.from(document.querySelectorAll('#answer-options button'))
+          .filter(b => b.dataset.ok === '0').slice(0, 2)
+          .forEach(b => { b.disabled = true; b.classList.add('opacity-25', 'line-through'); });
+      } else if (state.selectedClass === 'knight') {
+        state.heroHp = Math.min(state.heroMaxHp, state.heroHp + 45);
+        audio.playHeal();
+        const rect = canvas.getBoundingClientRect();
+        toast('+45 HP', rect.left + Math.max(95, W * 0.22), rect.top + H * 0.5, '#4ade80');
+      } else {
+        state.critPrimed = true;
+      }
+      audio.tone(740, 'triangle', 0.18);
+      refreshUI();
+    }
+
+    function handleAnswer(btn, isCorrect) {
+      if (state.turnLocked) return;
+      state.turnLocked = true;
+      state.runTotal++;
+      document.querySelectorAll('#answer-options button').forEach(b => {
+        b.disabled = true;
+        if (b.dataset.ok === '1') b.classList.add('bg-emerald-950', 'border-emerald-400');
+        else if (b === btn) b.classList.add('bg-rose-950', 'border-rose-500');
+      });
+
+      const st = getStats();
+      const enemy = getEnemyForWave(state.activeRealm, state.encounterIdx);
+      const expBox = document.getElementById('explanation-box');
+      const rect = canvas.getBoundingClientRect();
+      const heroScreenX = rect.left + Math.max(95, W * 0.22);
+      const enemyScreenX = rect.left + Math.min(W - 95, W * 0.78);
+
+      expBox.className = 'rounded-2xl p-3 text-xs space-y-2 border-2 ' +
+        (isCorrect ? 'bg-emerald-950/70 border-emerald-500/60' : 'bg-rose-950/70 border-rose-500/60');
+
+      if (isCorrect) {
+        state.runCorrect++; state.streak++;
+        const crit = state.critPrimed || state.streak >= 3;
+        const dmg = Math.round(st.atk * (1 + Math.min(state.streak - 1, 4) * 0.12) * (state.critPrimed ? 2.5 : 1));
+        state.critPrimed = false;
+        state.enemyHp = Math.max(0, state.enemyHp - dmg);
+        state.heroDash = state.selectedClass === 'mage' ? 26 : Math.min(160, W * 0.26);
+        state.effects.push({ fromHero: true, p: 0, crit, cls: state.selectedClass });
+        audio.tone(crit ? 880 : 440, 'square', 0.15);
+        const gainedXp = grantXP(12);
+        toast(`-${dmg} HP (+${gainedXp} XP)`, enemyScreenX, rect.top + H * 0.45, crit ? '#fde047' : '#34d399');
+
+        if (state.enemyHp > 0) {
+          const chipDmg = Math.max(2, Math.round(enemy.dmg * 0.18 * (1 - st.def / 100)));
+          state.heroHp = Math.max(0, state.heroHp - chipDmg);
+          state.combatDamageTaken += chipDmg;
+          state.effects.push({ fromHero: false, p: -0.35, small: true });
+          audio.tone(185, 'triangle', 0.11, 0.22, 0.09);
+          setTimeout(() => toast(`-${chipDmg} HP (Counter)`, heroScreenX, rect.top + H * 0.52, '#fda4af'), 220);
+          document.getElementById('explanation-title').textContent = `✅ Hit for ${dmg} DMG! (+${gainedXp} XP • Took ${chipDmg} counter DMG)`;
+        } else {
+          const gold = Math.round(enemy.reward * st.coinMult);
+          state.coins += gold;
+          const clearXp = grantXP(enemy.xp);
+          if (enemy.isBoss || state.encounterIdx === 2) state.chests++;
+
+          let healNote = '';
+          if (state.combatDamageTaken > 0 && state.heroHp > 0) {
+            const healRatio = 0.90 + Math.random() * 0.20;
+            const healAmt = Math.max(1, Math.round(state.combatDamageTaken * healRatio));
+            const actualHealed = Math.min(state.heroMaxHp - state.heroHp, healAmt);
+            state.heroHp += actualHealed;
+            audio.playHeal();
+            setTimeout(() => toast(`+${healAmt} HP Recovered`, heroScreenX, rect.top + H * 0.42, '#4ade80'), 180);
+            healNote = ` • Recovered +${healAmt} HP (${Math.round(healRatio * 100)}%)`;
+          }
+          document.getElementById('explanation-title').textContent = `🏆 Defeated ${enemy.name}! (+${gold} 🪙, +${clearXp} XP${healNote})`;
+          document.getElementById('combat-log').textContent = `🏆 Defeated ${enemy.name}! +${gold} 🪙${healNote}`;
+        }
+      } else {
+        state.streak = 0; state.critPrimed = false;
+        const taken = Math.max(4, Math.round(enemy.dmg * (1 - st.def / 100)));
+        state.heroHp = Math.max(0, state.heroHp - taken);
+        state.combatDamageTaken += taken;
+        state.effects.push({ fromHero: false, p: 0, small: false });
+        audio.tone(140, 'sawtooth', 0.2);
+        toast(`-${taken} HP`, heroScreenX, rect.top + H * 0.48, '#fb7185');
+        document.getElementById('explanation-title').textContent = `❌ Took ${taken} DMG!`;
+      }
+
+      document.getElementById('explanation-text').textContent = state.currentQuestion.explain;
+      saveQuest(); refreshUI();
+    }
+
+    function advanceTurn() {
+      if (state.heroHp <= 0) return showEndModal(false);
+      if (state.enemyHp <= 0) {
+        if (state.encounterIdx >= 4) return showEndModal(true);
+        return loadEncounter(state.encounterIdx + 1);
+      }
+      loadNextQuestion();
+    }
+
+    function showEndModal(win) {
+      const r = REALMS[state.activeRealm - 1];
+      document.getElementById('run-end-icon').textContent = win ? '🏆' : '💀';
+      document.getElementById('run-end-title').textContent = win ? `${r.boss} Defeated!` : `Defeated in ${r.zone}!`;
+      document.getElementById('run-end-desc').textContent = `Coins (${state.coins} 🪙) & Character Level (Lv. ${state.level}) saved!`;
+      openModal('run-end-modal');
+    }
+
+    /* ==================== 7. SHAPE-BUILT TREASURE CHEST ART & ANIMATION ==================== */
+    const chestCanvas = document.getElementById('chestCanvas');
+    const cctx = chestCanvas.getContext('2d');
+    const chestAnim = { openProgress: 0, targetOpen: 0, shake: 0, sparks: [] };
+
+    function resetChestVisual(isOpen = false) {
+      chestAnim.targetOpen = isOpen ? 1 : 0;
+      if (!isOpen) { chestAnim.openProgress = 0; chestAnim.sparks = []; }
+    }
+
+    function triggerChestOpenAnimation() {
+      chestAnim.openProgress = 0; chestAnim.targetOpen = 1; chestAnim.shake = 12; chestAnim.sparks = [];
+      for (let i = 0; i < 28; i++) {
+        chestAnim.sparks.push({
+          x: 130 + (Math.random() - 0.5) * 60, y: 96,
+          vx: (Math.random() - 0.5) * 4.2, vy: -2.2 - Math.random() * 3.8,
+          r: 2.5 + Math.random() * 3.5, life: 1,
+          col: i % 3 === 0 ? '#fde047' : i % 3 === 1 ? '#38bdf8' : '#f472b6'
+        });
+      }
+      audio.playChestOpen();
+    }
+
+    function renderChestCanvas() {
+      cctx.clearRect(0, 0, 260, 175);
+      const bgGlow = cctx.createRadialGradient(130, 108, 10, 130, 108, 95);
+      bgGlow.addColorStop(0, chestAnim.openProgress > 0.2 ? 'rgba(250, 204, 21, 0.28)' : 'rgba(168, 85, 247, 0.22)');
+      bgGlow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      cctx.fillStyle = bgGlow; cctx.fillRect(0, 0, 260, 175);
+
+      chestAnim.openProgress += (chestAnim.targetOpen - chestAnim.openProgress) * 0.12;
+      chestAnim.shake *= 0.85;
+      const sx = Math.sin(tick * 0.85) * chestAnim.shake;
+
+      cctx.save();
+      cctx.translate(130 + sx, 112);
+
+      cctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      cctx.beginPath(); cctx.ellipse(0, 44, 68, 12, 0, 0, Math.PI * 2); cctx.fill();
+
+      if (chestAnim.openProgress > 0.05) {
+        cctx.save();
+        cctx.globalAlpha = Math.min(0.85, chestAnim.openProgress);
+        const rayGrad = cctx.createLinearGradient(0, -8, 0, -90);
+        rayGrad.addColorStop(0, '#fef08a'); rayGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        cctx.fillStyle = rayGrad;
+        cctx.beginPath(); cctx.moveTo(-42, -8); cctx.lineTo(-75, -92); cctx.lineTo(75, -92); cctx.lineTo(42, -8); cctx.closePath(); cctx.fill();
+        cctx.restore();
+      }
+
+      cctx.fillStyle = '#78350f'; cctx.strokeStyle = '#451a03'; cctx.lineWidth = 3;
+      cctx.beginPath(); cctx.roundRect(-56, -12, 112, 54, [4, 4, 10, 10]); cctx.fill(); cctx.stroke();
+
+      cctx.strokeStyle = '#5c260a'; cctx.lineWidth = 2;
+      cctx.beginPath(); cctx.moveTo(-54, 6); cctx.lineTo(54, 6); cctx.moveTo(-54, 24); cctx.lineTo(54, 24); cctx.stroke();
+
+      cctx.fillStyle = '#f59e0b';
+      cctx.fillRect(-52, -12, 12, 53); cctx.fillRect(40, -12, 12, 53);
+      cctx.strokeStyle = '#92400e'; cctx.lineWidth = 1.5;
+      cctx.strokeRect(-52, -12, 12, 53); cctx.strokeRect(40, -12, 12, 53);
+
+      cctx.fillStyle = '#fef08a';
+      [0, 18, 34].forEach(ry => {
+        cctx.beginPath(); cctx.arc(-46, -4 + ry, 2, 0, Math.PI * 2); cctx.arc(46, -4 + ry, 2, 0, Math.PI * 2); cctx.fill();
+      });
+
+      if (chestAnim.openProgress > 0.04) {
+        cctx.fillStyle = '#291205';
+        cctx.beginPath(); cctx.roundRect(-48, -20, 96, 14, 4); cctx.fill();
+        cctx.fillStyle = '#facc15';
+        cctx.beginPath(); cctx.ellipse(0, -13, 40, 8, 0, Math.PI, 0); cctx.fill();
+        cctx.fillStyle = '#38bdf8';
+        cctx.beginPath();
+        cctx.moveTo(0, -28 - chestAnim.openProgress * 6);
+        cctx.lineTo(10, -17 - chestAnim.openProgress * 6);
+        cctx.lineTo(0, -8 - chestAnim.openProgress * 6);
+        cctx.lineTo(-10, -17 - chestAnim.openProgress * 6);
+        cctx.closePath(); cctx.fill();
+      }
+
+      const lidLift = chestAnim.openProgress * 26;
+      const lidScaleY = 1 - chestAnim.openProgress * 0.42;
+      cctx.save();
+      cctx.translate(0, -12 - lidLift);
+      cctx.scale(1, lidScaleY);
+      cctx.fillStyle = '#92400e'; cctx.strokeStyle = '#451a03'; cctx.lineWidth = 3;
+      cctx.beginPath(); cctx.moveTo(-58, 0); cctx.lineTo(-58, -22); cctx.quadraticCurveTo(0, -46, 58, -22); cctx.lineTo(58, 0); cctx.closePath(); cctx.fill(); cctx.stroke();
+      cctx.fillStyle = '#f59e0b';
+      cctx.fillRect(-52, -26, 12, 26); cctx.fillRect(40, -26, 12, 26); cctx.fillRect(-58, -5, 116, 6);
+      cctx.restore();
+
+      const lockY = -12 - lidLift * 0.55;
+      cctx.fillStyle = '#fbbf24'; cctx.strokeStyle = '#78350f'; cctx.lineWidth = 2;
+      cctx.beginPath(); cctx.roundRect(-13, lockY - 10, 26, 24, 5); cctx.fill(); cctx.stroke();
+
+      cctx.fillStyle = '#1c1917';
+      cctx.beginPath(); cctx.arc(0, lockY - 1, 3.5, 0, Math.PI * 2);
+      cctx.moveTo(-2, lockY + 1); cctx.lineTo(2, lockY + 1); cctx.lineTo(3, lockY + 8); cctx.lineTo(-3, lockY + 8);
+      cctx.closePath(); cctx.fill();
+      cctx.restore();
+
+      for (let i = chestAnim.sparks.length - 1; i >= 0; i--) {
+        const sp = chestAnim.sparks[i];
+        sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.08; sp.life -= 0.022;
+        if (sp.life <= 0) { chestAnim.sparks.splice(i, 1); continue; }
+        cctx.save(); cctx.globalAlpha = Math.max(0, sp.life); cctx.fillStyle = sp.col;
+        cctx.beginPath(); cctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); cctx.fill(); cctx.restore();
+      }
+    }
+
+    /* ==================== 8. SHOP, LOOT CRATES & ARMORY WARDROBE ==================== */
+    function openModal(id) {
+      if (id === 'shop-modal') renderShop();
+      if (id === 'armory-modal') {
+        ensureSkinsModuleLoaded();
+        renderArmory();
+      }
+      if (id === 'realms-modal') renderRealms();
+      if (id === 'loot-modal') {
+        document.getElementById('modal-chest-num').textContent = state.chests;
+        document.getElementById('chest-reward-banner').classList.add('hidden');
+        resetChestVisual(false);
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function renderShop() {
+      const xpLvl = state.upgrades.xpLvl || 0;
+      const xpMaxed = xpLvl >= 10;
+      const items = [
+        {
+          name: `Weapon ATK (Lv.${state.upgrades.atkLvl})`,
+          sub: '+7 Base Attack Power',
+          cost: 60 + state.upgrades.atkLvl * 45,
+          maxed: false,
+          fn: () => state.upgrades.atkLvl++
+        },
+        {
+          name: `Max HP (Lv.${state.upgrades.hpLvl})`,
+          sub: '+22 Max Health',
+          cost: 55 + state.upgrades.hpLvl * 40,
+          maxed: false,
+          fn: () => state.upgrades.hpLvl++
+        },
+        {
+          name: `Coin Mult (Lv.${state.upgrades.coinLvl})`,
+          sub: '+25% Gold Earned',
+          cost: 75 + state.upgrades.coinLvl * 55,
+          maxed: false,
+          fn: () => state.upgrades.coinLvl++
+        },
+        {
+          name: `⭐ XP Gain Boost (Lv.${xpLvl}/10)`,
+          sub: `Current: +${xpLvl * 10}% XP (Max +100%)`,
+          cost: 80 + xpLvl * 50,
+          maxed: xpMaxed,
+          fn: () => { if ((state.upgrades.xpLvl || 0) < 10) state.upgrades.xpLvl = (state.upgrades.xpLvl || 0) + 1; }
+        },
+        {
+          name: 'Relic & Cosmetic Chest',
+          sub: 'Skins, Faces, Emojis, Outfits & Gold',
+          cost: 120,
+          maxed: false,
+          fn: () => state.chests++
+        }
+      ];
+      document.getElementById('shop-items-grid').innerHTML = items.map((it, i) => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex justify-between items-center gap-2">
+          <div>
+            <div class="font-bold text-xs text-white">${it.name}</div>
+            <div class="text-[10px] text-slate-400">${it.sub}</div>
+          </div>
+          <button onclick="buyUpgrade(${i})" ${it.maxed ? 'disabled' : ''}
+            class="rpg-btn px-3 py-1.5 rounded-lg ${it.maxed ? 'bg-slate-800 border-slate-900 text-emerald-300' : 'bg-amber-400 border-amber-600 text-slate-950'} font-extrabold text-xs shrink-0">
+            ${it.maxed ? 'MAXED' : it.cost + ' 🪙'}
+          </button>
+        </div>`).join('');
+      window._shopItems = items;
+    }
+
+    function buyUpgrade(i) {
+      const it = window._shopItems[i];
+      if (!it || it.maxed || state.coins < it.cost) return;
+      state.coins -= it.cost; it.fn();
+      audio.tone(660, 'triangle', 0.14);
+      saveQuest(); refreshUI(); renderShop();
+    }
+
+    function buyChestFromLootModal() {
+      if (state.coins < 120) return;
+      state.coins -= 120; state.chests++;
+      resetChestVisual(false);
+      document.getElementById('chest-reward-banner').classList.add('hidden');
+      document.getElementById('modal-chest-num').textContent = state.chests;
+      audio.tone(620, 'triangle', 0.14);
+      saveQuest(); refreshUI();
+    }
+
+    async function openTreasureChest() {
+      if (state.chests <= 0) return;
+      state.chests--;
+      triggerChestOpenAnimation();
+
+      const lockSkins   = COSMETIC_CATALOG.skins.filter(x => !state.cosmetics.unlockedSkins.includes(x.id));
+      const lockFaces   = COSMETIC_CATALOG.faces.filter(x => !state.cosmetics.unlockedFaces.includes(x.id));
+      const lockClothes = COSMETIC_CATALOG.clothes.filter(x => !state.cosmetics.unlockedClothes.includes(x.id));
+      const lockArmor   = Object.keys(ARMORS).filter(k => !state.unlockedArmors.includes(k));
+      const lockClass   = Object.keys(CLASSES).filter(k => !state.unlockedClasses.includes(k));
+
+      let msg = '';
+      const roll = Math.random();
+
+      if (roll < 0.24 && lockSkins.length) {
+        const pick = lockSkins[Math.floor(Math.random() * lockSkins.length)];
+        state.cosmetics.unlockedSkins.push(pick.id);
+        state.cosmetics.skin = pick.id;
+        await ensureSkinsModuleLoaded();
+        msg = `${pick.icon} [${pick.rarity}] Full Skin Unlocked & Equipped: ${pick.name}!`;
+      } else if (roll < 0.50 && lockFaces.length) {
+        const pick = lockFaces[Math.floor(Math.random() * lockFaces.length)];
+        state.cosmetics.unlockedFaces.push(pick.id);
+        state.cosmetics.face = pick.id;
+        await ensureSkinsModuleLoaded();
+        msg = `${pick.icon} [${pick.rarity}] Face/Emoji Unlocked & Equipped: ${pick.name}!`;
+      } else if (roll < 0.74 && lockClothes.length) {
+        const pick = lockClothes[Math.floor(Math.random() * lockClothes.length)];
+        state.cosmetics.unlockedClothes.push(pick.id);
+        state.cosmetics.clothes = pick.id;
+        await ensureSkinsModuleLoaded();
+        msg = `${pick.icon} [${pick.rarity}] Outfit Unlocked & Equipped: ${pick.name}!`;
+      } else if (roll < 0.85 && lockArmor.length) {
+        state.unlockedArmors.push(lockArmor[0]);
+        state.equippedArmor = lockArmor[0];
+        msg = `🛡️ Unlocked Armor: ${ARMORS[lockArmor[0]].name}!`;
+      } else if (roll < 0.92 && lockClass.length) {
+        state.unlockedClasses.push(lockClass[0]);
+        state.selectedClass = lockClass[0];
+        msg = `⚔️ Unlocked Class: ${CLASSES[lockClass[0]].name}!`;
+      } else {
+        const g = 125 + state.activeRealm * 20;
+        state.coins += g;
+        msg = `🪙 Found +${g} Gold Coins!`;
+      }
+
+      const b = document.getElementById('chest-reward-banner');
+      b.textContent = msg; b.classList.remove('hidden');
+      document.getElementById('modal-chest-num').textContent = state.chests;
+      saveQuest(); refreshUI();
+    }
+
+    let currentArmoryTab = 'gear';
+    function setArmoryTab(tab) {
+      currentArmoryTab = tab;
+      ['gear', 'skins', 'faces', 'clothes'].forEach(t => {
+        document.getElementById(`armory-tab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.className = t === tab
+          ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs'
+          : 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs';
+      });
+      renderArmory();
+    }
+
+    function renderArmory() {
+      document.getElementById('classes-grid').innerHTML = Object.values(CLASSES).map(c => `
+        <button onclick="selectClass('${c.id}')" class="p-3 rounded-xl border-2 text-left ${state.selectedClass===c.id?'border-indigo-400 bg-indigo-950/60':'border-slate-800 bg-slate-950'}">
+          <div class="font-bold text-sm">${c.name}</div><div class="text-[11px] text-slate-400">${c.desc}</div>
+          <div class="text-xs font-bold text-amber-300 mt-1">${state.unlockedClasses.includes(c.id)?'Equip':c.cost+' 🪙'}</div>
+        </button>`).join('');
+      document.getElementById('armors-grid').innerHTML = Object.values(ARMORS).map(a => `
+        <button onclick="selectArmor('${a.id}')" class="p-3 rounded-xl border-2 text-left ${state.equippedArmor===a.id?'border-cyan-400 bg-cyan-950/60':'border-slate-800 bg-slate-950'}">
+          <div class="font-bold text-sm">${a.name}</div><div class="text-[11px] text-slate-400">${a.desc}</div>
+          <div class="text-xs font-bold text-amber-300 mt-1">${state.unlockedArmors.includes(a.id)?'Equip':a.cost+' 🪙'}</div>
+        </button>`).join('');
+
+      // Full Skins
+      document.getElementById('armory-tab-skins').innerHTML = COSMETIC_CATALOG.skins.map(item => {
+        const unlocked = state.cosmetics.unlockedSkins.includes(item.id);
+        const active = state.cosmetics.skin === item.id;
+        return `<button onclick="equipCosmetic('skin','${item.id}')" ${!unlocked ? 'disabled' : ''}
+          class="p-3 rounded-xl border-2 text-left transition ${active ? 'border-pink-400 bg-pink-950/50' : unlocked ? 'border-slate-700 bg-slate-950 hover:border-pink-400' : 'border-slate-900 bg-slate-950/40 opacity-50'}">
+          <div class="flex justify-between items-center"><span class="text-xl">${item.icon}</span><span class="text-[10px] font-mono-tech text-amber-300">${item.rarity}</span></div>
+          <div class="font-bold text-xs text-white mt-1">${item.name}</div>
+          <div class="text-[10px] font-bold mt-1 ${active ? 'text-pink-300' : unlocked ? 'text-emerald-300' : 'text-slate-500'}">${active ? '✓ Equipped' : unlocked ? 'Click to Equip' : '🔒 Loot Chest'}</div>
+        </button>`;
+      }).join('');
+
+      // Faces & Emojis
+      document.getElementById('armory-tab-faces').innerHTML = COSMETIC_CATALOG.faces.map(item => {
+        const unlocked = state.cosmetics.unlockedFaces.includes(item.id);
+        const active = state.cosmetics.face === item.id;
+        return `<button onclick="equipCosmetic('face','${item.id}')" ${!unlocked ? 'disabled' : ''}
+          class="p-3 rounded-xl border-2 text-left transition ${active ? 'border-cyan-400 bg-cyan-950/50' : unlocked ? 'border-slate-700 bg-slate-950 hover:border-cyan-400' : 'border-slate-900 bg-slate-950/40 opacity-50'}">
+          <div class="flex justify-between items-center"><span class="text-xl">${item.icon}</span><span class="text-[10px] font-mono-tech text-amber-300">${item.rarity}</span></div>
+          <div class="font-bold text-xs text-white mt-1">${item.name}</div>
+          <div class="text-[10px] font-bold mt-1 ${active ? 'text-cyan-300' : unlocked ? 'text-emerald-300' : 'text-slate-500'}">${active ? '✓ Equipped' : unlocked ? 'Click to Equip' : '🔒 Loot Chest'}</div>
+        </button>`;
+      }).join('');
+
+      // Outfits
+      document.getElementById('armory-tab-clothes').innerHTML = COSMETIC_CATALOG.clothes.map(item => {
+        const unlocked = state.cosmetics.unlockedClothes.includes(item.id);
+        const active = state.cosmetics.clothes === item.id;
+        return `<button onclick="equipCosmetic('clothes','${item.id}')" ${!unlocked ? 'disabled' : ''}
+          class="p-3 rounded-xl border-2 text-left transition ${active ? 'border-amber-400 bg-amber-950/50' : unlocked ? 'border-slate-700 bg-slate-950 hover:border-amber-400' : 'border-slate-900 bg-slate-950/40 opacity-50'}">
+          <div class="flex justify-between items-center"><span class="text-xl">${item.icon}</span><span class="text-[10px] font-mono-tech text-amber-300">${item.rarity}</span></div>
+          <div class="font-bold text-xs text-white mt-1">${item.name}</div>
+          <div class="text-[10px] font-bold mt-1 ${active ? 'text-amber-300' : unlocked ? 'text-emerald-300' : 'text-slate-500'}">${active ? '✓ Equipped' : unlocked ? 'Click to Equip' : '🔒 Loot Chest'}</div>
+        </button>`;
+      }).join('');
+    }
+
+    async function equipCosmetic(slot, id) {
+      state.cosmetics[slot] = id;
+      if (isUsingCustomCosmetics()) {
+        await ensureSkinsModuleLoaded();
+      } else {
+        document.getElementById('skins-module-status').textContent = 'Default Renderer';
+      }
+      audio.tone(720, 'triangle', 0.12);
+      saveQuest(); refreshUI(); renderArmory();
+    }
+
+    function resetToDefaultSkin() {
+      state.cosmetics.skin = 'default';
+      state.cosmetics.face = 'default';
+      state.cosmetics.clothes = 'default';
+      document.getElementById('skins-module-status').textContent = 'Default Renderer';
+      saveQuest(); refreshUI(); renderArmory();
+    }
+
+    function selectClass(id) {
+      if (!state.unlockedClasses.includes(id)) {
+        if (state.coins < CLASSES[id].cost) return;
+        state.coins -= CLASSES[id].cost; state.unlockedClasses.push(id);
+      }
+      state.selectedClass = id; saveQuest(); refreshUI(); renderArmory();
+    }
+    function selectArmor(id) {
+      if (!state.unlockedArmors.includes(id)) {
+        if (state.coins < ARMORS[id].cost) return;
+        state.coins -= ARMORS[id].cost; state.unlockedArmors.push(id);
+      }
+      state.equippedArmor = id; saveQuest(); refreshUI(); renderArmory();
+    }
+
+    function renderRealms() {
+      document.getElementById('realms-grid').innerHTML = REALMS.map(r => `
+        <button onclick="closeModal('realms-modal'); switchRealm(${r.unit})"
+          class="p-3 rounded-xl border-2 text-left transition ${state.activeRealm===r.unit?'border-emerald-400 bg-emerald-950/60':'border-slate-800 bg-slate-950 hover:border-amber-400'}">
+          <div class="flex justify-between items-center">
+            <span class="text-xl">${r.icon}</span>
+            <span class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300">Unit${r.unit}.txt • Max Lv.${r.unit*5}</span>
+          </div>
+          <div class="font-extrabold text-sm text-white mt-1">Unit ${r.unit}: ${r.title}</div>
+          <div class="text-xs text-slate-400">${r.zone}</div>
+        </button>`).join('');
+    }
+
+    function toast(txt, x, y, col) {
+      const d = document.createElement('div');
+      d.className = 'float-toast text-base'; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.color = col; d.textContent = txt;
+      document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
+    }
+
+    function refreshUI() {
+      const st = getStats(), r = REALMS[state.activeRealm - 1], en = getEnemyForWave(state.activeRealm, state.encounterIdx), cap = getRealmMaxLevel();
+      const xpReq = getXpNeeded(state.level);
+      const xpBonusPct = (state.upgrades.xpLvl || 0) * 10;
+
+      document.getElementById('hud-coins').textContent = state.coins;
+      document.getElementById('hud-chest-count').textContent = state.chests;
+      document.getElementById('hud-realm-icon').textContent = r.icon;
+      document.getElementById('hud-realm-label').textContent = `Realm ${r.unit}: ${r.zone}`;
+      document.getElementById('hud-class-name').textContent = st.cls.name;
+      document.getElementById('hud-level-pill').textContent = `Lv. ${state.level}/${cap}`;
+
+      const activeSkinObj = COSMETIC_CATALOG.skins.find(s => s.id === state.cosmetics.skin);
+      document.getElementById('hud-skin-badge').textContent = isUsingCustomCosmetics()
+        ? (state.cosmetics.skin !== 'default' ? activeSkinObj.name : 'Custom Look')
+        : st.arm.name;
+
+      document.getElementById('source-file-badge').textContent = `Unit${r.unit}.txt`;
+      document.getElementById('stage-badge').textContent = `${r.icon} UNIT ${r.unit} • WAVE ${state.encounterIdx + 1}/5`;
+      document.getElementById('streak-badge').textContent = `🔥 ${state.streak}x`;
+      document.getElementById('canvas-hero-name').textContent = st.cls.name;
+      document.getElementById('canvas-hero-lvl').textContent = `LV ${state.level}/${cap}`;
+      document.getElementById('canvas-hero-hp-text').textContent = `${state.heroHp}/${state.heroMaxHp}`;
+      document.getElementById('canvas-hero-hp-bar').style.width = `${(state.heroHp / state.heroMaxHp) * 100}%`;
+      document.getElementById('xp-bonus-tag').textContent = `+${xpBonusPct}%`;
+      document.getElementById('canvas-hero-xp-text').textContent = state.level >= cap ? 'MAX' : `${state.xp}/${xpReq}`;
+      document.getElementById('canvas-hero-xp-bar').style.width = state.level >= cap ? '100%' : `${(state.xp / xpReq) * 100}%`;
+      document.getElementById('stat-atk').textContent = st.atk;
+      document.getElementById('stat-def').textContent = `${st.def}%`;
+      document.getElementById('canvas-enemy-name').textContent = en.name;
+      document.getElementById('canvas-enemy-hp-text').textContent = `${state.enemyHp}/${state.enemyMaxHp}`;
+      document.getElementById('canvas-enemy-hp-bar').style.width = `${(state.enemyHp / state.enemyMaxHp) * 100}%`;
+      document.getElementById('enemy-dmg-stat').textContent = en.dmg;
+      document.getElementById('enemy-tier-tag').textContent = en.isBoss ? '👑 BOSS' : 'MINION';
+      document.getElementById('skill-btn-label').textContent = st.cls.skill;
+      document.getElementById('skill-charges').textContent = `${state.skillCharges}/1`;
+      document.getElementById('dungeon-path-label').textContent = `UNIT ${r.unit}: ${r.zone.toUpperCase()}`;
+      const acc = state.runTotal ? Math.round((state.runCorrect / state.runTotal) * 100) : 100;
+      document.getElementById('run-accuracy-label').textContent = `Accuracy: ${acc}% (${state.runCorrect}/${state.runTotal})`;
+      document.getElementById('dungeon-nodes').innerHTML = [0,1,2,3,4].map(i => `
+        <div class="py-1.5 rounded-lg border ${i<state.encounterIdx?'bg-emerald-950 border-emerald-500 text-emerald-300':i===state.encounterIdx?'bg-amber-500/20 border-amber-400 text-amber-200':'bg-slate-900 border-slate-800 text-slate-500'}">
+          ${i===4 ? '👑 BOSS' : 'Wave ' + (i+1)}
+        </div>`).join('');
+    }
+
+    /* ==================== 9. 12-THEMED CANVAS & DEFAULT / EXTERNAL HERO RENDERER ==================== */
+    const canvas = document.getElementById('dungeonCanvas'), ctx = canvas.getContext('2d');
+    const previewCanvas = document.getElementById('wardrobePreviewCanvas'), pctx = previewCanvas.getContext('2d');
+    let W = 700, H = 330, tick = 0;
+
+    function resizeCanvas() {
+      const container = document.getElementById('stage-container');
+      const rect = container.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      W = rect.width; H = rect.height;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => resizeCanvas()).observe(document.getElementById('stage-container'));
+    }
+
+    function drawHorse(x, y, sc, coat, mane) {
+      ctx.save(); ctx.translate(x, y + Math.sin(tick * 0.14) * 3); ctx.scale(-sc, sc);
+      ctx.fillStyle = coat;
+      const s = Math.sin(tick * 0.18) * 5;
+      ctx.fillRect(-18 + s, 10, 5, 18); ctx.fillRect(-8 - s, 10, 5, 18);
+      ctx.fillRect(10 - s, 10, 5, 18); ctx.fillRect(18 + s, 10, 5, 18);
+      ctx.beginPath(); ctx.roundRect(-24, -10, 48, 22, 10); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(14, -6); ctx.lineTo(26, -28); ctx.lineTo(36, -18); ctx.lineTo(24, 2); ctx.fill();
+      ctx.strokeStyle = mane; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(15, -12); ctx.lineTo(25, -29); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawThemedProps(r) {
+      ctx.fillStyle = r.accent + '33';
+      for (let i = 0; i < 6; i++) {
+        const x = ((i * 150 + tick * 0.25) % (W + 120)) - 60;
+        if (r.prop === 'trees' || r.prop === 'peaks') {
+          ctx.beginPath(); ctx.moveTo(x, H - 42); ctx.lineTo(x + 35, H - 150); ctx.lineTo(x + 70, H - 42); ctx.fill();
+        } else if (r.prop === 'horses') {
+          drawHorse(((i * 170 + tick * 1.1) % (W + 100)) - 50, H - 68, 0.35, '#92400e', '#451a03');
+        } else if (r.prop === 'planets' || r.prop === 'atoms') {
+          ctx.beginPath(); ctx.arc(x, 115 + (i % 3) * 24, 14, 0, Math.PI * 2); ctx.fill();
+        } else if (r.prop === 'waves') {
+          ctx.beginPath(); ctx.arc(x, H - 45, 36, Math.PI, 0); ctx.fill();
+        } else {
+          ctx.fillRect(x, H - 120 - (i % 3) * 20, 22, 80 + (i % 3) * 20);
+        }
+      }
+    }
+
+    // Ultra-lightweight Default Hero Renderer (zero external overhead)
+    function drawDefaultHero(targetCtx, x, y, t, opts) {
+      const bob = Math.sin(t * 0.1) * 3;
+      targetCtx.save();
+      targetCtx.translate(x, y + bob);
+
+      // Ground shadow
+      targetCtx.fillStyle = 'rgba(0,0,0,0.45)';
+      targetCtx.beginPath(); targetCtx.ellipse(0, 31 - bob, 20, 5, 0, 0, Math.PI * 2); targetCtx.fill();
+
+      // Legs
+      targetCtx.fillStyle = '#1e293b';
+      targetCtx.fillRect(-10, 14, 7, 16); targetCtx.fillRect(3, 14, 7, 16);
+
+      // Armor Torso
+      targetCtx.fillStyle = opts.armor === 'aegis' ? '#f59e0b'
+                           : opts.armor === 'titanium' ? '#38bdf8'
+                           : opts.armor === 'leather' ? '#b45309'
+                           : '#4f46e5';
+      targetCtx.beginPath(); targetCtx.roundRect(-15, -12, 30, 28, 7); targetCtx.fill();
+      targetCtx.strokeStyle = '#fff'; targetCtx.lineWidth = 2; targetCtx.stroke();
+
+      // Head
+      targetCtx.fillStyle = '#fde68a';
+      targetCtx.beginPath(); targetCtx.arc(0, -22, 11, 0, Math.PI * 2); targetCtx.fill();
+      targetCtx.strokeStyle = '#92400e'; targetCtx.lineWidth = 1.5; targetCtx.stroke();
+
+      // Eyes
+      targetCtx.fillStyle = '#0f172a';
+      targetCtx.fillRect(3, -24, 3, 4); targetCtx.fillRect(8, -24, 3, 4);
+
+      // Class Headgear & Weapon
+      if (opts.cls === 'mage') {
+        targetCtx.fillStyle = '#6366f1';
+        targetCtx.beginPath(); targetCtx.moveTo(-13, -30); targetCtx.lineTo(13, -30); targetCtx.lineTo(0, -48); targetCtx.closePath(); targetCtx.fill();
+        targetCtx.fillStyle = '#92400e'; targetCtx.fillRect(19, -24, 4, 36);
+        targetCtx.fillStyle = '#38bdf8'; targetCtx.beginPath(); targetCtx.arc(21, -27, 6, 0, Math.PI * 2); targetCtx.fill();
+      } else if (opts.cls === 'knight') {
+        targetCtx.fillStyle = '#cbd5e1'; targetCtx.fillRect(-11, -33, 22, 6);
+        targetCtx.fillStyle = '#e2e8f0'; targetCtx.fillRect(19, -28, 5, 36);
+        targetCtx.fillStyle = '#f59e0b'; targetCtx.fillRect(14, -4, 15, 4);
+      } else {
+        targetCtx.fillStyle = '#1e293b'; targetCtx.beginPath(); targetCtx.arc(0, -24, 12, Math.PI, 0); targetCtx.fill();
+        targetCtx.fillStyle = '#a855f7'; targetCtx.fillRect(18, -14, 14, 4);
+      }
+      targetCtx.restore();
+    }
+
+    function renderHeroEntity(targetCtx, x, y, scale = 1) {
+      targetCtx.save();
+      targetCtx.translate(x, y);
+      targetCtx.scale(scale, scale);
+
+      // Level-Up Golden Light Pillar & Expanding Shockwave Ring
+      if (state.levelUpAnim > 0 && targetCtx === ctx) {
+        targetCtx.save();
+        targetCtx.globalAlpha = state.levelUpAnim * 0.7;
+        const beam = targetCtx.createLinearGradient(0, 32, 0, -140);
+        beam.addColorStop(0, '#fde047'); beam.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        targetCtx.fillStyle = beam; targetCtx.fillRect(-26, -140, 52, 172);
+        targetCtx.strokeStyle = '#fde047'; targetCtx.lineWidth = 3;
+        targetCtx.beginPath(); targetCtx.arc(0, 0, 22 + (1 - state.levelUpAnim) * 58, 0, Math.PI * 2); targetCtx.stroke();
+        targetCtx.restore();
+      }
+
+      const opts = {
+        cls: state.selectedClass,
+        armor: state.equippedArmor,
+        skin: state.cosmetics.skin,
+        face: state.cosmetics.face,
+        clothes: state.cosmetics.clothes
+      };
+
+      if (isUsingCustomCosmetics() && externalSkinsEngine) {
+        externalSkinsEngine.drawCustomHero(targetCtx, 0, 0, tick, opts);
+      } else {
+        drawDefaultHero(targetCtx, 0, 0, tick, opts);
+      }
+
+      // Level Label above character
+      targetCtx.font = 'bold 11px "JetBrains Mono", monospace';
+      targetCtx.textAlign = 'center';
+      targetCtx.fillStyle = state.levelUpAnim > 0 ? '#ffffff' : '#fde047';
+      targetCtx.fillText(state.levelUpAnim > 0 ? `★ LV.${state.level} ★` : `Lv.${state.level}`, 0, -56);
+      targetCtx.restore();
+    }
+
+    function drawEnemy(x, y, r, isBoss) {
+      if (r.prop === 'horses') {
+        drawHorse(x, y, isBoss ? 1.45 : 1.0, isBoss ? '#f8fafc' : '#92400e', '#f59e0b');
+        return;
+      }
+      ctx.save(); ctx.translate(x, y + Math.cos(tick * 0.09) * 3);
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath(); ctx.ellipse(0, isBoss ? 42 : 28, isBoss ? 34 : 22, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = r.accent;
+      ctx.beginPath(); ctx.arc(0, 0, isBoss ? 40 : 25, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = isBoss ? 4 : 2; ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(-9, -6, 4, 0, Math.PI * 2); ctx.arc(7, -6, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function loop() {
+      tick++;
+      const r = REALMS[state.activeRealm - 1], en = getEnemyForWave(state.activeRealm, state.encounterIdx);
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, r.sky[0]); sky.addColorStop(1, r.sky[1]);
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+      drawThemedProps(r);
+
+      ctx.fillStyle = r.ground; ctx.fillRect(0, H - 44, W, 12);
+      ctx.fillStyle = '#1c1917'; ctx.fillRect(0, H - 32, W, 32);
+
+      state.heroDash *= 0.84; state.enemyShake *= 0.82; state.heroShake *= 0.82;
+      if (state.levelUpAnim > 0) state.levelUpAnim = Math.max(0, state.levelUpAnim - 0.016);
+
+      const baseHeroX = Math.max(90, W * 0.22);
+      const baseEnemyX = Math.min(W - 95, W * 0.78);
+      const hx = baseHeroX + state.heroDash + Math.sin(tick * 0.3) * state.heroShake;
+      const ex = baseEnemyX + Math.sin(tick * 0.3) * state.enemyShake;
+
+      renderHeroEntity(ctx, hx, H - 74, 1);
+      drawEnemy(ex, H - (en.isBoss ? 86 : 72), r, en.isBoss);
+
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx; pt.y += pt.vy; pt.life -= 0.02;
+        if (pt.life <= 0) { state.particles.splice(i, 1); continue; }
+        ctx.save(); ctx.globalAlpha = Math.max(0, pt.life); ctx.fillStyle = pt.color;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+
+      for (let i = state.effects.length - 1; i >= 0; i--) {
+        const ef = state.effects[i];
+        ef.p += 0.07;
+        if (ef.p < 0) continue;
+        const sx = ef.fromHero ? baseHeroX + 24 : baseEnemyX - 24;
+        const tx = ef.fromHero ? baseEnemyX - 20 : baseHeroX + 16;
+        const cx = sx + (tx - sx) * Math.min(1, ef.p);
+        ctx.fillStyle = ef.fromHero ? (ef.crit ? '#fde047' : '#38bdf8') : (ef.small ? '#fda4af' : '#f43f5e');
+        ctx.beginPath(); ctx.arc(cx, H - 82, ef.crit ? 14 : (ef.small ? 6 : 10), 0, Math.PI * 2); ctx.fill();
+        if (ef.p >= 1) {
+          if (ef.fromHero) state.enemyShake = 14;
+          else state.heroShake = ef.small ? 7 : 14;
+          state.effects.splice(i, 1);
+        }
+      }
+
+      if (!document.getElementById('loot-modal').classList.contains('hidden')) {
+        renderChestCanvas();
+      }
+
+      if (!document.getElementById('armory-modal').classList.contains('hidden')) {
+        pctx.clearRect(0, 0, 180, 170);
+        pctx.fillStyle = '#1e293b'; pctx.fillRect(0, 138, 180, 32);
+        renderHeroEntity(pctx, 90, 108, 1.35);
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    loadQuest();
+    resizeCanvas();
+    startNewRun();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
