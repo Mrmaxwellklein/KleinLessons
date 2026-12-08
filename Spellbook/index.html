@@ -1,0 +1,4281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpellBook: Elemental & Classroom Grimoire | KleinLessons</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      font-family: 'Crimson Pro', Georgia, serif;
+      background: var(--page-bg, radial-gradient(circle at top, #2c2117 0%, #140e0a 100%));
+      color: var(--ui-text, #f8fafc);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.4s ease;
+    }
+    .font-arcane { font-family: 'Cinzel', serif; }
+    .font-math { font-family: 'JetBrains Mono', monospace; }
+
+    .scroll-roller {
+      height: 18px;
+      background: var(--roller-bg, linear-gradient(180deg, #5c3d24 0%, #9c6f44 35%, #c79a63 55%, #6e492b 90%, #3d2614 100%));
+      border-radius: 999px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75), inset 0 1px 2px rgba(255, 255, 255, 0.3);
+      position: relative;
+      z-index: 20;
+      transition: background 0.4s ease;
+    }
+    .scroll-roller::before,
+    .scroll-roller::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      width: 22px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--cap-bg, linear-gradient(180deg, #3b2413 0%, #8a5d36 50%, #2e1b0d 100%));
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+    }
+    .scroll-roller::before { left: -9px; }
+    .scroll-roller::after { right: -9px; }
+
+    .grimoire-sheet {
+      background-color: var(--sheet-bg, #f3e4c6);
+      background-image: var(--sheet-pattern);
+      box-shadow: var(--sheet-shadow);
+      border-left: 2px solid var(--sheet-border, #c9a777);
+      border-right: 2px solid var(--sheet-border, #c9a777);
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .ui-btn {
+      background: var(--btn-bg, #1e293b);
+      border: 1.5px solid var(--btn-border, #475569);
+      border-bottom-width: 3px;
+      color: var(--btn-text, #e2e8f0);
+      transition: transform 0.1s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .ui-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .ui-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      border-bottom-width: 1.5px;
+    }
+    .ui-btn-active {
+      background: var(--accent-solid, #7e22ce) !important;
+      color: #ffffff !important;
+      border-color: var(--accent-glow, #c084fc) !important;
+      box-shadow: 0 0 12px var(--accent-shadow, rgba(192, 132, 252, 0.45));
+    }
+
+    .glyph-chip {
+      background: var(--btn-bg, #1e293b);
+      border: 1.5px solid var(--btn-border, #475569);
+      border-bottom-width: 2.5px;
+      color: var(--btn-text, #f1f5f9);
+      cursor: grab;
+      transition: transform 0.08s ease, border-color 0.1s ease;
+    }
+    .glyph-chip:hover {
+      border-color: var(--accent-glow, #c084fc);
+      transform: translateY(-1px);
+    }
+    .glyph-chip:active {
+      cursor: grabbing;
+      opacity: 0.45;
+    }
+
+    .swatch-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .swatch-dot:hover { transform: scale(1.15); }
+    .swatch-active {
+      outline: 2.5px solid #facc15;
+      transform: scale(1.15);
+    }
+
+    @keyframes floatScrollToast {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.96); }
+      15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -12px) scale(0.98); }
+    }
+    .scroll-toast {
+      position: fixed;
+      left: 50%;
+      top: 72px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: floatScrollToast 2.4s ease forwards;
+    }
+  </style>
+</head>
+<body class="px-3 sm:px-6 py-2 sm:py-3.5">
+
+  <!-- ==================== TOP TOOLBAR ==================== -->
+  <header class="max-w-7xl w-full mx-auto mb-2 flex flex-wrap items-center justify-between gap-2 text-slate-100">
+    <div class="flex items-center gap-1.5">
+      <a href="../" class="ui-btn px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1">
+        <span>🏠</span><span data-i18n="home">Home</span>
+      </a>
+      <span id="brand-title" class="font-arcane text-base sm:text-lg font-extrabold text-amber-200 tracking-wider ml-1 drop-shadow">📜 SpellBook</span>
+      <button id="lang-toggle-btn" onclick="toggleLanguage()" class="ui-btn px-2.5 py-1 rounded-lg text-xs font-extrabold text-sky-300 border-sky-500/50 ml-1" title="Switch English / Español">
+        🌐 EN / ES
+      </button>
+    </div>
+
+    <!-- Core Modes: Drag, Inspect, Lasso, Unselect, Wand, Sketch Draw, Type, Physics Equations -->
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button id="tool-drag" onclick="setTool('drag')" class="ui-btn ui-btn-active px-2.5 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1">
+        <span>🧤</span><span data-i18n="drag">Drag</span>
+      </button>
+      <button id="tool-inspect" onclick="setTool('inspect')" class="ui-btn px-2.5 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1">
+        <span>🔍</span><span data-i18n="inspect">Inspect</span>
+      </button>
+      <button id="tool-lasso" onclick="setTool('lasso')" class="ui-btn px-2.5 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1">
+        <span>⭕</span><span data-i18n="lasso">Lasso</span>
+      </button>
+      <button id="unselect-lasso-btn" onclick="unselectAllLasso()"
+        class="hidden ui-btn px-2.5 py-1.5 rounded-lg font-bold text-xs text-fuchsia-200 border-fuchsia-400/70 flex items-center gap-1">
+        <span>🔓</span><span data-i18n="unselect">Unselect</span>
+      </button>
+      <button id="tool-draw" onclick="setTool('draw')" class="ui-btn px-2.5 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1">
+        <span>🪄</span><span data-i18n="wand">Wand</span>
+      </button>
+      <button id="tool-sketch" onclick="setTool('sketch')" class="ui-btn px-2.5 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1">
+        <span>✏️</span><span data-i18n="draw">Draw</span>
+      </button>
+      <button onclick="openTypeModal()" class="ui-btn px-2.5 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1">
+        <span>⌨️</span><span data-i18n="type">Type</span>
+      </button>
+      <button onclick="openFormulaGrimoire()" class="ui-btn px-2.5 py-1.5 rounded-lg font-bold text-xs text-amber-300 border-amber-500/50 flex items-center gap-1">
+        <span>📚</span><span data-i18n="physicsEqs">Physics Equations</span>
+      </button>
+    </div>
+
+    <!-- Theme Selector, Graph Paper Toggle, Simplify & Auto-Wand -->
+    <div class="flex flex-wrap items-center gap-2 bg-slate-950/85 border border-slate-700/80 rounded-xl px-2.5 py-1">
+      <select id="theme-select" onchange="setTheme(this.value)"
+        class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-0.5 text-xs font-bold text-amber-200 focus:outline-none cursor-pointer">
+        <option value="parchment">📜 Parchment (Arcane Purple)</option>
+        <option value="whiteboard">⬜ Whiteboard (Markers)</option>
+        <option value="chalkboard">🟩 Chalkboard</option>
+        <option value="stone">🪨 Stone Engraving</option>
+        <option value="barkblood">🩸 Bark &amp; Blood (Old Magic)</option>
+        <option value="sand">⏳ Sand Magic</option>
+        <option value="fairy">🧚 Fairy Magic</option>
+        <option value="poison">☠️ Poison Magic</option>
+        <option value="necromancy">💀 Necromancy (Soulfire)</option>
+        <option value="ice">❄️ Ice Mage (Frost)</option>
+        <option value="fire">🔥 Fire Mage (Pyromancy)</option>
+        <option value="light">✨ Light Mage (Solar)</option>
+        <option value="storm">⛈️ Storm Mage (Lightning)</option>
+      </select>
+
+      <button id="graph-paper-btn" onclick="toggleGraphPaper()" class="ui-btn px-2 py-0.5 rounded-md text-xs font-bold flex items-center gap-1" title="Toggle Graph Paper Grid">
+        <span>📐</span><span data-i18n="grid">Grid</span>
+      </button>
+
+      <label class="flex items-center gap-1 cursor-pointer text-xs font-bold text-emerald-300 pl-1.5 border-l border-slate-700" title="Simplify fractions up to 5 sig figs">
+        <input id="auto-simplify-toggle" type="checkbox" onchange="toggleAutoSimplify()" class="accent-emerald-400 w-3.5 h-3.5 cursor-pointer" />
+        <span data-i18n="simplify">Simplify</span>
+      </label>
+
+      <button onclick="simplifyRationalNow()" class="ui-btn px-1.5 py-0.5 rounded-md text-[11px] font-extrabold text-emerald-200" title="Simplify now">
+        ✨
+      </button>
+
+      <label class="flex items-center gap-1 cursor-pointer text-xs font-bold text-slate-200 pl-1.5 border-l border-slate-700">
+        <input id="auto-transmute-toggle" type="checkbox" checked onchange="toggleAutoTransmute()" class="accent-purple-400 w-3.5 h-3.5 cursor-pointer" />
+        <span>Auto-Wand</span>
+      </label>
+
+      <div id="transmute-delay-wrap" class="flex items-center gap-1 pl-1 border-l border-slate-700">
+        <input id="transmute-delay-slider" type="range" min="0.2" max="2.5" step="0.1" value="0.9"
+          oninput="updateTransmuteDelay()" class="w-12 accent-purple-400 cursor-pointer" />
+        <span id="transmute-delay-val" class="font-math text-[11px] text-purple-200 w-7">0.9s</span>
+      </div>
+
+      <button id="manual-transmute-btn" onclick="commitWandStrokes()"
+        class="hidden ui-btn px-2 py-0.5 rounded-md text-[11px] font-extrabold">
+        ⚡ Cast
+      </button>
+    </div>
+
+    <!-- Undo, Redo, Export PNG/PDF, Clear & History Drawer -->
+    <div class="flex items-center gap-1.5">
+      <button id="undo-btn" onclick="undoStep()" disabled class="ui-btn px-2 py-1.5 rounded-lg font-bold text-xs disabled:opacity-40" title="Undo">
+        ↩️ <span id="undo-count">0</span>
+      </button>
+      <button id="redo-btn" onclick="redoStep()" disabled class="ui-btn px-2 py-1.5 rounded-lg font-bold text-xs disabled:opacity-40" title="Redo">
+        ↪️ <span id="redo-count">0</span>
+      </button>
+      <button onclick="exportBoardPNG()" class="ui-btn px-2 py-1.5 rounded-lg font-bold text-xs text-cyan-200" title="Save as .png">
+        🖼️ .PNG
+      </button>
+      <button onclick="exportBoardPDF()" class="ui-btn px-2 py-1.5 rounded-lg font-bold text-xs text-rose-200" title="Save as .pdf">
+        📄 .PDF
+      </button>
+      <button onclick="clearBoard()" class="ui-btn px-2 py-1.5 rounded-lg font-bold text-xs">
+        🧹 <span data-i18n="clear">Clear</span>
+      </button>
+      <button onclick="toggleStepsDrawer()" class="ui-btn px-2 py-1.5 rounded-lg font-bold text-xs" title="Balance Log">
+        📜 <span id="step-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== CONDITIONAL MARKER & DRAWING TOOLS SUB-BAR ==================== -->
+  <div id="drawing-subbar" class="hidden max-w-7xl w-full mx-auto mb-2 bg-slate-950/90 border border-slate-700 rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="font-bold text-amber-300" data-i18n="markerColors">Marker Colors:</span>
+      <div id="marker-swatches" class="flex items-center gap-1.5"></div>
+      <div class="h-4 w-px bg-slate-700 mx-1"></div>
+      <span class="font-bold text-slate-300" data-i18n="brushShape">Tool:</span>
+      <button id="shape-free" onclick="setSketchShape('free')" class="ui-btn ui-btn-active px-2 py-0.5 rounded-md font-bold text-[11px]">✒️ Freehand</button>
+      <button id="shape-line" onclick="setSketchShape('line')" class="ui-btn px-2 py-0.5 rounded-md font-bold text-[11px]">📏 Line</button>
+      <button id="shape-arrow" onclick="setSketchShape('arrow')" class="ui-btn px-2 py-0.5 rounded-md font-bold text-[11px]">➡️ Vector</button>
+      <button id="shape-rect" onclick="setSketchShape('rect')" class="ui-btn px-2 py-0.5 rounded-md font-bold text-[11px]">⬜ Box</button>
+      <button id="shape-circle" onclick="setSketchShape('circle')" class="ui-btn px-2 py-0.5 rounded-md font-bold text-[11px]">⭕ Circle</button>
+      <button id="shape-highlight" onclick="setSketchShape('highlight')" class="ui-btn px-2 py-0.5 rounded-md font-bold text-[11px]">🖍️ Highlighter</button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <label class="flex items-center gap-1 text-slate-300 font-bold">
+        <span data-i18n="size">Size:</span>
+        <input id="brush-size-slider" type="range" min="2" max="14" value="4" oninput="sketchSize = parseInt(this.value, 10)" class="w-16 accent-sky-400" />
+      </label>
+      <button onclick="undoSketchStroke()" class="ui-btn px-2 py-0.5 rounded-md font-bold text-[11px]">↩️ <span data-i18n="undoStroke">Undo Stroke</span></button>
+      <button onclick="clearSketchLayer()" class="ui-btn px-2 py-0.5 rounded-md font-bold text-[11px] text-rose-300">🗑️ <span data-i18n="clearDrawings">Clear Drawings</span></button>
+    </div>
+  </div>
+
+  <!-- ==================== ROLLED GRIMOIRE WHITEBOARD ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto flex flex-col justify-center">
+    <div class="scroll-roller"></div>
+
+    <div class="grimoire-sheet relative w-full h-[450px] sm:h-[495px] mx-auto overflow-hidden">
+      <canvas id="spellCanvas" class="w-full h-full block cursor-grab"></canvas>
+
+      <!-- Magnifying Glass Variable Inspector Tooltip -->
+      <div id="var-inspector-tooltip"
+        class="hidden absolute z-40 w-72 sm:w-80 bg-slate-950/95 border-2 border-amber-400/80 rounded-2xl p-3.5 shadow-2xl text-slate-100 pointer-events-auto transition-opacity duration-150">
+        <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-amber-400/20 border border-amber-400/50 flex items-center justify-center text-sm shrink-0">🔍</span>
+            <div>
+              <div id="insp-var-symbol" class="font-math text-sm font-extrabold text-amber-300 leading-tight">v_f</div>
+              <div id="insp-var-name" class="text-xs font-bold text-white">Final Velocity</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="insp-var-unit" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 font-math text-[11px] font-extrabold text-sky-300">m/s</span>
+            <button id="insp-close-btn" onclick="unpinInspector()" class="hidden text-xs font-bold text-slate-400 hover:text-white px-1">✕</button>
+          </div>
+        </div>
+
+        <div class="mt-2 space-y-2 text-xs">
+          <div>
+            <span id="insp-def-label" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Definition</span>
+            <p id="insp-var-def" class="text-slate-200 leading-snug mt-0.5"></p>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2">
+            <span id="insp-ex-label" class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 block">⚡ Physical Example</span>
+            <p id="insp-var-example" class="text-slate-300 leading-snug mt-0.5"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blank-Canvas Empty State Prompt -->
+      <div id="blank-overlay" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+        <div class="text-center space-y-2.5 bg-slate-950/90 border border-purple-400/40 rounded-2xl px-6 py-4 shadow-2xl pointer-events-auto text-slate-100">
+          <div id="empty-state-heading" class="font-arcane text-lg font-bold text-amber-300">SpellBook Interactive Board</div>
+          <p id="empty-state-desc" class="text-sm text-slate-300 max-w-md">
+            Choose any High School Pre-Calculus Physics formula from <strong>📚 Physics Equations</strong>, hover/inspect any variable with <strong>🔍</strong>, or sketch with your wand.
+          </p>
+          <div class="flex flex-wrap justify-center gap-2 pt-1">
+            <button onclick="openFormulaGrimoire()" class="ui-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-amber-300 border-amber-500/50">
+              📚 <span data-i18n="physicsEqs">Physics Equations</span>
+            </button>
+            <button onclick="SpellBook.loadEquation('v_f^2 = v_i^2 + 2 * a * Δx')" class="ui-btn px-3.5 py-1.5 rounded-lg font-math text-xs font-bold text-purple-200">
+              v<sub>f</sub>² = v<sub>i</sub>² + 2aΔx
+            </button>
+            <button onclick="openTypeModal()" class="ui-btn px-3.5 py-1.5 rounded-lg text-xs font-bold">
+              ⌨️ <span data-i18n="typeEq">Type Equation</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Floating Balance Steps Drawer -->
+      <div id="steps-drawer" class="hidden absolute top-3 right-3 w-72 max-h-[75%] overflow-y-auto bg-slate-950/95 border-2 border-slate-700 rounded-xl p-3 shadow-2xl text-xs space-y-2 z-30 text-slate-100">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+          <span class="font-arcane font-bold text-amber-300">⚖️ <span data-i18n="balanceLog">Balance Log</span></span>
+          <button onclick="toggleStepsDrawer()" class="font-bold text-slate-400 hover:text-white">✕</button>
+        </div>
+        <div id="history-log" class="space-y-1.5 text-slate-200">
+          <div class="italic text-slate-400" data-i18n="noSpellsYet">No algebraic spells cast yet.</div>
+        </div>
+      </div>
+
+      <!-- Minimal Bottom Hint Strip -->
+      <div id="bottom-hint-bar" class="absolute bottom-2 left-4 right-4 flex items-center justify-between text-xs pointer-events-none">
+        <span id="mode-hint-text" class="font-semibold"></span>
+        <span id="wand-live-status" class="font-math font-bold"></span>
+      </div>
+    </div>
+
+    <div class="scroll-roller"></div>
+
+    <!-- ==================== DRAGGABLE GLYPH BANK ==================== -->
+    <section class="mt-2 bg-slate-950/90 border-2 border-slate-700/80 rounded-2xl px-3 py-2 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-arcane text-xs font-extrabold text-amber-300 uppercase tracking-wider shrink-0">
+          ✨ <span data-i18n="glyphBank">Glyph Bank</span> <span class="font-sans font-normal normal-case text-slate-400" data-i18n="dragOntoScroll">(Drag onto scroll)</span>:
+        </span>
+        <div id="glyph-bank-list" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== TYPE EQUATION MODAL ==================== -->
+  <div id="type-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-purple-400/50 rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl text-slate-100">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+        <h2 class="font-arcane text-base font-extrabold text-amber-300">⌨️ <span data-i18n="inscribeEq">Inscribe Equation</span></h2>
+        <button onclick="closeTypeModal()" class="text-xs font-bold text-slate-400 hover:text-white">✕</button>
+      </div>
+      <input id="custom-eq-input" type="text" placeholder="e.g. KE = 0.5 * m * v^2  or  v_f^2 = v_i^2 + 2 * a * Δx"
+        onkeydown="if(event.key==='Enter') applyTypedEquation()"
+        class="w-full bg-slate-950 border-2 border-purple-400/60 rounded-xl px-3.5 py-2.5 font-math text-sm text-white focus:outline-none" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeTypeModal()" class="ui-btn px-3.5 py-1.5 rounded-lg text-xs font-bold" data-i18n="cancel">Cancel</button>
+        <button onclick="applyTypedEquation()" class="ui-btn ui-btn-active px-4 py-1.5 rounded-lg text-xs font-bold" data-i18n="inscribe">
+          Inscribe
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HIGH SCHOOL PRE-CALCULUS PHYSICS EQUATIONS MODAL ==================== -->
+  <div id="formula-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-slate-900 border-2 border-amber-400/50 rounded-2xl max-w-5xl w-full p-4 sm:p-6 space-y-4 max-h-[88vh] overflow-y-auto shadow-2xl text-slate-100">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
+        <div>
+          <h2 class="font-arcane text-lg sm:text-xl font-extrabold text-amber-300">📚 <span data-i18n="modalPhysicsTitle">High School Pre-Calculus Physics Equations</span></h2>
+          <p class="text-xs text-slate-300" data-i18n="modalPhysicsSub">Select any equation across all 12 units to load it onto the SpellBook canvas with proper subscripts.</p>
+        </div>
+        <button onclick="closeFormulaGrimoire()" class="ui-btn px-3 py-1.5 rounded-xl text-xs font-bold">✕ <span data-i18n="close">Close</span></button>
+      </div>
+
+      <div id="formula-units-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. BILINGUAL I18N (ENGLISH & ESPAÑOL)
+       ========================================================================= */
+    let currentLang = 'en';
+
+    const I18N = {
+      en: {
+        home: 'Home',
+        drag: 'Drag',
+        inspect: 'Inspect',
+        lasso: 'Lasso',
+        unselect: 'Unselect',
+        wand: 'Wand',
+        draw: 'Draw',
+        type: 'Type',
+        physicsEqs: 'Physics Equations',
+        grid: 'Grid',
+        simplify: 'Simplify',
+        clear: 'Clear',
+        markerColors: 'Marker Colors:',
+        brushShape: 'Tool:',
+        size: 'Size:',
+        undoStroke: 'Undo Stroke',
+        clearDrawings: 'Clear Drawings',
+        typeEq: 'Type Equation',
+        balanceLog: 'Balance Log',
+        noSpellsYet: 'No algebraic spells cast yet.',
+        glyphBank: 'Glyph Bank',
+        dragOntoScroll: '(Drag onto scroll)',
+        inscribeEq: 'Inscribe Equation',
+        cancel: 'Cancel',
+        inscribe: 'Inscribe',
+        modalPhysicsTitle: 'High School Pre-Calculus Physics Equations',
+        modalPhysicsSub: 'Select any equation across all 12 units to load it onto the SpellBook canvas with proper subscripts.',
+        close: 'Close',
+        defLabel: 'Definition',
+        exLabel: '⚡ Physical Example',
+        emptyHeading: 'SpellBook Interactive Board',
+        emptyDesc: 'Choose any High School Pre-Calculus Physics formula from 📚 Physics Equations, hover/inspect any variable with 🔍, or draw on the board.',
+        hintDrag: '🧤 Drag factors or terms across = to isolate variables • Hover or click 🔍 Inspect on any variable for SI units & examples!',
+        hintInspect: '🔍 Magnifying Glass: Hover or click any variable on the scroll to inspect its name, definition, SI unit, and physical example!',
+        hintLasso: '⭕ Circle factors or terms to bind them—click or re-lasso any bound block (or press 🔓 Unselect) to release it!',
+        hintWand: '🪄 Draw math symbols on one side—a Shadow Ghost appears on the other side and ≠ lights up until balanced!',
+        hintSketch: '✏️ Annotation Draw Mode: Sketch free-body diagrams, vectors, lines, or highlights directly on the board!'
+      },
+      es: {
+        home: 'Inicio',
+        drag: 'Arrastrar',
+        inspect: 'Inspeccionar',
+        lasso: 'Lazo',
+        unselect: 'Deseleccionar',
+        wand: 'Varita',
+        draw: 'Dibujar',
+        type: 'Escribir',
+        physicsEqs: 'Ecuaciones de Física',
+        grid: 'Cuadrícula',
+        simplify: 'Simplificar',
+        clear: 'Limpiar',
+        markerColors: 'Colores de Marcador:',
+        brushShape: 'Herramienta:',
+        size: 'Grosor:',
+        undoStroke: 'Deshacer Trazo',
+        clearDrawings: 'Borrar Dibujos',
+        typeEq: 'Escribir Ecuación',
+        balanceLog: 'Registro de Balance',
+        noSpellsYet: 'Aún no se han lanzado hechizos algebraicos.',
+        glyphBank: 'Banco de Símbolos',
+        dragOntoScroll: '(Arrastra a la pizarra)',
+        inscribeEq: 'Inscribir Ecuación',
+        cancel: 'Cancelar',
+        inscribe: 'Inscribir',
+        modalPhysicsTitle: 'Ecuaciones de Física de Preparatoria (Pre-Cálculo)',
+        modalPhysicsSub: 'Selecciona cualquier ecuación de las 12 unidades para cargarla en la pizarra con subíndices reales.',
+        close: 'Cerrar',
+        defLabel: 'Definición',
+        exLabel: '⚡ Ejemplo Físico',
+        emptyHeading: 'Pizarra Interactiva SpellBook',
+        emptyDesc: 'Elige una fórmula en 📚 Ecuaciones de Física, inspecciona cualquier variable con 🔍 o dibuja libremente en la pizarra.',
+        hintDrag: '🧤 Arrastra factores o términos al otro lado del = para despejar variables • Usa 🔍 Inspeccionar para ver unidades SI y ejemplos.',
+        hintInspect: '🔍 Lupa: Pasa el cursor o haz clic sobre cualquier variable para ver su definición, unidad SI y ejemplo físico.',
+        hintLasso: '⭕ Encierra términos o factores para agruparlos; haz clic o presiona 🔓 Deseleccionar para soltarlos.',
+        hintWand: '🪄 Dibuja símbolos matemáticos en un lado: aparecerá un Fantasma Sombra en el otro lado y ≠ hasta equilibrar.',
+        hintSketch: '✏️ Modo Dibujo Libre: Dibuja diagramas de cuerpo libre, vectores, líneas o resaltados sobre la pizarra.'
+      }
+    };
+
+    function tStr(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'es' : 'en';
+      document.getElementById('lang-toggle-btn').textContent = currentLang === 'en' ? '🌐 EN / ES' : '🌐 ES / EN';
+      applyTranslations();
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = tStr(key);
+      });
+      document.getElementById('insp-def-label').textContent = tStr('defLabel');
+      document.getElementById('insp-ex-label').textContent = tStr('exLabel');
+      document.getElementById('empty-state-heading').textContent = tStr('emptyHeading');
+      document.getElementById('empty-state-desc').textContent = tStr('emptyDesc');
+      setTool(currentTool);
+      if (pinnedInspectorBox) showVariableTooltip(pinnedInspectorBox, true);
+    }
+
+    /* =========================================================================
+       2. 13 THEMES (CLASSROOM BOARDS + ELEMENTAL + OLD / WILD MAGIC)
+       ========================================================================= */
+    const THEMES = {
+      parchment: {
+        id: 'parchment',
+        isLightBg: true,
+        pageBg: 'radial-gradient(circle at top, #2c2117 0%, #140e0a 100%)',
+        rollerBg: 'linear-gradient(180deg, #5c3d24 0%, #9c6f44 35%, #c79a63 55%, #6e492b 90%, #3d2614 100%)',
+        capBg: 'linear-gradient(180deg, #3b2413 0%, #8a5d36 50%, #2e1b0d 100%)',
+        sheetBg: '#f3e4c6',
+        sheetPattern: 'radial-gradient(ellipse at 20% 15%, rgba(255,250,235,0.65) 0%, transparent 55%), repeating-linear-gradient(0deg, rgba(120,82,42,0.04) 0px, rgba(120,82,42,0.04) 1px, transparent 1px, transparent 28px)',
+        sheetShadow: 'inset 0 0 55px rgba(133, 92, 48, 0.42), 0 20px 45px rgba(0, 0, 0, 0.7)',
+        sheetBorder: '#c9a777',
+        btnBg: '#291d14', btnBorder: '#6e492b', btnText: '#f5e6c8',
+        accentSolid: '#7e22ce', accentGlow: '#c084fc', accentShadow: 'rgba(192, 132, 252, 0.45)',
+        inkPrimary: '#2b1d0e', inkSecondary: '#5c3d24',
+        termFill: 'rgba(231, 209, 167, 0.9)', termStroke: '#7e22ce',
+        factorFill: 'rgba(126, 34, 206, 0.1)', factorStroke: 'rgba(126, 34, 206, 0.42)',
+        powerFill: '#7e22ce', radicalColor: '#6b21a8', combineColor: '#9333ea',
+        sealBg: '#ead4ab', sealStroke: '#7e22ce', sealText: '#581c87',
+        fxPrimary: '#a855f7', fxSecondary: '#d8b4fe',
+        gridColor: 'rgba(126, 34, 206, 0.14)',
+        particleKind: 'arcane_purple'
+      },
+      whiteboard: {
+        id: 'whiteboard',
+        isLightBg: true,
+        pageBg: 'radial-gradient(circle at top, #334155 0%, #0f172a 100%)',
+        rollerBg: 'linear-gradient(180deg, #94a3b8 0%, #e2e8f0 40%, #cbd5e1 65%, #64748b 100%)',
+        capBg: 'linear-gradient(180deg, #1e293b 0%, #475569 50%, #0f172a 100%)',
+        sheetBg: '#f8fafc',
+        sheetPattern: 'radial-gradient(ellipse at 30% 15%, rgba(255,255,255,0.95) 0%, transparent 65%)',
+        sheetShadow: 'inset 0 0 28px rgba(148, 163, 184, 0.25), 0 20px 45px rgba(0, 0, 0, 0.6)',
+        sheetBorder: '#cbd5e1',
+        btnBg: '#1e293b', btnBorder: '#475569', btnText: '#f8fafc',
+        accentSolid: '#2563eb', accentGlow: '#60a5fa', accentShadow: 'rgba(96, 165, 250, 0.45)',
+        inkPrimary: '#0f172a', inkSecondary: '#334155',
+        termFill: 'rgba(241, 245, 249, 0.96)', termStroke: '#2563eb',
+        factorFill: 'rgba(37, 99, 235, 0.08)', factorStroke: 'rgba(37, 99, 235, 0.45)',
+        powerFill: '#dc2626', radicalColor: '#16a34a', combineColor: '#2563eb',
+        sealBg: '#eff6ff', sealStroke: '#2563eb', sealText: '#1d4ed8',
+        fxPrimary: '#2563eb', fxSecondary: '#16a34a',
+        gridColor: 'rgba(59, 130, 246, 0.16)',
+        particleKind: 'none'
+      },
+      chalkboard: {
+        id: 'chalkboard',
+        isLightBg: false,
+        pageBg: 'radial-gradient(circle at top, #292524 0%, #0c0a09 90%)',
+        rollerBg: 'linear-gradient(180deg, #451a03 0%, #78350f 40%, #92400e 60%, #451a03 100%)',
+        capBg: 'linear-gradient(180deg, #270e02 0%, #5c2616 50%, #1c0a01 100%)',
+        sheetBg: '#1b332a',
+        sheetPattern: 'radial-gradient(ellipse at 40% 30%, rgba(255,255,255,0.05) 0%, transparent 65%), radial-gradient(ellipse at 70% 75%, rgba(255,255,255,0.04) 0%, transparent 55%)',
+        sheetShadow: 'inset 0 0 55px rgba(8, 20, 16, 0.8), 0 22px 50px rgba(0, 0, 0, 0.8)',
+        sheetBorder: '#78350f',
+        btnBg: '#1c2e27', btnBorder: '#3b5e50', btnText: '#f1f5f9',
+        accentSolid: '#16a34a', accentGlow: '#86efac', accentShadow: 'rgba(134, 239, 172, 0.4)',
+        inkPrimary: '#f8fafc', inkSecondary: '#cbd5e1',
+        termFill: 'rgba(27, 51, 42, 0.85)', termStroke: 'rgba(248, 250, 252, 0.55)',
+        factorFill: 'rgba(253, 224, 71, 0.1)', factorStroke: 'rgba(253, 224, 71, 0.45)',
+        powerFill: '#ca8a04', radicalColor: '#fef08a', combineColor: '#86efac',
+        sealBg: '#13261f', sealStroke: '#f8fafc', sealText: '#fef08a',
+        fxPrimary: '#f8fafc', fxSecondary: '#fde047',
+        gridColor: 'rgba(248, 250, 252, 0.12)',
+        particleKind: 'chalk'
+      },
+      stone: {
+        id: 'stone',
+        isLightBg: false,
+        pageBg: 'radial-gradient(circle at top, #27272a 0%, #09090b 90%)',
+        rollerBg: 'linear-gradient(180deg, #3f3f46 0%, #71717a 40%, #52525b 70%, #27272a 100%)',
+        capBg: 'linear-gradient(180deg, #18181b 0%, #3f3f46 50%, #09090b 100%)',
+        sheetBg: '#2e3238',
+        sheetPattern: 'radial-gradient(ellipse at 30% 25%, rgba(255,255,255,0.06) 0%, transparent 55%), repeating-linear-gradient(45deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 2px, transparent 2px, transparent 14px)',
+        sheetShadow: 'inset 0 0 65px rgba(9, 9, 11, 0.85), 0 24px 55px rgba(0, 0, 0, 0.85)',
+        sheetBorder: '#52525b',
+        btnBg: '#27272a', btnBorder: '#52525b', btnText: '#e4e4e7',
+        accentSolid: '#0891b2', accentGlow: '#67e8f9', accentShadow: 'rgba(103, 232, 249, 0.4)',
+        inkPrimary: '#f4f4f5', inkSecondary: '#a1a1aa',
+        termFill: 'rgba(39, 39, 42, 0.92)', termStroke: '#71717a',
+        factorFill: 'rgba(103, 232, 249, 0.1)', factorStroke: 'rgba(103, 232, 249, 0.4)',
+        powerFill: '#0e7490', radicalColor: '#67e8f9', combineColor: '#67e8f9',
+        sealBg: '#18181b', sealStroke: '#a1a1aa', sealText: '#67e8f9',
+        fxPrimary: '#a1a1aa', fxSecondary: '#67e8f9',
+        gridColor: 'rgba(161, 161, 170, 0.14)',
+        particleKind: 'stone'
+      },
+      barkblood: {
+        id: 'barkblood',
+        isLightBg: false,
+        pageBg: 'radial-gradient(circle at top, #26140e 0%, #0a0403 90%)',
+        rollerBg: 'linear-gradient(180deg, #3b1d14 0%, #5c2d1e 40%, #451a12 75%, #1f0c08 100%)',
+        capBg: 'linear-gradient(180deg, #450a0a 0%, #7f1d1d 50%, #1c0505 100%)',
+        sheetBg: '#231510',
+        sheetPattern: 'repeating-linear-gradient(90deg, rgba(69, 26, 18, 0.25) 0px, rgba(69, 26, 18, 0.25) 3px, transparent 3px, transparent 19px), radial-gradient(ellipse at 50% 40%, rgba(185, 28, 28, 0.14) 0%, transparent 65%)',
+        sheetShadow: 'inset 0 0 65px rgba(10, 3, 2, 0.92), 0 24px 55px rgba(0, 0, 0, 0.9)',
+        sheetBorder: '#7f1d1d',
+        btnBg: '#2b1612', btnBorder: '#7f1d1d', btnText: '#fecaca',
+        accentSolid: '#b91c1c', accentGlow: '#f87171', accentShadow: 'rgba(248, 113, 113, 0.45)',
+        inkPrimary: '#fee2e2', inkSecondary: '#fca5a5',
+        termFill: 'rgba(43, 22, 18, 0.94)', termStroke: '#991b1b',
+        factorFill: 'rgba(220, 38, 38, 0.16)', factorStroke: 'rgba(248, 113, 113, 0.48)',
+        powerFill: '#991b1b', radicalColor: '#f87171', combineColor: '#fca5a5',
+        sealBg: '#1c0a08', sealStroke: '#dc2626', sealText: '#fca5a5',
+        fxPrimary: '#dc2626', fxSecondary: '#fca5a5',
+        gridColor: 'rgba(248, 113, 113, 0.12)',
+        particleKind: 'barkblood'
+      },
+      sand: {
+        id: 'sand',
+        isLightBg: true,
+        pageBg: 'radial-gradient(circle at top, #42331c 0%, #1c1409 95%)',
+        rollerBg: 'linear-gradient(180deg, #92400e 0%, #d97706 40%, #f59e0b 60%, #78350f 100%)',
+        capBg: 'linear-gradient(180deg, #451a03 0%, #b45309 50%, #270e02 100%)',
+        sheetBg: '#edd6a6',
+        sheetPattern: 'radial-gradient(ellipse at 35% 25%, rgba(254,243,199,0.6) 0%, transparent 60%), radial-gradient(ellipse at 75% 75%, rgba(180,83,9,0.18) 0%, transparent 60%)',
+        sheetShadow: 'inset 0 0 55px rgba(146, 64, 14, 0.38), 0 20px 45px rgba(0, 0, 0, 0.7)',
+        sheetBorder: '#d97706',
+        btnBg: '#3b2610', btnBorder: '#b45309', btnText: '#fef3c7',
+        accentSolid: '#b45309', accentGlow: '#f59e0b', accentShadow: 'rgba(245, 158, 11, 0.45)',
+        inkPrimary: '#3b1f06', inkSecondary: '#78350f',
+        termFill: 'rgba(245, 224, 181, 0.92)', termStroke: '#b45309',
+        factorFill: 'rgba(217, 119, 6, 0.14)', factorStroke: 'rgba(180, 83, 9, 0.48)',
+        powerFill: '#b45309', radicalColor: '#92400e', combineColor: '#d97706',
+        sealBg: '#fae8c3', sealStroke: '#d97706', sealText: '#78350f',
+        fxPrimary: '#d97706', fxSecondary: '#fef08a',
+        gridColor: 'rgba(180, 83, 9, 0.14)',
+        particleKind: 'sand'
+      },
+      fairy: {
+        id: 'fairy',
+        isLightBg: false,
+        pageBg: 'radial-gradient(circle at top, #2e1436 0%, #100614 90%)',
+        rollerBg: 'linear-gradient(180deg, #831843 0%, #ec4899 40%, #f472b6 60%, #701a75 100%)',
+        capBg: 'linear-gradient(180deg, #4a044e 0%, #c026d3 50%, #2e0230 100%)',
+        sheetBg: '#1e1026',
+        sheetPattern: 'radial-gradient(ellipse at 25% 20%, rgba(244,114,182,0.16) 0%, transparent 55%), radial-gradient(ellipse at 80% 75%, rgba(52,211,153,0.12) 0%, transparent 60%)',
+        sheetShadow: 'inset 0 0 65px rgba(14, 5, 20, 0.88), 0 24px 55px rgba(0, 0, 0, 0.85)',
+        sheetBorder: '#db2777',
+        btnBg: '#2b1436', btnBorder: '#be185d', btnText: '#fce7f3',
+        accentSolid: '#db2777', accentGlow: '#f472b6', accentShadow: 'rgba(244, 114, 182, 0.5)',
+        inkPrimary: '#fdf2f8', inkSecondary: '#f9a8d4',
+        termFill: 'rgba(43, 20, 54, 0.92)', termStroke: '#db2777',
+        factorFill: 'rgba(244, 114, 182, 0.15)', factorStroke: 'rgba(244, 114, 182, 0.5)',
+        powerFill: '#c026d3', radicalColor: '#6ee7b7', combineColor: '#f472b6',
+        sealBg: '#190b21', sealStroke: '#f472b6', sealText: '#fbcfe8',
+        fxPrimary: '#f472b6', fxSecondary: '#6ee7b7',
+        gridColor: 'rgba(244, 114, 182, 0.14)',
+        particleKind: 'fairy'
+      },
+      poison: {
+        id: 'poison',
+        isLightBg: false,
+        pageBg: 'radial-gradient(circle at top, #17290e 0%, #060a03 90%)',
+        rollerBg: 'linear-gradient(180deg, #365314 0%, #65a30d 40%, #84cc16 60%, #1a2e05 100%)',
+        capBg: 'linear-gradient(180deg, #1a2e05 0%, #4d7c0f 50%, #0d1702 100%)',
+        sheetBg: '#121d0b',
+        sheetPattern: 'radial-gradient(ellipse at 30% 25%, rgba(163,230,53,0.14) 0%, transparent 55%), radial-gradient(ellipse at 75% 80%, rgba(168,85,247,0.12) 0%, transparent 60%)',
+        sheetShadow: 'inset 0 0 65px rgba(5, 10, 2, 0.9), 0 24px 55px rgba(0, 0, 0, 0.88)',
+        sheetBorder: '#4d7c0f',
+        btnBg: '#1a2910', btnBorder: '#4d7c0f', btnText: '#ecfccb',
+        accentSolid: '#65a30d', accentGlow: '#a3e635', accentShadow: 'rgba(163, 230, 53, 0.45)',
+        inkPrimary: '#f7fee7', inkSecondary: '#bef264',
+        termFill: 'rgba(26, 41, 16, 0.92)', termStroke: '#65a30d',
+        factorFill: 'rgba(163, 230, 53, 0.14)', factorStroke: 'rgba(163, 230, 53, 0.48)',
+        powerFill: '#7e22ce', radicalColor: '#a3e635', combineColor: '#a3e635',
+        sealBg: '#0d1707', sealStroke: '#84cc16', sealText: '#d9f99d',
+        fxPrimary: '#84cc16', fxSecondary: '#c084fc',
+        gridColor: 'rgba(163, 230, 53, 0.13)',
+        particleKind: 'poison'
+      },
+      necromancy: {
+        id: 'necromancy',
+        isLightBg: false,
+        pageBg: 'radial-gradient(circle at top, #111f1a 0%, #040806 85%)',
+        rollerBg: 'linear-gradient(180deg, #1c1917 0%, #3f3f46 35%, #52525b 50%, #18181b 88%, #09090b 100%)',
+        capBg: 'linear-gradient(180deg, #09090b 0%, #27272a 50%, #000000 100%)',
+        sheetBg: '#0d1714',
+        sheetPattern: 'radial-gradient(ellipse at 30% 20%, rgba(16,185,129,0.12) 0%, transparent 55%), radial-gradient(ellipse at 75% 80%, rgba(139,92,246,0.12) 0%, transparent 60%)',
+        sheetShadow: 'inset 0 0 65px rgba(2, 6, 5, 0.9), 0 24px 55px rgba(0, 0, 0, 0.85)',
+        sheetBorder: '#1f3a31',
+        btnBg: '#13221d', btnBorder: '#2d5246', btnText: '#d1fae5',
+        accentSolid: '#059669', accentGlow: '#34d399', accentShadow: 'rgba(52, 211, 153, 0.45)',
+        inkPrimary: '#ecfdf5', inkSecondary: '#6ee7b7',
+        termFill: 'rgba(19, 34, 29, 0.92)', termStroke: '#2d5246',
+        factorFill: 'rgba(16, 185, 129, 0.14)', factorStroke: 'rgba(52, 211, 153, 0.45)',
+        powerFill: '#7c3aed', radicalColor: '#34d399', combineColor: '#34d399',
+        sealBg: '#06130f', sealStroke: '#34d399', sealText: '#6ee7b7',
+        fxPrimary: '#10b981', fxSecondary: '#a78bfa',
+        gridColor: 'rgba(52, 211, 153, 0.12)',
+        particleKind: 'necromancy'
+      },
+      ice: {
+        id: 'ice',
+        isLightBg: false,
+        pageBg: 'radial-gradient(circle at top, #0c273d 0%, #040b14 85%)',
+        rollerBg: 'linear-gradient(180deg, #1e3a5f 0%, #60a5fa 35%, #bae6fd 50%, #1e3a5f 88%, #0b192c 100%)',
+        capBg: 'linear-gradient(180deg, #0b192c 0%, #3b82f6 50%, #07111f 100%)',
+        sheetBg: '#0c1d2e',
+        sheetPattern: 'radial-gradient(ellipse at 25% 20%, rgba(125,211,252,0.16) 0%, transparent 55%), radial-gradient(ellipse at 80% 75%, rgba(56,189,248,0.14) 0%, transparent 60%)',
+        sheetShadow: 'inset 0 0 65px rgba(3, 12, 24, 0.88), 0 24px 55px rgba(0, 0, 0, 0.85)',
+        sheetBorder: '#1e4976',
+        btnBg: '#102840', btnBorder: '#2563eb', btnText: '#e0f2fe',
+        accentSolid: '#0284c7', accentGlow: '#7dd3fc', accentShadow: 'rgba(125, 211, 252, 0.45)',
+        inkPrimary: '#f0f9ff', inkSecondary: '#7dd3fc',
+        termFill: 'rgba(16, 40, 64, 0.92)', termStroke: '#2563eb',
+        factorFill: 'rgba(125, 211, 252, 0.15)', factorStroke: 'rgba(125, 211, 252, 0.48)',
+        powerFill: '#0284c7', radicalColor: '#7dd3fc', combineColor: '#38bdf8',
+        sealBg: '#081826', sealStroke: '#7dd3fc', sealText: '#bae6fd',
+        fxPrimary: '#7dd3fc', fxSecondary: '#e0f2fe',
+        gridColor: 'rgba(125, 211, 252, 0.14)',
+        particleKind: 'ice'
+      },
+      fire: {
+        id: 'fire',
+        isLightBg: false,
+        pageBg: 'radial-gradient(circle at top, #2d120b 0%, #0c0402 85%)',
+        rollerBg: 'linear-gradient(180deg, #451a03 0%, #b45309 35%, #f59e0b 50%, #78350f 88%, #270e02 100%)',
+        capBg: 'linear-gradient(180deg, #270e02 0%, #92400e 50%, #180701 100%)',
+        sheetBg: '#1d100c',
+        sheetPattern: 'radial-gradient(ellipse at 25% 20%, rgba(249,115,22,0.14) 0%, transparent 55%), radial-gradient(ellipse at 80% 80%, rgba(239,68,68,0.14) 0%, transparent 60%)',
+        sheetShadow: 'inset 0 0 65px rgba(12, 4, 2, 0.9), 0 24px 55px rgba(0, 0, 0, 0.85)',
+        sheetBorder: '#5c2616',
+        btnBg: '#2a1610', btnBorder: '#9a3412', btnText: '#ffedd5',
+        accentSolid: '#ea580c', accentGlow: '#fb923c', accentShadow: 'rgba(251, 146, 60, 0.45)',
+        inkPrimary: '#fff7ed', inkSecondary: '#fdba74',
+        termFill: 'rgba(42, 22, 16, 0.92)', termStroke: '#9a3412',
+        factorFill: 'rgba(249, 115, 22, 0.14)', factorStroke: 'rgba(251, 146, 60, 0.45)',
+        powerFill: '#dc2626', radicalColor: '#fb923c', combineColor: '#facc15',
+        sealBg: '#180a06', sealStroke: '#fb923c', sealText: '#fed7aa',
+        fxPrimary: '#f97316', fxSecondary: '#facc15',
+        gridColor: 'rgba(251, 146, 60, 0.13)',
+        particleKind: 'fire'
+      },
+      light: {
+        id: 'light',
+        isLightBg: true,
+        pageBg: 'radial-gradient(circle at top, #3b331e 0%, #17130a 100%)',
+        rollerBg: 'linear-gradient(180deg, #854d0e 0%, #eab308 35%, #fef08a 52%, #a16207 90%, #422006 100%)',
+        capBg: 'linear-gradient(180deg, #422006 0%, #ca8a04 50%, #291303 100%)',
+        sheetBg: '#fdf8eb',
+        sheetPattern: 'radial-gradient(ellipse at 50% 25%, rgba(254,240,138,0.55) 0%, transparent 60%), repeating-linear-gradient(0deg, rgba(202,138,4,0.05) 0px, rgba(202,138,4,0.05) 1px, transparent 1px, transparent 28px)',
+        sheetShadow: 'inset 0 0 50px rgba(217, 119, 6, 0.25), 0 20px 45px rgba(0, 0, 0, 0.65)',
+        sheetBorder: '#eab308',
+        btnBg: '#2b210e', btnBorder: '#a16207', btnText: '#fef9c3',
+        accentSolid: '#d97706', accentGlow: '#facc15', accentShadow: 'rgba(250, 204, 21, 0.45)',
+        inkPrimary: '#291a03', inkSecondary: '#854d0e',
+        termFill: 'rgba(254, 243, 199, 0.92)', termStroke: '#ca8a04',
+        factorFill: 'rgba(234, 179, 8, 0.16)', factorStroke: 'rgba(202, 138, 4, 0.5)',
+        powerFill: '#d97706', radicalColor: '#b45309', combineColor: '#d97706',
+        sealBg: '#fef3c7', sealStroke: '#eab308', sealText: '#92400e',
+        fxPrimary: '#f59e0b', fxSecondary: '#fef08a',
+        gridColor: 'rgba(202, 138, 4, 0.14)',
+        particleKind: 'light'
+      },
+      storm: {
+        id: 'storm',
+        isLightBg: false,
+        pageBg: 'radial-gradient(circle at top, #0f172a 0%, #05070d 85%)',
+        rollerBg: 'linear-gradient(180deg, #1e293b 0%, #475569 35%, #64748b 50%, #1e293b 88%, #090d16 100%)',
+        capBg: 'linear-gradient(180deg, #0f172a 0%, #334155 50%, #020617 100%)',
+        sheetBg: '#141b29',
+        sheetPattern: 'radial-gradient(ellipse at 25% 15%, rgba(56,189,248,0.12) 0%, transparent 55%), repeating-linear-gradient(0deg, rgba(148,163,184,0.04) 0px, rgba(148,163,184,0.04) 1px, transparent 1px, transparent 28px)',
+        sheetShadow: 'inset 0 0 65px rgba(2, 6, 23, 0.85), 0 24px 55px rgba(0, 0, 0, 0.85)',
+        sheetBorder: '#334155',
+        btnBg: '#1e293b', btnBorder: '#475569', btnText: '#e2e8f0',
+        accentSolid: '#0284c7', accentGlow: '#38bdf8', accentShadow: 'rgba(56, 189, 248, 0.45)',
+        inkPrimary: '#f8fafc', inkSecondary: '#94a3b8',
+        termFill: 'rgba(30, 41, 59, 0.9)', termStroke: '#475569',
+        factorFill: 'rgba(56, 189, 248, 0.14)', factorStroke: 'rgba(56, 189, 248, 0.45)',
+        powerFill: '#0284c7', radicalColor: '#38bdf8', combineColor: '#38bdf8',
+        sealBg: '#0f172a', sealStroke: '#38bdf8', sealText: '#7dd3fc',
+        fxPrimary: '#38bdf8', fxSecondary: '#fde68a',
+        gridColor: 'rgba(56, 189, 248, 0.13)',
+        particleKind: 'storm'
+      }
+    };
+
+    let activeThemeId = 'parchment';
+    let graphPaperEnabled = false;
+
+    function getTheme() {
+      return THEMES[activeThemeId] || THEMES.parchment;
+    }
+
+    function setTheme(themeId) {
+      if (!THEMES[themeId]) return;
+      activeThemeId = themeId;
+      const t = getTheme();
+      const root = document.documentElement.style;
+      root.setProperty('--page-bg', t.pageBg);
+      root.setProperty('--roller-bg', t.rollerBg);
+      root.setProperty('--cap-bg', t.capBg);
+      root.setProperty('--sheet-bg', t.sheetBg);
+      root.setProperty('--sheet-pattern', t.sheetPattern);
+      root.setProperty('--sheet-shadow', t.sheetShadow);
+      root.setProperty('--sheet-border', t.sheetBorder);
+      root.setProperty('--btn-bg', t.btnBg);
+      root.setProperty('--btn-border', t.btnBorder);
+      root.setProperty('--btn-text', t.btnText);
+      root.setProperty('--accent-solid', t.accentSolid);
+      root.setProperty('--accent-glow', t.accentGlow);
+      root.setProperty('--accent-shadow', t.accentShadow);
+
+      const sel = document.getElementById('theme-select');
+      if (sel && sel.value !== themeId) sel.value = themeId;
+
+      const hintBar = document.getElementById('bottom-hint-bar');
+      if (hintBar) {
+        hintBar.style.color = t.isLightBg ? '#3b2414' : '#cbd5e1';
+      }
+
+      if (themeId === 'whiteboard' || themeId === 'parchment' || themeId === 'light' || themeId === 'sand') {
+        if (sketchColor === '#f8fafc') setSketchColor('#0f172a');
+      } else if (sketchColor === '#0f172a') {
+        setSketchColor('#f8fafc');
+      }
+
+      initAmbientParticles();
+      try { localStorage.setItem('spellbook_active_theme_v1', themeId); } catch (_) {}
+    }
+
+    function toggleGraphPaper() {
+      graphPaperEnabled = !graphPaperEnabled;
+      document.getElementById('graph-paper-btn').classList.toggle('ui-btn-active', graphPaperEnabled);
+    }
+
+    /* =========================================================================
+       3. FREEHAND DRAWING & COLORED MARKER ANNOTATION LAYER
+       ========================================================================= */
+    const MARKER_COLORS = [
+      '#0f172a', '#f8fafc', '#2563eb', '#dc2626',
+      '#16a34a', '#9333ea', '#ea580c', '#eab308'
+    ];
+
+    let sketchColor = '#2563eb';
+    let sketchShape = 'free';
+    let sketchSize = 4;
+    let sketchStrokes = [];
+    let activeSketch = null;
+
+    function initMarkerPalette() {
+      const container = document.getElementById('marker-swatches');
+      container.innerHTML = '';
+      MARKER_COLORS.forEach(hex => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `swatch-dot ${hex === sketchColor ? 'swatch-active' : ''}`;
+        btn.style.backgroundColor = hex;
+        btn.dataset.hex = hex;
+        btn.onclick = () => setSketchColor(hex);
+        container.appendChild(btn);
+      });
+    }
+
+    function setSketchColor(hex) {
+      sketchColor = hex;
+      document.querySelectorAll('#marker-swatches .swatch-dot').forEach(dot => {
+        dot.classList.toggle('swatch-active', dot.dataset.hex === hex);
+      });
+    }
+
+    function setSketchShape(shape) {
+      sketchShape = shape;
+      ['free', 'line', 'arrow', 'rect', 'circle', 'highlight'].forEach(s => {
+        document.getElementById(`shape-${s}`).classList.toggle('ui-btn-active', s === shape);
+      });
+    }
+
+    function undoSketchStroke() {
+      sketchStrokes.pop();
+    }
+
+    function clearSketchLayer() {
+      sketchStrokes = [];
+      activeSketch = null;
+    }
+
+    function renderSketchStrokeItem(ctx, st) {
+      if (!st || st.pts.length === 0) return;
+      ctx.save();
+      ctx.strokeStyle = st.color;
+      ctx.fillStyle = st.color;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (st.shape === 'highlight') {
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = st.size * 4.5;
+      } else {
+        ctx.globalAlpha = 0.92;
+        ctx.lineWidth = st.size;
+      }
+
+      const p0 = st.pts[0];
+      const pLast = st.pts[st.pts.length - 1];
+
+      if (st.shape === 'free' || st.shape === 'highlight') {
+        if (st.pts.length === 1) {
+          ctx.beginPath();
+          ctx.arc(p0.x, p0.y, ctx.lineWidth / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          for (let i = 1; i < st.pts.length; i++) {
+            ctx.lineTo(st.pts[i].x, st.pts[i].y);
+          }
+          ctx.stroke();
+        }
+      } else if (st.shape === 'line') {
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(pLast.x, pLast.y);
+        ctx.stroke();
+      } else if (st.shape === 'arrow') {
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(pLast.x, pLast.y);
+        ctx.stroke();
+        const ang = Math.atan2(pLast.y - p0.y, pLast.x - p0.x);
+        const headLen = 12 + st.size * 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pLast.x, pLast.y);
+        ctx.lineTo(pLast.x - headLen * Math.cos(ang - Math.PI / 6), pLast.y - headLen * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(pLast.x - headLen * Math.cos(ang + Math.PI / 6), pLast.y - headLen * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+      } else if (st.shape === 'rect') {
+        ctx.strokeRect(Math.min(p0.x, pLast.x), Math.min(p0.y, pLast.y), Math.abs(pLast.x - p0.x), Math.abs(pLast.y - p0.y));
+      } else if (st.shape === 'circle') {
+        const r = Math.hypot(pLast.x - p0.x, pLast.y - p0.y);
+        ctx.beginPath();
+        ctx.arc(p0.x, p0.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       4. EXPORT AS .PNG AND .PDF (RELIABLE BLOB DOWNLOADS)
+       ========================================================================= */
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 250);
+    }
+
+    function buildCompositeExportCanvas() {
+      const srcCanvas = document.getElementById('spellCanvas');
+      const theme = getTheme();
+      const out = document.createElement('canvas');
+      out.width = srcCanvas.width || 1100;
+      out.height = srcCanvas.height || 480;
+      const ctx = out.getContext('2d');
+
+      ctx.fillStyle = theme.sheetBg;
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(srcCanvas, 0, 0);
+
+      if (eqState.hasEquation) {
+        ctx.save();
+        ctx.font = '700 13px JetBrains Mono, monospace';
+        ctx.fillStyle = theme.inkSecondary;
+        ctx.textAlign = 'left';
+        ctx.fillText(`SpellBook • ${formatEquationText()}`, 16, 22);
+        ctx.restore();
+      }
+      return out;
+    }
+
+    function exportBoardPNG() {
+      const out = buildCompositeExportCanvas();
+      out.toBlob((blob) => {
+        if (blob) {
+          triggerBlobDownload(blob, `spellbook_${Date.now()}.png`);
+        }
+      }, 'image/png');
+    }
+
+    function exportBoardPDF() {
+      const out = buildCompositeExportCanvas();
+      const imgData = out.toDataURL('image/png');
+      if (window.jspdf && window.jspdf.jsPDF) {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'landscape',
+          unit: 'px',
+          format: [out.width, out.height]
+        });
+        pdf.addImage(imgData, 'PNG', 0, 0, out.width, out.height);
+        const pdfBlob = pdf.output('blob');
+        triggerBlobDownload(pdfBlob, `spellbook_${Date.now()}.pdf`);
+      } else {
+        exportBoardPNG();
+      }
+    }
+
+    /* =========================================================================
+       5. BILINGUAL PHYSICS VARIABLE LEXICON
+       ========================================================================= */
+    const PHYSICS_VARIABLE_LEXICON = {
+      'v':     { name: 'Velocity / Speed', nameEs: 'Velocidad / Rapidez', unit: 'm/s', def: 'Rate at which an object changes position over time.', defEs: 'Rapidez con la que un objeto cambia de posición en el tiempo.', ex: 'A sprinter running at 9.5 m/s.', exEs: 'Un velocista corriendo a 9.5 m/s.' },
+      'v_i':   { name: 'Initial Velocity', nameEs: 'Velocidad Inicial', unit: 'm/s', def: 'Velocity of an object at the start of a time interval (t = 0).', defEs: 'Velocidad de un objeto al inicio de un intervalo de tiempo (t = 0).', ex: 'A car entering a highway at 15 m/s.', exEs: 'Un auto entrando a la autopista a 15 m/s.' },
+      'v_f':   { name: 'Final Velocity', nameEs: 'Velocidad Final', unit: 'm/s', def: 'Velocity of an object at the end of a time interval.', defEs: 'Velocidad de un objeto al final de un intervalo de tiempo.', ex: 'A rocket reaching 120 m/s after 4 s.', exEs: 'Un cohete alcanzando 120 m/s tras 4 s.' },
+      'v_x':   { name: 'Horizontal Velocity', nameEs: 'Velocidad Horizontal', unit: 'm/s', def: 'Horizontal component of projectile velocity (constant without air drag).', defEs: 'Componente horizontal de la velocidad de un proyectil (constante sin fricción del aire).', ex: 'A soccer ball moving horizontally at 18 m/s.', exEs: 'Un balón moviéndose horizontalmente a 18 m/s.' },
+      'v_y':   { name: 'Vertical Velocity', nameEs: 'Velocidad Vertical', unit: 'm/s', def: 'Vertical component of velocity, changing by −9.8 m/s each second in free fall.', defEs: 'Componente vertical de la velocidad, cambiando −9.8 m/s cada segundo en caída libre.', ex: 'A ball rising upward at 6.0 m/s.', exEs: 'Una pelota subiendo a 6.0 m/s.' },
+      'v_avg': { name: 'Average Velocity', nameEs: 'Velocidad Promedio', unit: 'm/s', def: 'Total displacement divided by total elapsed time.', defEs: 'Desplazamiento total dividido entre el tiempo total transcurrido.', ex: 'Driving 60 km north in 1 hr (16.7 m/s).', exEs: 'Conducir 60 km al norte en 1 h (16.7 m/s).' },
+      'a':     { name: 'Acceleration', nameEs: 'Aceleración', unit: 'm/s²', def: 'Rate at which velocity changes per second.', defEs: 'Tasa de cambio de la velocidad por cada segundo.', ex: 'Accelerating from 0 to 27 m/s in 3 s (9.0 m/s²).', exEs: 'Acelerar de 0 a 27 m/s en 3 s (9.0 m/s²).' },
+      'a_c':   { name: 'Centripetal Acceleration', nameEs: 'Aceleración Centrípeta', unit: 'm/s²', def: 'Center-seeking acceleration keeping an object in circular motion.', defEs: 'Aceleración dirigida hacia el centro que mantiene el movimiento circular.', ex: 'Turning in a roundabout at 4.5 m/s².', exEs: 'Girar en una rotonda a 4.5 m/s².' },
+      'x':     { name: 'Position / Extension', nameEs: 'Posición / Estiramiento', unit: 'm', def: 'Coordinate position or spring stretch distance.', defEs: 'Coordenada de posición o distancia de estiramiento de un resorte.', ex: 'A cart located 3.2 m from the origin.', exEs: 'Un carrito ubicado a 3.2 m del origen.' },
+      'x_0':   { name: 'Initial Position', nameEs: 'Posición Inicial', unit: 'm', def: 'Starting coordinate of an object at t = 0.', defEs: 'Coordenada inicial de un objeto en t = 0.', ex: 'Starting 5.0 m ahead of the zero mark.', exEs: 'Comenzar 5.0 m adelante de la marca cero.' },
+      'Δx':    { name: 'Horizontal Displacement', nameEs: 'Desplazamiento Horizontal', unit: 'm', def: 'Net change in horizontal position (x_f − x_i).', defEs: 'Cambio neto en la posición horizontal (x_f − x_i).', ex: 'A puck sliding 12 m across ice.', exEs: 'Un disco deslizándose 12 m sobre hielo.' },
+      'Δy':    { name: 'Vertical Displacement', nameEs: 'Desplazamiento Vertical', unit: 'm', def: 'Net change in vertical height (y_f − y_i).', defEs: 'Cambio neto en la altura vertical (y_f − y_i).', ex: 'A diver dropping −20 m to the water.', exEs: 'Un clavadista cayendo −20 m al agua.' },
+      'Δv':    { name: 'Change in Velocity', nameEs: 'Cambio de Velocidad', unit: 'm/s', def: 'Difference between final and initial velocity (v_f − v_i).', defEs: 'Diferencia entre velocidad final e inicial (v_f − v_i).', ex: 'Slowing from 20 m/s to 5 m/s (Δv = −15 m/s).', exEs: 'Frenar de 20 m/s a 5 m/s (Δv = −15 m/s).' },
+      'Δt':    { name: 'Elapsed Time Interval', nameEs: 'Intervalo de Tiempo', unit: 's', def: 'Duration between two events (t_f − t_i).', defEs: 'Duración entre dos eventos (t_f − t_i).', ex: 'A stopwatch measuring 2.45 s.', exEs: 'Un cronómetro midiendo 2.45 s.' },
+      't':     { name: 'Time', nameEs: 'Tiempo', unit: 's', def: 'Measured duration of motion or an event.', defEs: 'Duración medida del movimiento o evento.', ex: 'A ball taking 1.8 s to fall.', exEs: 'Una pelota tardando 1.8 s en caer.' },
+      'd':     { name: 'Distance / Separation', nameEs: 'Distancia / Separación', unit: 'm', def: 'Path length traveled or separation between objects.', defEs: 'Longitud de trayectoria o separación entre objetos.', ex: 'Pushing a crate 4.5 m across a floor.', exEs: 'Empujar una caja 4.5 m por el piso.' },
+      'h':     { name: 'Height (or Planck’s Constant)', nameEs: 'Altura (o Constante de Planck)', unit: 'm (or J·s)', def: 'Vertical elevation above a reference level (or 6.63×10⁻³⁴ J·s in quantum physics).', defEs: 'Elevación vertical sobre un nivel de referencia (o 6.63×10⁻³⁴ J·s en cuántica).', ex: 'A roller coaster at the top of a 45 m hill.', exEs: 'Una montaña rusa en la cima de 45 m.' },
+      'r':     { name: 'Radius / Radial Distance', nameEs: 'Radio / Distancia Radial', unit: 'm', def: 'Distance from the center of a circle or central mass.', defEs: 'Distancia desde el centro de un círculo o masa central.', ex: 'A 0.75 m string whirled in a circle.', exEs: 'Una cuerda de 0.75 m girando en círculo.' },
+      'L':     { name: 'Length', nameEs: 'Longitud', unit: 'm', def: 'Physical length of a pendulum string or wire.', defEs: 'Longitud física de un péndulo o conductor.', ex: 'A 1.00 m pendulum swinging in lab.', exEs: 'Un péndulo de 1.00 m oscilando en laboratorio.' },
+      'm':     { name: 'Mass', nameEs: 'Masa', unit: 'kg', def: 'Amount of matter in an object and measure of inertia.', defEs: 'Cantidad de materia en un objeto y medida de inercia.', ex: 'A 2.0 kg textbook on a desk.', exEs: 'Un libro de 2.0 kg sobre una mesa.' },
+      'g':     { name: 'Gravitational Field / Gravity', nameEs: 'Gravedad / Campo Gravitacional', unit: 'm/s²', def: 'Acceleration due to gravity near a planet’s surface (9.8 m/s² on Earth).', defEs: 'Aceleración debida a la gravedad cerca de la superficie (9.8 m/s² en la Tierra).', ex: 'A dropped apple accelerating at 9.8 m/s².', exEs: 'Una manzana cayendo a 9.8 m/s².' },
+      'G':     { name: 'Universal Gravitational Constant', nameEs: 'Constante de Gravitación Universal', unit: 'N·m²/kg²', def: 'Fundamental constant of gravity (6.67 × 10⁻¹¹ N·m²/kg²).', defEs: 'Constante fundamental de la gravedad (6.67 × 10⁻¹¹ N·m²/kg²).', ex: 'Governs attraction between Earth and the Moon.', exEs: 'Rige la atracción entre la Tierra y la Luna.' },
+      'F':     { name: 'Force', nameEs: 'Fuerza', unit: 'N (kg·m/s²)', def: 'A push or pull capable of accelerating a mass.', defEs: 'Empuje o tirón capaz de acelerar una masa.', ex: 'Pulling a sled with 50 N of tension.', exEs: 'Jalar un trineo con 50 N de tensión.' },
+      'F_net': { name: 'Net Force', nameEs: 'Fuerza Neta', unit: 'N', def: 'Vector sum of all forces acting on an object.', defEs: 'Suma vectorial de todas las fuerzas sobre un objeto.', ex: '20 N push minus 5 N friction = 15 N net force.', exEs: 'Empuje de 20 N menos 5 N de fricción = 15 N.' },
+      'F_g':   { name: 'Weight / Gravitational Force', nameEs: 'Peso / Fuerza Gravitacional', unit: 'N', def: 'Downward pull of gravity on a mass (m·g).', defEs: 'Atracción gravitacional hacia abajo sobre una masa (m·g).', ex: 'A 10 kg backpack weighs 98 N on Earth.', exEs: 'Una mochila de 10 kg pesa 98 N en la Tierra.' },
+      'F_f':   { name: 'Frictional Force', nameEs: 'Fuerza de Fricción', unit: 'N', def: 'Contact force opposing sliding between two surfaces.', defEs: 'Fuerza de contacto que se opone al deslizamiento.', ex: 'Tires gripping asphalt with 3,200 N.', exEs: 'Neumáticos agarrando el asfalto con 3,200 N.' },
+      'F_N':   { name: 'Normal Force', nameEs: 'Fuerza Normal', unit: 'N', def: 'Perpendicular support force exerted by a surface.', defEs: 'Fuerza de soporte perpendicular ejercida por una superficie.', ex: 'A floor pushing up with 600 N on a student.', exEs: 'El piso empujando hacia arriba con 600 N.' },
+      'μ':     { name: 'Coefficient of Friction', nameEs: 'Coeficiente de Fricción', unit: 'unitless', def: 'Dimensionless ratio describing surface roughness.', defEs: 'Razón adimensional que describe la rugosidad entre superficies.', ex: 'Ice on steel has μ ≈ 0.03.', exEs: 'Hielo sobre acero tiene μ ≈ 0.03.' },
+      'k':     { name: 'Spring / Coulomb Constant', nameEs: 'Constante de Resorte / Coulomb', unit: 'N/m (or N·m²/C²)', def: 'Spring stiffness in N/m, or Coulomb’s constant (8.99×10⁹ N·m²/C²).', defEs: 'Rigidez de un resorte en N/m, o constante de Coulomb (8.99×10⁹ N·m²/C²).', ex: 'Car suspension spring with k = 25,000 N/m.', exEs: 'Resorte de suspensión con k = 25,000 N/m.' },
+      'W':     { name: 'Mechanical Work', nameEs: 'Trabajo Mecánico', unit: 'J (N·m)', def: 'Energy transferred by a force acting over a displacement.', defEs: 'Energía transferida por una fuerza a lo largo de un desplazamiento.', ex: 'Lifting 20 N by 1.5 m does 30 J of work.', exEs: 'Levantar 20 N por 1.5 m realiza 30 J de trabajo.' },
+      'KE':    { name: 'Kinetic Energy', nameEs: 'Energía Cinética', unit: 'J', def: 'Energy of motion (½mv²).', defEs: 'Energía debida al movimiento (½mv²).', ex: 'A pitched baseball with 116 J of kinetic energy.', exEs: 'Una pelota lanzada con 116 J de energía cinética.' },
+      'PE_g':  { name: 'Gravitational Potential Energy', nameEs: 'Energía Potencial Gravitacional', unit: 'J', def: 'Stored energy due to height in a gravitational field (mgh).', defEs: 'Energía almacenada por la altura en un campo gravitacional (mgh).', ex: 'Water stored behind an 80 m dam.', exEs: 'Agua almacenada tras una presa de 80 m.' },
+      'P':     { name: 'Power', nameEs: 'Potencia', unit: 'W (J/s)', def: 'Rate at which work is done or energy is transferred per second.', defEs: 'Rapidez con la que se realiza trabajo o se transfiere energía por segundo.', ex: 'A 60 W bulb using 60 J every second.', exEs: 'Un foco de 60 W consumiendo 60 J por segundo.' },
+      'p':     { name: 'Linear Momentum', nameEs: 'Cantidad de Movimiento (Momento)', unit: 'kg·m/s', def: 'Product of mass and velocity (m·v).', defEs: 'Producto de la masa por la velocidad (m·v).', ex: 'A 70 kg skater at 5 m/s has p = 350 kg·m/s.', exEs: 'Un patinador de 70 kg a 5 m/s tiene p = 350 kg·m/s.' },
+      'q':     { name: 'Electric Charge', nameEs: 'Carga Eléctrica', unit: 'C', def: 'Fundamental property of matter causing electric forces.', defEs: 'Propiedad fundamental de la materia que produce fuerzas eléctricas.', ex: 'Static spark transferring ~1 μC.', exEs: 'Chispa estática transfiriendo ~1 μC.' },
+      'E':     { name: 'Electric Field / Photon Energy', nameEs: 'Campo Eléctrico / Energía de Fotón', unit: 'N/C (or J)', def: 'Electric force per unit charge, or photon energy E = hf.', defEs: 'Fuerza eléctrica por unidad de carga, o energía de un fotón E = hf.', ex: 'Storm cloud creating a 10,000 N/C field.', exEs: 'Nube de tormenta generando un campo de 10,000 N/C.' },
+      'V':     { name: 'Voltage (or Volume)', nameEs: 'Voltaje (o Volumen)', unit: 'V (or m³)', def: 'Electric potential difference driving current, or 3D volume in ρ = m/V.', defEs: 'Diferencia de potencial eléctrico, o volumen 3D en ρ = m/V.', ex: 'A standard AA battery provides 1.5 V.', exEs: 'Una batería AA estándar entrega 1.5 V.' },
+      'I':     { name: 'Current (or Wave Intensity)', nameEs: 'Corriente (o Intensidad de Onda)', unit: 'A (or W/m²)', def: 'Rate of electric charge flow (C/s), or wave power per unit area.', defEs: 'Flujo de carga eléctrica (C/s), o potencia de onda por unidad de área.', ex: 'A charger drawing 2.0 A of current.', exEs: 'Un cargador consumiendo 2.0 A de corriente.' },
+      'R':     { name: 'Electrical Resistance', nameEs: 'Resistencia Eléctrica', unit: 'Ω', def: 'Opposition to electric current flow in a conductor.', defEs: 'Oposición al flujo de corriente eléctrica en un conductor.', ex: 'A heating coil with 24 Ω resistance.', exEs: 'Una resistencia térmica de 24 Ω.' },
+      'B':     { name: 'Magnetic Field Strength', nameEs: 'Campo Magnético', unit: 'T (Tesla)', def: 'Strength and direction of a magnetic field.', defEs: 'Intensidad y dirección de un campo magnético.', ex: 'An MRI scanner generating a 1.5 T field.', exEs: 'Un escáner de resonancia magnética de 1.5 T.' },
+      'ρ':     { name: 'Mass Density', nameEs: 'Densidad de Masa', unit: 'kg/m³', def: 'Mass per unit volume of a substance (m / V).', defEs: 'Masa por unidad de volumen de una sustancia (m / V).', ex: 'Liquid water has ρ = 1,000 kg/m³.', exEs: 'El agua líquida tiene ρ = 1,000 kg/m³.' },
+      'T':     { name: 'Period', nameEs: 'Período', unit: 's', def: 'Time required to complete one full cycle or oscillation.', defEs: 'Tiempo necesario para completar un ciclo u oscilación completa.', ex: 'A 1.0 m pendulum takes 2.01 s per swing.', exEs: 'Un péndulo de 1.0 m tarda 2.01 s por oscilación.' },
+      'f':     { name: 'Frequency', nameEs: 'Frecuencia', unit: 'Hz (1/s)', def: 'Number of complete cycles per second.', defEs: 'Número de ciclos completos por segundo.', ex: 'Musical note A4 vibrates at 440 Hz.', exEs: 'La nota musical La4 vibra a 440 Hz.' },
+      'λ':     { name: 'Wavelength', nameEs: 'Longitud de Onda', unit: 'm', def: 'Distance between two consecutive wave crests.', defEs: 'Distancia entre dos crestas consecutivas de una onda.', ex: 'Red laser light has λ ≈ 650 nm.', exEs: 'La luz láser roja tiene λ ≈ 650 nm.' },
+      'n':     { name: 'Index of Refraction', nameEs: 'Índice de Refracción', unit: 'unitless', def: 'Ratio of light speed in vacuum to speed in a medium (c / v).', defEs: 'Razón entre la velocidad de la luz en el vacío y en un medio (c / v).', ex: 'Water has n = 1.33.', exEs: 'El agua tiene n = 1.33.' },
+      'c':     { name: 'Speed of Light', nameEs: 'Velocidad de la Luz', unit: 'm/s', def: 'Speed of electromagnetic waves in vacuum (3.00 × 10⁸ m/s).', defEs: 'Velocidad de las ondas electromagnéticas en el vacío (3.00 × 10⁸ m/s).', ex: 'Sunlight reaches Earth in ~8.3 minutes.', exEs: 'La luz solar llega a la Tierra en ~8.3 minutos.' },
+      'Φ':     { name: 'Work Function', nameEs: 'Función de Trabajo', unit: 'J (or eV)', def: 'Minimum photon energy needed to eject an electron from metal.', defEs: 'Energía mínima de un fotón para liberar un electrón de un metal.', ex: 'Sodium metal has Φ = 2.28 eV.', exEs: 'El sodio metálico tiene Φ = 2.28 eV.' },
+      'θ':     { name: 'Angle', nameEs: 'Ángulo', unit: 'deg / rad', def: 'Angular orientation of a force, projectile, or light ray.', defEs: 'Orientación angular de una fuerza, proyectil o rayo de luz.', ex: 'Launching at θ = 45° maximizes range.', exEs: 'Lanzar a θ = 45° maximiza el alcance.' },
+      'π':     { name: 'Pi (Constant)', nameEs: 'Pi (Constante)', unit: 'unitless', def: 'Ratio of a circle’s circumference to its diameter (≈ 3.14159).', defEs: 'Razón entre la circunferencia y el diámetro de un círculo (≈ 3.14159).', ex: 'Appears in 2πr and 4πr².', exEs: 'Aparece en 2πr y 4πr².' },
+      'X':     { name: 'Unknown Variable X', nameEs: 'Variable Incógnita X', unit: 'varies', def: 'Algebraic unknown quantity being solved for.', defEs: 'Incógnita algebraica que se desea despejar.', ex: 'Isolate X on one side of the equation.', exEs: 'Despeja X en un lado de la ecuación.' },
+      'Y':     { name: 'Dependent Variable Y', nameEs: 'Variable Dependiente Y', unit: 'varies', def: 'Responding variable plotted on the vertical y-axis.', defEs: 'Variable dependiente graficada en el eje vertical y.', ex: 'In Y = mX + b, Y depends on X.', exEs: 'En Y = mX + b, Y depende de X.' }
+    };
+
+    function lookupVariableLexicon(rawSymbol) {
+      if (!rawSymbol) return null;
+      const entry = PHYSICS_VARIABLE_LEXICON[rawSymbol] || PHYSICS_VARIABLE_LEXICON[rawSymbol.split('_')[0]];
+      if (entry) {
+        return {
+          symbol: rawSymbol,
+          name: currentLang === 'es' ? (entry.nameEs || entry.name) : entry.name,
+          unit: entry.unit,
+          def: currentLang === 'es' ? (entry.defEs || entry.def) : entry.def,
+          ex: currentLang === 'es' ? (entry.exEs || entry.ex) : entry.ex
+        };
+      }
+      if (!isNaN(parseFloat(rawSymbol)) || rawSymbol === '?') return null;
+      return {
+        symbol: rawSymbol,
+        name: currentLang === 'es' ? `Variable Física (${rawSymbol})` : `Physics Variable (${rawSymbol})`,
+        unit: 'SI',
+        def: currentLang === 'es' ? 'Magnitud física simbólica en la fórmula activa.' : 'Symbolic physical quantity in the active formula.',
+        ex: currentLang === 'es' ? 'Arrastra al otro lado del "=" para despejar.' : 'Drag across "=" to isolate this variable.'
+      };
+    }
+
+    let pinnedInspectorBox = null;
+    let hoveredInspectorBox = null;
+
+    function showVariableTooltip(box, pinned = false) {
+      const info = lookupVariableLexicon(box.label);
+      if (!info) return;
+      const tip = document.getElementById('var-inspector-tooltip');
+      const canvas = document.getElementById('spellCanvas');
+
+      document.getElementById('insp-var-symbol').innerHTML = formatEquationHTML(info.symbol);
+      document.getElementById('insp-var-name').textContent = info.name;
+      document.getElementById('insp-var-unit').textContent = info.unit;
+      document.getElementById('insp-var-def').textContent = info.def;
+      document.getElementById('insp-var-example').textContent = info.ex;
+      document.getElementById('insp-close-btn').classList.toggle('hidden', !pinned);
+
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = rect.width / canvas.width;
+      const scaleY = rect.height / canvas.height;
+      const leftPx = Math.min(rect.width - 330, Math.max(12, (box.x + box.w / 2) * scaleX - 140));
+      const topPx = (box.y + box.h) * scaleY + 14;
+      const finalTop = topPx + 170 > rect.height ? Math.max(12, box.y * scaleY - 175) : topPx;
+
+      tip.style.left = `${leftPx}px`;
+      tip.style.top = `${finalTop}px`;
+      tip.classList.remove('hidden');
+    }
+
+    function hideVariableTooltip() {
+      if (pinnedInspectorBox) return;
+      document.getElementById('var-inspector-tooltip').classList.add('hidden');
+    }
+
+    function unpinInspector() {
+      pinnedInspectorBox = null;
+      hoveredInspectorBox = null;
+      document.getElementById('var-inspector-tooltip').classList.add('hidden');
+    }
+
+    /* =========================================================================
+       6. SOFT AUDIO SYNTHESIZER
+       ========================================================================= */
+    class SpellAudio {
+      constructor() { this.ctx = null; }
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      shockwaveChime(combo = 1, valid = true) {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const pitchMult = 1 + Math.min(0.45, (combo - 1) * 0.1);
+        const notes = valid ? [440 * pitchMult, 659.25 * pitchMult] : [240, 195];
+        notes.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + i * 0.05);
+          g.gain.setValueAtTime(0.08, now + i * 0.05);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + 0.24);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(now + i * 0.05); osc.stop(now + i * 0.05 + 0.26);
+        });
+      }
+      fizzleCombine() {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.04);
+          g.gain.setValueAtTime(0.08, now + i * 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.04 + 0.26);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(now + i * 0.04); osc.stop(now + i * 0.04 + 0.28);
+        });
+      }
+    }
+    const sfx = new SpellAudio();
+
+    /* =========================================================================
+       7. COMPLETE HIGH SCHOOL PRE-CALCULUS PHYSICS EQUATIONS CATALOG (ALL 12 UNITS)
+       ========================================================================= */
+    const PHYSICS_FORMULA_UNITS = [
+      {
+        unit: 'Unit 1: Introduction to Physics & Algebra',
+        unitEs: 'Unidad 1: Introducción a la Física y Álgebra',
+        formulas: [
+          { name: 'Slope / Rate of Change', nameEs: 'Pendiente / Tasa de Cambio', eq: 'v = Δx / Δt' },
+          { name: 'Linear Kinematics Graph', nameEs: 'Gráfica Lineal Cinemática', eq: 'x = v * t + x_0' },
+          { name: 'Mass Density', nameEs: 'Densidad de Masa', eq: 'ρ = m / V' },
+          { name: 'Inverse-Square Law', nameEs: 'Ley del Cuadrado Inverso', eq: 'I = P / (4 * π * r^2)' }
+        ]
+      },
+      {
+        unit: 'Unit 2: Linear Motion (1D Kinematics)',
+        unitEs: 'Unidad 2: Movimiento Lineal (Cinemática 1D)',
+        formulas: [
+          { name: 'Average Velocity', nameEs: 'Velocidad Promedio', eq: 'v_avg = Δx / Δt' },
+          { name: 'Definition of Acceleration', nameEs: 'Definición de Aceleración', eq: 'a = (v_f - v_i) / Δt' },
+          { name: 'Final Velocity (Time)', nameEs: 'Velocidad Final (Tiempo)', eq: 'v_f = v_i + a * t' },
+          { name: 'Displacement (Time & Accel)', nameEs: 'Desplazamiento (Tiempo y Acel.)', eq: 'Δx = v_i * t + 0.5 * a * t^2' },
+          { name: 'Velocity-Displacement (No Time)', nameEs: 'Velocidad-Desplazamiento', eq: 'v_f^2 = v_i^2 + 2 * a * Δx' },
+          { name: 'Average Velocity Displacement', nameEs: 'Desplazamiento con Vel. Media', eq: 'Δx = 0.5 * (v_i + v_f) * t' }
+        ]
+      },
+      {
+        unit: 'Unit 3: Projectiles & 2D Vectors',
+        unitEs: 'Unidad 3: Proyectiles y Vectores 2D',
+        formulas: [
+          { name: 'Pythagorean Resultant', nameEs: 'Resultante Pitagórica', eq: 'R^2 = A^2 + B^2' },
+          { name: 'Horizontal Velocity Component', nameEs: 'Componente Horizontal', eq: 'v_x = v * cosθ' },
+          { name: 'Vertical Velocity Component', nameEs: 'Componente Vertical', eq: 'v_y = v * sinθ' },
+          { name: 'Horizontal Range (Constant vₓ)', nameEs: 'Alcance Horizontal', eq: 'Δx = v_x * t' },
+          { name: 'Vertical Free-Fall Drop', nameEs: 'Caída Libre Vertical', eq: 'Δy = 0.5 * g * t^2' }
+        ]
+      },
+      {
+        unit: 'Unit 4: Forces & Newton’s Laws',
+        unitEs: 'Unidad 4: Fuerzas y Leyes de Newton',
+        formulas: [
+          { name: 'Newton’s Second Law', nameEs: 'Segunda Ley de Newton', eq: 'F_net = m * a' },
+          { name: 'Weight / Gravitational Force', nameEs: 'Peso / Fuerza Gravitacional', eq: 'F_g = m * g' },
+          { name: 'Kinetic / Static Friction', nameEs: 'Fricción Cinética / Estática', eq: 'F_f = μ * F_N' },
+          { name: 'Hooke’s Law (Spring Force)', nameEs: 'Ley de Hooke (Resorte)', eq: 'F_s = k * x' },
+          { name: 'Incline Parallel Component', nameEs: 'Componente Paralela en Plano', eq: 'F_gx = m * g * sinθ' }
+        ]
+      },
+      {
+        unit: 'Unit 5: Gravitation & Circular Motion',
+        unitEs: 'Unidad 5: Gravitación y Movimiento Circular',
+        formulas: [
+          { name: 'Centripetal Acceleration', nameEs: 'Aceleración Centrípeta', eq: 'a_c = v^2 / r' },
+          { name: 'Centripetal Force', nameEs: 'Fuerza Centrípeta', eq: 'F_c = (m * v^2) / r' },
+          { name: 'Circular Orbital Speed', nameEs: 'Rapidez Orbital Circular', eq: 'v = (2 * π * r) / T' },
+          { name: 'Newton’s Universal Gravitation', nameEs: 'Gravitación Universal', eq: 'F_g = (G * m_1 * m_2) / r^2' },
+          { name: 'Gravitational Field Strength', nameEs: 'Intensidad de Campo Gravitacional', eq: 'g = (G * M) / r^2' }
+        ]
+      },
+      {
+        unit: 'Unit 6: Work, Energy, and Power',
+        unitEs: 'Unidad 6: Trabajo, Energía y Potencia',
+        formulas: [
+          { name: 'Mechanical Work', nameEs: 'Trabajo Mecánico', eq: 'W = F * d * cosθ' },
+          { name: 'Kinetic Energy', nameEs: 'Energía Cinética', eq: 'KE = 0.5 * m * v^2' },
+          { name: 'Gravitational Potential Energy', nameEs: 'Energía Potencial Gravitacional', eq: 'PE_g = m * g * h' },
+          { name: 'Elastic Potential Energy', nameEs: 'Energía Potencial Elástica', eq: 'PE_s = 0.5 * k * x^2' },
+          { name: 'Mechanical Power', nameEs: 'Potencia Mecánica', eq: 'P = W / t' },
+          { name: 'Conservation of Energy (Drop)', nameEs: 'Conservación de Energía', eq: 'm * g * h = 0.5 * m * v^2' }
+        ]
+      },
+      {
+        unit: 'Unit 7: Momentum and Collisions',
+        unitEs: 'Unidad 7: Cantidad de Movimiento y Choques',
+        formulas: [
+          { name: 'Linear Momentum', nameEs: 'Momento Lineal', eq: 'p = m * v' },
+          { name: 'Impulse-Momentum Theorem', nameEs: 'Teorema Impulso-Momento', eq: 'F * Δt = m * Δv' },
+          { name: 'Elastic / General Collision', nameEs: 'Choque Elástico / General', eq: 'm_1 * v_1i + m_2 * v_2i = m_1 * v_1f + m_2 * v_2f' },
+          { name: 'Inelastic Collision', nameEs: 'Choque Inelástico', eq: 'm_1 * v_1i + m_2 * v_2i = (m_1 + m_2) * v_f' }
+        ]
+      },
+      {
+        unit: 'Unit 8: Electrostatics',
+        unitEs: 'Unidad 8: Electrostática',
+        formulas: [
+          { name: 'Coulomb’s Law', nameEs: 'Ley de Coulomb', eq: 'F_e = (k * q_1 * q_2) / r^2' },
+          { name: 'Electric Field Strength', nameEs: 'Intensidad de Campo Eléctrico', eq: 'E = F_e / q' },
+          { name: 'Electric Potential (Voltage)', nameEs: 'Potencial Eléctrico (Voltaje)', eq: 'V = PE_e / q' },
+          { name: 'Uniform Electric Field', nameEs: 'Campo Eléctrico Uniforme', eq: 'V = E * d' },
+          { name: 'Capacitance Definition', nameEs: 'Capacitancia', eq: 'Q = C * V' }
+        ]
+      },
+      {
+        unit: 'Unit 9: Circuits and Magnetism',
+        unitEs: 'Unidad 9: Circuitos y Magnetismo',
+        formulas: [
+          { name: 'Ohm’s Law', nameEs: 'Ley de Ohm', eq: 'V = I * R' },
+          { name: 'Electric Power', nameEs: 'Potencia Eléctrica', eq: 'P = I * V' },
+          { name: 'Joule Heating Power', nameEs: 'Potencia por Efecto Joule', eq: 'P = I^2 * R' },
+          { name: 'Series Equivalent Resistance', nameEs: 'Resistencia Equivalente en Serie', eq: 'R_eq = R_1 + R_2 + R_3' },
+          { name: 'Parallel Equivalent Resistance', nameEs: 'Resistencia en Paralelo', eq: '1 / R_eq = 1 / R_1 + 1 / R_2' },
+          { name: 'Magnetic Force on Charge', nameEs: 'Fuerza Magnética en Carga', eq: 'F_B = q * v * B * sinθ' },
+          { name: 'Magnetic Force on Wire', nameEs: 'Fuerza Magnética en Cable', eq: 'F_B = I * L * B * sinθ' }
+        ]
+      },
+      {
+        unit: 'Unit 10: Waves, SHM & Sound',
+        unitEs: 'Unidad 10: Ondas, MAS y Sonido',
+        formulas: [
+          { name: 'Wave Speed Equation', nameEs: 'Rapidez de Onda', eq: 'v = f * λ' },
+          { name: 'Period & Frequency', nameEs: 'Período y Frecuencia', eq: 'T = 1 / f' },
+          { name: 'Simple Pendulum Period', nameEs: 'Período de Péndulo Simple', eq: 'T = 2 * π * √(L / g)' },
+          { name: 'Mass-Spring Period', nameEs: 'Período Masa-Resorte', eq: 'T = 2 * π * √(m / k)' },
+          { name: 'Wave Speed on a String', nameEs: 'Rapidez en una Cuerda', eq: 'v = √(F_T / μ)' }
+        ]
+      },
+      {
+        unit: 'Unit 11: Light and Optics',
+        unitEs: 'Unidad 11: Luz y Óptica',
+        formulas: [
+          { name: 'Index of Refraction', nameEs: 'Índice de Refracción', eq: 'n = c / v' },
+          { name: 'Snell’s Law of Refraction', nameEs: 'Ley de Snell', eq: 'n_1 * sinθ_1 = n_2 * sinθ_2' },
+          { name: 'Thin Lens / Mirror Equation', nameEs: 'Ecuación de Lentes / Espejos', eq: '1 / f = 1 / d_o + 1 / d_i' },
+          { name: 'Lateral Magnification', nameEs: 'Aumento Lateral', eq: 'M = h_i / h_o' },
+          { name: 'Double-Slit Constructive Max', nameEs: 'Máximo de Doble Rendija', eq: 'd * sinθ = m * λ' }
+        ]
+      },
+      {
+        unit: 'Unit 12: Quantum & Modern Physics',
+        unitEs: 'Unidad 12: Física Cuántica y Moderna',
+        formulas: [
+          { name: 'Photon Energy (Frequency)', nameEs: 'Energía del Fotón (Frecuencia)', eq: 'E = h * f' },
+          { name: 'Photon Energy (Wavelength)', nameEs: 'Energía del Fotón (Longitud)', eq: 'E = (h * c) / λ' },
+          { name: 'Photoelectric Effect', nameEs: 'Efecto Fotoeléctrico', eq: 'KE_max = h * f - Φ' },
+          { name: 'de Broglie Wavelength', nameEs: 'Longitud de Onda de de Broglie', eq: 'λ = h / (m * v)' },
+          { name: 'Mass-Energy Equivalence', nameEs: 'Equivalencia Masa-Energía', eq: 'E = m * c^2' }
+        ]
+      }
+    ];
+
+    const ATOMIC_PHYSICS_TOKENS = new Set([
+      'PE', 'KE', 'PE_g', 'PE_s', 'PE_e', 'KE_max',
+      'v_i', 'v_f', 'v_x', 'v_y', 'v_avg', 'v_1i', 'v_2i', 'v_1f', 'v_2f',
+      'm_1', 'm_2', 'q_1', 'q_2', 'R_1', 'R_2', 'R_3', 'R_eq',
+      'F_net', 'F_g', 'F_f', 'F_N', 'F_s', 'F_gx', 'F_c', 'F_e', 'F_B', 'F_T',
+      'a_c', 'x_0', 'd_o', 'd_i', 'h_o', 'h_i',
+      'Δx', 'Δv', 'Δt', 'Δp', 'Δy',
+      'sinθ', 'cosθ', 'tanθ', 'sinθ_1', 'sinθ_2',
+      'pi', 'π', 'μ', 'ω', 'λ', 'Φ', 'θ', 'ρ'
+    ]);
+
+    const GLYPH_BANK_ITEMS = [
+      { label: '0', sym: '0' }, { label: '1', sym: '1' }, { label: '2', sym: '2' },
+      { label: '3', sym: '3' }, { label: '4', sym: '4' }, { label: '5', sym: '5' },
+      { label: '6', sym: '6' }, { label: '7', sym: '7' }, { label: '8', sym: '8' },
+      { label: '9', sym: '9' },
+      { label: '+', sym: '+' }, { label: '−', sym: '-' }, { label: '×', sym: '*' },
+      { label: '÷', sym: '÷' }, { label: '=', sym: '=' }, { label: '(', sym: '(' },
+      { label: ')', sym: ')' }, { label: '^2', sym: '^2' }, { label: '√', sym: '√' },
+      { label: 'X', sym: 'X' }, { label: 'Y', sym: 'Y' }, { label: 'm', sym: 'm' },
+      { label: 'g', sym: 'g' }, { label: 'h', sym: 'h' }, { label: 'v', sym: 'v' },
+      { label: 't', sym: 't' }, { label: 'a', sym: 'a' }, { label: 'd', sym: 'd' },
+      { label: 'F', sym: 'F' }, { label: 'π', sym: 'π' }, { label: 'θ', sym: 'θ' }
+    ];
+
+    function parseSubscriptParts(tokenStr) {
+      if (!tokenStr) return { base: '', sub: '' };
+      const idx = tokenStr.indexOf('_');
+      if (idx === -1) return { base: tokenStr, sub: '' };
+      return {
+        base: tokenStr.slice(0, idx),
+        sub: tokenStr.slice(idx + 1)
+      };
+    }
+
+    function formatEquationHTML(eqStr) {
+      return eqStr
+        .replace(/([a-zA-ZθΔ]+)_([a-zA-Z0-9]+)/g, '$1<sub>$2</sub>')
+        .replace(/\^2/g, '<sup>2</sup>')
+        .replace(/\*/g, '·');
+    }
+
+    let currentTool = 'drag';
+    let autoTransmute = true;
+    let autoSimplifyFractions = false;
+    let transmuteDelayMs = 900;
+    let eqState = {
+      lhs: null,
+      rhs: null,
+      hasEquation: false,
+      shadowOp: null
+    };
+    let undoStack = [];
+    let redoStack = [];
+    let stepLogs = [];
+
+    let lastMoveTimestamp = 0;
+    let moveCombo = 0;
+    let shockwaves = [];
+    let localArcs = [];
+    let fizzleSparks = [];
+    let ambientParticles = [];
+
+    let hitBoxes = [];
+    let dragTarget = null;
+    let bankDragGlyph = null;
+    let isLassoing = false;
+    let lassoPoints = [];
+    let isDrawingWand = false;
+    let wandStrokes = [];
+    let wandTimer = null;
+
+    function uid() {
+      return 'ast_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function isBalanced() {
+      return !eqState.shadowOp;
+    }
+
+    function pushUndo() {
+      undoStack.push(JSON.parse(JSON.stringify(eqState)));
+      redoStack = [];
+      updateUndoRedoUI();
+    }
+
+    function undoStep() {
+      if (undoStack.length === 0) return;
+      redoStack.push(JSON.parse(JSON.stringify(eqState)));
+      eqState = undoStack.pop();
+      unpinInspector();
+      updateUndoRedoUI();
+      updateBlankOverlay();
+      sfx.shockwaveChime(1, isBalanced());
+    }
+
+    function redoStep() {
+      if (redoStack.length === 0) return;
+      undoStack.push(JSON.parse(JSON.stringify(eqState)));
+      eqState = redoStack.pop();
+      unpinInspector();
+      updateUndoRedoUI();
+      updateBlankOverlay();
+      sfx.shockwaveChime(1, isBalanced());
+    }
+
+    function clearBoard() {
+      if (eqState.hasEquation) pushUndo();
+      eqState = { lhs: null, rhs: null, hasEquation: false, shadowOp: null };
+      wandStrokes = [];
+      lassoPoints = [];
+      dragTarget = null;
+      bankDragGlyph = null;
+      stepLogs = [];
+      moveCombo = 0;
+      clearSketchLayer();
+      unpinInspector();
+      renderHistoryLog();
+      updateBlankOverlay();
+      document.getElementById('wand-live-status').textContent = '';
+    }
+
+    function hasAnyLassoedNode(node) {
+      if (!node) return false;
+      if (node.lassoed) return true;
+      if (node.kind === 'group') return node.terms.some(t => hasAnyLassoedNode(t.node));
+      if (node.kind === 'prod') return node.factors.some(f => hasAnyLassoedNode(f));
+      if (node.kind === 'frac') return hasAnyLassoedNode(node.num) || hasAnyLassoedNode(node.den);
+      if (node.kind === 'pow') return hasAnyLassoedNode(node.base);
+      if (node.kind === 'sqrt') return hasAnyLassoedNode(node.inner);
+      return false;
+    }
+
+    function updateUndoRedoUI() {
+      document.getElementById('undo-count').textContent = String(undoStack.length);
+      document.getElementById('undo-btn').disabled = undoStack.length === 0;
+      document.getElementById('redo-count').textContent = String(redoStack.length);
+      document.getElementById('redo-btn').disabled = redoStack.length === 0;
+
+      const hasLasso = eqState.hasEquation && (hasAnyLassoedNode(eqState.lhs) || hasAnyLassoedNode(eqState.rhs));
+      document.getElementById('unselect-lasso-btn').classList.toggle('hidden', !hasLasso);
+    }
+
+    function updateBlankOverlay() {
+      const overlay = document.getElementById('blank-overlay');
+      const hasContent = eqState.hasEquation || wandStrokes.length > 0 || sketchStrokes.length > 0 || Boolean(activeSketch);
+      overlay.classList.toggle('hidden', hasContent);
+      updateUndoRedoUI();
+    }
+
+    function toggleAutoSimplify() {
+      autoSimplifyFractions = document.getElementById('auto-simplify-toggle').checked;
+      if (autoSimplifyFractions && eqState.hasEquation) {
+        simplifyRationalNow();
+      }
+    }
+
+    function toggleAutoTransmute() {
+      autoTransmute = document.getElementById('auto-transmute-toggle').checked;
+      document.getElementById('transmute-delay-wrap').classList.toggle('hidden', !autoTransmute);
+      document.getElementById('manual-transmute-btn').classList.toggle('hidden', autoTransmute);
+      if (!autoTransmute && wandTimer) {
+        clearTimeout(wandTimer);
+        wandTimer = null;
+      }
+    }
+
+    function updateTransmuteDelay() {
+      const sec = parseFloat(document.getElementById('transmute-delay-slider').value);
+      transmuteDelayMs = Math.round(sec * 1000);
+      document.getElementById('transmute-delay-val').textContent = `${sec.toFixed(1)}s`;
+    }
+
+    function toggleStepsDrawer() {
+      document.getElementById('steps-drawer').classList.toggle('hidden');
+    }
+
+    function setTool(tool) {
+      currentTool = tool;
+      ['drag', 'inspect', 'lasso', 'draw', 'sketch'].forEach(t => {
+        const el = document.getElementById(`tool-${t}`);
+        if (el) el.classList.toggle('ui-btn-active', t === tool);
+      });
+      document.getElementById('drawing-subbar').classList.toggle('hidden', tool !== 'sketch');
+
+      const canvas = document.getElementById('spellCanvas');
+      const hint = document.getElementById('mode-hint-text');
+
+      if (tool === 'drag') {
+        canvas.style.cursor = 'grab';
+        hint.textContent = tStr('hintDrag');
+      } else if (tool === 'inspect') {
+        canvas.style.cursor = 'zoom-in';
+        hint.textContent = tStr('hintInspect');
+      } else if (tool === 'lasso') {
+        canvas.style.cursor = 'crosshair';
+        hint.textContent = tStr('hintLasso');
+      } else if (tool === 'draw') {
+        canvas.style.cursor = 'crosshair';
+        hint.textContent = tStr('hintWand');
+      } else if (tool === 'sketch') {
+        canvas.style.cursor = 'crosshair';
+        hint.textContent = tStr('hintSketch');
+      }
+    }
+
+    /* =========================================================================
+       8. RATIONAL FRACTION & COMPOUND RECIPROCAL SIMPLIFIER (UP TO 5 SIG FIGS)
+       ========================================================================= */
+    function roundTo5SigFigs(num) {
+      if (!isFinite(num) || num === 0) return '0';
+      return String(Number(num.toPrecision(5)));
+    }
+
+    function extractNumericValue(node) {
+      if (!node) return null;
+      if (node.kind === 'atom' && !isNaN(parseFloat(node.text)) && isFinite(node.text)) {
+        return parseFloat(node.text);
+      }
+      if (node.kind === 'group' && node.terms.length === 1) {
+        const innerVal = extractNumericValue(node.terms[0].node);
+        if (innerVal !== null) {
+          return node.terms[0].sign === '-' ? -innerVal : innerVal;
+        }
+      }
+      return null;
+    }
+
+    function unwrapSingleTermGroup(node) {
+      let cur = node;
+      while (cur && cur.kind === 'group' && cur.terms.length === 1 && cur.terms[0].sign === '+') {
+        cur = cur.terms[0].node;
+      }
+      return cur;
+    }
+
+    function simplifyFractionsInNode(node) {
+      if (!node) return node;
+
+      if (node.kind === 'group') {
+        node.terms.forEach(t => {
+          t.node = simplifyFractionsInNode(t.node);
+          if (t.node.kind === 'atom' && t.node.text.startsWith('-')) {
+            t.node.text = t.node.text.slice(1);
+            t.sign = t.sign === '-' ? '+' : '-';
+          }
+          if (t.node.kind === 'group' && t.node.terms.length === 1 && t.node.terms[0].sign === '-') {
+            t.node.terms[0].sign = '+';
+            t.sign = t.sign === '-' ? '+' : '-';
+            if (!t.node.parens) t.node = t.node.terms[0].node;
+          }
+        });
+        return node;
+      }
+
+      if (node.kind === 'prod') {
+        node.factors = node.factors.map(f => simplifyFractionsInNode(f));
+        return node;
+      }
+
+      if (node.kind === 'pow') {
+        node.base = simplifyFractionsInNode(node.base);
+        return node;
+      }
+
+      if (node.kind === 'sqrt') {
+        node.inner = simplifyFractionsInNode(node.inner);
+        return node;
+      }
+
+      if (node.kind === 'frac') {
+        node.num = simplifyFractionsInNode(node.num);
+        node.den = simplifyFractionsInNode(node.den);
+
+        const cleanNum = unwrapSingleTermGroup(node.num);
+        const cleanDen = unwrapSingleTermGroup(node.den);
+
+        if (cleanDen && cleanDen.kind === 'frac') {
+          const innerNum = unwrapSingleTermGroup(cleanDen.num);
+          const innerDen = unwrapSingleTermGroup(cleanDen.den);
+          if (isOneNode(cleanNum) && isOneNode(innerNum)) {
+            return innerDen;
+          }
+          const newNum = isOneNode(cleanNum)
+            ? innerDen
+            : { id: uid(), kind: 'prod', factors: [cleanNum, innerDen] };
+          return simplifyFractionsInNode({
+            id: uid(),
+            kind: 'frac',
+            num: newNum,
+            den: innerNum
+          });
+        }
+
+        const nVal = extractNumericValue(node.num);
+        const dVal = extractNumericValue(node.den);
+        if (nVal !== null && dVal !== null && dVal !== 0) {
+          const quotientStr = roundTo5SigFigs(nVal / dVal);
+          return { id: uid(), kind: 'atom', text: quotientStr };
+        }
+
+        if (dVal === 1) {
+          return cleanNum;
+        }
+      }
+
+      return node;
+    }
+
+    function simplifyRationalNow() {
+      if (!eqState.hasEquation) return;
+      const before = formatEquationText();
+      pushUndo();
+      eqState.lhs = simplifyFractionsInNode(eqState.lhs);
+      eqState.rhs = simplifyFractionsInNode(eqState.rhs);
+      cleanDoubleNegativesInTree(eqState.lhs);
+      cleanDoubleNegativesInTree(eqState.rhs);
+      const after = formatEquationText();
+
+      if (before === after) {
+        undoStack.pop();
+        updateUndoRedoUI();
+        return;
+      }
+
+      const canvas = document.getElementById('spellCanvas');
+      announceOperation(
+        currentLang === 'es' ? 'Fracciones simplificadas (hasta 5 cifras sig.)' : 'Simplified rational fractions (up to 5 sig figs)',
+        canvas.width / 2, canvas.height * 0.48, isBalanced(), true
+      );
+    }
+
+    /* =========================================================================
+       9. EPILEPSY-SAFE, THEME-AWARE PARTICLE & SHOCKWAVE ENGINE
+       ========================================================================= */
+    function initAmbientParticles() {
+      ambientParticles = Array.from({ length: 36 }, () => ({
+        x: Math.random() * 1200,
+        y: Math.random() * 600,
+        size: 1.5 + Math.random() * 2.5,
+        vx: (Math.random() - 0.5) * 0.7,
+        vy: (Math.random() - 0.5) * 0.7,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function triggerLocalShockwave(x, y, valid = true) {
+      const theme = getTheme();
+      const now = performance.now();
+      if (valid) {
+        if (now - lastMoveTimestamp < 3800) {
+          moveCombo = Math.min(5, moveCombo + 1);
+        } else {
+          moveCombo = 1;
+        }
+        lastMoveTimestamp = now;
+      } else {
+        moveCombo = 1;
+      }
+
+      const scale = 1 + (moveCombo - 1) * 0.26;
+      const color = valid ? (moveCombo >= 3 ? theme.fxSecondary : theme.fxPrimary) : '#fb7185';
+
+      shockwaves.push({
+        x, y,
+        r: 8,
+        maxR: Math.min(88, 46 * scale),
+        life: 0.85,
+        color,
+        lineWidth: 2 + moveCombo * 0.35
+      });
+
+      if (valid && moveCombo >= 2) {
+        shockwaves.push({
+          x, y,
+          r: 4,
+          maxR: Math.min(58, 30 * scale),
+          life: 0.75,
+          color: theme.fxSecondary,
+          lineWidth: 1.5
+        });
+      }
+
+      const sparkCount = Math.min(16, Math.round(7 * scale));
+      for (let i = 0; i < sparkCount; i++) {
+        const ang = (i / sparkCount) * Math.PI * 2 + Math.random() * 0.4;
+        const spd = 0.7 + Math.random() * 1.8;
+        fizzleSparks.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - (theme.particleKind === 'fire' || theme.particleKind === 'necromancy' ? 0.6 : 0),
+          life: 0.88,
+          color: i % 2 === 0 ? theme.fxPrimary : theme.fxSecondary,
+          kind: theme.particleKind
+        });
+      }
+
+      const arcCount = valid ? Math.min(3, moveCombo) : 1;
+      for (let a = 0; a < arcCount; a++) {
+        const ang = Math.random() * Math.PI * 2;
+        const len = 16 + Math.random() * 18;
+        spawnLocalFizzleArc(x, y, x + Math.cos(ang) * len, y + Math.sin(ang) * len, color);
+      }
+    }
+
+    function spawnLocalFizzleArc(x1, y1, x2, y2, color) {
+      const steps = 6;
+      const pts = [{ x: x1, y: y1 }];
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.hypot(dx, dy);
+      const nx = -dy / (dist || 1);
+      const ny = dx / (dist || 1);
+
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        const jitter = (Math.random() - 0.5) * Math.min(11, dist * 0.16);
+        pts.push({ x: x1 + dx * t + nx * jitter, y: y1 + dy * t + ny * jitter });
+      }
+      pts.push({ x: x2, y: y2 });
+      localArcs.push({ points: pts, life: 0.85, color });
+    }
+
+    function spawnLikeTermCombineFizzle(x1, y1, x2, y2) {
+      const theme = getTheme();
+      const midX = (x1 + x2) / 2;
+      const midY = (y1 + y2) / 2;
+
+      spawnLocalFizzleArc(x1, y1, x2, y2, theme.fxPrimary);
+      spawnLocalFizzleArc(x1, y1 - 4, x2, y2 + 4, theme.fxSecondary);
+
+      shockwaves.push({ x: x1, y: y1, r: 6, maxR: 44, life: 0.85, color: theme.fxPrimary, lineWidth: 2 });
+      shockwaves.push({ x: x2, y: y2, r: 6, maxR: 44, life: 0.85, color: theme.fxPrimary, lineWidth: 2 });
+      shockwaves.push({ x: midX, y: midY, r: 6, maxR: 60, life: 0.9, color: theme.fxSecondary, lineWidth: 2.2 });
+
+      for (let i = 0; i < 16; i++) {
+        const srcX = i % 2 === 0 ? x1 : x2;
+        const srcY = i % 2 === 0 ? y1 : y2;
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 0.7 + Math.random() * 1.9;
+        fizzleSparks.push({
+          x: srcX,
+          y: srcY,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 0.9,
+          color: i % 3 === 0 ? theme.fxSecondary : theme.fxPrimary,
+          kind: theme.particleKind
+        });
+      }
+    }
+
+    /* =========================================================================
+       10. RECURSIVE PARSER
+       ========================================================================= */
+    function splitTopLevel(str, delimiters) {
+      const parts = [];
+      let buf = '';
+      let depth = 0;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (ch === '(') depth++;
+        else if (ch === ')') depth--;
+        if (depth === 0 && delimiters.includes(ch) && i > 0) {
+          parts.push({ op: ch, text: buf });
+          buf = '';
+        } else {
+          buf += ch;
+        }
+      }
+      parts.push({ op: null, text: buf });
+      return parts;
+    }
+
+    function stripOuterParens(s) {
+      let str = s.trim();
+      while (str.startsWith('(') && str.endsWith(')')) {
+        let depth = 0;
+        let wrapsAll = true;
+        for (let i = 0; i < str.length; i++) {
+          if (str[i] === '(') depth++;
+          else if (str[i] === ')') depth--;
+          if (depth === 0 && i < str.length - 1) {
+            wrapsAll = false;
+            break;
+          }
+        }
+        if (wrapsAll) str = str.slice(1, -1).trim();
+        else break;
+      }
+      return str;
+    }
+
+    function normalizeSigns(raw) {
+      return raw
+        .replace(/\s+/g, '')
+        .replace(/--/g, '+')
+        .replace(/\+-/g, '-')
+        .replace(/-\+/g, '-')
+        .replace(/\+\+/g, '+');
+    }
+
+    function parseExpression(rawStr, parens = false) {
+      const s = normalizeSigns(rawStr);
+      if (!s) return { id: uid(), kind: 'group', terms: [{ sign: '+', node: { id: uid(), kind: 'atom', text: '0' } }], parens };
+
+      const addParts = splitTopLevel(s, ['+', '-']);
+      if (addParts.length > 1 || addParts[0].text.startsWith('-') || addParts[0].text.startsWith('+')) {
+        const terms = [];
+        let nextSign = '+';
+        addParts.forEach((p, idx) => {
+          let txt = p.text;
+          if (idx === 0 && txt.startsWith('-')) {
+            nextSign = '-';
+            txt = txt.slice(1);
+          } else if (idx === 0 && txt.startsWith('+')) {
+            nextSign = '+';
+            txt = txt.slice(1);
+          }
+          if (txt) {
+            terms.push({ sign: nextSign, node: parseFactor(txt) });
+          }
+          if (p.op) nextSign = p.op;
+        });
+        return { id: uid(), kind: 'group', terms, parens };
+      }
+
+      return { id: uid(), kind: 'group', terms: [{ sign: '+', node: parseFactor(s) }], parens };
+    }
+
+    function parseFactor(rawStr) {
+      const s = rawStr.trim();
+
+      if (s.startsWith('-')) {
+        return {
+          id: uid(),
+          kind: 'group',
+          terms: [{ sign: '-', node: parseFactor(s.slice(1)) }],
+          parens: false
+        };
+      }
+      if (s.startsWith('+')) {
+        return parseFactor(s.slice(1));
+      }
+
+      const divParts = splitTopLevel(s, ['/', '÷']);
+      if (divParts.length > 1) {
+        const numNode = parseFactor(divParts[0].text);
+        const denText = divParts.slice(1).map(p => p.text).join('/');
+        const denNode = parseFactor(denText);
+        return { id: uid(), kind: 'frac', num: numNode, den: denNode };
+      }
+
+      if (s.endsWith('^2')) {
+        const baseStr = s.slice(0, -2);
+        return { id: uid(), kind: 'pow', base: parseFactor(baseStr), exp: '2' };
+      }
+
+      if (s.startsWith('√') || s.toLowerCase().startsWith('sqrt')) {
+        const innerRaw = s.startsWith('√') ? s.slice(1) : s.slice(4);
+        const unwrapped = stripOuterParens(innerRaw);
+        return { id: uid(), kind: 'sqrt', inner: parseExpression(unwrapped, false) };
+      }
+
+      if (s.startsWith('(') && s.endsWith(')') && stripOuterParens(s) !== s) {
+        return parseExpression(stripOuterParens(s), true);
+      }
+
+      const mulParts = splitTopLevel(s, ['*', '·']);
+      if (mulParts.length > 1) {
+        const factors = mulParts.map(p => parseFactor(p.text));
+        return { id: uid(), kind: 'prod', factors };
+      }
+
+      const coeffVarMatch = s.match(/^(\d+(?:\.\d+)?)([a-zA-Z_ΔπμωλΦθρ][a-zA-Z0-9_ΔπμωλΦθρ^]*)$/);
+      if (coeffVarMatch) {
+        const numNode = { id: uid(), kind: 'atom', text: coeffVarMatch[1] };
+        const varPart = coeffVarMatch[2];
+        const rightNode = parseFactor(varPart);
+        if (rightNode.kind === 'prod') {
+          return { id: uid(), kind: 'prod', factors: [numNode, ...rightNode.factors] };
+        }
+        return { id: uid(), kind: 'prod', factors: [numNode, rightNode] };
+      }
+
+      if (/^[a-zA-Z]{2,}(\^2)?$/.test(s)) {
+        const hasSq = s.endsWith('^2');
+        const letters = hasSq ? s.slice(0, -2) : s;
+        if (!ATOMIC_PHYSICS_TOKENS.has(letters)) {
+          const chars = letters.split('');
+          const factors = chars.map((ch, idx) => {
+            if (idx === chars.length - 1 && hasSq) {
+              return { id: uid(), kind: 'pow', base: { id: uid(), kind: 'atom', text: ch }, exp: '2' };
+            }
+            return { id: uid(), kind: 'atom', text: ch };
+          });
+          return { id: uid(), kind: 'prod', factors };
+        }
+      }
+
+      return { id: uid(), kind: 'atom', text: s };
+    }
+
+    function nodeToString(node) {
+      if (!node) return '';
+      if (node.kind === 'atom') return node.text;
+      if (node.kind === 'prod') return node.factors.map(f => nodeToString(f)).join('·');
+      if (node.kind === 'frac') return `${nodeToString(node.num)}/${nodeToString(node.den)}`;
+      if (node.kind === 'pow') {
+        const b = nodeToString(node.base);
+        const needsP = node.base.kind === 'group' && !node.base.parens && node.base.terms.length > 1;
+        return `${needsP ? `(${b})` : b}^${node.exp}`;
+      }
+      if (node.kind === 'sqrt') return `√(${nodeToString(node.inner)})`;
+      if (node.kind === 'group') {
+        const inner = node.terms.map((t, i) => {
+          const prefix = i === 0 ? (t.sign === '-' ? '-' : '') : ` ${t.sign} `;
+          return `${prefix}${nodeToString(t.node)}`;
+        }).join('');
+        return node.parens ? `(${inner})` : inner;
+      }
+      return '';
+    }
+
+    function formatEquationText() {
+      if (!eqState.hasEquation) return '';
+      const rel = isBalanced() ? '=' : '≠';
+      return `${nodeToString(eqState.lhs)} ${rel} ${nodeToString(eqState.rhs)}`;
+    }
+
+    window.SpellBook = {
+      loadEquation(eqStr) {
+        if (!eqStr || !eqStr.includes('=')) return;
+        if (eqState.hasEquation) pushUndo();
+        const [lStr, rStr] = eqStr.split('=');
+        eqState = {
+          lhs: parseExpression(lStr, false),
+          rhs: parseExpression(rStr, false),
+          hasEquation: true,
+          shadowOp: null
+        };
+        if (autoSimplifyFractions) {
+          eqState.lhs = simplifyFractionsInNode(eqState.lhs);
+          eqState.rhs = simplifyFractionsInNode(eqState.rhs);
+        }
+        unpinInspector();
+        stepLogs = [{
+          op: currentLang === 'es' ? 'Ecuación inscrita en la pizarra' : 'Inscribed equation onto board',
+          eq: formatEquationText(),
+          balanced: true
+        }];
+        renderHistoryLog();
+        updateBlankOverlay();
+        sfx.shockwaveChime(1, true);
+      },
+      getEquation() {
+        return formatEquationText();
+      },
+      setTheme(themeId) {
+        setTheme(themeId);
+      },
+      clear() {
+        clearBoard();
+      }
+    };
+
+    function openFormulaGrimoire() {
+      const grid = document.getElementById('formula-units-grid');
+      grid.innerHTML = '';
+
+      PHYSICS_FORMULA_UNITS.forEach(u => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-950/90 border border-slate-700 rounded-2xl p-3.5 space-y-2';
+        const uTitle = currentLang === 'es' ? (u.unitEs || u.unit) : u.unit;
+        card.innerHTML = `<div class="font-arcane text-xs font-extrabold text-amber-300 uppercase tracking-wider border-b border-slate-800 pb-1.5">${uTitle}</div>`;
+
+        const list = document.createElement('div');
+        list.className = 'space-y-1.5';
+        u.formulas.forEach(f => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ui-btn w-full px-3 py-1.5 rounded-xl flex items-center justify-between gap-2 text-left';
+          const fName = currentLang === 'es' ? (f.nameEs || f.name) : f.name;
+          btn.innerHTML = `
+            <span class="text-xs text-slate-300 truncate">${fName}</span>
+            <span class="font-math text-xs font-extrabold text-amber-200 shrink-0">${formatEquationHTML(f.eq)}</span>
+          `;
+          btn.onclick = () => {
+            closeFormulaGrimoire();
+            window.SpellBook.loadEquation(f.eq);
+          };
+          list.appendChild(btn);
+        });
+        card.appendChild(list);
+        grid.appendChild(card);
+      });
+
+      document.getElementById('formula-modal').classList.remove('hidden');
+    }
+
+    function closeFormulaGrimoire() {
+      document.getElementById('formula-modal').classList.add('hidden');
+    }
+
+    function openTypeModal() {
+      document.getElementById('custom-eq-input').value = formatEquationText().replace('≠', '=');
+      document.getElementById('type-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('custom-eq-input').focus(), 40);
+    }
+    function closeTypeModal() {
+      document.getElementById('type-modal').classList.add('hidden');
+    }
+    function applyTypedEquation() {
+      const val = document.getElementById('custom-eq-input').value.trim();
+      if (!val.includes('=')) return;
+      closeTypeModal();
+      window.SpellBook.loadEquation(val);
+    }
+
+    /* =========================================================================
+       11. LIKE-TERM DECOMPOSITION, COMBINING & STRICT ALGEBRAIC CONTEXT ENGINE
+       ========================================================================= */
+    function isZeroNode(node) {
+      if (!node) return false;
+      if (node.kind === 'atom' && node.text === '0') return true;
+      if (node.kind === 'group' && node.terms.length === 1 && isZeroNode(node.terms[0].node)) return true;
+      return false;
+    }
+
+    function isOneNode(node) {
+      if (!node) return false;
+      if (node.kind === 'atom' && node.text === '1') return true;
+      if (node.kind === 'group' && node.terms.length === 1 && node.terms[0].sign === '+' && isOneNode(node.terms[0].node)) return true;
+      return false;
+    }
+
+    function extractLikeTermSignature(termEntry) {
+      const signMult = termEntry.sign === '-' ? -1 : 1;
+      const n = termEntry.node;
+      if (!n || n.text === '?') return null;
+
+      if (n.kind === 'atom' && !isNaN(parseFloat(n.text)) && isFinite(n.text)) {
+        return { coeff: signMult * parseFloat(n.text), varSig: '__CONST__', varNode: null };
+      }
+
+      if (n.kind === 'prod') {
+        let coeff = signMult;
+        const varFactors = [];
+        n.factors.forEach(f => {
+          if (f.kind === 'atom' && !isNaN(parseFloat(f.text)) && isFinite(f.text)) {
+            coeff *= parseFloat(f.text);
+          } else {
+            varFactors.push(f);
+          }
+        });
+        if (varFactors.length === 0) {
+          return { coeff, varSig: '__CONST__', varNode: null };
+        }
+        const sortedSig = varFactors.map(f => nodeToString(f)).sort().join('·');
+        const varNode = varFactors.length === 1
+          ? JSON.parse(JSON.stringify(varFactors[0]))
+          : { id: uid(), kind: 'prod', factors: JSON.parse(JSON.stringify(varFactors)) };
+        return { coeff, varSig: sortedSig, varNode };
+      }
+
+      return {
+        coeff: signMult,
+        varSig: nodeToString(n),
+        varNode: JSON.parse(JSON.stringify(n))
+      };
+    }
+
+    function buildCombinedTermEntry(coeff, varNode) {
+      const rounded = Number(coeff.toPrecision(5));
+      if (rounded === 0) {
+        return { sign: '+', node: { id: uid(), kind: 'atom', text: '0' } };
+      }
+      const sign = rounded < 0 ? '-' : '+';
+      const absVal = Math.abs(rounded);
+
+      if (!varNode) {
+        return { sign, node: { id: uid(), kind: 'atom', text: String(absVal) } };
+      }
+      if (absVal === 1) {
+        return { sign, node: varNode };
+      }
+      const coeffAtom = { id: uid(), kind: 'atom', text: String(absVal) };
+      if (varNode.kind === 'prod') {
+        return { sign, node: { id: uid(), kind: 'prod', factors: [coeffAtom, ...varNode.factors] } };
+      }
+      return { sign, node: { id: uid(), kind: 'prod', factors: [coeffAtom, varNode] } };
+    }
+
+    function getCombinableNodeIds() {
+      const combinableIds = new Set();
+      if (!eqState.hasEquation) return combinableIds;
+
+      ['lhs', 'rhs'].forEach(sideKey => {
+        const root = wrapSideInGroup(eqState[sideKey]);
+        const sigs = root.terms.map(t => extractLikeTermSignature(t));
+        for (let i = 0; i < root.terms.length; i++) {
+          if (!sigs[i]) continue;
+          for (let j = i + 1; j < root.terms.length; j++) {
+            if (!sigs[j]) continue;
+            if (sigs[i].varSig === sigs[j].varSig) {
+              combinableIds.add(root.terms[i].node.id);
+              combinableIds.add(root.terms[j].node.id);
+            }
+          }
+        }
+
+        root.terms.forEach(t => {
+          if (t.node.kind === 'frac' && !isZeroNode(t.node.num) && !isOneNode(t.node.num)) {
+            if (nodeToString(t.node.num) === nodeToString(t.node.den)) {
+              combinableIds.add(t.node.id);
+            }
+          }
+        });
+      });
+
+      return combinableIds;
+    }
+
+    function combineTwoLikeTerms(sideKey, sourceNodeId, targetNodeId = null, fxX = 0, fxY = 0) {
+      const root = wrapSideInGroup(eqState[sideKey]);
+
+      const fracEntry = root.terms.find(t => t.node.id === sourceNodeId && t.node.kind === 'frac');
+      if (fracEntry && nodeToString(fracEntry.node.num) === nodeToString(fracEntry.node.den)) {
+        pushUndo();
+        const sig = nodeToString(fracEntry.node.num);
+        fracEntry.node = { id: uid(), kind: 'atom', text: '1' };
+        eqState[sideKey] = root;
+        sfx.fizzleCombine();
+        spawnLikeTermCombineFizzle(fxX, fxY, fxX, fxY);
+        announceOperation(
+          currentLang === 'es' ? `Simplificado (${sig} / ${sig}) → 1` : `Simplified (${sig} / ${sig}) → 1`,
+          fxX, fxY, isBalanced(), false
+        );
+        return true;
+      }
+
+      const idx1 = root.terms.findIndex(t => t.node.id === sourceNodeId);
+      if (idx1 === -1) return false;
+      const sig1 = extractLikeTermSignature(root.terms[idx1]);
+      if (!sig1) return false;
+
+      let idx2 = -1;
+      if (targetNodeId && targetNodeId !== sourceNodeId) {
+        idx2 = root.terms.findIndex(t => t.node.id === targetNodeId);
+      } else {
+        idx2 = root.terms.findIndex((t, i) => {
+          if (i === idx1) return false;
+          const s = extractLikeTermSignature(t);
+          return s && s.varSig === sig1.varSig;
+        });
+      }
+
+      if (idx2 === -1) return false;
+      const sig2 = extractLikeTermSignature(root.terms[idx2]);
+      if (!sig2 || sig1.varSig !== sig2.varSig) return false;
+
+      pushUndo();
+
+      const box1 = hitBoxes.find(b => b.nodeId === root.terms[idx1].node.id);
+      const box2 = hitBoxes.find(b => b.nodeId === root.terms[idx2].node.id);
+      const x1 = box1 ? box1.x + box1.w / 2 : fxX;
+      const y1 = box1 ? box1.y + box1.h / 2 : fxY;
+      const x2 = box2 ? box2.x + box2.w / 2 : fxX;
+      const y2 = box2 ? box2.y + box2.h / 2 : fxY;
+
+      const label1 = `${root.terms[idx1].sign === '-' ? '−' : ''}${nodeToString(root.terms[idx1].node)}`;
+      const label2 = `${root.terms[idx2].sign === '-' ? '−' : '+'}${nodeToString(root.terms[idx2].node)}`;
+
+      const sumCoeff = sig1.coeff + sig2.coeff;
+      const mergedEntry = buildCombinedTermEntry(sumCoeff, sig1.varNode);
+
+      const keepIdx = Math.min(idx1, idx2);
+      const removeIdx = Math.max(idx1, idx2);
+      root.terms.splice(removeIdx, 1);
+
+      if (sumCoeff === 0 && root.terms.length > 1) {
+        root.terms.splice(keepIdx, 1);
+      } else {
+        root.terms[keepIdx] = mergedEntry;
+      }
+
+      eqState[sideKey] = root;
+      const resultLabel = sumCoeff === 0 ? '0' : `${mergedEntry.sign === '-' ? '−' : ''}${nodeToString(mergedEntry.node)}`;
+
+      sfx.fizzleCombine();
+      spawnLikeTermCombineFizzle(x1, y1, x2, y2);
+      announceOperation(
+        currentLang === 'es'
+          ? `Términos semejantes combinados (${label1} ${label2}) → ${resultLabel}`
+          : `Combined like terms (${label1} ${label2}) → ${resultLabel}`,
+        (x1 + x2) / 2, (y1 + y2) / 2, isBalanced(), false
+      );
+      return true;
+    }
+
+    function getNodeContext(root, targetId, ctx = {
+      insideSqrt: false,
+      insidePow: false,
+      insideDenom: false,
+      insideFactor: false,
+      isTopLevelAdditive: true,
+      isSoleTopLevelTerm: true,
+      parent: null,
+      termSign: '+',
+      factorIdx: -1
+    }) {
+      if (!root) return null;
+      if (root.id === targetId) return { node: root, ...ctx };
+
+      if (root.kind === 'group') {
+        const canSplitAdditively = !ctx.insideFactor && !ctx.insideSqrt && !ctx.insidePow && !ctx.insideDenom;
+        for (let i = 0; i < root.terms.length; i++) {
+          const item = root.terms[i];
+          const effectiveSign = (ctx.termSign === '-')
+            ? (item.sign === '-' ? '+' : '-')
+            : item.sign;
+          const childCtx = {
+            insideSqrt: ctx.insideSqrt,
+            insidePow: ctx.insidePow,
+            insideDenom: ctx.insideDenom,
+            insideFactor: ctx.insideFactor,
+            isTopLevelAdditive: canSplitAdditively,
+            isSoleTopLevelTerm: ctx.isSoleTopLevelTerm && root.terms.length === 1,
+            parent: root,
+            termSign: effectiveSign,
+            factorIdx: -1
+          };
+          if (item.node.id === targetId) return { node: item.node, ...childCtx };
+          const deeper = getNodeContext(item.node, targetId, childCtx);
+          if (deeper) return deeper;
+        }
+      } else if (root.kind === 'prod') {
+        for (let i = 0; i < root.factors.length; i++) {
+          const f = root.factors[i];
+          const childCtx = {
+            insideSqrt: ctx.insideSqrt,
+            insidePow: ctx.insidePow,
+            insideDenom: ctx.insideDenom,
+            insideFactor: true,
+            isTopLevelAdditive: false,
+            isSoleTopLevelTerm: false,
+            parent: root,
+            termSign: '+',
+            factorIdx: i
+          };
+          if (f.id === targetId) return { node: f, ...childCtx };
+          const deeper = getNodeContext(f, targetId, childCtx);
+          if (deeper) return deeper;
+        }
+      } else if (root.kind === 'frac') {
+        const numCtx = {
+          insideSqrt: ctx.insideSqrt,
+          insidePow: ctx.insidePow,
+          insideDenom: ctx.insideDenom,
+          insideFactor: true,
+          isTopLevelAdditive: false,
+          isSoleTopLevelTerm: false,
+          parent: root,
+          termSign: '+',
+          factorIdx: -1
+        };
+        const denCtx = {
+          insideSqrt: ctx.insideSqrt,
+          insidePow: ctx.insidePow,
+          insideDenom: true,
+          insideFactor: true,
+          isTopLevelAdditive: false,
+          isSoleTopLevelTerm: false,
+          parent: root,
+          termSign: '+',
+          factorIdx: -1
+        };
+        return getNodeContext(root.num, targetId, numCtx) || getNodeContext(root.den, targetId, denCtx);
+      } else if (root.kind === 'pow') {
+        return getNodeContext(root.base, targetId, {
+          insideSqrt: ctx.insideSqrt,
+          insidePow: true,
+          insideDenom: ctx.insideDenom,
+          insideFactor: true,
+          isTopLevelAdditive: false,
+          isSoleTopLevelTerm: false,
+          parent: root,
+          termSign: '+',
+          factorIdx: -1
+        });
+      } else if (root.kind === 'sqrt') {
+        return getNodeContext(root.inner, targetId, {
+          insideSqrt: true,
+          insidePow: ctx.insidePow,
+          insideDenom: ctx.insideDenom,
+          insideFactor: true,
+          isTopLevelAdditive: false,
+          isSoleTopLevelTerm: false,
+          parent: root,
+          termSign: '+',
+          factorIdx: -1
+        });
+      }
+      return null;
+    }
+
+    function replaceNodeInTree(root, targetId, replacementNode) {
+      if (!root) return replacementNode;
+      if (root.id === targetId) return replacementNode;
+      if (root.kind === 'prod') {
+        root.factors = root.factors.map(f => replaceNodeInTree(f, targetId, replacementNode));
+      } else if (root.kind === 'frac') {
+        root.num = replaceNodeInTree(root.num, targetId, replacementNode);
+        root.den = replaceNodeInTree(root.den, targetId, replacementNode);
+      } else if (root.kind === 'pow') {
+        root.base = replaceNodeInTree(root.base, targetId, replacementNode);
+      } else if (root.kind === 'sqrt') {
+        root.inner = replaceNodeInTree(root.inner, targetId, replacementNode);
+      } else if (root.kind === 'group') {
+        root.terms.forEach(t => {
+          t.node = replaceNodeInTree(t.node, targetId, replacementNode);
+        });
+      }
+      return root;
+    }
+
+    function removeAdditiveTermFromTree(root, targetId) {
+      if (!root) return root;
+      if (root.kind === 'group') {
+        const idx = root.terms.findIndex(t => t.node.id === targetId);
+        if (idx !== -1) {
+          root.terms.splice(idx, 1);
+          if (root.terms.length === 0) {
+            root.terms.push({ sign: '+', node: { id: uid(), kind: 'atom', text: '0' } });
+          }
+          if (root.terms.length === 1) {
+            root.parens = false;
+            root.lassoed = false;
+          }
+          return root;
+        }
+        root.terms.forEach(t => {
+          t.node = removeAdditiveTermFromTree(t.node, targetId);
+        });
+        root.terms.forEach(t => {
+          if (t.node.kind === 'group' && t.node.terms.length === 1 && t.node.terms[0].sign === '+') {
+            t.node = t.node.terms[0].node;
+          }
+        });
+      }
+      return root;
+    }
+
+    function wrapSideInGroup(sideNode) {
+      if (sideNode.kind === 'group') return sideNode;
+      return { id: uid(), kind: 'group', terms: [{ sign: '+', node: sideNode }], parens: false };
+    }
+
+    function multiplySideBy(sideNode, factorNode) {
+      if (isZeroNode(sideNode) || isZeroNode(factorNode)) {
+        return wrapSideInGroup({ id: uid(), kind: 'atom', text: '0' });
+      }
+      if (isOneNode(factorNode)) return wrapSideInGroup(sideNode);
+      if (isOneNode(sideNode)) return wrapSideInGroup(factorNode);
+
+      const oppGroup = wrapSideInGroup(sideNode);
+      oppGroup.parens = oppGroup.terms.length > 1;
+      return wrapSideInGroup({
+        id: uid(),
+        kind: 'prod',
+        factors: [factorNode, oppGroup]
+      });
+    }
+
+    function divideSideBy(sideNode, divisorNode) {
+      if (isZeroNode(sideNode)) {
+        return wrapSideInGroup({ id: uid(), kind: 'atom', text: '0' });
+      }
+      if (isOneNode(divisorNode)) return wrapSideInGroup(sideNode);
+
+      const destGroup = wrapSideInGroup(sideNode);
+      if (destGroup.terms.length === 1 && destGroup.terms[0].node.kind === 'frac') {
+        const existingFrac = destGroup.terms[0].node;
+        if (existingFrac.den.kind === 'prod') {
+          existingFrac.den.factors.push(divisorNode);
+        } else {
+          existingFrac.den = { id: uid(), kind: 'prod', factors: [existingFrac.den, divisorNode] };
+        }
+        return destGroup;
+      }
+      const numNode = destGroup.terms.length === 1 && destGroup.terms[0].sign === '+'
+        ? destGroup.terms[0].node
+        : destGroup;
+      return wrapSideInGroup({
+        id: uid(),
+        kind: 'frac',
+        num: numNode,
+        den: divisorNode
+      });
+    }
+
+    function cleanDoubleNegativesInTree(node) {
+      if (!node) return;
+      if (node.kind === 'group') {
+        node.terms.forEach(t => {
+          if (t.node.kind === 'atom' && t.node.text.startsWith('-')) {
+            t.node.text = t.node.text.slice(1);
+            t.sign = t.sign === '-' ? '+' : '-';
+          }
+          if (t.node.kind === 'group' && !t.node.parens && t.node.terms.length === 1 && t.node.terms[0].sign === '-') {
+            t.node.terms[0].sign = '+';
+            t.sign = t.sign === '-' ? '+' : '-';
+          }
+          cleanDoubleNegativesInTree(t.node);
+        });
+      } else if (node.kind === 'prod') {
+        node.factors.forEach(f => cleanDoubleNegativesInTree(f));
+      } else if (node.kind === 'frac') {
+        cleanDoubleNegativesInTree(node.num);
+        cleanDoubleNegativesInTree(node.den);
+      } else if (node.kind === 'pow') {
+        cleanDoubleNegativesInTree(node.base);
+      } else if (node.kind === 'sqrt') {
+        cleanDoubleNegativesInTree(node.inner);
+      }
+    }
+
+    function warnIllegalAlgebra(reasonText, x, y) {
+      sfx.shockwaveChime(1, false);
+      triggerLocalShockwave(x, y, false);
+      const toast = document.createElement('div');
+      toast.className = 'scroll-toast px-4 py-2 rounded-xl bg-rose-950/95 border-2 border-rose-400 text-rose-100 font-bold text-xs sm:text-sm shadow-2xl';
+      toast.textContent = `⚡ ${reasonText}`;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2650);
+    }
+
+    function announceOperation(opLabel, x, y, balanced = true, emitShockwave = true) {
+      if (autoSimplifyFractions) {
+        eqState.lhs = simplifyFractionsInNode(eqState.lhs);
+        eqState.rhs = simplifyFractionsInNode(eqState.rhs);
+      }
+      cleanDoubleNegativesInTree(eqState.lhs);
+      cleanDoubleNegativesInTree(eqState.rhs);
+      if (emitShockwave) {
+        sfx.shockwaveChime(moveCombo + 1, balanced);
+        triggerLocalShockwave(x, y, balanced);
+      }
+
+      stepLogs.unshift({ op: opLabel, eq: formatEquationHTML(formatEquationText()), balanced });
+      renderHistoryLog();
+      updateUndoRedoUI();
+
+      const toast = document.createElement('div');
+      toast.className = balanced
+        ? 'scroll-toast px-4 py-2 rounded-xl bg-slate-950/95 border-2 border-amber-400/70 text-amber-200 font-bold text-xs sm:text-sm shadow-2xl'
+        : 'scroll-toast px-4 py-2 rounded-xl bg-rose-950/95 border-2 border-rose-400 text-rose-200 font-bold text-xs sm:text-sm shadow-2xl';
+      toast.innerHTML = balanced ? `✨ ${formatEquationHTML(opLabel)}` : `≠ ${formatEquationHTML(opLabel)}`;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2350);
+    }
+
+    function renderHistoryLog() {
+      document.getElementById('step-badge').textContent = String(stepLogs.length);
+      const box = document.getElementById('history-log');
+      if (stepLogs.length === 0) {
+        box.innerHTML = `<div class="italic text-slate-400">${tStr('noSpellsYet')}</div>`;
+        return;
+      }
+      box.innerHTML = stepLogs.map(s => `
+        <div class="bg-slate-900 border ${s.balanced ? 'border-amber-500/30' : 'border-rose-500/40'} rounded-lg p-2">
+          <div class="font-bold ${s.balanced ? 'text-amber-300' : 'text-rose-300'}">${formatEquationHTML(s.op)}</div>
+          <div class="font-math text-[11px] font-bold text-slate-200 mt-0.5">${s.eq}</div>
+        </div>
+      `).join('');
+    }
+
+    function resolveShadowGhost(x, y) {
+      const sh = eqState.shadowOp;
+      if (!sh) return;
+      pushUndo();
+
+      const sideKey = sh.targetSide;
+      const sideGroup = wrapSideInGroup(eqState[sideKey]);
+
+      if (sh.kind === 'add' || sh.kind === 'sub') {
+        if (sideGroup.terms.length === 1 && isZeroNode(sideGroup.terms[0].node)) {
+          sideGroup.terms.length = 0;
+        }
+        const clone = JSON.parse(JSON.stringify(sh.payloadNode));
+        sideGroup.terms.push({ sign: sh.kind === 'sub' ? '-' : '+', node: clone });
+        eqState[sideKey] = sideGroup;
+      } else if (sh.kind === 'div') {
+        const clone = JSON.parse(JSON.stringify(sh.payloadNode));
+        eqState[sideKey] = divideSideBy(sideGroup, clone);
+      } else if (sh.kind === 'mul') {
+        const clone = JSON.parse(JSON.stringify(sh.payloadNode));
+        eqState[sideKey] = multiplySideBy(sideGroup, clone);
+      } else if (sh.kind === 'pow2') {
+        if (sideGroup.terms.length === 1 && sideGroup.terms[0].sign === '+' && sideGroup.terms[0].node.kind === 'sqrt') {
+          eqState[sideKey] = wrapSideInGroup(sideGroup.terms[0].node.inner);
+        } else {
+          const innerNode = sideGroup.terms.length === 1 && sideGroup.terms[0].sign === '+'
+            ? sideGroup.terms[0].node
+            : { ...sideGroup, parens: true };
+          eqState[sideKey] = wrapSideInGroup({ id: uid(), kind: 'pow', base: innerNode, exp: '2' });
+        }
+      } else if (sh.kind === 'sqrt') {
+        if (sideGroup.terms.length === 1 && sideGroup.terms[0].sign === '+' && sideGroup.terms[0].node.kind === 'pow') {
+          eqState[sideKey] = wrapSideInGroup(sideGroup.terms[0].node.base);
+        } else {
+          const innerNode = sideGroup.terms.length === 1 && sideGroup.terms[0].sign === '+'
+            ? sideGroup.terms[0].node
+            : sideGroup;
+          eqState[sideKey] = wrapSideInGroup({ id: uid(), kind: 'sqrt', inner: innerNode });
+        }
+      }
+
+      const completedText = sh.text;
+      eqState.shadowOp = null;
+      announceOperation(
+        currentLang === 'es'
+          ? `Reflejado (${completedText}) en ${sideKey.toUpperCase()} — ¡Igualdad (=) restaurada!`
+          : `Mirrored (${completedText}) on ${sideKey.toUpperCase()} — Equality (=) Restored!`,
+        x, y, true
+      );
+    }
+
+    function tryAutoClearShadowIfMatched(sideKey, kind, symText) {
+      const sh = eqState.shadowOp;
+      if (!sh || sh.targetSide !== sideKey) return false;
+      if (sh.kind === kind && (!symText || nodeToString(sh.payloadNode) === symText || sh.text.includes(symText))) {
+        eqState.shadowOp = null;
+        return true;
+      }
+      return false;
+    }
+
+    function executeCrossEqualsCast(drag, dropX, dropY) {
+      if (!isBalanced()) {
+        warnIllegalAlgebra(
+          currentLang === 'es' ? '¡Equilibra la ecuación (=) primero haciendo clic en el Fantasma Sombra!' : 'Balance the equation (=) first by clicking the Shadow Ghost!',
+          dropX, dropY
+        );
+        return;
+      }
+
+      const fromKey = drag.side;
+      const toKey = drag.side === 'lhs' ? 'rhs' : 'lhs';
+      const fromRoot = wrapSideInGroup(eqState[fromKey]);
+      eqState[fromKey] = fromRoot;
+
+      const ctx = getNodeContext(fromRoot, drag.nodeId);
+      if (!ctx) return;
+
+      if (ctx.insideSqrt) {
+        warnIllegalAlgebra(
+          currentLang === 'es' ? 'No puedes sacar términos de una raíz (√): ¡aísla y eleva al cuadrado ambos lados primero!' : 'Cannot pull terms out from inside a square root (√)—isolate and square both sides first!',
+          dropX, dropY
+        );
+        return;
+      }
+      if (ctx.insidePow) {
+        warnIllegalAlgebra(
+          currentLang === 'es' ? 'No puedes sacar términos de una potencia (^2): ¡aplica √ a ambos lados primero!' : 'Cannot pull terms out from inside a power (^2)—take √ of both sides first!',
+          dropX, dropY
+        );
+        return;
+      }
+
+      if (drag.role === 'power' && ctx.node.kind === 'pow') {
+        if (!ctx.isSoleTopLevelTerm) {
+          warnIllegalAlgebra(
+            currentLang === 'es' ? '¡Aísla el término al cuadrado antes de aplicar √ a ambos lados!' : 'Isolate the squared term on its side before taking √ of both sides!',
+            dropX, dropY
+          );
+          return;
+        }
+        pushUndo();
+        eqState[fromKey] = wrapSideInGroup(ctx.node.base);
+        const oppGroup = wrapSideInGroup(eqState[toKey]);
+        const oppInner = oppGroup.terms.length === 1 && oppGroup.terms[0].sign === '+'
+          ? oppGroup.terms[0].node
+          : oppGroup;
+        eqState[toKey] = wrapSideInGroup({ id: uid(), kind: 'sqrt', inner: oppInner });
+        announceOperation(currentLang === 'es' ? 'Raíz cuadrada (√) aplicada a AMBOS lados' : 'Took the square root (√) of BOTH sides', dropX, dropY, true);
+        return;
+      }
+
+      if (drag.role === 'radical' && ctx.node.kind === 'sqrt') {
+        if (!ctx.isSoleTopLevelTerm) {
+          warnIllegalAlgebra(
+            currentLang === 'es' ? '¡Aísla la raíz (√) antes de elevar ambos lados al cuadrado!' : 'Isolate the square root (√) on its side before squaring both sides!',
+            dropX, dropY
+          );
+          return;
+        }
+        pushUndo();
+        eqState[fromKey] = wrapSideInGroup(ctx.node.inner);
+        const oppGroup = wrapSideInGroup(eqState[toKey]);
+        const oppBase = oppGroup.terms.length === 1 && oppGroup.terms[0].sign === '+'
+          ? oppGroup.terms[0].node
+          : { ...oppGroup, parens: true };
+        eqState[toKey] = wrapSideInGroup({ id: uid(), kind: 'pow', base: oppBase, exp: '2' });
+        announceOperation(currentLang === 'es' ? 'AMBOS lados elevados al cuadrado (^2)' : 'Squared (^2) BOTH sides', dropX, dropY, true);
+        return;
+      }
+
+      if (drag.role === 'denom' && ctx.node.kind === 'frac') {
+        if (!ctx.isSoleTopLevelTerm) {
+          warnIllegalAlgebra(
+            currentLang === 'es' ? '¡Aísla la fracción antes de multiplicar ambos lados por su denominador!' : 'Isolate the fraction on its side before multiplying both sides by its denominator!',
+            dropX, dropY
+          );
+          return;
+        }
+        pushUndo();
+        const denClone = JSON.parse(JSON.stringify(ctx.node.den));
+        eqState[fromKey] = wrapSideInGroup(ctx.node.num);
+        eqState[toKey] = multiplySideBy(eqState[toKey], denClone);
+        announceOperation(
+          currentLang === 'es' ? `AMBOS lados multiplicados por ${nodeToString(denClone)}` : `Multiplied BOTH sides by ${nodeToString(denClone)}`,
+          dropX, dropY, true
+        );
+        return;
+      }
+
+      if (drag.role === 'numer' && ctx.node.kind === 'frac') {
+        if (!ctx.isSoleTopLevelTerm) {
+          warnIllegalAlgebra(
+            currentLang === 'es' ? '¡Aísla la fracción antes de dividir ambos lados por su numerador!' : 'Isolate the fraction before dividing both sides by its numerator!',
+            dropX, dropY
+          );
+          return;
+        }
+        pushUndo();
+        const numClone = JSON.parse(JSON.stringify(ctx.node.num));
+        ctx.node.num = { id: uid(), kind: 'atom', text: '1' };
+        eqState[fromKey] = fromRoot;
+        eqState[toKey] = divideSideBy(eqState[toKey], numClone);
+        announceOperation(
+          currentLang === 'es' ? `AMBOS lados divididos entre ${nodeToString(numClone)} (queda 1 arriba)` : `Divided BOTH sides by ${nodeToString(numClone)} (numerator becomes 1)`,
+          dropX, dropY, true
+        );
+        return;
+      }
+
+      if (drag.role === 'factor' && ctx.parent && ctx.parent.kind === 'prod') {
+        const prodCtx = getNodeContext(fromRoot, ctx.parent.id);
+        if (!prodCtx || !prodCtx.isSoleTopLevelTerm || ctx.insideDenom) {
+          warnIllegalAlgebra(
+            currentLang === 'es' ? '¡Aísla el producto antes de dividir ambos lados por uno de sus factores!' : 'Isolate the product term before dividing both sides by one of its factors!',
+            dropX, dropY
+          );
+          return;
+        }
+        pushUndo();
+        const prodNode = ctx.parent;
+        const factorClone = JSON.parse(JSON.stringify(ctx.node));
+        const remainingFactors = prodNode.factors.filter((_, idx) => idx !== ctx.factorIdx);
+        const replacement = remainingFactors.length === 1
+          ? remainingFactors[0]
+          : { id: uid(), kind: 'prod', factors: remainingFactors };
+
+        eqState[fromKey] = replaceNodeInTree(fromRoot, prodNode.id, replacement);
+        eqState[toKey] = divideSideBy(eqState[toKey], factorClone);
+        announceOperation(
+          currentLang === 'es' ? `AMBOS lados divididos entre ${nodeToString(factorClone)}` : `Divided BOTH sides by ${nodeToString(factorClone)}`,
+          dropX, dropY, true
+        );
+        return;
+      }
+
+      if (!ctx.isTopLevelAdditive) {
+        warnIllegalAlgebra(
+          currentLang === 'es' ? 'No puedes extraer un subtérmino interno: ¡distribuye o aísla primero!' : 'Cannot extract an inner sub-term across "="—distribute or isolate it first!',
+          dropX, dropY
+        );
+        return;
+      }
+
+      pushUndo();
+      const movedClone = JSON.parse(JSON.stringify(ctx.node));
+      const oldSign = ctx.termSign;
+      const newSign = oldSign === '-' ? '+' : '-';
+
+      eqState[fromKey] = removeAdditiveTermFromTree(fromRoot, drag.nodeId);
+
+      const toRoot = wrapSideInGroup(eqState[toKey]);
+      if (toRoot.terms.length === 1 && isZeroNode(toRoot.terms[0].node)) {
+        toRoot.terms.length = 0;
+      }
+      toRoot.terms.push({ sign: newSign, node: movedClone });
+      eqState[toKey] = toRoot;
+
+      const label = nodeToString(movedClone);
+      const actionMsg = oldSign === '-'
+        ? (currentLang === 'es' ? `Sumado ${label} a AMBOS lados` : `Added ${label} to BOTH sides (−(−${label}) = +${label})`)
+        : (currentLang === 'es' ? `Restado ${label} de AMBOS lados` : `Subtracted ${label} from BOTH sides`);
+      announceOperation(actionMsg, dropX, dropY, true);
+    }
+
+    /* =========================================================================
+       12. LASSO GROUPING & UNSELECTING
+       ========================================================================= */
+    function clearLassoFlagsInTree(node) {
+      if (!node) return node;
+      node.lassoed = false;
+      if (node.kind === 'group') {
+        node.terms.forEach(t => {
+          t.node = clearLassoFlagsInTree(t.node);
+        });
+        const flattened = [];
+        node.terms.forEach(t => {
+          if (t.node.kind === 'group' && t.node.fromLasso) {
+            t.node.terms.forEach((innerT) => {
+              const effSign = t.sign === '-' ? (innerT.sign === '-' ? '+' : '-') : innerT.sign;
+              flattened.push({ sign: effSign, node: innerT.node });
+            });
+          } else {
+            flattened.push(t);
+          }
+        });
+        node.terms = flattened;
+      } else if (node.kind === 'prod') {
+        node.factors = node.factors.map(f => clearLassoFlagsInTree(f));
+      } else if (node.kind === 'frac') {
+        node.num = clearLassoFlagsInTree(node.num);
+        node.den = clearLassoFlagsInTree(node.den);
+      } else if (node.kind === 'pow') {
+        node.base = clearLassoFlagsInTree(node.base);
+      } else if (node.kind === 'sqrt') {
+        node.inner = clearLassoFlagsInTree(node.inner);
+      }
+      return node;
+    }
+
+    function unbindSpecificLassoedNode(sideKey, targetNodeId, fxX, fxY) {
+      const root = wrapSideInGroup(eqState[sideKey]);
+      const ctx = getNodeContext(root, targetNodeId);
+      if (!ctx) return false;
+
+      const lassoNode = ctx.node.lassoed
+        ? ctx.node
+        : (ctx.parent && ctx.parent.lassoed ? ctx.parent : null);
+      if (!lassoNode) return false;
+
+      pushUndo();
+      const label = nodeToString(lassoNode);
+      lassoNode.lassoed = false;
+      if (lassoNode.fromLasso) {
+        lassoNode.fromLasso = false;
+        lassoNode.parens = false;
+      }
+      eqState[sideKey] = clearLassoFlagsInTree(root);
+      announceOperation(currentLang === 'es' ? `Lazo liberado en ${label}` : `Unselected lasso on ${label}`, fxX, fxY, isBalanced());
+      return true;
+    }
+
+    function unselectAllLasso() {
+      if (!eqState.hasEquation) return;
+      pushUndo();
+      eqState.lhs = clearLassoFlagsInTree(wrapSideInGroup(eqState.lhs));
+      eqState.rhs = clearLassoFlagsInTree(wrapSideInGroup(eqState.rhs));
+      const canvas = document.getElementById('spellCanvas');
+      announceOperation(
+        currentLang === 'es' ? 'Todos los lazos deseleccionados' : 'Unselected all lassoed terms & factors',
+        canvas.width / 2, canvas.height * 0.48, isBalanced()
+      );
+    }
+
+    function pointInPolygon(px, py, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i].x, yi = poly[i].y;
+        const xj = poly[j].x, yj = poly[j].y;
+        const intersect = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-6) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function applyLassoSelection() {
+      if (!eqState.hasEquation || lassoPoints.length === 0) return;
+      const xs = lassoPoints.map(p => p.x);
+      const ys = lassoPoints.map(p => p.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      const span = Math.hypot(maxX - minX, maxY - minY);
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+
+      if (span < 14) {
+        const clickedLasso = hitBoxes.find(b =>
+          b.isLassoed &&
+          cx >= b.x && cx <= b.x + b.w &&
+          cy >= b.y && cy <= b.y + b.h
+        );
+        if (clickedLasso) {
+          unbindSpecificLassoedNode(clickedLasso.side, clickedLasso.nodeId, cx, cy);
+        }
+        return;
+      }
+
+      const hitsBox = (b) => {
+        if (b.role === 'shadow_ghost') return false;
+        const bx = b.x + b.w / 2;
+        const by = b.y + b.h / 2;
+        return pointInPolygon(bx, by, lassoPoints) || (bx >= minX && bx <= maxX && by >= minY && by <= maxY);
+      };
+
+      for (const side of ['lhs', 'rhs']) {
+        const root = wrapSideInGroup(eqState[side]);
+        const topBoxes = hitBoxes.filter(b => b.side === side && b.role === 'term');
+        const enclosedTop = topBoxes.filter(hitsBox);
+
+        if (enclosedTop.length === 1 && enclosedTop[0].isLassoed) {
+          if (unbindSpecificLassoedNode(side, enclosedTop[0].nodeId, cx, cy)) return;
+        }
+
+        if (enclosedTop.length >= 2) {
+          const enclosedIds = enclosedTop.map(b => b.nodeId);
+          pushUndo();
+          const selectedTerms = root.terms.filter(t => enclosedIds.includes(t.node.id));
+          const firstIdx = root.terms.findIndex(t => enclosedIds.includes(t.node.id));
+          const remaining = root.terms.filter(t => !enclosedIds.includes(t.node.id));
+
+          const leadSign = selectedTerms[0].sign;
+          selectedTerms[0].sign = '+';
+          const groupedNode = {
+            id: uid(),
+            kind: 'group',
+            terms: selectedTerms,
+            parens: true,
+            lassoed: true,
+            fromLasso: true
+          };
+          remaining.splice(firstIdx, 0, { sign: leadSign, node: groupedNode });
+          root.terms = remaining;
+          eqState[side] = root;
+          announceOperation(`Lasso-grouped ${nodeToString(groupedNode)}`, cx, cy, isBalanced());
+          return;
+        }
+
+        const anyHit = hitBoxes.find(b => b.side === side && hitsBox(b));
+        if (anyHit) {
+          const ctx = getNodeContext(eqState[side], anyHit.nodeId);
+          if (ctx) {
+            const targetNode = ctx.parent && ctx.parent.kind === 'prod' ? ctx.parent : ctx.node;
+            if (targetNode.lassoed) {
+              unbindSpecificLassoedNode(side, targetNode.id, cx, cy);
+            } else {
+              pushUndo();
+              targetNode.lassoed = true;
+              announceOperation(`Lasso-bound ${nodeToString(targetNode)}`, cx, cy, isBalanced());
+            }
+            return;
+          }
+        }
+      }
+    }
+
+    /* =========================================================================
+       13. WAND GLYPH RECOGNIZER & ONE-SIDED SHADOW GHOST CREATION
+       ========================================================================= */
+    const NUM_POINTS = 32;
+
+    function resamplePoints(pts, n = NUM_POINTS) {
+      if (pts.length === 0) return [];
+      let totalLen = 0;
+      for (let i = 1; i < pts.length; i++) {
+        totalLen += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      }
+      if (totalLen < 1e-4) return Array.from({ length: n }, () => ({ x: pts[0].x, y: pts[0].y }));
+
+      const interval = totalLen / (n - 1);
+      let D = 0;
+      const newPts = [{ x: pts[0].x, y: pts[0].y }];
+      const src = pts.map(p => ({ x: p.x, y: p.y }));
+
+      for (let i = 1; i < src.length; i++) {
+        const d = Math.hypot(src[i].x - src[i - 1].x, src[i].y - src[i - 1].y);
+        if (D + d >= interval) {
+          const qx = src[i - 1].x + ((interval - D) / d) * (src[i].x - src[i - 1].x);
+          const qy = src[i - 1].y + ((interval - D) / d) * (src[i].y - src[i - 1].y);
+          const q = { x: qx, y: qy };
+          newPts.push(q);
+          src.splice(i, 0, q);
+          D = 0;
+        } else {
+          D += d;
+        }
+      }
+      while (newPts.length < n) newPts.push({ ...src[src.length - 1] });
+      return newPts.slice(0, n);
+    }
+
+    function normalizeCloud(pts) {
+      const xs = pts.map(p => p.x);
+      const ys = pts.map(p => p.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      const scale = Math.max(maxX - minX, maxY - minY, 1e-4);
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      return pts.map(p => ({ x: (p.x - cx) / scale, y: (p.y - cy) / scale }));
+    }
+
+    function cloudDistance(pts1, pts2) {
+      let sum = 0;
+      for (let i = 0; i < Math.min(pts1.length, pts2.length); i++) {
+        sum += Math.hypot(pts1[i].x - pts2[i].x, pts1[i].y - pts2[i].y);
+      }
+      return sum / pts1.length;
+    }
+
+    function buildTemplates() {
+      const makeArc = (startDeg, endDeg) => {
+        const pts = [];
+        for (let i = 0; i <= 24; i++) {
+          const a = ((startDeg + (endDeg - startDeg) * (i / 24)) * Math.PI) / 180;
+          pts.push({ x: Math.cos(a) * 0.45, y: Math.sin(a) });
+        }
+        return normalizeCloud(resamplePoints(pts));
+      };
+      const poly = (coords) => normalizeCloud(resamplePoints(coords.map(([x, y]) => ({ x, y }))));
+
+      return [
+        { symbol: '(', pts: makeArc(115, 245) },
+        { symbol: ')', pts: makeArc(-65, 65) },
+        { symbol: '0', pts: makeArc(0, 360) },
+        { symbol: '0', pts: makeArc(90, 450) },
+        { symbol: '√', pts: poly([[0, 0.5], [0.22, 1], [0.48, 0], [1, 0]]) },
+        { symbol: '2', pts: poly([[0.1, 0.25], [0.45, 0], [0.85, 0.22], [0.1, 1], [0.9, 1]]) },
+        { symbol: '2', pts: poly([[0.15, 0.2], [0.5, 0], [0.8, 0.25], [0.5, 0.6], [0.1, 1], [0.9, 1]]) },
+        { symbol: '3', pts: poly([[0.1, 0.1], [0.8, 0.1], [0.4, 0.5], [0.85, 0.75], [0.1, 0.95]]) },
+        { symbol: '4', pts: poly([[0.7, 0], [0.1, 0.65], [0.95, 0.65], [0.7, 0.65], [0.7, 1]]) },
+        { symbol: '5', pts: poly([[0.85, 0], [0.15, 0], [0.15, 0.45], [0.85, 0.55], [0.8, 0.95], [0.1, 0.95]]) },
+        { symbol: '7', pts: poly([[0.1, 0], [0.9, 0], [0.35, 1]]) },
+        { symbol: '8', pts: poly([[0.5, 0.5], [0.15, 0.2], [0.5, 0], [0.85, 0.2], [0.15, 0.8], [0.5, 1], [0.85, 0.8], [0.5, 0.5]]) },
+        { symbol: 'Y', pts: poly([[0.1, 0], [0.5, 0.48], [0.9, 0], [0.5, 0.48], [0.5, 1]]) }
+      ];
+    }
+
+    const GLYPH_TEMPLATES = buildTemplates();
+
+    function strokeBounds(pts) {
+      const xs = pts.map(p => p.x);
+      const ys = pts.map(p => p.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      return { minX, maxX, minY, maxY, w: maxX - minX, h: maxY - minY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
+    }
+
+    function analyzeWandIntent(strokes) {
+      if (!strokes || strokes.length === 0) return null;
+      const allPts = strokes.flat();
+      if (allPts.length < 2) return null;
+
+      const bAll = strokeBounds(allPts);
+      const cx = bAll.cx;
+      const cy = bAll.cy;
+      let symbol = 'X';
+
+      if (strokes.length === 3) {
+        const infos = strokes.map(s => ({ pts: s, ...strokeBounds(s) }));
+        const bar = infos.find(inf => inf.w > 18 && inf.w > inf.h * 2.2);
+        const dots = infos.filter(inf => inf !== bar && inf.w < 18 && inf.h < 18);
+        if (bar && dots.length === 2) {
+          const hasAbove = dots.some(d => d.cy < bar.cy - 4);
+          const hasBelow = dots.some(d => d.cy > bar.cy + 4);
+          if (hasAbove && hasBelow) symbol = '÷';
+        }
+      } else if (strokes.length === 2) {
+        const s1 = strokes[0], s2 = strokes[1];
+        const b1 = strokeBounds(s1), b2 = strokeBounds(s2);
+        if (b1.w > b1.h * 1.6 && b2.w > b2.h * 1.6) symbol = '=';
+        else if ((b1.w > b1.h * 1.5 && b2.h > b2.w * 1.5) || (b1.h > b1.w * 1.5 && b2.w > b2.h * 1.5)) symbol = '+';
+        else symbol = 'X';
+      } else if (strokes.length === 1) {
+        const pts = strokes[0];
+        const start = pts[0];
+        const end = pts[pts.length - 1];
+        const b = strokeBounds(pts);
+        const aspect = Math.max(1, b.w) / Math.max(1, b.h);
+        const dx = end.x - start.x;
+        const dy = end.y - start.y;
+
+        if (Math.abs(dx) > 16 && Math.abs(dy) > 22 && (dx * dy < 0) && aspect > 0.35 && aspect < 1.8) {
+          symbol = '÷';
+        } else if (aspect > 2.2 && b.h < 34) {
+          symbol = '-';
+        } else if (aspect < 0.28 && Math.abs(dy) > b.h * 0.85) {
+          symbol = '1';
+        } else {
+          const candidate = normalizeCloud(resamplePoints(pts));
+          let bestScore = Infinity;
+          for (const tpl of GLYPH_TEMPLATES) {
+            const dist = cloudDistance(candidate, tpl.pts);
+            if (dist < bestScore) {
+              bestScore = dist;
+              symbol = tpl.symbol;
+            }
+          }
+        }
+      }
+
+      let spatialRole = 'new_term';
+      let targetBox = null;
+
+      if (eqState.hasEquation) {
+        const termBoxes = hitBoxes.filter(b => b.role === 'term' || b.role === 'atom');
+
+        if (symbol === '-') {
+          const underBox = termBoxes.find(b =>
+            cy >= b.y + b.h * 0.55 &&
+            cy <= b.y + b.h + 56 &&
+            cx >= b.x - 24 &&
+            cx <= b.x + b.w + 24
+          );
+          if (underBox) {
+            spatialRole = 'fraction_bar';
+            targetBox = underBox;
+          }
+        }
+
+        if (symbol === '÷') {
+          const nearBox = termBoxes.find(b =>
+            Math.abs(cy - (b.y + b.h / 2)) < 45 &&
+            cx >= b.x - 30 &&
+            cx <= b.x + b.w + 65
+          );
+          spatialRole = 'divide_op';
+          targetBox = nearBox || termBoxes[termBoxes.length - 1] || null;
+        }
+
+        if (symbol === '2' && spatialRole === 'new_term') {
+          const supBox = termBoxes.find(b =>
+            cx >= b.x + b.w * 0.42 &&
+            cx <= b.x + b.w + 48 &&
+            cy <= b.y + b.h * 0.45 &&
+            cy >= b.y - 42
+          );
+          if (supBox) {
+            spatialRole = 'square_side';
+            targetBox = supBox;
+          }
+        }
+
+        if (/^[0-9a-zA-Z]$/.test(symbol) && spatialRole === 'new_term') {
+          const adjBox = termBoxes.find(b =>
+            cx > b.x + b.w * 0.65 &&
+            cx <= b.x + b.w + 56 &&
+            Math.abs(cy - (b.y + b.h / 2)) < b.h * 0.65
+          );
+          if (adjBox) {
+            spatialRole = 'attach_right';
+            targetBox = adjBox;
+          }
+        }
+
+        const qBox = hitBoxes.find(b => b.label === '?' && Math.hypot(cx - (b.x + b.w / 2), cy - (b.y + b.h / 2)) < 54);
+        if (qBox) {
+          spatialRole = 'fill_placeholder';
+          targetBox = qBox;
+        }
+      }
+
+      return { symbol, spatialRole, targetBox, cx, cy };
+    }
+
+    function describeWandIntent(intent) {
+      if (!intent) return '';
+      if (intent.spatialRole === 'square_side') return 'Preview: Square (^2) entire side';
+      if (intent.spatialRole === 'fraction_bar' || intent.spatialRole === 'divide_op') {
+        return `Preview: Divide (${intent.targetBox ? intent.targetBox.label : 'side'} ÷ ?)`;
+      }
+      if (intent.spatialRole === 'attach_right') return `Preview: Attach → ${intent.targetBox.label}${intent.symbol}`;
+      if (intent.spatialRole === 'fill_placeholder') return `Preview: Fill slot = ${intent.symbol}`;
+      return `Preview: "${intent.symbol}"`;
+    }
+
+    function applySymbolAtPosition(symbol, cx, cy, explicitRole = null, explicitBox = null) {
+      const canvas = document.getElementById('spellCanvas');
+      const midX = canvas.width / 2;
+
+      if (!eqState.hasEquation) {
+        pushUndo();
+        const isLeft = cx < midX;
+        const cleanSym = (symbol === '=' || symbol === '÷' || symbol === '^2') ? 'X' : symbol;
+        eqState = {
+          lhs: parseExpression(isLeft ? cleanSym : 'X', false),
+          rhs: parseExpression(!isLeft && symbol !== '=' ? cleanSym : '0', false),
+          hasEquation: true,
+          shadowOp: null
+        };
+        updateBlankOverlay();
+        announceOperation(`Inscribed "${cleanSym}" onto board`, cx, cy, true);
+        return;
+      }
+
+      const targetSide = explicitBox ? explicitBox.side : (cx < midX ? 'lhs' : 'rhs');
+      const oppositeSide = targetSide === 'lhs' ? 'rhs' : 'lhs';
+      const root = wrapSideInGroup(eqState[targetSide]);
+      pushUndo();
+
+      if (explicitRole === 'square_side' || symbol === '^2') {
+        const innerNode = root.terms.length === 1 && root.terms[0].sign === '+'
+          ? root.terms[0].node
+          : { ...root, parens: true };
+        eqState[targetSide] = wrapSideInGroup({ id: uid(), kind: 'pow', base: innerNode, exp: '2' });
+
+        if (!tryAutoClearShadowIfMatched(targetSide, 'pow2')) {
+          eqState.shadowOp = { targetSide: oppositeSide, kind: 'pow2', text: '( ... )²' };
+        }
+        announceOperation(`Squared ${targetSide.toUpperCase()} — mirror (^2) on ${oppositeSide.toUpperCase()}!`, cx, cy, isBalanced());
+        return;
+      }
+
+      if (symbol === '√') {
+        const innerNode = root.terms.length === 1 && root.terms[0].sign === '+' ? root.terms[0].node : root;
+        eqState[targetSide] = wrapSideInGroup({ id: uid(), kind: 'sqrt', inner: innerNode });
+
+        if (!tryAutoClearShadowIfMatched(targetSide, 'sqrt')) {
+          eqState.shadowOp = { targetSide: oppositeSide, kind: 'sqrt', text: '√( ... )' };
+        }
+        announceOperation(`Applied √ to ${targetSide.toUpperCase()} — mirror √ on ${oppositeSide.toUpperCase()}!`, cx, cy, isBalanced());
+        return;
+      }
+
+      if ((explicitRole === 'fraction_bar' || explicitRole === 'divide_op' || symbol === '÷') && explicitBox) {
+        const ctx = getNodeContext(eqState[targetSide], explicitBox.nodeId);
+        if (ctx) {
+          const numClone = JSON.parse(JSON.stringify(ctx.node));
+          const qDen = { id: uid(), kind: 'atom', text: '?' };
+          eqState[targetSide] = replaceNodeInTree(eqState[targetSide], ctx.node.id, {
+            id: uid(), kind: 'frac', num: numClone, den: qDen
+          });
+          eqState.shadowOp = { targetSide: oppositeSide, kind: 'div', text: '÷ ?', payloadNode: qDen };
+          announceOperation(`Divided ${targetSide.toUpperCase()} — fill denominator & mirror on ${oppositeSide.toUpperCase()}!`, cx, cy, false);
+          return;
+        }
+      }
+
+      if (explicitRole === 'fill_placeholder' && explicitBox) {
+        const newAtom = { id: uid(), kind: 'atom', text: symbol };
+        eqState[targetSide] = replaceNodeInTree(eqState[targetSide], explicitBox.nodeId, newAtom);
+        if (eqState.shadowOp && eqState.shadowOp.payloadNode && eqState.shadowOp.payloadNode.text === '?') {
+          eqState.shadowOp.payloadNode.text = symbol;
+          const prefix = eqState.shadowOp.kind === 'div' ? '÷ ' : (eqState.shadowOp.kind === 'sub' ? '− ' : '+ ');
+          eqState.shadowOp.text = `${prefix}${symbol}`;
+        } else {
+          tryAutoClearShadowIfMatched(targetSide, 'add', symbol);
+        }
+        announceOperation(`Filled slot with "${symbol}"`, cx, cy, isBalanced());
+        return;
+      }
+
+      if (explicitRole === 'attach_right' && explicitBox) {
+        const ctx = getNodeContext(eqState[targetSide], explicitBox.nodeId);
+        if (ctx && ctx.node.kind === 'atom') {
+          if (/^[a-zA-Z]$/.test(ctx.node.text) && /^[a-zA-Z]$/.test(symbol)) {
+            eqState[targetSide] = replaceNodeInTree(eqState[targetSide], ctx.node.id, {
+              id: uid(),
+              kind: 'prod',
+              factors: [ctx.node, { id: uid(), kind: 'atom', text: symbol }]
+            });
+          } else {
+            ctx.node.text = `${ctx.node.text}${symbol}`;
+          }
+          eqState.shadowOp = {
+            targetSide: oppositeSide,
+            kind: 'add',
+            text: `+ ${symbol}`,
+            payloadNode: { id: uid(), kind: 'atom', text: symbol }
+          };
+          announceOperation(`Attached "${symbol}" to ${targetSide.toUpperCase()}`, cx, cy, false);
+          return;
+        }
+      }
+
+      if (symbol === '(' || symbol === ')') {
+        root.parens = true;
+        eqState[targetSide] = root;
+        announceOperation(`Wrapped ${targetSide.toUpperCase()} in parentheses`, cx, cy, isBalanced());
+      } else if (symbol === '+' || symbol === '-') {
+        const lastTerm = root.terms[root.terms.length - 1];
+        if (lastTerm && lastTerm.node.kind === 'atom' && lastTerm.node.text === '?' && lastTerm.sign === '-' && symbol === '-') {
+          lastTerm.sign = '+';
+          if (eqState.shadowOp) {
+            eqState.shadowOp.kind = 'add';
+            eqState.shadowOp.text = '+ ?';
+          }
+          announceOperation('Two negatives canceled into +', cx, cy, isBalanced());
+        } else {
+          const qNode = { id: uid(), kind: 'atom', text: '?' };
+          root.terms.push({ sign: symbol, node: qNode });
+          eqState.shadowOp = {
+            targetSide: oppositeSide,
+            kind: symbol === '-' ? 'sub' : 'add',
+            text: `${symbol === '-' ? '−' : '+'} ?`,
+            payloadNode: qNode
+          };
+          announceOperation(`Added "${symbol}" slot on ${targetSide.toUpperCase()}`, cx, cy, false);
+        }
+        eqState[targetSide] = root;
+      } else if (symbol === '*' || symbol === '×') {
+        const lastTerm = root.terms[root.terms.length - 1];
+        if (lastTerm) {
+          const qNode = { id: uid(), kind: 'atom', text: '?' };
+          if (lastTerm.node.kind === 'prod') lastTerm.node.factors.push(qNode);
+          else lastTerm.node = { id: uid(), kind: 'prod', factors: [lastTerm.node, qNode] };
+        }
+        eqState[targetSide] = root;
+        announceOperation('Added multiplication factor slot', cx, cy, isBalanced());
+      } else if (symbol !== '=') {
+        const qHit = hitBoxes.find(b => b.side === targetSide && b.label === '?');
+        const newAtom = { id: uid(), kind: 'atom', text: symbol };
+        if (qHit) {
+          eqState[targetSide] = replaceNodeInTree(eqState[targetSide], qHit.nodeId, newAtom);
+          if (eqState.shadowOp && eqState.shadowOp.payloadNode && eqState.shadowOp.payloadNode.text === '?') {
+            eqState.shadowOp.payloadNode.text = symbol;
+            eqState.shadowOp.text = `${eqState.shadowOp.kind === 'sub' ? '−' : '+'} ${symbol}`;
+          }
+        } else if (root.terms.length === 1 && isZeroNode(root.terms[0].node)) {
+          root.terms[0].node = newAtom;
+          eqState[targetSide] = root;
+          if (!tryAutoClearShadowIfMatched(targetSide, 'add', symbol)) {
+            eqState.shadowOp = { targetSide: oppositeSide, kind: 'add', text: `+ ${symbol}`, payloadNode: newAtom };
+          }
+        } else {
+          root.terms.push({ sign: '+', node: newAtom });
+          eqState[targetSide] = root;
+          if (!tryAutoClearShadowIfMatched(targetSide, 'add', symbol)) {
+            eqState.shadowOp = { targetSide: oppositeSide, kind: 'add', text: `+ ${symbol}`, payloadNode: newAtom };
+          }
+        }
+        announceOperation(
+          isBalanced()
+            ? `Balanced both sides with "${symbol}" (=)`
+            : `Added "${symbol}" to ${targetSide.toUpperCase()} — mirror on ${oppositeSide.toUpperCase()}!`,
+          cx, cy, isBalanced()
+        );
+      }
+      updateBlankOverlay();
+    }
+
+    function commitWandStrokes() {
+      if (wandTimer) {
+        clearTimeout(wandTimer);
+        wandTimer = null;
+      }
+      const intent = analyzeWandIntent(wandStrokes);
+      wandStrokes = [];
+      document.getElementById('wand-live-status').textContent = '';
+      if (!intent) {
+        updateBlankOverlay();
+        return;
+      }
+      applySymbolAtPosition(intent.symbol, intent.cx, intent.cy, intent.spatialRole, intent.targetBox);
+    }
+
+    /* =========================================================================
+       14. RECURSIVE AST LAYOUT WITH PROPER SUBSCRIPTS, GRAPH GRID & RENDERING
+       ========================================================================= */
+    function measureSubscriptToken(ctx, rawText) {
+      const { base, sub } = parseSubscriptParts(rawText);
+      ctx.font = '700 22px JetBrains Mono, monospace';
+      const baseW = ctx.measureText(base).width;
+      let subW = 0;
+      if (sub) {
+        ctx.font = '700 14px JetBrains Mono, monospace';
+        subW = ctx.measureText(sub).width + 1;
+      }
+      return { base, sub, baseW, subW, totalW: baseW + subW };
+    }
+
+    function measureNode(ctx, node) {
+      ctx.font = '700 22px JetBrains Mono, monospace';
+      if (!node) return { w: 0, h: 0 };
+
+      if (node.kind === 'atom') {
+        const subM = measureSubscriptToken(ctx, node.text);
+        const w = Math.max(22, subM.totalW + 10);
+        return { w, h: subM.sub ? 40 : 36 };
+      }
+
+      if (node.kind === 'prod') {
+        let totalW = 0;
+        let maxH = 36;
+        node.factors.forEach((f, idx) => {
+          const fM = measureNode(ctx, f);
+          totalW += fM.w + (idx > 0 ? 4 : 0);
+          maxH = Math.max(maxH, fM.h);
+        });
+        return { w: totalW, h: maxH };
+      }
+
+      if (node.kind === 'frac') {
+        const nM = measureNode(ctx, node.num);
+        const dM = measureNode(ctx, node.den);
+        const hasNestedDen = node.den.kind === 'frac' || (node.den.kind === 'group' && node.den.terms.length === 1 && node.den.terms[0].node.kind === 'frac');
+        const extraParenW = hasNestedDen ? 18 : 0;
+        return {
+          w: Math.max(nM.w, dM.w + extraParenW) + 22,
+          h: nM.h + dM.h + 18
+        };
+      }
+
+      if (node.kind === 'pow') {
+        const bM = measureNode(ctx, node.base);
+        return { w: bM.w + 22, h: bM.h + 10 };
+      }
+
+      if (node.kind === 'sqrt') {
+        const iM = measureNode(ctx, node.inner);
+        return { w: iM.w + 26, h: iM.h + 12 };
+      }
+
+      if (node.kind === 'group') {
+        let totalW = node.parens ? 24 : 0;
+        let maxH = 38;
+        node.terms.forEach((t, i) => {
+          const signStr = i === 0 ? (t.sign === '-' ? '-' : '') : ` ${t.sign} `;
+          const sW = signStr ? ctx.measureText(signStr).width : 0;
+          const nM = measureNode(ctx, t.node);
+          totalW += sW + nM.w + (i > 0 ? 4 : 0);
+          maxH = Math.max(maxH, nM.h);
+        });
+        return { w: Math.max(30, totalW), h: maxH };
+      }
+
+      return { w: 30, h: 36 };
+    }
+
+    function drawNode(ctx, node, side, x, centerY, isTopTerm = false, combinableIds = new Set()) {
+      const theme = getTheme();
+      const m = measureNode(ctx, node);
+      const isCombinable = combinableIds.has(node.id);
+      const isInspected = (pinnedInspectorBox && pinnedInspectorBox.nodeId === node.id) ||
+                          (hoveredInspectorBox && hoveredInspectorBox.nodeId === node.id);
+
+      if (isTopTerm) {
+        const boxH = m.h + 12;
+        const boxY = centerY - boxH / 2;
+        ctx.save();
+        if (isCombinable) {
+          const softGlow = 6 + 3 * Math.sin(performance.now() * 0.0035);
+          ctx.fillStyle = theme.factorFill;
+          ctx.strokeStyle = theme.combineColor;
+          ctx.shadowColor = theme.combineColor;
+          ctx.shadowBlur = softGlow;
+        } else {
+          ctx.fillStyle = node.lassoed ? 'rgba(168, 85, 247, 0.2)' : theme.termFill;
+          ctx.strokeStyle = node.lassoed ? '#c084fc' : theme.termStroke;
+        }
+        ctx.lineWidth = isCombinable ? 2.3 : 2;
+        ctx.beginPath();
+        ctx.roundRect(x - 4, boxY, m.w + 8, boxH, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        if (isCombinable) {
+          ctx.font = 'bold 9px Fredoka, sans-serif';
+          ctx.fillStyle = theme.combineColor;
+          ctx.textAlign = 'center';
+          ctx.fillText('⚡ COMBINE', x + m.w / 2, boxY - 6);
+        } else if (node.lassoed) {
+          ctx.font = 'bold 9px Fredoka, sans-serif';
+          ctx.fillStyle = '#c084fc';
+          ctx.textAlign = 'center';
+          ctx.fillText('⭕ BOUND', x + m.w / 2, boxY - 6);
+        }
+        ctx.restore();
+
+        hitBoxes.push({
+          nodeId: node.id,
+          side,
+          role: 'term',
+          combinable: isCombinable,
+          isLassoed: Boolean(node.lassoed),
+          x: x - 4,
+          y: boxY,
+          w: m.w + 8,
+          h: boxH,
+          label: nodeToString(node)
+        });
+      }
+
+      if (node.kind === 'atom') {
+        const subM = measureSubscriptToken(ctx, node.text);
+        const startTextX = x + (m.w - subM.totalW) / 2;
+
+        if (isInspected) {
+          ctx.save();
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(x, centerY - 17, m.w, 34, 7);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = isCombinable ? theme.combineColor : (node.text === '?' ? '#f59e0b' : theme.inkPrimary);
+        ctx.font = '700 22px JetBrains Mono, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(subM.base, startTextX, subM.sub ? centerY - 2 : centerY);
+
+        if (subM.sub) {
+          ctx.font = '700 13.5px JetBrains Mono, monospace';
+          ctx.fillText(subM.sub, startTextX + subM.baseW + 1, centerY + 7);
+        }
+
+        hitBoxes.unshift({
+          nodeId: node.id,
+          side,
+          role: 'atom',
+          combinable: isCombinable,
+          isLassoed: Boolean(node.lassoed),
+          x,
+          y: centerY - 18,
+          w: m.w,
+          h: 36,
+          label: node.text
+        });
+        return;
+      }
+
+      if (node.kind === 'prod') {
+        if (node.lassoed) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(168, 85, 247, 0.18)';
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(x - 2, centerY - m.h / 2 - 2, m.w + 4, m.h + 4, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = 'bold 9px Fredoka, sans-serif';
+          ctx.fillStyle = '#c084fc';
+          ctx.textAlign = 'center';
+          ctx.fillText('⭕ BOUND', x + m.w / 2, centerY - m.h / 2 - 7);
+          ctx.restore();
+
+          hitBoxes.unshift({
+            nodeId: node.id,
+            side,
+            role: 'prod_group',
+            combinable: false,
+            isLassoed: true,
+            x: x - 2,
+            y: centerY - m.h / 2 - 2,
+            w: m.w + 4,
+            h: m.h + 4,
+            label: nodeToString(node)
+          });
+        }
+
+        let fx = x;
+        node.factors.forEach((factor) => {
+          const fM = measureNode(ctx, factor);
+          if (!node.lassoed) {
+            ctx.fillStyle = theme.factorFill;
+            ctx.strokeStyle = theme.factorStroke;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect(fx, centerY - fM.h / 2, fM.w, fM.h, 6);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          drawNode(ctx, factor, side, fx, centerY, false, combinableIds);
+
+          if (!node.lassoed) {
+            hitBoxes.unshift({
+              nodeId: factor.id,
+              side,
+              role: 'factor',
+              combinable: false,
+              isLassoed: false,
+              x: fx,
+              y: centerY - fM.h / 2,
+              w: fM.w,
+              h: fM.h,
+              label: nodeToString(factor)
+            });
+          }
+
+          fx += fM.w + 4;
+        });
+        return;
+      }
+
+      if (node.kind === 'frac') {
+        const nM = measureNode(ctx, node.num);
+        const dM = measureNode(ctx, node.den);
+        const topY = centerY - m.h / 2;
+        const numCenterY = topY + nM.h / 2 + 2;
+        const barY = topY + nM.h + 9;
+        const denCenterY = barY + 9 + dM.h / 2;
+
+        drawNode(ctx, node.num, side, x + (m.w - nM.w) / 2, numCenterY, false, combinableIds);
+
+        const numStr = nodeToString(node.num);
+        if (numStr !== '1') {
+          hitBoxes.unshift({
+            nodeId: node.id,
+            side,
+            role: 'numer',
+            combinable: isCombinable,
+            isLassoed: Boolean(node.lassoed),
+            x: x + 4,
+            y: topY,
+            w: m.w - 8,
+            h: nM.h + 6,
+            label: numStr
+          });
+        }
+
+        ctx.strokeStyle = theme.inkSecondary;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(x + 6, barY);
+        ctx.lineTo(x + m.w - 6, barY);
+        ctx.stroke();
+
+        const hasNestedDen = node.den.kind === 'frac' || (node.den.kind === 'group' && node.den.terms.length === 1 && node.den.terms[0].node.kind === 'frac');
+        const denX = x + (m.w - dM.w) / 2;
+
+        if (hasNestedDen) {
+          ctx.fillStyle = theme.inkSecondary;
+          ctx.font = '700 22px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('(', denX - 6, denCenterY);
+          ctx.fillText(')', denX + dM.w + 6, denCenterY);
+        }
+
+        drawNode(ctx, node.den, side, denX, denCenterY, false, combinableIds);
+
+        hitBoxes.unshift({
+          nodeId: node.id,
+          side,
+          role: 'denom',
+          combinable: isCombinable,
+          isLassoed: Boolean(node.lassoed),
+          x: x + 4,
+          y: barY + 3,
+          w: m.w - 8,
+          h: dM.h + 8,
+          label: nodeToString(node.den)
+        });
+        return;
+      }
+
+      if (node.kind === 'pow') {
+        const bM = measureNode(ctx, node.base);
+        drawNode(ctx, node.base, side, x, centerY + 3, false, combinableIds);
+
+        const px = x + bM.w + 2;
+        const py = centerY - bM.h / 2 - 2;
+        ctx.fillStyle = theme.powerFill;
+        ctx.beginPath();
+        ctx.roundRect(px, py, 17, 18, 5);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 12px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(node.exp, px + 8.5, py + 9.5);
+
+        hitBoxes.unshift({
+          nodeId: node.id,
+          side,
+          role: 'power',
+          combinable: false,
+          isLassoed: false,
+          x: px - 3,
+          y: py - 3,
+          w: 23,
+          h: 24,
+          label: '√ (Root)'
+        });
+        return;
+      }
+
+      if (node.kind === 'sqrt') {
+        const iM = measureNode(ctx, node.inner);
+        const leftX = x + 4;
+        const topY = centerY - iM.h / 2 - 2;
+        const botY = centerY + iM.h / 2 - 2;
+
+        ctx.strokeStyle = theme.radicalColor;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(leftX, centerY + 2);
+        ctx.lineTo(leftX + 6, botY);
+        ctx.lineTo(leftX + 14, topY);
+        ctx.lineTo(x + m.w - 4, topY);
+        ctx.stroke();
+
+        hitBoxes.unshift({
+          nodeId: node.id,
+          side,
+          role: 'radical',
+          combinable: false,
+          isLassoed: false,
+          x: leftX - 2,
+          y: topY - 4,
+          w: 20,
+          h: botY - topY + 8,
+          label: '^2 (Square)'
+        });
+
+        drawNode(ctx, node.inner, side, x + 20, centerY + 2, false, combinableIds);
+        return;
+      }
+
+      if (node.kind === 'group') {
+        let cursorX = x;
+        if (node.parens) {
+          ctx.fillStyle = theme.inkSecondary;
+          ctx.font = '700 24px JetBrains Mono, monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('(', cursorX + 2, centerY);
+          cursorX += 12;
+        }
+
+        node.terms.forEach((t, idx) => {
+          const signStr = idx === 0 ? (t.sign === '-' ? '-' : '') : ` ${t.sign} `;
+          if (signStr) {
+            ctx.fillStyle = combinableIds.has(t.node.id) ? theme.combineColor : theme.inkSecondary;
+            ctx.font = '700 22px JetBrains Mono, monospace';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(signStr, cursorX, centerY);
+            cursorX += ctx.measureText(signStr).width;
+          }
+          const subM = measureNode(ctx, t.node);
+          drawNode(ctx, t.node, side, cursorX, centerY, !node.parens && node === eqState[side], combinableIds);
+          cursorX += subM.w + 6;
+        });
+
+        if (node.parens) {
+          ctx.fillStyle = theme.inkSecondary;
+          ctx.font = '700 24px JetBrains Mono, monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(')', cursorX - 4, centerY);
+        }
+      }
+    }
+
+    function drawShadowGhost(ctx, side, anchorX, centerY, growDir) {
+      const sh = eqState.shadowOp;
+      if (!sh || sh.targetSide !== side) return;
+
+      ctx.font = '800 18px JetBrains Mono, monospace';
+      const label = sh.text;
+      const boxW = Math.max(66, ctx.measureText(label).width + 24);
+      const boxH = 42;
+      const boxX = growDir === 'right' ? anchorX - boxW - 10 : anchorX + 10;
+      const boxY = centerY - boxH / 2;
+      const softAlpha = 0.62 + 0.1 * Math.sin(performance.now() * 0.003);
+
+      ctx.save();
+      ctx.globalAlpha = softAlpha;
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#fb7185';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, boxX + boxW / 2, centerY);
+
+      ctx.font = 'bold 9px Fredoka, sans-serif';
+      ctx.fillText(currentLang === 'es' ? 'CLIC PARA REFLEJAR' : 'CLICK TO MIRROR', boxX + boxW / 2, boxY - 8);
+      ctx.restore();
+
+      hitBoxes.unshift({
+        nodeId: 'shadow_ghost',
+        side,
+        role: 'shadow_ghost',
+        combinable: false,
+        isLassoed: false,
+        x: boxX,
+        y: boxY,
+        w: boxW,
+        h: boxH,
+        label
+      });
+    }
+
+    function renderGraphPaperGrid(ctx, w, h, theme) {
+      if (!graphPaperEnabled) return;
+      ctx.save();
+      const minorStep = 24;
+      const majorStep = minorStep * 5;
+
+      // Minor grid lines
+      ctx.strokeStyle = theme.gridColor;
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= w; x += minorStep) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= h; y += minorStep) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      // Major grid lines
+      ctx.lineWidth = 1.8;
+      for (let x = 0; x <= w; x += majorStep) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= h; y += majorStep) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function renderAmbientThemeParticles(ctx, w, h, theme) {
+      if (theme.particleKind === 'none') return;
+      ctx.save();
+      ambientParticles.forEach(p => {
+        p.phase += 0.025;
+        if (theme.particleKind === 'storm') {
+          p.x -= 1.4;
+          p.y += 5.5;
+          if (p.y > h) { p.y = -15; p.x = Math.random() * w; }
+          if (p.x < 0) p.x += w;
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - 2.5, p.y + 11);
+          ctx.stroke();
+        } else if (theme.particleKind === 'ice' || theme.particleKind === 'chalk' || theme.particleKind === 'stone') {
+          p.x += Math.sin(p.phase) * 0.4;
+          p.y += theme.particleKind === 'ice' ? 0.9 : 0.35;
+          if (p.y > h) { p.y = -10; p.x = Math.random() * w; }
+          ctx.globalAlpha = 0.3;
+          ctx.fillStyle = theme.fxPrimary;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (theme.particleKind === 'sand') {
+          p.x += 1.3;
+          p.y += Math.sin(p.phase) * 0.35;
+          if (p.x > w) { p.x = -10; p.y = Math.random() * h; }
+          ctx.globalAlpha = 0.32;
+          ctx.fillStyle = '#b45309';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (
+          theme.particleKind === 'fire' ||
+          theme.particleKind === 'necromancy' ||
+          theme.particleKind === 'barkblood' ||
+          theme.particleKind === 'poison'
+        ) {
+          p.x += Math.sin(p.phase) * 0.5;
+          p.y -= 0.85;
+          if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+          ctx.globalAlpha = 0.28 + 0.1 * Math.sin(p.phase);
+          ctx.fillStyle = theme.fxPrimary;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Fairy, Arcane Purple & Solar Light gently drifting motes
+          p.x += Math.cos(p.phase) * 0.45;
+          p.y += Math.sin(p.phase * 0.85) * 0.45;
+          ctx.globalAlpha = 0.28 + 0.1 * Math.sin(p.phase);
+          ctx.fillStyle = theme.fxPrimary;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.restore();
+    }
+
+    function renderSpellCanvas() {
+      const canvas = document.getElementById('spellCanvas');
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      if (canvas.width !== parent.clientWidth || canvas.height !== parent.clientHeight) {
+        canvas.width = parent.clientWidth;
+        canvas.height = parent.clientHeight;
+      }
+      const ctx = canvas.getContext('2d');
+      const theme = getTheme();
+      const w = canvas.width;
+      const h = canvas.height;
+      const midX = w / 2;
+      const centerY = h * 0.48;
+
+      ctx.clearRect(0, 0, w, h);
+
+      renderGraphPaperGrid(ctx, w, h, theme);
+      renderAmbientThemeParticles(ctx, w, h, theme);
+
+      // Render freehand marker/diagram sketches behind equation nodes
+      sketchStrokes.forEach(st => renderSketchStrokeItem(ctx, st));
+      if (activeSketch) renderSketchStrokeItem(ctx, activeSketch);
+
+      const balanced = isBalanced();
+      ctx.save();
+      ctx.strokeStyle = balanced ? theme.factorStroke : 'rgba(251, 113, 133, 0.5)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 7]);
+      ctx.beginPath();
+      ctx.moveTo(midX, 24);
+      ctx.lineTo(midX, h - 34);
+      ctx.stroke();
+      ctx.restore();
+
+      hitBoxes = [];
+      const combinableIds = getCombinableNodeIds();
+
+      if (eqState.hasEquation && eqState.lhs && eqState.rhs) {
+        ctx.save();
+        ctx.fillStyle = balanced ? theme.sealBg : '#450a0a';
+        ctx.strokeStyle = balanced ? theme.sealStroke : '#fb7185';
+        ctx.shadowColor = balanced ? theme.sealStroke : '#f43f5e';
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(midX, centerY, 23, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = balanced ? theme.sealText : '#fda4af';
+        ctx.font = '800 25px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(balanced ? '=' : '≠', midX, centerY + 1);
+        ctx.restore();
+
+        const lhsM = measureNode(ctx, eqState.lhs);
+        const lhsStartX = midX - 42 - lhsM.w;
+        drawNode(ctx, eqState.lhs, 'lhs', lhsStartX, centerY, false, combinableIds);
+        drawShadowGhost(ctx, 'lhs', lhsStartX, centerY, 'right');
+
+        const rhsStartX = midX + 42;
+        drawNode(ctx, eqState.rhs, 'rhs', rhsStartX, centerY, false, combinableIds);
+        const rhsM = measureNode(ctx, eqState.rhs);
+        drawShadowGhost(ctx, 'rhs', rhsStartX + rhsM.w, centerY, 'left');
+      }
+
+      if (dragTarget) {
+        const crossed = (dragTarget.side === 'lhs' && dragTarget.curX > midX) ||
+                        (dragTarget.side === 'rhs' && dragTarget.curX < midX);
+        const ghostColor = crossed ? theme.fxSecondary : theme.fxPrimary;
+
+        ctx.save();
+        ctx.globalAlpha = 0.28;
+        ctx.fillStyle = theme.factorFill;
+        ctx.strokeStyle = ghostColor;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(dragTarget.curX - 54, dragTarget.curY - 19, 108, 38, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = theme.inkPrimary;
+        ctx.font = '800 15px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(dragTarget.label, dragTarget.curX, dragTarget.curY);
+
+        ctx.globalAlpha = 0.36;
+        ctx.font = '17px sans-serif';
+        ctx.fillText('🧤', dragTarget.curX + 48, dragTarget.curY + 17);
+        ctx.restore();
+      }
+
+      if (bankDragGlyph) {
+        ctx.save();
+        ctx.globalAlpha = 0.28;
+        ctx.fillStyle = theme.factorFill;
+        ctx.strokeStyle = theme.fxPrimary;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(bankDragGlyph.curX - 24, bankDragGlyph.curY - 19, 48, 38, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = theme.inkPrimary;
+        ctx.font = '800 18px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(bankDragGlyph.label, bankDragGlyph.curX, bankDragGlyph.curY);
+
+        ctx.globalAlpha = 0.36;
+        ctx.font = '17px sans-serif';
+        ctx.fillText('🧤', bankDragGlyph.curX + 22, bankDragGlyph.curY + 17);
+        ctx.restore();
+      }
+
+      if (isLassoing && lassoPoints.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = theme.fxPrimary;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(lassoPoints[0].x, lassoPoints[0].y);
+        lassoPoints.forEach(p => ctx.lineTo(p.x, p.y));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (wandStrokes.length > 0) {
+        ctx.save();
+        ctx.strokeStyle = theme.fxPrimary;
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        wandStrokes.forEach(stroke => {
+          if (stroke.length < 2) return;
+          ctx.beginPath();
+          ctx.moveTo(stroke[0].x, stroke[0].y);
+          stroke.forEach(p => ctx.lineTo(p.x, p.y));
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      shockwaves.forEach(sw => {
+        sw.r += (sw.maxR - sw.r) * 0.12;
+        sw.life -= 0.024;
+        if (sw.life > 0) {
+          ctx.save();
+          ctx.globalAlpha = sw.life * 0.7;
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = sw.lineWidth * sw.life;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+      shockwaves = shockwaves.filter(sw => sw.life > 0);
+
+      localArcs.forEach(arc => {
+        if (arc.points.length < 2) return;
+        ctx.save();
+        ctx.globalAlpha = arc.life * 0.8;
+        ctx.strokeStyle = arc.color;
+        ctx.lineWidth = 1.6 * arc.life;
+        ctx.beginPath();
+        ctx.moveTo(arc.points[0].x, arc.points[0].y);
+        for (let i = 1; i < arc.points.length; i++) {
+          ctx.lineTo(arc.points[i].x, arc.points[i].y);
+        }
+        ctx.stroke();
+        ctx.restore();
+        arc.life -= 0.032;
+      });
+      localArcs = localArcs.filter(a => a.life > 0);
+
+      fizzleSparks.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.96;
+        p.vy *= 0.96;
+        p.life -= 0.025;
+        if (p.life > 0) {
+          ctx.save();
+          ctx.globalAlpha = p.life * 0.85;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          if (p.kind === 'ice') {
+            ctx.rect(p.x - 2.2, p.y - 2.2, 4.4, 4.4);
+          } else {
+            ctx.arc(p.x, p.y, 2.3, 0, Math.PI * 2);
+          }
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+      fizzleSparks = fizzleSparks.filter(p => p.life > 0);
+
+      requestAnimationFrame(renderSpellCanvas);
+    }
+
+    /* =========================================================================
+       15. GLYPH BANK BUILDER & POINTER HANDLERS
+       ========================================================================= */
+    function initGlyphBank() {
+      const container = document.getElementById('glyph-bank-list');
+      container.innerHTML = '';
+      GLYPH_BANK_ITEMS.forEach(item => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'glyph-chip px-2.5 py-1 rounded-lg font-math text-xs sm:text-sm font-extrabold';
+        chip.textContent = item.label;
+
+        const startBankDrag = (e) => {
+          e.preventDefault();
+          const pt = getCanvasCoords(e);
+          bankDragGlyph = { sym: item.sym, label: item.label, curX: pt.x, curY: pt.y };
+        };
+
+        chip.addEventListener('mousedown', startBankDrag);
+        chip.addEventListener('touchstart', startBankDrag, { passive: false });
+        container.appendChild(chip);
+      });
+    }
+
+    function getCanvasCoords(e) {
+      const canvas = document.getElementById('spellCanvas');
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : e.clientX);
+      const clientY = e.touches && e.touches[0] ? e.touches[0].clientY : (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : e.clientY);
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+
+    function handleGlyphBankDrop(pt) {
+      const canvas = document.getElementById('spellCanvas');
+      if (pt.x < 0 || pt.x > canvas.width || pt.y < 0 || pt.y > canvas.height) return;
+
+      const sym = bankDragGlyph.sym;
+      let role = 'new_term';
+      let targetBox = null;
+
+      if (eqState.hasEquation) {
+        const termBoxes = hitBoxes.filter(b => b.role === 'term' || b.role === 'atom');
+        const qBox = hitBoxes.find(b => b.label === '?' && Math.hypot(pt.x - (b.x + b.w / 2), pt.y - (b.y + b.h / 2)) < 54);
+
+        if (qBox) {
+          role = 'fill_placeholder';
+          targetBox = qBox;
+        } else if (sym === '^2') {
+          role = 'square_side';
+        } else if (sym === '÷') {
+          role = 'divide_op';
+          targetBox = termBoxes.find(b => pt.x >= b.x - 20 && pt.x <= b.x + b.w + 55 && Math.abs(pt.y - (b.y + b.h / 2)) < 55) || termBoxes[0];
+        } else if (/^[0-9a-zA-Zπθ]$/.test(sym)) {
+          const adj = termBoxes.find(b => pt.x > b.x + b.w * 0.6 && pt.x <= b.x + b.w + 50 && Math.abs(pt.y - (b.y + b.h / 2)) < 36);
+          if (adj) {
+            role = 'attach_right';
+            targetBox = adj;
+          }
+        }
+      }
+
+      applySymbolAtPosition(sym, pt.x, pt.y, role, targetBox);
+    }
+
+    function findInspectableBoxAt(pt) {
+      const atomHit = hitBoxes.find(b =>
+        b.role === 'atom' &&
+        pt.x >= b.x && pt.x <= b.x + b.w &&
+        pt.y >= b.y && pt.y <= b.y + b.h &&
+        lookupVariableLexicon(b.label)
+      );
+      if (atomHit) return atomHit;
+
+      return hitBoxes.find(b =>
+        (b.role === 'factor' || b.role === 'term') &&
+        pt.x >= b.x && pt.x <= b.x + b.w &&
+        pt.y >= b.y && pt.y <= b.y + b.h &&
+        lookupVariableLexicon(b.label)
+      );
+    }
+
+    function setupCanvasEvents() {
+      const canvas = document.getElementById('spellCanvas');
+
+      const onDown = (e) => {
+        e.preventDefault();
+        const pt = getCanvasCoords(e);
+
+        const shadowHit = hitBoxes.find(b => b.role === 'shadow_ghost' && pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h);
+        if (shadowHit) {
+          resolveShadowGhost(pt.x, pt.y);
+          return;
+        }
+
+        if (currentTool === 'inspect') {
+          const inspHit = findInspectableBoxAt(pt);
+          if (inspHit) {
+            pinnedInspectorBox = inspHit;
+            showVariableTooltip(inspHit, true);
+            sfx.shockwaveChime(1, true);
+          } else {
+            unpinInspector();
+          }
+          return;
+        }
+
+        if (currentTool === 'sketch') {
+          activeSketch = {
+            shape: sketchShape,
+            color: sketchColor,
+            size: sketchSize,
+            pts: [pt]
+          };
+          updateBlankOverlay();
+          return;
+        }
+
+        if (currentTool === 'drag') {
+          const hit = hitBoxes.find(b => pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h);
+          if (hit) {
+            unpinInspector();
+            dragTarget = { ...hit, startX: pt.x, startY: pt.y, curX: pt.x, curY: pt.y };
+            canvas.style.cursor = 'grabbing';
+          }
+        } else if (currentTool === 'lasso') {
+          isLassoing = true;
+          lassoPoints = [pt];
+        } else if (currentTool === 'draw') {
+          if (wandTimer) clearTimeout(wandTimer);
+          isDrawingWand = true;
+          wandStrokes.push([pt]);
+          updateBlankOverlay();
+        }
+      };
+
+      const onMove = (e) => {
+        const pt = getCanvasCoords(e);
+
+        if (!dragTarget && !bankDragGlyph && !isLassoing && !isDrawingWand && !activeSketch && !pinnedInspectorBox) {
+          const inspHit = findInspectableBoxAt(pt);
+          if (inspHit) {
+            hoveredInspectorBox = inspHit;
+            showVariableTooltip(inspHit, false);
+          } else if (hoveredInspectorBox) {
+            hoveredInspectorBox = null;
+            hideVariableTooltip();
+          }
+        }
+
+        if (!dragTarget && !bankDragGlyph && !isLassoing && !isDrawingWand && !activeSketch) return;
+        e.preventDefault();
+
+        if (activeSketch) {
+          if (activeSketch.shape === 'free' || activeSketch.shape === 'highlight') {
+            activeSketch.pts.push(pt);
+          } else {
+            activeSketch.pts[1] = pt;
+          }
+        } else if (dragTarget) {
+          dragTarget.curX = pt.x;
+          dragTarget.curY = pt.y;
+        } else if (bankDragGlyph) {
+          bankDragGlyph.curX = pt.x;
+          bankDragGlyph.curY = pt.y;
+        } else if (isLassoing) {
+          lassoPoints.push(pt);
+        } else if (isDrawingWand) {
+          wandStrokes[wandStrokes.length - 1].push(pt);
+        }
+      };
+
+      const onUp = (e) => {
+        if (activeSketch) {
+          sketchStrokes.push(activeSketch);
+          activeSketch = null;
+          updateBlankOverlay();
+        }
+        if (dragTarget) {
+          const midX = canvas.width / 2;
+          const distMoved = Math.hypot(dragTarget.curX - dragTarget.startX, dragTarget.curY - dragTarget.startY);
+          const crossed = (dragTarget.side === 'lhs' && dragTarget.curX > midX) ||
+                          (dragTarget.side === 'rhs' && dragTarget.curX < midX);
+
+          if (crossed) {
+            executeCrossEqualsCast(dragTarget, dragTarget.curX, dragTarget.curY);
+          } else if (distMoved < 8 && dragTarget.combinable) {
+            combineTwoLikeTerms(dragTarget.side, dragTarget.nodeId, null, dragTarget.curX, dragTarget.curY);
+          } else {
+            const dropTarget = hitBoxes.find(b =>
+              b.side === dragTarget.side &&
+              b.role === 'term' &&
+              b.nodeId !== dragTarget.nodeId &&
+              dragTarget.curX >= b.x &&
+              dragTarget.curX <= b.x + b.w &&
+              dragTarget.curY >= b.y &&
+              dragTarget.curY <= b.y + b.h
+            );
+            if (dropTarget) {
+              combineTwoLikeTerms(dragTarget.side, dragTarget.nodeId, dropTarget.nodeId, dragTarget.curX, dragTarget.curY);
+            }
+          }
+
+          dragTarget = null;
+          canvas.style.cursor = 'grab';
+        }
+        if (bankDragGlyph) {
+          const pt = getCanvasCoords(e);
+          handleGlyphBankDrop(pt);
+          bankDragGlyph = null;
+        }
+        if (isLassoing) {
+          isLassoing = false;
+          applyLassoSelection();
+          lassoPoints = [];
+        }
+        if (isDrawingWand) {
+          isDrawingWand = false;
+          const intent = analyzeWandIntent(wandStrokes);
+          document.getElementById('wand-live-status').textContent = describeWandIntent(intent);
+          if (autoTransmute) {
+            wandTimer = setTimeout(() => commitWandStrokes(), transmuteDelayMs);
+          }
+        }
+      };
+
+      canvas.addEventListener('mousedown', onDown);
+      canvas.addEventListener('mouseleave', () => {
+        hoveredInspectorBox = null;
+        hideVariableTooltip();
+      });
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+
+      canvas.addEventListener('touchstart', onDown, { passive: false });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initGlyphBank();
+      initMarkerPalette();
+      setupCanvasEvents();
+      const params = new URLSearchParams(window.location.search);
+      const savedTheme = params.get('theme') || localStorage.getItem('spellbook_active_theme_v1') || 'parchment';
+      setTheme(THEMES[savedTheme] ? savedTheme : 'parchment');
+      applyTranslations();
+
+      const initialEq = params.get('eq');
+      if (initialEq && initialEq.includes('=')) {
+        window.SpellBook.loadEquation(initialEq);
+      } else {
+        updateBlankOverlay();
+      }
+      requestAnimationFrame(renderSpellCanvas);
+    });
+  </script>
+</body>
+</html>
