@@ -2,57 +2,355 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Physics Quest — Custom Skins & Wardrobe Renderer Module</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physics Quest — Procedural Textures, Weapons & Skins Engine (Skins.html)</title>
   <style>
-    body { background: #090d16; color: #f8fafc; font-family: system-ui, sans-serif; padding: 24px; }
-    .grid { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
-    .card { background: #162138; border: 2px solid #334155; border-radius: 14px; padding: 12px; text-align: center; width: 150px; }
-    canvas { background: #0f172a; border-radius: 10px; }
+    * { box-sizing: border-box; }
+    body {
+      background: radial-gradient(circle at top, #10192c 0%, #070b14 80%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 24px;
+    }
+    .header {
+      max-width: 1280px;
+      margin: 0 auto 20px auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px solid #1e293b;
+      padding-bottom: 14px;
+    }
+    .controls {
+      max-width: 1280px;
+      margin: 0 auto 20px auto;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    select, button {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover { background: #334155; }
+    .grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: linear-gradient(180deg, #162138 0%, #0d1424 100%);
+      border: 2px solid #293548;
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: #38bdf8; }
+    canvas {
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      border-radius: 12px;
+      border: 1px solid #334155;
+      display: block;
+      margin: 0 auto;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .r-Common    { background: #1e293b; color: #cbd5e1; border: 1px solid #475569; }
+    .r-Rare      { background: #0c4a6e; color: #7dd3fc; border: 1px solid #0284c7; }
+    .r-Epic      { background: #4c1d95; color: #d8b4fe; border: 1px solid #7c3aed; }
+    .r-Legendary { background: #78350f; color: #fde047; border: 1px solid #d97706; }
+    .r-Mythic    { background: #881337; color: #fda4af; border: 1px solid #e11d48; }
   </style>
 </head>
 <body>
-  <h2>🎨 Physics Quest — External Skins &amp; Wardrobe Renderer (<code>skins.html</code>)</h2>
-  <p>This file is automatically loaded on demand by <code>index.html</code> whenever custom skins, faces, emojis, or outfits are equipped. You can also open this file directly to preview every cosmetic.</p>
+  <div class="header">
+    <div>
+      <h2 style="margin:0;">🎨 Physics Quest — Procedural Skins, Textures, Weapons &amp; Expressions Engine</h2>
+      <p style="margin:4px 0 0 0; color:#94a3b8; font-size:13px;">
+        100% open-source procedural Canvas2D textures, color palettes, animated weapons, mouths, faces, and 16 full character skins.
+      </p>
+    </div>
+    <div style="font-size:12px; color:#38bdf8; font-weight:700;"><code>window.QuestSkins v2.1</code></div>
+  </div>
+
+  <!-- Interactive Mix-and-Match Sandbox -->
+  <div class="controls" id="sandbox-bar">
+    <span style="font-size:13px; font-weight:800; color:#fde047;">🧪 Mix &amp; Match Sandbox:</span>
+    <label>Skin: <select id="sb-skin"></select></label>
+    <label>Face: <select id="sb-face"></select></label>
+    <label>Mouth: <select id="sb-mouth"></select></label>
+    <label>Outfit: <select id="sb-clothes"></select></label>
+    <label>Weapon: <select id="sb-weapon"></select></label>
+    <button id="sb-random-btn" type="button">🎲 Randomize Combo</button>
+  </div>
+
   <div id="standalone-preview" class="grid"></div>
 
   <script>
     (function () {
-      function drawOutfit(ctx, clothesId, armorId, cls) {
+      /* ============================================================================
+         1. OPEN-SOURCE COLOR PALETTES & PROCEDURAL TEXTURE GENERATORS
+         ============================================================================ */
+      const PALETTES = {
+        celestial:   { primary: '#312e81', secondary: '#6366f1', trim: '#fde047', glow: '#fef08a', skin: '#fef3c7', metal: '#e0e7ff' },
+        voidninja:   { primary: '#090d16', secondary: '#1e1b4b', trim: '#a855f7', glow: '#d8b4fe', skin: '#fde68a', metal: '#581c87' },
+        mecha:       { primary: '#334155', secondary: '#64748b', trim: '#38bdf8', glow: '#7dd3fc', skin: '#cbd5e1', metal: '#94a3b8' },
+        solarknight: { primary: '#9a3412', secondary: '#ea580c', trim: '#facc15', glow: '#fef08a', skin: '#fed7aa', metal: '#fbbf24' },
+        cyberpunk:   { primary: '#111827', secondary: '#be185d', trim: '#22d3ee', glow: '#67e8f9', skin: '#fde68a', metal: '#ec4899' },
+        biopunk:     { primary: '#064e3b', secondary: '#059669', trim: '#a3e635', glow: '#bef264', skin: '#d1fae5', metal: '#10b981' },
+        frostlich:   { primary: '#0c4a6e', secondary: '#0284c7', trim: '#e0f2fe', glow: '#bae6fd', skin: '#e0f2fe', metal: '#7dd3fc' },
+        magmacore:   { primary: '#1c1917', secondary: '#7f1d1d', trim: '#f97316', glow: '#fdba74', skin: '#78350f', metal: '#ef4444' },
+        quantum:     { primary: '#134e4a', secondary: '#0d9488', trim: '#2dd4bf', glow: '#99f6e4', skin: '#fde68a', metal: '#5eead4' },
+        steampunk:   { primary: '#451a03', secondary: '#92400e', trim: '#fbbf24', glow: '#fde68a', skin: '#fde68a', metal: '#d97706' },
+        synthwave:   { primary: '#2e1065', secondary: '#701a75', trim: '#f472b6', glow: '#f9a8d4', skin: '#fbcfe8', metal: '#e879f9' },
+        samurai:     { primary: '#7f1d1d', secondary: '#991b1b', trim: '#f59e0b', glow: '#fde047', skin: '#fde68a', metal: '#d6d3d1' },
+        astronaut:   { primary: '#f8fafc', secondary: '#cbd5e1', trim: '#f97316', glow: '#38bdf8', skin: '#fde68a', metal: '#94a3b8' },
+        druid:       { primary: '#14532d', secondary: '#166534', trim: '#84cc16', glow: '#bef264', skin: '#fde68a', metal: '#713f12' },
+        phantom:     { primary: '#1e293b', secondary: '#334155', trim: '#94a3b8', glow: '#cbd5e1', skin: '#e2e8f0', metal: '#64748b' },
+        supernova:   { primary: '#4c0519', secondary: '#be123c', trim: '#fde047', glow: '#ffffff', skin: '#fef3c7', metal: '#fb7185' }
+      };
+
+      const textureCache = {};
+      function getProceduralPattern(ctx, texType, pal) {
+        const key = `${texType}_${pal.primary}_${pal.trim}`;
+        if (textureCache[key]) return textureCache[key];
+
+        const off = document.createElement('canvas');
+        off.width = 24;
+        off.height = 24;
+        const octx = off.getContext('2d');
+
+        octx.fillStyle = pal.primary;
+        octx.fillRect(0, 0, 24, 24);
+
+        if (texType === 'carbon') {
+          octx.fillStyle = pal.secondary;
+          octx.fillRect(0, 0, 12, 12);
+          octx.fillRect(12, 12, 12, 12);
+          octx.strokeStyle = pal.trim + '55';
+          octx.lineWidth = 1;
+          octx.strokeRect(0.5, 0.5, 11, 11);
+          octx.strokeRect(12.5, 12.5, 11, 11);
+        } else if (texType === 'scales') {
+          octx.strokeStyle = pal.trim;
+          octx.lineWidth = 1.5;
+          octx.beginPath();
+          octx.arc(12, 12, 10, 0, Math.PI);
+          octx.arc(0, 24, 10, 0, Math.PI);
+          octx.arc(24, 24, 10, 0, Math.PI);
+          octx.stroke();
+        } else if (texType === 'circuit') {
+          octx.strokeStyle = pal.trim;
+          octx.lineWidth = 1.4;
+          octx.beginPath();
+          octx.moveTo(0, 6); octx.lineTo(10, 6); octx.lineTo(14, 14); octx.lineTo(24, 14);
+          octx.moveTo(6, 24); octx.lineTo(6, 16);
+          octx.stroke();
+          octx.fillStyle = pal.glow;
+          octx.beginPath(); octx.arc(14, 14, 2, 0, Math.PI * 2); octx.fill();
+        } else if (texType === 'starfield') {
+          octx.fillStyle = pal.secondary;
+          octx.beginPath(); octx.arc(12, 12, 9, 0, Math.PI * 2); octx.fill();
+          octx.fillStyle = pal.glow;
+          octx.fillRect(4, 5, 2, 2);
+          octx.fillRect(18, 9, 2, 2);
+          octx.fillRect(11, 19, 2, 2);
+        } else if (texType === 'magma') {
+          octx.strokeStyle = pal.trim;
+          octx.lineWidth = 1.8;
+          octx.beginPath();
+          octx.moveTo(0, 4); octx.lineTo(9, 11); octx.lineTo(20, 6);
+          octx.moveTo(9, 11); octx.lineTo(13, 24);
+          octx.stroke();
+        } else if (texType === 'stripes') {
+          octx.fillStyle = pal.trim;
+          octx.beginPath();
+          octx.moveTo(0, 0); octx.lineTo(10, 0); octx.lineTo(0, 10); octx.closePath(); octx.fill();
+          octx.beginPath();
+          octx.moveTo(24, 0); octx.lineTo(24, 10); octx.lineTo(10, 24); octx.lineTo(0, 24); octx.closePath(); octx.fill();
+        } else if (texType === 'runes') {
+          octx.strokeStyle = pal.trim + '88';
+          octx.lineWidth = 1.2;
+          octx.strokeRect(4, 4, 16, 16);
+          octx.beginPath(); octx.moveTo(12, 2); octx.lineTo(12, 22); octx.moveTo(2, 12); octx.lineTo(22, 12); octx.stroke();
+        }
+
+        const pat = ctx.createPattern(off, 'repeat');
+        textureCache[key] = pat;
+        return pat;
+      }
+
+      /* ============================================================================
+         2. EXPANDED OPEN-SOURCE CATALOG (SKINS, FACES, MOUTHS, OUTFITS, WEAPONS)
+         ============================================================================ */
+      const CATALOG = {
+        skins: [
+          { id: 'default',     name: 'Classic Adventurer', rarity: 'Common',    icon: '🧑', tex: null,        pal: 'celestial',   weapon: 'staff',      mouth: 'smile',   face: 'default' },
+          { id: 'celestial',   name: 'Celestial Archon',   rarity: 'Mythic',    icon: '🌌', tex: 'starfield', pal: 'celestial',   weapon: 'starstaff',  mouth: 'serene',  face: 'halo' },
+          { id: 'voidninja',   name: 'Void Shadow Ninja',  rarity: 'Legendary', icon: '🥷', tex: 'carbon',    pal: 'voidninja',   weapon: 'kunai',      mouth: 'mask',    face: 'cyber' },
+          { id: 'mecha',       name: 'Mecha Scientist',    rarity: 'Epic',      icon: '🤖', tex: 'circuit',   pal: 'mecha',       weapon: 'plasmacoil', mouth: 'grid',    face: 'visor' },
+          { id: 'solarknight', name: 'Solar Phoenix',      rarity: 'Legendary', icon: '🔥', tex: 'scales',    pal: 'solarknight', weapon: 'sunblade',   mouth: 'grin',    face: 'flame' },
+          { id: 'cyberpunk',   name: 'Neon Netrunner',     rarity: 'Epic',      icon: '🌆', tex: 'circuit',   pal: 'cyberpunk',   weapon: 'laserkatana',mouth: 'smirk',   face: 'visor' },
+          { id: 'biopunk',     name: 'Mutagen Alchemist',  rarity: 'Rare',      icon: '🧪', tex: 'stripes',   pal: 'biopunk',     weapon: 'flaskstaff', mouth: 'fangs',   face: 'goggles' },
+          { id: 'frostlich',   name: 'Absolute Zero',      rarity: 'Legendary', icon: '❄️', tex: 'runes',     pal: 'frostlich',   weapon: 'icescythe',  mouth: 'frown',   face: 'crown' },
+          { id: 'magmacore',   name: 'Thermite Titan',     rarity: 'Epic',      icon: '🌋', tex: 'magma',     pal: 'magmacore',   weapon: 'magmahammer',mouth: 'roar',    face: 'horns' },
+          { id: 'quantum',     name: 'Schrödinger Cat',    rarity: 'Mythic',    icon: '🐱', tex: 'starfield', pal: 'quantum',     weapon: 'waveblade',  mouth: 'cat',     face: 'catears' },
+          { id: 'steampunk',   name: 'Tesla Clockwork',    rarity: 'Rare',      icon: '⚙️', tex: 'stripes',   pal: 'steampunk',   weapon: 'wrenchaxe',  mouth: 'mustache',face: 'goggles' },
+          { id: 'synthwave',   name: '80s Vector Outrun',  rarity: 'Epic',      icon: '🕶️', tex: 'runes',     pal: 'synthwave',   weapon: 'keytar',     mouth: 'smirk',   face: 'shades' },
+          { id: 'samurai',     name: 'Ronin of Momentum',  rarity: 'Legendary', icon: '👹', tex: 'scales',    pal: 'samurai',     weapon: 'katana',     mouth: 'oni',     face: 'oni' },
+          { id: 'astronaut',   name: 'Orbital Cosmonaut',  rarity: 'Rare',      icon: '👨‍🚀', tex: 'carbon',    pal: 'astronaut',   weapon: 'raygun',     mouth: 'smile',   face: 'helmet' },
+          { id: 'druid',       name: 'Entropy Forest Sage',rarity: 'Rare',      icon: '🌿', tex: 'scales',    pal: 'druid',       weapon: 'naturestaff',mouth: 'beard',   face: 'antlers' },
+          { id: 'supernova',   name: 'Supernova Singularity',rarity:'Mythic',   icon: '💫', tex: 'starfield', pal: 'supernova',   weapon: 'blackhole',  mouth: 'shock',   face: 'halo' }
+        ],
+        faces: [
+          { id: 'default',     name: 'Skin Default Face',  rarity: 'Common',    icon: '🙂' },
+          { id: 'visor',       name: 'Neon Laser Visor',   rarity: 'Rare',      icon: '🥽' },
+          { id: 'shades',      name: 'Synthwave Shades',   rarity: 'Rare',      icon: '🕶️' },
+          { id: 'goggles',     name: 'Lab Brass Goggles',  rarity: 'Rare',      icon: '🥼' },
+          { id: 'catears',     name: 'Balerion Cat Ears',  rarity: 'Epic',      icon: '🐱' },
+          { id: 'cyber',       name: 'Bionic Scanner Eye', rarity: 'Rare',      icon: '👁️' },
+          { id: 'horns',       name: 'Obsidian Horns',     rarity: 'Epic',      icon: '😈' },
+          { id: 'halo',        name: 'Quantum Halo',       rarity: 'Legendary', icon: '😇' },
+          { id: 'crown',       name: 'Cryo Ice Crown',     rarity: 'Legendary', icon: '👑' },
+          { id: 'antlers',     name: 'Verdant Antlers',    rarity: 'Epic',      icon: '🦌' },
+          { id: 'helmet',      name: 'Glass Space Dome',   rarity: 'Epic',      icon: '🪐' },
+          { id: 'emoji_cool',  name: 'Cool Shades Emoji',  rarity: 'Rare',      icon: '😎' },
+          { id: 'emoji_fox',   name: 'Kitsune Fox Emoji',  rarity: 'Epic',      icon: '🦊' },
+          { id: 'emoji_alien', name: 'Cosmic Alien Emoji', rarity: 'Epic',      icon: '👾' },
+          { id: 'emoji_bolt',  name: 'High-Voltage Emoji', rarity: 'Legendary', icon: '⚡' },
+          { id: 'emoji_robot', name: 'Mecha Bot Emoji',    rarity: 'Rare',      icon: '🤖' },
+          { id: 'emoji_skull', name: 'Spectral Skull Emoji',rarity:'Legendary', icon: '💀' }
+        ],
+        mouths: [
+          { id: 'default',     name: 'Skin Default Mouth', rarity: 'Common',    icon: '😶' },
+          { id: 'smile',       name: 'Heroic Smile',       rarity: 'Common',    icon: '😊' },
+          { id: 'smirk',       name: 'Confident Smirk',    rarity: 'Common',    icon: '😏' },
+          { id: 'grin',        name: 'Toothy Battle Grin', rarity: 'Rare',      icon: '😁' },
+          { id: 'cat',         name: 'Cat Whiskers :3',    rarity: 'Epic',      icon: '😺' },
+          { id: 'fangs',       name: 'Vampire Fangs',      rarity: 'Rare',      icon: '🧛' },
+          { id: 'mask',        name: 'Stealth Ninja Mask', rarity: 'Rare',      icon: '😷' },
+          { id: 'beard',       name: 'Einstein Mustache',  rarity: 'Epic',      icon: '🧔' },
+          { id: 'mustache',    name: 'Dapper Handlebar',   rarity: 'Rare',      icon: '🧐' },
+          { id: 'grid',        name: 'Vocoder LED Grill',  rarity: 'Epic',      icon: '📟' },
+          { id: 'roar',        name: 'Magma Battle Roar',  rarity: 'Legendary', icon: '🤬' },
+          { id: 'oni',         name: 'Samurai Oni Tusks',  rarity: 'Legendary', icon: '👹' },
+          { id: 'shock',       name: 'Eureka :O',          rarity: 'Common',    icon: '😮' }
+        ],
+        clothes: [
+          { id: 'default',     name: 'Skin Default Outfit',rarity: 'Common',    icon: '👕', tex: null },
+          { id: 'tux',         name: 'Quantum Tuxedo',     rarity: 'Rare',      icon: '🤵', tex: 'carbon' },
+          { id: 'astral',      name: 'Astral Star Cloak',  rarity: 'Epic',      icon: '🧥', tex: 'starfield' },
+          { id: 'dragon',      name: 'Dragon Scale Mail',  rarity: 'Legendary', icon: '🐉', tex: 'scales' },
+          { id: 'golden',      name: 'Royal Gold Plate',   rarity: 'Legendary', icon: '👑', tex: 'runes' },
+          { id: 'circuitcoat', name: 'Cyber Circuit Coat', rarity: 'Epic',      icon: '🔌', tex: 'circuit' },
+          { id: 'hazmat',      name: 'Reactor Hazard Suit',rarity: 'Rare',      icon: '☢️', tex: 'stripes' },
+          { id: 'obsidian',    name: 'Molten Obsidian Plate',rarity:'Legendary',icon: '🌋', tex: 'magma' }
+        ],
+        weapons: [
+          { id: 'default',     name: 'Skin Default Weapon',rarity: 'Common',    icon: '⚔️' },
+          { id: 'starstaff',   name: 'Orbiting Star Staff',rarity: 'Mythic',    icon: '🌟' },
+          { id: 'laserkatana', name: 'Neon Laser Katana',  rarity: 'Epic',      icon: '🗡️' },
+          { id: 'plasmacoil',  name: 'Tesla Plasma Coil',  rarity: 'Epic',      icon: '⚡' },
+          { id: 'icescythe',   name: 'Cryo Frost Scythe',  rarity: 'Legendary', icon: '❄️' },
+          { id: 'magmahammer', name: 'Volcanic Warhammer', rarity: 'Legendary', icon: '🔨' },
+          { id: 'blackhole',   name: 'Singularity Orb',    rarity: 'Mythic',    icon: '🕳️' },
+          { id: 'raygun',      name: 'Retro Atom Blaster', rarity: 'Rare',      icon: '🔫' },
+          { id: 'kunai',       name: 'Void Energy Kunai',  rarity: 'Rare',      icon: '🔪' },
+          { id: 'sunblade',    name: 'Solar Flare Blade',  rarity: 'Legendary', icon: '🔥' },
+          { id: 'keytar',      name: 'Synthwave Keytar',   rarity: 'Epic',      icon: '🎹' }
+        ]
+      };
+
+      /* ============================================================================
+         3. TEXTURED OUTFIT & BODY RENDERER
+         ============================================================================ */
+      function drawTexturedOutfit(ctx, clothesId, armorId, pal, texName) {
         if (clothesId === 'tux') {
-          // Quantum Tuxedo
-          ctx.fillStyle = '#0f172a';
+          ctx.fillStyle = getProceduralPattern(ctx, 'carbon', PALETTES.voidninja);
           ctx.beginPath(); ctx.roundRect(-15, -12, 30, 28, 6); ctx.fill();
           ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5; ctx.stroke();
-          // White shirt V & cyan bowtie
           ctx.fillStyle = '#f8fafc';
           ctx.beginPath(); ctx.moveTo(-5, -12); ctx.lineTo(5, -12); ctx.lineTo(0, 4); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#22d3ee';
-          ctx.fillRect(-4, -10, 8, 3);
-        } else if (clothesId === 'astral') {
-          // Astral Star Cloak
-          ctx.fillStyle = '#312e81';
-          ctx.beginPath(); ctx.moveTo(-18, -12); ctx.lineTo(18, -12); ctx.lineTo(22, 18); ctx.lineTo(-22, 18); ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2; ctx.stroke();
-          ctx.fillStyle = '#fde047';
-          ctx.beginPath(); ctx.arc(-6, 2, 2, 0, Math.PI * 2); ctx.arc(7, 8, 2, 0, Math.PI * 2); ctx.arc(2, -4, 1.5, 0, Math.PI * 2); ctx.fill();
-        } else if (clothesId === 'dragon') {
-          // Dragon Scale Mail
-          ctx.fillStyle = '#991b1b';
+          ctx.fillStyle = '#22d3ee'; ctx.fillRect(-4, -10, 8, 3);
+          return;
+        }
+
+        if (clothesId === 'astral') {
+          ctx.fillStyle = getProceduralPattern(ctx, 'starfield', PALETTES.celestial);
+          ctx.beginPath(); ctx.moveTo(-19, -12); ctx.lineTo(19, -12); ctx.lineTo(23, 18); ctx.lineTo(-23, 18); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.stroke();
+          return;
+        }
+
+        if (clothesId === 'dragon') {
+          ctx.fillStyle = getProceduralPattern(ctx, 'scales', PALETTES.solarknight);
           ctx.beginPath(); ctx.roundRect(-16, -12, 32, 28, 7); ctx.fill();
-          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.stroke();
-          ctx.fillStyle = '#fca5a5';
-          for (let row = -6; row <= 8; row += 7) {
-            ctx.beginPath(); ctx.arc(-5, row, 3, 0, Math.PI); ctx.arc(5, row, 3, 0, Math.PI); ctx.fill();
-          }
-        } else if (clothesId === 'golden') {
-          // Royal Gold Plate
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.stroke();
+          return;
+        }
+
+        if (clothesId === 'golden') {
           const grad = ctx.createLinearGradient(-15, -12, 15, 16);
           grad.addColorStop(0, '#fef08a'); grad.addColorStop(0.5, '#f59e0b'); grad.addColorStop(1, '#b45309');
           ctx.fillStyle = grad;
           ctx.beginPath(); ctx.roundRect(-16, -12, 32, 28, 7); ctx.fill();
           ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = 2; ctx.stroke();
+          return;
+        }
+
+        if (clothesId === 'circuitcoat') {
+          ctx.fillStyle = getProceduralPattern(ctx, 'circuit', PALETTES.cyberpunk);
+          ctx.beginPath(); ctx.roundRect(-16, -12, 32, 28, 6); ctx.fill();
+          ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2; ctx.stroke();
+          return;
+        }
+
+        if (clothesId === 'hazmat') {
+          ctx.fillStyle = getProceduralPattern(ctx, 'stripes', PALETTES.biopunk);
+          ctx.beginPath(); ctx.roundRect(-16, -12, 32, 28, 7); ctx.fill();
+          ctx.strokeStyle = '#a3e635'; ctx.lineWidth = 2; ctx.stroke();
+          return;
+        }
+
+        if (clothesId === 'obsidian') {
+          ctx.fillStyle = getProceduralPattern(ctx, 'magma', PALETTES.magmacore);
+          ctx.beginPath(); ctx.roundRect(-16, -12, 32, 28, 6); ctx.fill();
+          ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2; ctx.stroke();
+          return;
+        }
+
+        if (texName && pal) {
+          ctx.fillStyle = getProceduralPattern(ctx, texName, pal);
+          ctx.beginPath(); ctx.roundRect(-16, -12, 32, 28, 7); ctx.fill();
+          ctx.strokeStyle = pal.trim; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = pal.glow;
+          ctx.beginPath(); ctx.arc(0, 1, 4, 0, Math.PI * 2); ctx.fill();
         } else {
-          // Default armor-tinted tunic
           ctx.fillStyle = armorId === 'aegis' ? '#f59e0b'
                         : armorId === 'titanium' ? '#38bdf8'
                         : armorId === 'leather' ? '#b45309'
@@ -62,77 +360,222 @@
         }
       }
 
-      function drawFaceAndHead(ctx, faceId, cls, tick) {
+      /* ============================================================================
+         4. MOUTH & EXPRESSION RENDERER (12 DISTINCT MOUTHS)
+         ============================================================================ */
+      function drawMouth(ctx, mouthId, tick) {
+        ctx.save();
+        ctx.translate(4, -17);
+
+        if (mouthId === 'smile' || mouthId === 'serene') {
+          ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(0, -1, 3.5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+        } else if (mouthId === 'smirk') {
+          ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.7;
+          ctx.beginPath(); ctx.moveTo(-3, 1); ctx.quadraticCurveTo(1, 2, 4, -1); ctx.stroke();
+        } else if (mouthId === 'frown') {
+          ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 1.7;
+          ctx.beginPath(); ctx.arc(0, 3, 3.5, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+        } else if (mouthId === 'grin') {
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(0, -1, 4, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (mouthId === 'cat') {
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(-1.8, 0, 1.8, 0, Math.PI);
+          ctx.arc(1.8, 0, 1.8, 0, Math.PI);
+          ctx.stroke();
+          ctx.strokeStyle = '#475569'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(-9, -1); ctx.lineTo(-14, -2); ctx.moveTo(-9, 1); ctx.lineTo(-14, 2); ctx.stroke();
+        } else if (mouthId === 'fangs') {
+          ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(-3, 0); ctx.lineTo(4, 0); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(-1, 3.5); ctx.lineTo(0, 0); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(2, 0); ctx.lineTo(3, 3.5); ctx.lineTo(4, 0); ctx.fill();
+        } else if (mouthId === 'mask') {
+          ctx.fillStyle = '#1e1b4b';
+          ctx.beginPath(); ctx.arc(-4, -5, 11, 0.05 * Math.PI, 0.95 * Math.PI); ctx.fill();
+          ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 1.2; ctx.stroke();
+        } else if (mouthId === 'beard') {
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath(); ctx.ellipse(0, 0, 5.5, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (mouthId === 'mustache') {
+          ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-4, 1); ctx.quadraticCurveTo(0, -1, 4, 1); ctx.stroke();
+        } else if (mouthId === 'grid') {
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(-4, -2, 8, 4);
+          ctx.fillStyle = '#22d3ee';
+          const h1 = 1 + Math.abs(Math.sin(tick * 0.25)) * 2.5;
+          ctx.fillRect(-3, -1, 1.5, h1); ctx.fillRect(0, -1.5, 1.5, 3); ctx.fillRect(2.5, -1, 1.5, h1);
+        } else if (mouthId === 'roar' || mouthId === 'oni') {
+          ctx.fillStyle = '#7f1d1d';
+          ctx.beginPath(); ctx.ellipse(0, 0, 4, 3, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.moveTo(-3, 2); ctx.lineTo(-2, -2); ctx.lineTo(-1, 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(2, 2); ctx.lineTo(3, -2); ctx.lineTo(4, 2); ctx.fill();
+        } else if (mouthId === 'shock') {
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, Math.PI * 2); ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      /* ============================================================================
+         5. HEAD, EYES, ACCESSORIES & EMOJI MASKS
+         ============================================================================ */
+      function drawFaceAndHead(ctx, faceId, mouthId, cls, pal, tick) {
         const emojiMap = {
           emoji_cool: '😎',
           emoji_fox: '🦊',
           emoji_alien: '👾',
-          emoji_bolt: '⚡'
+          emoji_bolt: '⚡',
+          emoji_robot: '🤖',
+          emoji_skull: '💀'
         };
 
         if (emojiMap[faceId]) {
-          // Emoji Head Mask
-          ctx.font = '25px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+          ctx.font = '26px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(emojiMap[faceId], 1, -22);
           return;
         }
 
-        // Standard Base Head
-        ctx.fillStyle = '#fde68a';
+        ctx.fillStyle = pal ? pal.skin : '#fde68a';
         ctx.beginPath(); ctx.arc(0, -22, 11, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.stroke();
 
-        // Face Variants
         if (faceId === 'visor') {
-          ctx.fillStyle = '#06b6d4';
-          ctx.fillRect(-2, -26, 14, 6);
-          ctx.fillStyle = '#cffafe';
-          ctx.fillRect(1, -25, 9, 2);
-        } else if (faceId === 'catears') {
-          // Standard eyes + Black Cat Ears (Balerion style!)
+          ctx.fillStyle = '#06b6d4'; ctx.fillRect(-1, -26, 13, 5.5);
+          ctx.fillStyle = '#cffafe'; ctx.fillRect(1, -25, 9, 2);
+        } else if (faceId === 'shades') {
+          ctx.fillStyle = '#090d16';
+          ctx.beginPath(); ctx.moveTo(-2, -26); ctx.lineTo(12, -26); ctx.lineTo(10, -20); ctx.lineTo(0, -20); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 1.3; ctx.stroke();
+        } else if (faceId === 'goggles') {
+          ctx.fillStyle = '#92400e'; ctx.fillRect(-11, -27, 22, 4);
+          ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(2, -25, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(9, -25, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (faceId === 'cyber') {
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(2, -24, 3, 4);
+          ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(8, -22, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.4; ctx.stroke();
+        } else {
           ctx.fillStyle = '#0f172a';
           ctx.fillRect(3, -24, 3, 4); ctx.fillRect(8, -24, 3, 4);
+        }
+
+        drawMouth(ctx, mouthId, tick);
+
+        if (faceId === 'catears') {
           ctx.fillStyle = '#0f172a';
           ctx.beginPath(); ctx.moveTo(-10, -29); ctx.lineTo(-13, -42); ctx.lineTo(-2, -32); ctx.closePath(); ctx.fill();
           ctx.beginPath(); ctx.moveTo(2, -32); ctx.lineTo(12, -42); ctx.lineTo(10, -29); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#f472b6';
           ctx.beginPath(); ctx.moveTo(-9, -31); ctx.lineTo(-11, -39); ctx.lineTo(-4, -32); ctx.closePath(); ctx.fill();
           ctx.beginPath(); ctx.moveTo(4, -32); ctx.lineTo(10, -39); ctx.lineTo(9, -31); ctx.closePath(); ctx.fill();
-        } else if (faceId === 'cyber') {
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(2, -24, 3, 4);
-          ctx.fillStyle = '#ef4444';
-          ctx.beginPath(); ctx.arc(8, -22, 3.5, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.stroke();
-        } else {
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(3, -24, 3, 4); ctx.fillRect(8, -24, 3, 4);
-        }
-
-        // Class Hat/Helmet if no emoji mask
-        if (cls === 'mage' && faceId !== 'catears') {
+        } else if (faceId === 'horns' || faceId === 'oni') {
+          ctx.fillStyle = faceId === 'oni' ? '#fde047' : '#ef4444';
+          ctx.beginPath(); ctx.moveTo(-8, -30); ctx.quadraticCurveTo(-16, -42, -6, -45); ctx.lineTo(-3, -32); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(4, -32); ctx.quadraticCurveTo(14, -42, 8, -45); ctx.lineTo(8, -30); ctx.fill();
+        } else if (faceId === 'halo' || faceId === 'flame') {
+          ctx.strokeStyle = faceId === 'flame' ? '#f97316' : '#fde047';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.ellipse(0, -38 + Math.sin(tick * 0.12) * 1.5, 11, 3.5, 0, 0, Math.PI * 2); ctx.stroke();
+        } else if (faceId === 'crown') {
+          ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-9, -31); ctx.lineTo(-9, -40); ctx.lineTo(-4, -35); ctx.lineTo(0, -42);
+          ctx.lineTo(4, -35); ctx.lineTo(9, -40); ctx.lineTo(9, -31); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        } else if (faceId === 'antlers') {
+          ctx.strokeStyle = '#84cc16'; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-5, -31); ctx.lineTo(-11, -43); ctx.moveTo(-8, -37); ctx.lineTo(-14, -38);
+          ctx.moveTo(5, -31); ctx.lineTo(11, -43); ctx.moveTo(8, -37); ctx.lineTo(14, -38);
+          ctx.stroke();
+        } else if (faceId === 'helmet') {
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+          ctx.beginPath(); ctx.arc(0, -22, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (cls === 'mage' && faceId === 'default') {
           ctx.fillStyle = '#6366f1';
           ctx.beginPath(); ctx.moveTo(-13, -30); ctx.lineTo(13, -30); ctx.lineTo(0, -48); ctx.closePath(); ctx.fill();
-        } else if (cls === 'knight' && faceId !== 'catears') {
+        } else if (cls === 'knight' && faceId === 'default') {
           ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-11, -33, 22, 6);
         }
       }
 
-      function drawWeapon(ctx, cls, skinId, tick) {
-        if (skinId === 'celestial') {
-          // Orbiting Star Staff
-          ctx.fillStyle = '#e0e7ff'; ctx.fillRect(19, -28, 4, 40);
-          ctx.save(); ctx.translate(21, -32); ctx.rotate(tick * 0.08);
+      /* ============================================================================
+         6. ANIMATED WEAPONS RENDERER (12+ WEAPON TYPES)
+         ============================================================================ */
+      function drawWeapon(ctx, weaponId, cls, tick) {
+        const w = weaponId && weaponId !== 'default' ? weaponId : cls;
+
+        if (w === 'starstaff') {
+          ctx.fillStyle = '#e0e7ff'; ctx.fillRect(19, -28, 4, 42);
+          ctx.save(); ctx.translate(21, -33); ctx.rotate(tick * 0.08);
           ctx.fillStyle = '#fde047';
           ctx.fillRect(-6, -6, 12, 12);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(-5, -5, 10, 10);
           ctx.restore();
-        } else if (skinId === 'voidninja') {
-          // Dual Energy Kunai
+        } else if (w === 'laserkatana' || w === 'katana' || w === 'waveblade') {
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(17, -4, 5, 11);
+          ctx.fillStyle = '#f59e0b'; ctx.fillRect(14, -5, 11, 3);
+          ctx.fillStyle = w === 'laserkatana' ? '#22d3ee' : w === 'waveblade' ? '#2dd4bf' : '#e2e8f0';
+          ctx.beginPath(); ctx.moveTo(18, -5); ctx.lineTo(22, -36); ctx.lineTo(25, -32); ctx.lineTo(21, -5); ctx.closePath(); ctx.fill();
+        } else if (w === 'plasmacoil') {
+          ctx.fillStyle = '#475569'; ctx.fillRect(18, -22, 5, 34);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+          for (let y = -20; y <= -6; y += 5) {
+            ctx.beginPath(); ctx.ellipse(20.5, y, 6, 2, 0, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(20.5, -26, 4 + Math.sin(tick * 0.3) * 1.5, 0, Math.PI * 2); ctx.fill();
+        } else if (w === 'icescythe') {
+          ctx.fillStyle = '#0284c7'; ctx.fillRect(19, -30, 4, 44);
+          ctx.fillStyle = '#bae6fd';
+          ctx.beginPath(); ctx.moveTo(21, -30); ctx.quadraticCurveTo(42, -34, 38, -14); ctx.quadraticCurveTo(32, -25, 21, -23); ctx.closePath(); ctx.fill();
+        } else if (w === 'magmahammer' || w === 'wrenchaxe') {
+          ctx.fillStyle = '#78350f'; ctx.fillRect(19, -24, 4, 38);
+          ctx.fillStyle = w === 'magmahammer' ? '#ef4444' : '#d97706';
+          ctx.fillRect(11, -30, 20, 11);
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.5; ctx.strokeRect(11, -30, 20, 11);
+        } else if (w === 'blackhole') {
+          ctx.save(); ctx.translate(24, -14 + Math.sin(tick * 0.12) * 3);
+          ctx.fillStyle = '#020617';
+          ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(0, 0, 14, 4.5, tick * 0.06, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        } else if (w === 'raygun') {
+          ctx.fillStyle = '#f97316';
+          ctx.fillRect(15, -12, 16, 7);
+          ctx.fillRect(15, -6, 5, 8);
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(32, -8.5, 3, 0, Math.PI * 2); ctx.fill();
+        } else if (w === 'kunai') {
           ctx.fillStyle = '#a855f7';
-          ctx.beginPath(); ctx.moveTo(16, -6); ctx.lineTo(34, -10); ctx.lineTo(16, -14); ctx.closePath(); ctx.fill();
-        } else if (cls === 'mage') {
+          ctx.beginPath(); ctx.moveTo(16, -6); ctx.lineTo(35, -10); ctx.lineTo(16, -14); ctx.closePath(); ctx.fill();
+        } else if (w === 'sunblade') {
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.moveTo(18, 4); ctx.lineTo(20, -34); ctx.lineTo(23, 4); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ea580c'; ctx.fillRect(14, -2, 13, 4);
+        } else if (w === 'flaskstaff' || w === 'naturestaff') {
+          ctx.fillStyle = '#78350f'; ctx.fillRect(19, -24, 4, 38);
+          ctx.fillStyle = w === 'flaskstaff' ? '#a3e635' : '#22c55e';
+          ctx.beginPath(); ctx.arc(21, -27, 6.5, 0, Math.PI * 2); ctx.fill();
+        } else if (w === 'keytar') {
+          ctx.save(); ctx.translate(18, -6); ctx.rotate(-0.35);
+          ctx.fillStyle = '#ec4899'; ctx.fillRect(-6, -4, 24, 9);
+          ctx.fillStyle = '#f8fafc'; ctx.fillRect(-2, 1, 16, 3);
+          ctx.restore();
+        } else if (cls === 'mage' || w === 'staff') {
           ctx.fillStyle = '#92400e'; ctx.fillRect(19, -24, 4, 36);
           ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(21, -27, 6, 0, Math.PI * 2); ctx.fill();
         } else if (cls === 'knight') {
@@ -143,103 +586,160 @@
         }
       }
 
+      /* ============================================================================
+         7. MASTER HERO RENDERER EXPORTED TO index.html
+         ============================================================================ */
       window.QuestSkins = {
+        CATALOG,
+        PALETTES,
         drawCustomHero(ctx, x, y, tick, opts) {
+          const skinObj = CATALOG.skins.find(s => s.id === opts.skin) || CATALOG.skins[0];
+          const pal = PALETTES[skinObj.pal] || PALETTES.celestial;
           const bob = Math.sin(tick * 0.1) * 3;
+
           ctx.save();
           ctx.translate(x, y + bob);
 
-          // Ground Shadow
           ctx.fillStyle = 'rgba(0,0,0,0.45)';
           ctx.beginPath(); ctx.ellipse(0, 31 - bob, 21, 5, 0, 0, Math.PI * 2); ctx.fill();
 
-          // Full-Skin Background Auras / Capes / Wings
-          if (opts.skin === 'celestial') {
+          if (opts.skin === 'celestial' || opts.skin === 'supernova') {
             ctx.save();
-            ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.arc(0, -10, 28 + Math.sin(tick * 0.1) * 2, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = pal.glow;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.arc(0, -10, 29 + Math.sin(tick * 0.1) * 2.5, 0, Math.PI * 2); ctx.stroke();
             ctx.restore();
           } else if (opts.skin === 'solarknight') {
-            // Flame wings
             ctx.fillStyle = 'rgba(249, 115, 22, 0.85)';
             ctx.beginPath();
-            ctx.moveTo(-12, -8); ctx.quadraticCurveTo(-36, -28 + Math.sin(tick * 0.2) * 4, -24, 8);
+            ctx.moveTo(-12, -8); ctx.quadraticCurveTo(-38, -30 + Math.sin(tick * 0.2) * 5, -24, 10);
             ctx.closePath(); ctx.fill();
-          } else if (opts.skin === 'voidninja') {
-            // Flowing purple scarf
-            ctx.strokeStyle = '#9333ea'; ctx.lineWidth = 5;
-            ctx.beginPath(); ctx.moveTo(-8, -11); ctx.quadraticCurveTo(-24, -14 + Math.sin(tick * 0.25) * 5, -30, -4); ctx.stroke();
+          } else if (opts.skin === 'voidninja' || opts.skin === 'samurai') {
+            ctx.strokeStyle = pal.trim; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.moveTo(-8, -11); ctx.quadraticCurveTo(-25, -14 + Math.sin(tick * 0.25) * 5, -31, -3); ctx.stroke();
+          } else if (opts.skin === 'astronaut') {
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(-21, -10, 7, 20);
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(-19, 10, 3, 4 + Math.sin(tick * 0.4) * 2);
           }
 
-          // Legs
-          ctx.fillStyle = opts.skin === 'mecha' ? '#64748b' : opts.skin === 'voidninja' ? '#090d16' : '#1e293b';
+          ctx.fillStyle = pal.primary;
           ctx.fillRect(-10, 14, 7, 16);
           ctx.fillRect(3, 14, 7, 16);
+          ctx.fillStyle = pal.trim;
+          ctx.fillRect(-10, 26, 7, 4);
+          ctx.fillRect(3, 26, 7, 4);
 
-          // Body / Outfit (Full skin overrides outfit only if clothes === 'default')
-          if (opts.clothes !== 'default') {
-            drawOutfit(ctx, opts.clothes, opts.armor, opts.cls);
-          } else if (opts.skin === 'celestial') {
-            drawOutfit(ctx, 'astral', opts.armor, opts.cls);
-          } else if (opts.skin === 'voidninja') {
-            drawOutfit(ctx, 'tux', opts.armor, opts.cls);
-          } else if (opts.skin === 'solarknight') {
-            drawOutfit(ctx, 'golden', opts.armor, opts.cls);
-          } else if (opts.skin === 'mecha') {
-            ctx.fillStyle = '#475569';
-            ctx.beginPath(); ctx.roundRect(-16, -12, 32, 28, 4); ctx.fill();
-            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
-            ctx.fillStyle = '#22d3ee'; ctx.fillRect(-6, -4, 12, 8);
-          } else {
-            drawOutfit(ctx, 'default', opts.armor, opts.cls);
-          }
+          drawTexturedOutfit(ctx, opts.clothes || 'default', opts.armor, pal, skinObj.tex);
 
-          // Head & Face (Custom face overrides skin head if face !== 'default')
-          if (opts.face !== 'default') {
-            drawFaceAndHead(ctx, opts.face, opts.cls, tick);
-          } else if (opts.skin === 'mecha') {
-            drawFaceAndHead(ctx, 'visor', opts.cls, tick);
-          } else if (opts.skin === 'voidninja') {
-            drawFaceAndHead(ctx, 'cyber', opts.cls, tick);
-          } else {
-            drawFaceAndHead(ctx, 'default', opts.cls, tick);
-          }
+          const resolvedFace = (opts.face && opts.face !== 'default') ? opts.face : skinObj.face;
+          const resolvedMouth = (opts.mouth && opts.mouth !== 'default') ? opts.mouth : skinObj.mouth;
+          drawFaceAndHead(ctx, resolvedFace, resolvedMouth, opts.cls, pal, tick);
 
-          // Weapon
-          drawWeapon(ctx, opts.cls, opts.skin, tick);
+          const resolvedWeapon = (opts.weapon && opts.weapon !== 'default') ? opts.weapon : skinObj.weapon;
+          drawWeapon(ctx, resolvedWeapon, opts.cls, tick);
 
           ctx.restore();
         }
       };
 
-      // If opened directly in browser as standalone test gallery, render all presets!
-      const container = document.getElementById('standalone-preview');
-      if (container && window.location.pathname.endsWith('skins.html')) {
-        const samples = [
-          { label: 'Celestial Archon', opts: { cls: 'mage', armor: 'aegis', skin: 'celestial', face: 'default', clothes: 'default' } },
-          { label: 'Void Ninja + Cat Ears', opts: { cls: 'rogue', armor: 'leather', skin: 'voidninja', face: 'catears', clothes: 'default' } },
-          { label: 'Mecha Scientist', opts: { cls: 'mage', armor: 'titanium', skin: 'mecha', face: 'default', clothes: 'default' } },
-          { label: 'Solar Phoenix', opts: { cls: 'knight', armor: 'aegis', skin: 'solarknight', face: 'emoji_bolt', clothes: 'default' } },
-          { label: 'Cool Quantum Tux', opts: { cls: 'mage', armor: 'cloth', skin: 'default', face: 'emoji_cool', clothes: 'tux' } },
-          { label: 'Kitsune Dragon', opts: { cls: 'rogue', armor: 'cloth', skin: 'default', face: 'emoji_fox', clothes: 'dragon' } }
+      /* ============================================================================
+         8. STANDALONE GALLERY & MIX-AND-MATCH SANDBOX (CASE-INSENSITIVE INIT)
+         ============================================================================ */
+      function initStandaloneGallery() {
+        const container = document.getElementById('standalone-preview');
+        const skinSel = document.getElementById('sb-skin');
+        if (!container || !skinSel) return;
+
+        const sandboxOpts = {
+          cls: 'mage',
+          armor: 'aegis',
+          skin: 'celestial',
+          face: 'default',
+          mouth: 'default',
+          clothes: 'default',
+          weapon: 'default'
+        };
+
+        function fillSelect(id, list, key) {
+          const sel = document.getElementById(id);
+          if (!sel) return;
+          sel.innerHTML = '';
+          list.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.id;
+            opt.textContent = `${item.icon} ${item.name} (${item.rarity})`;
+            sel.appendChild(opt);
+          });
+          sel.value = sandboxOpts[key];
+          sel.addEventListener('change', () => {
+            sandboxOpts[key] = sel.value;
+          });
+        }
+
+        fillSelect('sb-skin', CATALOG.skins, 'skin');
+        fillSelect('sb-face', CATALOG.faces, 'face');
+        fillSelect('sb-mouth', CATALOG.mouths, 'mouth');
+        fillSelect('sb-clothes', CATALOG.clothes, 'clothes');
+        fillSelect('sb-weapon', CATALOG.weapons, 'weapon');
+
+        const randBtn = document.getElementById('sb-random-btn');
+        if (randBtn) {
+          randBtn.addEventListener('click', () => {
+            const pick = arr => arr[Math.floor(Math.random() * arr.length)].id;
+            sandboxOpts.skin = pick(CATALOG.skins);
+            sandboxOpts.face = pick(CATALOG.faces);
+            sandboxOpts.mouth = pick(CATALOG.mouths);
+            sandboxOpts.clothes = pick(CATALOG.clothes);
+            sandboxOpts.weapon = pick(CATALOG.weapons);
+            document.getElementById('sb-skin').value = sandboxOpts.skin;
+            document.getElementById('sb-face').value = sandboxOpts.face;
+            document.getElementById('sb-mouth').value = sandboxOpts.mouth;
+            document.getElementById('sb-clothes').value = sandboxOpts.clothes;
+            document.getElementById('sb-weapon').value = sandboxOpts.weapon;
+          });
+        }
+
+        const renderEntries = [
+          { name: '🧪 Custom Sandbox Combo', rarity: 'Mythic', getOpts: () => sandboxOpts },
+          ...CATALOG.skins.map(s => ({
+            name: `${s.icon} ${s.name}`,
+            rarity: s.rarity,
+            getOpts: () => ({ cls: 'mage', armor: 'aegis', skin: s.id, face: 'default', mouth: 'default', clothes: 'default', weapon: 'default' })
+          }))
         ];
-        samples.forEach(s => {
+
+        const canvases = renderEntries.map(entry => {
           const card = document.createElement('div');
           card.className = 'card';
           const c = document.createElement('canvas');
-          c.width = 120; c.height = 120;
-          const label = document.createElement('div');
-          label.style.marginTop = '8px'; label.style.fontWeight = 'bold'; label.style.fontSize = '12px';
-          label.textContent = s.label;
-          card.appendChild(c); card.appendChild(label); container.appendChild(card);
-          const ctx = c.getContext('2d');
-          let t = 0;
-          setInterval(() => {
-            t++; ctx.clearRect(0, 0, 120, 120);
-            window.QuestSkins.drawCustomHero(ctx, 60, 75, t, s.opts);
-          }, 30);
+          c.width = 140; c.height = 135;
+          const title = document.createElement('div');
+          title.style.marginTop = '8px'; title.style.fontWeight = '800'; title.style.fontSize = '13px';
+          title.textContent = entry.name;
+          const badge = document.createElement('span');
+          badge.className = `badge r-${entry.rarity}`;
+          badge.textContent = entry.rarity;
+          card.appendChild(c); card.appendChild(title); card.appendChild(badge);
+          container.appendChild(card);
+          return { ctx: c.getContext('2d'), getOpts: entry.getOpts };
         });
+
+        let t = 0;
+        function animateGallery() {
+          t++;
+          canvases.forEach(item => {
+            item.ctx.clearRect(0, 0, 140, 135);
+            window.QuestSkins.drawCustomHero(item.ctx, 70, 86, t, item.getOpts());
+          });
+          requestAnimationFrame(animateGallery);
+        }
+        requestAnimationFrame(animateGallery);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initStandaloneGallery);
+      } else {
+        initStandaloneGallery();
       }
     })();
   </script>
