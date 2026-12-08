@@ -768,6 +768,7 @@
     }
 
     // Safely interpolates {var} and {=mathExpr} tokens without breaking LaTeX braces like 10^{-6} or \frac{a}{b}
+    // Safely interpolates {var} and {=mathExpr} tokens without colliding with LaTeX braces like \frac{...}{a}
     function instantiateTemplateLine(rawObj) {
       const vars = {};
       if (rawObj.varsSpec) {
@@ -783,6 +784,41 @@
           } catch (_) { vars[k] = 5; }
         });
       }
+
+      const interpolate = (str) => {
+        if (!str) return '';
+
+        // 1. Evaluate {=expression} math blocks first
+        let out = str.replace(/\{=([^}]+)\}/g, (_, expr) => {
+          try {
+            const keys = Object.keys(vars);
+            const vals = Object.values(vars);
+            const fn = new Function(...keys, 'round1', 'round2', 'hypot', 'abs', 'sqrt', `return (${expr.trim()});`);
+            const res = fn(...vals, round1, round2, Math.hypot, Math.abs, Math.sqrt);
+            return typeof res === 'number' ? String(round2(res)) : String(res);
+          } catch (_) { return '0'; }
+        });
+
+        // 2. Only replace {varName} for variables explicitly declared in varsSpec (so LaTeX {a} in \frac{...}{a} stays untouched)
+        if (Object.keys(vars).length > 0) {
+          out = out.replace(/(?<![\\^_])\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g, (match, name) => {
+            return Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : match;
+          });
+        }
+
+        return out;
+      };
+
+      return {
+        key: rawObj.key,
+        topic: interpolate(rawObj.topic),
+        prompt: interpolate(rawObj.prompt),
+        correct: interpolate(rawObj.correct),
+        wrongs: rawObj.wrongs.map(interpolate),
+        explain: interpolate(rawObj.explain),
+        diagram: buildHydratedDiagram(rawObj.diagram, vars)
+      };
+    }
 
       // Auto-populate common variable names if a line used {a}, {b}, etc. without a varsSpec column
       const allText = [rawObj.prompt, rawObj.correct, ...(rawObj.wrongs || []), rawObj.explain].join(' ');
