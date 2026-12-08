@@ -29,6 +29,46 @@
     const provider = new GoogleAuthProvider();
 
     window.__questCloud = {
+          window.__questCloud = {
+      async syncCloudQuest(s) {
+        if (!this.user) return;
+        const uid = this.user.uid;
+        const displayName = this.isSignedIn()
+          ? (this.user.displayName || 'Student').slice(0, 18)
+          : `Scholar_${uid.slice(0, 5)}`;
+        const score = (s.level || 0) * 1000 + (s.coins || 0) + (s.runCorrect || 0) * 25;
+
+        try {
+          // 1. Public leaderboard document (readable by all players)
+          const lbRef = doc(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard', uid);
+          await setDoc(lbRef, {
+            uid,
+            displayName,
+            level: s.level || 0,
+            coins: s.coins || 0,
+            score,
+            selectedClass: s.selectedClass || 'mage',
+            activeRealm: s.activeRealm || 1,
+            updatedAt: Date.now()
+          }, { merge: true });
+
+          // 2. Private profile save data when signed in with Google
+          if (this.isSignedIn()) {
+            const ref = doc(db, 'artifacts', 'kleinlessons-live', 'users', uid, 'profile', 'saveData');
+            await setDoc(ref, {
+              displayName,
+              physicsQuest: {
+                coins: s.coins, chests: s.chests, level: s.level, xp: s.xp,
+                activeRealm: s.activeRealm, selectedClass: s.selectedClass,
+                equippedArmor: s.equippedArmor, unlockedClasses: s.unlockedClasses,
+                unlockedArmors: s.unlockedArmors, upgrades: s.upgrades,
+                cosmetics: s.cosmetics
+              },
+              updatedAt: Date.now()
+            }, { merge: true });
+          }
+        } catch (_) {}
+      },
       async syncCloudQuest(s) {
         if (!this.user) return;
         const uid = this.user.uid;
@@ -69,48 +109,47 @@
         } catch (_) {}
       },
 
-      async loadLeaderboard() {
-        const container = document.getElementById('leaderboard-rows');
-        if (!container) return;
-        const es = typeof state !== 'undefined' && state.lang === 'es';
-        container.innerHTML = `<div class="text-center text-slate-400 py-6">${es ? 'Cargando clasificación...' : 'Loading global rankings...'}</div>`;
+async loadLeaderboard() {
+  const cloud = window.__questCloud;
+  const container = document.getElementById('leaderboard-rows');
+  if (!container) return;
+  const es = typeof state !== 'undefined' && state.lang === 'es';
+  container.innerHTML = `<div class="text-center text-slate-400 py-6">${es ? 'Cargando clasificación...' : 'Loading global rankings...'}</div>`;
 
-        try {
-          const lbCol = collection(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard');
-          const q = query(lbCol, orderBy('score', 'desc'), limit(25));
-          const snap = await getDocs(q);
+  try {
+    if (!cloud || typeof cloud.fetchLeaderboardRows !== 'function') {
+      throw new Error('Cloud leaderboard helper not ready yet');
+    }
+    const rows = await cloud.fetchLeaderboardRows();
+    if (!rows.length) {
+      container.innerHTML = `<div class="text-center text-slate-400 py-6">${es ? 'Aún no hay puntajes registrados.' : 'No leaderboard scores recorded yet.'}</div>`;
+      return;
+    }
 
-          if (snap.empty) {
-            container.innerHTML = `<div class="text-center text-slate-400 py-6">${es ? 'Aún no hay puntajes registrados.' : 'No leaderboard scores recorded yet.'}</div>`;
-            return;
-          }
-
-          const myUid = this.user ? this.user.uid : null;
-          let rank = 0;
-          container.innerHTML = snap.docs.map(d => {
-            rank++;
-            const row = d.data();
-            const isMe = myUid && row.uid === myUid;
-            const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
-            return `
-              <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border ${isMe ? 'bg-emerald-950/60 border-emerald-400' : 'bg-slate-950/85 border-slate-800'}">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="font-mono-tech font-extrabold text-sm w-8 text-amber-300">${medal}</span>
-                  <div class="truncate">
-                    <div class="font-extrabold text-white truncate">${row.displayName || 'Player'} ${isMe ? `<span class="text-[10px] text-emerald-300">${es ? '(Tú)' : '(You)'}</span>` : ''}</div>
-                    <div class="text-[10px] text-slate-400">${es ? 'Reino' : 'Realm'} ${row.activeRealm || 1} • ${row.selectedClass || 'mage'}</div>
-                  </div>
-                </div>
-                <div class="text-right font-mono-tech shrink-0">
-                  <div class="font-extrabold text-amber-300">${(row.score || 0).toLocaleString()} PTS</div>
-                  <div class="text-[10px] text-cyan-300">${es ? 'Nv.' : 'Lv.'} ${row.level || 0} • 🪙 ${(row.coins || 0).toLocaleString()}</div>
-                </div>
-              </div>`;
-          }).join('');
-        } catch (err) {
-          container.innerHTML = `<div class="text-center text-rose-300 py-6">${es ? 'Error al cargar la tabla:' : 'Failed to load leaderboard:'} ${err.message}</div>`;
-        }
-      },
+    const myUid = cloud.user ? cloud.user.uid : null;
+    container.innerHTML = rows.map((row, idx) => {
+      const rank = idx + 1;
+      const isMe = myUid && row.uid === myUid;
+      const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+      return `
+        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border ${isMe ? 'bg-emerald-950/60 border-emerald-400' : 'bg-slate-950/85 border-slate-800'}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="font-mono-tech font-extrabold text-sm w-8 text-amber-300">${medal}</span>
+            <div class="truncate">
+              <div class="font-extrabold text-white truncate">${row.displayName || 'Player'} ${isMe ? `<span class="text-[10px] text-emerald-300">${es ? '(Tú)' : '(You)'}</span>` : ''}</div>
+              <div class="text-[10px] text-slate-400">${es ? 'Reino' : 'Realm'} ${row.activeRealm || 1} • ${row.selectedClass || 'mage'}</div>
+            </div>
+          </div>
+          <div class="text-right font-mono-tech shrink-0">
+            <div class="font-extrabold text-amber-300">${(row.score || 0).toLocaleString()} PTS</div>
+            <div class="text-[10px] text-cyan-300">${es ? 'Nv.' : 'Lv.'} ${row.level || 0} • 🪙 ${(row.coins || 0).toLocaleString()}</div>
+          </div>
+        </div>`;
+    }).join('');
+  } catch (err) {
+    container.innerHTML = `<div class="text-center text-rose-300 py-6">${es ? 'Error al cargar la tabla:' : 'Failed to load leaderboard:'} ${err.message}</div>`;
+  }
+},
       user: null,
       isSignedIn() { return Boolean(this.user && !this.user.isAnonymous); },
       async signInWithGoogle() {
