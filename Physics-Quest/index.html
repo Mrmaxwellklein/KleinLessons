@@ -12,7 +12,6 @@
 
   <!-- Firebase Cloud Sync (kleinlessons-4881d) -->
   <script type="module">
-    import { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -125,23 +124,6 @@
         try { await signInAnonymously(auth); } catch (_) {}
         this.updateAuthUI();
       },
-      async syncCloudQuest(s) {
-        if (!this.isSignedIn()) return;
-        try {
-          const ref = doc(db, 'artifacts', 'kleinlessons-live', 'users', this.user.uid, 'profile', 'saveData');
-          await setDoc(ref, {
-            displayName: (this.user.displayName || 'Student').slice(0, 18),
-            physicsQuest: {
-              coins: s.coins, chests: s.chests, level: s.level, xp: s.xp,
-              activeRealm: s.activeRealm, selectedClass: s.selectedClass,
-              equippedArmor: s.equippedArmor, unlockedClasses: s.unlockedClasses,
-              unlockedArmors: s.unlockedArmors, upgrades: s.upgrades,
-              cosmetics: s.cosmetics
-            },
-            updatedAt: Date.now()
-          }, { merge: true });
-        } catch (_) {}
-      },
       async loadCloudQuest() {
         if (!this.isSignedIn()) return;
         try {
@@ -163,12 +145,15 @@
     };
 
     onAuthStateChanged(auth, async (u) => {
-      if (u) {
-        window.__questCloud.user = u;
-        window.__questCloud.updateAuthUI();
-        if (!u.isAnonymous) await window.__questCloud.loadCloudQuest();
-      } else { try { await signInAnonymously(auth); } catch (_) {} }
-    });
+  if (u) {
+    window.__questCloud.user = u;
+    window.__questCloud.updateAuthUI();
+    if (!u.isAnonymous) await window.__questCloud.loadCloudQuest();
+    if (typeof state !== 'undefined' && window.__questCloud.syncCloudQuest) {
+      await window.__questCloud.syncCloudQuest(state);
+    }
+  } else { try { await signInAnonymously(auth); } catch (_) {} }
+});
   </script>
 
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
