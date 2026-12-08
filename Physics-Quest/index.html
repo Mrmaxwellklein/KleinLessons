@@ -1404,6 +1404,63 @@ Cinemática | Partiendo del reposo, un auto acelera uniformemente a $\${a}\\text
       refreshUI();
     }
 
+// Guarantees all 4 multiple-choice options are strictly distinct
+    function buildUniqueChoices(q) {
+      const normalize = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      const correctText = String(q.correct || '').trim();
+      const seen = new Set([normalize(correctText)]);
+      const uniqueWrongs = [];
+
+      // 1. Keep any provided distractors that do not collide with the correct answer or each other
+      for (const w of (q.wrongs || [])) {
+        const clean = String(w || '').trim();
+        const key = normalize(clean);
+        if (clean && !seen.has(key)) {
+          seen.add(key);
+          uniqueWrongs.push(clean);
+        }
+      }
+
+      // 2. If any distractors collided (e.g., dist == disp at peak), synthesize distinct numerical variants
+      const deltas = [5, 10, -5, 15, -10, 20, 2, -2, 25, 30];
+      let attempt = 0;
+      while (uniqueWrongs.length < 3 && attempt < 40) {
+        const delta = deltas[attempt % deltas.length] * (Math.floor(attempt / deltas.length) + 1);
+        let candidate = '';
+
+        // Match single or paired numbers (e.g. "60 m" or "40 m, 40 m") while preserving units
+        const numMatches = [...correctText.matchAll(/-?\d+(?:\.\d+)?/g)];
+        if (numMatches.length > 0) {
+          let idx = 0;
+          candidate = correctText.replace(/-?\d+(?:\.\d+)?/g, (numStr) => {
+            idx++;
+            // Perturb the last number on even attempts, first number on odd attempts
+            const targetIdx = (attempt % 2 === 0) ? numMatches.length : 1;
+            if (idx !== targetIdx) return numStr;
+            const val = parseFloat(numStr);
+            const hasDecimal = numStr.includes('.');
+            const step = hasDecimal ? round1(delta * 0.2) : delta;
+            const nextVal = Math.max(0, hasDecimal ? round1(val + step) : Math.round(val + step));
+            return String(nextVal);
+          });
+        } else {
+          candidate = `${correctText} (Alt ${attempt + 1})`;
+        }
+
+        const key = normalize(candidate);
+        if (candidate && !seen.has(key)) {
+          seen.add(key);
+          uniqueWrongs.push(candidate);
+        }
+        attempt++;
+      }
+
+      return [
+        { text: correctText, ok: true },
+        ...uniqueWrongs.slice(0, 3).map(text => ({ text, ok: false }))
+      ].sort(() => Math.random() - 0.5);
+    }
+
     async function loadNextQuestion() {
       state.turnLocked = false;
       const templates = await loadUnitTemplates(state.activeRealm);
@@ -1430,18 +1487,15 @@ Cinemática | Partiendo del reposo, un auto acelera uniformemente a $\${a}\\text
 
       const box = document.getElementById('answer-options');
       box.innerHTML = '';
-      [{ text: q.correct, ok: true }, ...q.wrongs.map(w => ({ text: w, ok: false }))]
-        .sort(() => Math.random() - 0.5)
-        .forEach(c => {
-          const b = document.createElement('button');
-          b.className = 'rpg-btn w-full text-left px-4 py-3 rounded-2xl bg-slate-950/90 border-2 border-slate-700 hover:border-cyan-400 text-xs sm:text-sm font-bold text-slate-100';
-          b.dataset.ok = c.ok ? '1' : '0';
-          renderMathText(b, c.text);
-          b.onclick = () => handleAnswer(b, c.ok);
-          box.appendChild(b);
-        });
+      buildUniqueChoices(q).forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'rpg-btn w-full text-left px-4 py-3 rounded-2xl bg-slate-950/90 border-2 border-slate-700 hover:border-cyan-400 text-xs sm:text-sm font-bold text-slate-100';
+        b.dataset.ok = c.ok ? '1' : '0';
+        renderMathText(b, c.text);
+        b.onclick = () => handleAnswer(b, c.ok);
+        box.appendChild(b);
+      });
     }
-
     function useClassSkill() {
       if (state.skillCharges <= 0 || state.turnLocked) return;
       state.skillCharges = 0;
