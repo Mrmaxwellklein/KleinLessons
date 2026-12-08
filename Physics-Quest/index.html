@@ -6,6 +6,10 @@
   <title>Physics Quest: Summit Roguelite | KleinLessons Physics</title>
   <script src="https://cdn.tailwindcss.com"></script>
 
+  <!-- KaTeX for Crisp LaTeX Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
   <!-- Firebase Cloud Sync (kleinlessons-4881d) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -67,7 +71,11 @@
       },
       updateAuthUI() {
         const btn = document.getElementById('quest-auth-btn');
-        if (btn) btn.textContent = this.isSignedIn() ? `🟢 ${this.user.displayName || 'Signed In'}` : '🔑 Sign In';
+        if (!btn) return;
+        const es = typeof state !== 'undefined' && state.lang === 'es';
+        btn.textContent = this.isSignedIn()
+          ? `🟢 ${this.user.displayName || (es ? 'Conectado' : 'Signed In')}`
+          : (es ? '🔑 Iniciar Sesión' : '🔑 Sign In');
       }
     };
 
@@ -90,6 +98,7 @@
     .rpg-btn { border-bottom-width: 4px; transition: transform 0.1s ease, filter 0.1s ease; }
     .rpg-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
     .rpg-btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 1px; }
+    .katex { font-size: 1.06em !important; color: inherit; }
     @keyframes floatDmg { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -44px) scale(1.15); } }
     .float-toast { position: fixed; pointer-events: none; font-weight: 800; z-index: 9999; text-shadow: 0 3px 10px #000; animation: floatDmg 1s ease-out forwards; }
   </style>
@@ -100,10 +109,10 @@
   <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b-2 border-slate-800 px-3 sm:px-5 py-2">
     <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <a href="../" class="rpg-btn px-3 py-1.5 rounded-xl bg-slate-800 border-slate-950 text-slate-200 text-xs font-bold">🏠 Home</a>
+        <a id="hud-home-btn" href="../" class="rpg-btn px-3 py-1.5 rounded-xl bg-slate-800 border-slate-950 text-slate-200 text-xs font-bold">🏠 Home</a>
         <div class="bg-emerald-500/15 border-2 border-emerald-400/40 px-3 py-1 rounded-2xl">
           <div class="text-sm font-bold text-white leading-none">⚔️ Physics Quest</div>
-          <div class="text-[10px] text-emerald-300">12-Realm Modular Roguelite</div>
+          <div id="hud-subtitle" class="text-[10px] text-emerald-300">12-Realm Modular Roguelite</div>
         </div>
       </div>
 
@@ -111,7 +120,7 @@
         <button onclick="openModal('realms-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-emerald-900/60 border-emerald-950 text-emerald-200 font-bold text-xs flex items-center gap-1.5">
           <span id="hud-realm-icon">🌲</span>
           <span id="hud-realm-label">Realm 1: Whispering Forest</span>
-          <span class="text-[10px] bg-emerald-500/30 px-1.5 py-0.5 rounded">12 Realms</span>
+          <span id="hud-realms-pill" class="text-[10px] bg-emerald-500/30 px-1.5 py-0.5 rounded">12 Realms</span>
         </button>
         <button onclick="openModal('armory-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-indigo-600/40 border-indigo-950 text-white font-bold text-xs flex items-center gap-1.5">
           <span id="hud-class-name">Vector Mage</span>
@@ -121,13 +130,14 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="openModal('quickview-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">👁️ Quick View</button>
-        <button onclick="openModal('cheat-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-amber-300 font-extrabold text-xs">🎟️ Cheats</button>
+        <button id="lang-toggle-btn" onclick="toggleLanguage()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-sky-500 border-sky-800 text-slate-950 font-extrabold text-xs">🌐 Español</button>
+        <button id="hud-quickview-btn" onclick="openModal('quickview-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">👁️ Quick View</button>
+        <button id="hud-cheats-btn" onclick="openModal('cheat-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-amber-300 font-extrabold text-xs">🎟️ Cheats</button>
         <button id="desmos-toggle-btn" onclick="toggleDesmos()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-teal-500 border-teal-800 text-slate-950 font-extrabold text-xs">🧮 Desmos</button>
         <button id="quest-auth-btn" onclick="window.__questCloud.isSignedIn() ? window.__questCloud.signOutUser() : window.__questCloud.signInWithGoogle()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-slate-100 font-bold text-xs">🔑 Sign In</button>
         <div class="bg-slate-900 border-2 border-amber-400/60 rounded-2xl px-3 py-1 font-mono-tech font-extrabold text-sm text-amber-300">🪙 <span id="hud-coins">0</span></div>
-        <button onclick="openModal('loot-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-purple-600 border-purple-900 text-white font-bold text-xs">🧰 Loot (<span id="hud-chest-count">1</span>)</button>
-        <button onclick="openModal('shop-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-400 border-amber-600 text-slate-950 font-bold text-xs">🏪 Shop</button>
+        <button id="hud-loot-btn" onclick="openModal('loot-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-purple-600 border-purple-900 text-white font-bold text-xs">🧰 Loot (<span id="hud-chest-count">1</span>)</button>
+        <button id="hud-shop-btn" onclick="openModal('shop-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-400 border-amber-600 text-slate-950 font-bold text-xs">🏪 Shop</button>
         <button onclick="audio.muted=!audio.muted; this.textContent=audio.muted?'🔇':'🔊'" class="rpg-btn w-8 h-8 rounded-xl bg-slate-800 border-slate-950 text-xs">🔊</button>
       </div>
     </div>
@@ -147,7 +157,7 @@
           <div class="flex items-center gap-1.5">
             <span id="skins-module-status" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono-tech text-[10px] text-emerald-300">Default Renderer</span>
             <span id="source-file-badge" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono-tech text-[10px] text-cyan-300">Unit1.txt</span>
-            <button onclick="startNewRun()" class="rpg-btn px-3 py-1 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">🔄 Restart</button>
+            <button id="restart-run-btn" onclick="startNewRun()" class="rpg-btn px-3 py-1 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">🔄 Restart</button>
           </div>
         </div>
 
@@ -161,7 +171,7 @@
               <span id="canvas-hero-name" class="text-emerald-300 truncate">Vector Mage</span>
               <span id="canvas-hero-lvl" class="font-mono-tech text-[10px] bg-amber-400/20 text-amber-300 px-1.5 rounded">LV 1/5</span>
             </div>
-            <div class="flex justify-between text-[10px] font-mono-tech text-white mt-1"><span>HP</span><span id="canvas-hero-hp-text">100/100</span></div>
+            <div class="flex justify-between text-[10px] font-mono-tech text-white mt-1"><span id="hero-hp-label">HP</span><span id="canvas-hero-hp-text">100/100</span></div>
             <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-0.5"><div id="canvas-hero-hp-bar" class="h-full bg-emerald-400 transition-all" style="width:100%"></div></div>
             <div class="flex justify-between text-[9px] font-mono-tech text-amber-300 mt-1">
               <span>XP (<span id="xp-bonus-tag">+0%</span>)</span>
@@ -207,25 +217,30 @@
         </div>
       </section>
 
-      <!-- RIGHT (5 cols): MODULAR QUESTION CARD -->
+      <!-- RIGHT (5 cols): MODULAR QUESTION CARD + PROCEDURAL DIAGRAM CANVAS -->
       <section class="lg:col-span-5 rpg-card p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <span id="q-topic-badge" class="px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/50 text-indigo-200 text-xs font-bold">Unit1.txt</span>
           <div class="flex items-center gap-1.5">
-            <button onclick="toggleDesmos()" class="px-2.5 py-1 rounded-full bg-teal-500/20 border border-teal-400/50 text-teal-200 text-xs font-bold">🧮 Sci Calc</button>
+            <button id="q-calc-btn" onclick="toggleDesmos()" class="px-2.5 py-1 rounded-full bg-teal-500/20 border border-teal-400/50 text-teal-200 text-xs font-bold">🧮 Sci Calc</button>
             <span id="q-difficulty-badge" class="px-2.5 py-1 rounded-full bg-slate-800 text-amber-300 font-mono-tech text-xs font-bold">WAVE 1</span>
           </div>
         </div>
 
-        <div class="bg-slate-950/85 border-2 border-slate-800 rounded-2xl p-4">
-          <p id="question-prompt" class="text-sm sm:text-base font-bold text-white leading-snug">Loading Unit1.txt...</p>
+        <!-- Procedural Graph / Vector Diagram Box -->
+        <div id="question-diagram-box" class="hidden bg-white rounded-2xl p-2 border-2 border-slate-600 shadow-inner">
+          <canvas id="questionCanvas" width="420" height="215" class="w-full h-auto block rounded-xl"></canvas>
+        </div>
+
+        <div class="bg-slate-950/85 border-2 border-slate-800 rounded-2xl p-3.5">
+          <div id="question-prompt" class="text-sm sm:text-base font-bold text-white leading-snug">Loading Unit1.txt...</div>
         </div>
 
         <div id="answer-options" class="space-y-2"></div>
 
         <div id="explanation-box" class="hidden rounded-2xl p-3 text-xs space-y-2 border-2">
           <div id="explanation-title" class="font-extrabold text-sm"></div>
-          <p id="explanation-text" class="leading-relaxed"></p>
+          <div id="explanation-text" class="leading-relaxed"></div>
           <button id="next-turn-btn" onclick="advanceTurn()" class="rpg-btn w-full py-2 rounded-xl bg-emerald-400 border-emerald-600 text-slate-950 font-extrabold text-xs">Continue →</button>
         </div>
       </section>
@@ -234,9 +249,9 @@
     <!-- OPENABLE DESMOS SCIENTIFIC SIDEBAR -->
     <aside id="desmos-sidebar" class="hidden w-full xl:w-[430px] shrink-0 rpg-card p-3 flex flex-col border-teal-400/50">
       <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-2">
-        <span class="text-sm font-extrabold text-teal-300">🧮 Desmos Scientific Calculator</span>
+        <span id="desmos-title" class="text-sm font-extrabold text-teal-300">🧮 Desmos Scientific Calculator</span>
         <div class="flex gap-1.5">
-          <a href="https://www.desmos.com/calculator" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-slate-800 text-teal-200 text-[11px] font-bold hover:bg-slate-700">Full Graph ↗</a>
+          <a id="desmos-full-link" href="https://www.desmos.com/calculator" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-slate-800 text-teal-200 text-[11px] font-bold hover:bg-slate-700">Full Graph ↗</a>
           <button onclick="toggleDesmos()" class="px-2 py-1 rounded bg-rose-500/20 text-rose-200 text-xs font-bold">✕</button>
         </div>
       </div>
@@ -250,15 +265,15 @@
   <div id="cheat-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="rpg-card max-w-md w-full p-5 space-y-4 border-amber-400/60">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
-        <h2 class="text-lg font-extrabold text-amber-300">🎟️ Enter Secret Cheat Code</h2>
-        <button onclick="closeModal('cheat-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕ Close</button>
+        <h2 id="cheat-modal-title" class="text-lg font-extrabold text-amber-300">🎟️ Enter Secret Cheat Code</h2>
+        <button onclick="closeModal('cheat-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-300">Type a secret code below and press <strong>Redeem</strong>:</p>
+      <p id="cheat-modal-desc" class="text-xs text-slate-300">Type a secret code below and press <strong>Redeem</strong>:</p>
       <div class="flex gap-2">
         <input id="cheat-code-input" type="text" placeholder="Enter code..." autocomplete="off"
           onkeydown="if(event.key==='Enter') submitCheatCode()"
           class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border-2 border-slate-700 focus:border-amber-400 focus:outline-none text-sm font-mono-tech font-bold text-white" />
-        <button onclick="submitCheatCode()" class="rpg-btn px-4 py-2.5 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">Redeem</button>
+        <button id="cheat-redeem-btn" onclick="submitCheatCode()" class="rpg-btn px-4 py-2.5 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">Redeem</button>
       </div>
       <div id="cheat-feedback" class="hidden rounded-xl px-3 py-2 text-xs font-bold border"></div>
     </div>
@@ -269,10 +284,10 @@
     <div class="rpg-card max-w-5xl w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto border-pink-400/60">
       <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700 pb-3">
         <div>
-          <h2 class="text-lg sm:text-xl font-extrabold text-pink-300">👁️ Quick View: All Loot Items &amp; Rarities</h2>
-          <p class="text-xs text-slate-300">Click any item below to preview it live on your character.</p>
+          <h2 id="qv-modal-title" class="text-lg sm:text-xl font-extrabold text-pink-300">👁️ Quick View: All Loot Items &amp; Rarities</h2>
+          <p id="qv-modal-sub" class="text-xs text-slate-300">Click any item below to preview it live on your character.</p>
         </div>
-        <button onclick="closeModal('quickview-modal')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕ Close</button>
+        <button onclick="closeModal('quickview-modal')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -301,8 +316,8 @@
   <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="rpg-card max-w-2xl w-full p-5 space-y-4 border-amber-400/50">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
-        <h2 class="text-lg font-extrabold text-amber-300">🏪 Roguelite Upgrade Shop</h2>
-        <button onclick="closeModal('shop-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕ Close</button>
+        <h2 id="shop-modal-title" class="text-lg font-extrabold text-amber-300">🏪 Roguelite Upgrade Shop</h2>
+        <button onclick="closeModal('shop-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
       </div>
       <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </div>
@@ -312,18 +327,18 @@
   <div id="loot-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="rpg-card max-w-md w-full p-5 space-y-4 text-center border-purple-500/60">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
-        <h2 class="text-lg font-extrabold text-purple-300">🧰 Relic &amp; Cosmetic Chests</h2>
-        <button onclick="closeModal('loot-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕ Close</button>
+        <h2 id="loot-modal-title" class="text-lg font-extrabold text-purple-300">🧰 Relic &amp; Cosmetic Chests</h2>
+        <button onclick="closeModal('loot-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
       </div>
       <div class="py-3 px-3 bg-slate-950/90 rounded-2xl border border-slate-800 flex flex-col items-center">
         <canvas id="chestCanvas" width="260" height="175" class="rounded-xl"></canvas>
-        <div class="text-sm font-bold mt-1">Chests Available: <span id="modal-chest-num" class="text-amber-300">1</span></div>
+        <div class="text-sm font-bold mt-1"><span id="loot-avail-label">Chests Available:</span> <span id="modal-chest-num" class="text-amber-300">1</span></div>
         <div id="chest-reward-banner" class="hidden mt-2.5 w-full px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold text-xs"></div>
       </div>
       <div class="flex flex-wrap gap-2 justify-center">
-        <button onclick="openTreasureChest()" class="rpg-btn px-5 py-2.5 rounded-xl bg-purple-500 border-purple-800 text-white font-extrabold text-xs">✨ Open Chest</button>
-        <button onclick="buyChestFromLootModal()" class="rpg-btn px-4 py-2.5 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">Buy (120 🪙)</button>
-        <button onclick="closeModal('loot-modal'); openModal('quickview-modal');" class="rpg-btn px-4 py-2.5 rounded-xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">👁️ Quick View All</button>
+        <button id="open-chest-btn" onclick="openTreasureChest()" class="rpg-btn px-5 py-2.5 rounded-xl bg-purple-500 border-purple-800 text-white font-extrabold text-xs">✨ Open Chest</button>
+        <button id="buy-chest-btn" onclick="buyChestFromLootModal()" class="rpg-btn px-4 py-2.5 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">Buy (120 🪙)</button>
+        <button onclick="closeModal('loot-modal'); openModal('quickview-modal');" class="rpg-btn px-4 py-2.5 rounded-xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">👁️ Quick View</button>
       </div>
     </div>
   </div>
@@ -333,20 +348,20 @@
     <div class="rpg-card max-w-4xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto border-indigo-400/50">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
         <div>
-          <h2 class="text-lg font-extrabold text-indigo-300">⚔️ Classes, Armor &amp; Custom Wardrobe</h2>
-          <p class="text-[11px] text-slate-400">Custom skins, faces, mouths, outfits &amp; weapons load dynamically from <code>Skins.html</code>.</p>
+          <h2 id="armory-modal-title" class="text-lg font-extrabold text-indigo-300">⚔️ Classes, Armor &amp; Custom Wardrobe</h2>
+          <p id="armory-modal-sub" class="text-[11px] text-slate-400">Custom skins, faces, mouths, outfits &amp; weapons load dynamically from <code>Skins.html</code>.</p>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="closeModal('armory-modal'); openModal('quickview-modal');" class="px-3 py-1 rounded-lg bg-pink-600 text-white text-xs font-bold">👁️ Quick View</button>
-          <button onclick="closeModal('armory-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕ Close</button>
+          <button onclick="closeModal('armory-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
         </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
         <div class="md:col-span-4 bg-slate-950 border-2 border-indigo-500/40 rounded-2xl p-3 flex flex-col items-center">
-          <div class="text-xs font-bold text-indigo-300 mb-1">LIVE CHARACTER PREVIEW</div>
+          <div id="armory-preview-label" class="text-xs font-bold text-indigo-300 mb-1">LIVE CHARACTER PREVIEW</div>
           <canvas id="wardrobePreviewCanvas" width="180" height="170" class="rounded-xl bg-slate-900/90 border border-slate-800"></canvas>
-          <button onclick="resetToDefaultSkin()" class="mt-2.5 rpg-btn w-full py-1.5 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">♻️ Reset to Default Skin</button>
+          <button id="armory-reset-btn" onclick="resetToDefaultSkin()" class="mt-2.5 rpg-btn w-full py-1.5 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">♻️ Reset to Default Skin</button>
         </div>
 
         <div class="md:col-span-8 space-y-3">
@@ -378,10 +393,10 @@
     <div class="rpg-card max-w-4xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto border-emerald-400/50">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
         <div>
-          <h2 class="text-lg font-extrabold text-emerald-300">🗺️ All 12 Physics Realms (Modular Unit1.txt – Unit12.txt)</h2>
-          <p class="text-xs text-slate-400">Click any realm to load its themed arena and fetch <code>UnitX.txt</code>.</p>
+          <h2 id="realms-modal-title" class="text-lg font-extrabold text-emerald-300">🗺️ All 12 Physics Realms (Modular Unit1.txt – Unit12.txt)</h2>
+          <p id="realms-modal-sub" class="text-xs text-slate-400">Click any realm to load its themed arena and fetch <code>UnitX.txt</code>.</p>
         </div>
-        <button onclick="closeModal('realms-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕ Close</button>
+        <button onclick="closeModal('realms-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
       </div>
       <div id="realms-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
     </div>
@@ -394,8 +409,8 @@
       <h2 id="run-end-title" class="text-xl font-extrabold text-white">Run Complete!</h2>
       <p id="run-end-desc" class="text-xs text-slate-300"></p>
       <div class="flex gap-2 justify-center">
-        <button onclick="closeModal('run-end-modal'); openModal('shop-modal');" class="rpg-btn px-4 py-2 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">🏪 Shop</button>
-        <button onclick="closeModal('run-end-modal'); startNewRun();" class="rpg-btn px-4 py-2 rounded-xl bg-emerald-400 border-emerald-600 text-slate-950 font-extrabold text-xs">⚔️ Play Again</button>
+        <button id="run-end-shop-btn" onclick="closeModal('run-end-modal'); openModal('shop-modal');" class="rpg-btn px-4 py-2 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">🏪 Shop</button>
+        <button id="run-end-again-btn" onclick="closeModal('run-end-modal'); startNewRun();" class="rpg-btn px-4 py-2 rounded-xl bg-emerald-400 border-emerald-600 text-slate-950 font-extrabold text-xs">⚔️ Play Again</button>
       </div>
     </div>
   </div>
@@ -437,31 +452,31 @@
 
     /* ==================== 2. 12 THEMED REALMS & ENEMIES ==================== */
     const REALMS = [
-      { unit: 1,  title: 'Introduction to Physics',       zone: 'Whispering Forest',      icon: '🌲', sky: ['#091a16','#133529'], ground: '#14532d', accent: '#22c55e', prop: 'trees',    boss: 'Summit Forest Overlord',   minions: ['Sig-Fig Slime','Metric Goblin','Parallax Wolf','Variable Treant'] },
-      { unit: 2,  title: 'Linear Motion',                 zone: 'Open Field of Horses',   icon: '🐎', sky: ['#0c4a6e','#7dd3fc'], ground: '#65a30d', accent: '#d97706', prop: 'horses',   boss: 'Summit Grand Stallion',    minions: ['Scalar Foal','Velocity Mustang','Reference Bronco','Kinematics Charger'] },
-      { unit: 3,  title: 'Projectiles',                   zone: 'Parabolic Peaks',        icon: '🏔️', sky: ['#1e1b4b','#4338ca'], ground: '#334155', accent: '#38bdf8', prop: 'peaks',    boss: 'Apex Trajectory Wyvern',   minions: ['Vector Hawk','Range Harpy','Hang-Time Griffon','45-Degree Roc'] },
-      { unit: 4,  title: 'Forces',                        zone: 'Newtonian Citadel',      icon: '🏰', sky: ['#27272a','#52525b'], ground: '#3f3f46', accent: '#f59e0b', prop: 'pillars',  boss: 'Grand Equilibrium Titan',  minions: ['Friction Imp','Normal Knight','Tension Warden','Net-Force Golem'] },
-      { unit: 5,  title: 'Gravitation & Circular Motion', zone: 'Orbital Ruins',          icon: '🪐', sky: ['#090d16','#1e1b4b'], ground: '#312e81', accent: '#a855f7', prop: 'planets',  boss: 'Keplerian Singularity',    minions: ['Centripetal Drone','Orbital Wraith','Period Sentinel','G-Field Colossus'] },
-      { unit: 6,  title: 'Work, Energy, and Power',       zone: 'Joule Foundry',          icon: '⚙️', sky: ['#451a03','#9a3412'], ground: '#292524', accent: '#f97316', prop: 'gears',    boss: 'Thermodynamic Automaton',  minions: ['Kinetic Spark','Spring Coil','Wattage Hound','Joule Juggernaut'] },
-      { unit: 7,  title: 'Momentum and Collisions',       zone: 'Impulse Cavern',         icon: '💎', sky: ['#042f2e','#115e59'], ground: '#134e4a', accent: '#2dd4bf', prop: 'crystals', boss: 'Elastic Crystal Leviathan',minions: ['Impulse Bat','Recoil Spider','Inelastic Ogre','Conservation Drake'] },
-      { unit: 8,  title: 'Electrostatics',                zone: 'Coulomb Spire',          icon: '⚡', sky: ['#172554','#1d4ed8'], ground: '#1e293b', accent: '#facc15', prop: 'coils',    boss: 'Archon of High Voltage',   minions: ['Dipole Wisp','Flux Elemental','Coulomb Gargoyle','Gauss Construct'] },
-      { unit: 9,  title: 'Circuits and Magnetism',        zone: 'Tesla Labyrinth',        icon: '🧲', sky: ['#3b0764','#6b21a8'], ground: '#1f2937', accent: '#ec4899', prop: 'magnets',  boss: 'Solenoid Hydra',           minions: ['Resistor Mimic','Ohm Phantom','Ampere Serpent','Lorentz Paladin'] },
-      { unit: 10, title: 'Waves and Sound',               zone: 'Harmonic Reef',          icon: '🌊', sky: ['#083344','#0e7490'], ground: '#155e75', accent: '#22d3ee', prop: 'waves',    boss: 'Doppler Abyssal Kraken',   minions: ['Node Jellyfish','Crest Siren','Resonance Shark','Decibel Mantis'] },
-      { unit: 11, title: 'Light and Optics',              zone: 'Prism Sanctum',          icon: '🔮', sky: ['#311042','#86198f'], ground: '#4a044e', accent: '#e879f9', prop: 'prisms',   boss: 'Refraction Sphinx',        minions: ['Photon Shade','Snell Mirror','Focal Prism','Diffraction Djinn'] },
-      { unit: 12, title: 'Quantum Physics',               zone: 'Schrödinger Void',       icon: '🌌', sky: ['#020617','#0f172a'], ground: '#1e1b4b', accent: '#34d399', prop: 'atoms',    boss: 'Planck Reality Weaver',    minions: ['Quark Glitch','Photon Packet','Wavefunction Orb','Entangled Reaper'] }
+      { unit: 1,  title: 'Introduction to Physics',       titleEs: 'Introducción a la Física',        zone: 'Whispering Forest',      zoneEs: 'Bosque Susurrante',        icon: '🌲', sky: ['#091a16','#133529'], ground: '#14532d', accent: '#22c55e', prop: 'trees',    boss: 'Summit Forest Overlord',   minions: ['Sig-Fig Slime','Metric Goblin','Parallax Wolf','Variable Treant'] },
+      { unit: 2,  title: 'Linear Motion',                 titleEs: 'Movimiento Lineal',               zone: 'Open Field of Horses',   zoneEs: 'Campo Abierto de Caballos',icon: '🐎', sky: ['#0c4a6e','#7dd3fc'], ground: '#65a30d', accent: '#d97706', prop: 'horses',   boss: 'Summit Grand Stallion',    minions: ['Scalar Foal','Velocity Mustang','Reference Bronco','Kinematics Charger'] },
+      { unit: 3,  title: 'Projectiles',                   titleEs: 'Proyectiles',                     zone: 'Parabolic Peaks',        zoneEs: 'Picos Parabólicos',        icon: '🏔️', sky: ['#1e1b4b','#4338ca'], ground: '#334155', accent: '#38bdf8', prop: 'peaks',    boss: 'Apex Trajectory Wyvern',   minions: ['Vector Hawk','Range Harpy','Hang-Time Griffon','45-Degree Roc'] },
+      { unit: 4,  title: 'Forces',                        titleEs: 'Fuerzas',                         zone: 'Newtonian Citadel',      zoneEs: 'Ciudadela Newtoniana',     icon: '🏰', sky: ['#27272a','#52525b'], ground: '#3f3f46', accent: '#f59e0b', prop: 'pillars',  boss: 'Grand Equilibrium Titan',  minions: ['Friction Imp','Normal Knight','Tension Warden','Net-Force Golem'] },
+      { unit: 5,  title: 'Gravitation & Circular Motion', titleEs: 'Gravitación y Movimiento Circular',zone: 'Orbital Ruins',          zoneEs: 'Ruinas Orbitales',         icon: '🪐', sky: ['#090d16','#1e1b4b'], ground: '#312e81', accent: '#a855f7', prop: 'planets',  boss: 'Keplerian Singularity',    minions: ['Centripetal Drone','Orbital Wraith','Period Sentinel','G-Field Colossus'] },
+      { unit: 6,  title: 'Work, Energy, and Power',       titleEs: 'Trabajo, Energía y Potencia',     zone: 'Joule Foundry',          zoneEs: 'Fundición de Joules',      icon: '⚙️', sky: ['#451a03','#9a3412'], ground: '#292524', accent: '#f97316', prop: 'gears',    boss: 'Thermodynamic Automaton',  minions: ['Kinetic Spark','Spring Coil','Wattage Hound','Joule Juggernaut'] },
+      { unit: 7,  title: 'Momentum and Collisions',       titleEs: 'Momento Lineal y Colisiones',     zone: 'Impulse Cavern',         zoneEs: 'Caverna del Impulso',      icon: '💎', sky: ['#042f2e','#115e59'], ground: '#134e4a', accent: '#2dd4bf', prop: 'crystals', boss: 'Elastic Crystal Leviathan',minions: ['Impulse Bat','Recoil Spider','Inelastic Ogre','Conservation Drake'] },
+      { unit: 8,  title: 'Electrostatics',                titleEs: 'Electrostática',                  zone: 'Coulomb Spire',          zoneEs: 'Aguja de Coulomb',         icon: '⚡', sky: ['#172554','#1d4ed8'], ground: '#1e293b', accent: '#facc15', prop: 'coils',    boss: 'Archon of High Voltage',   minions: ['Dipole Wisp','Flux Elemental','Coulomb Gargoyle','Gauss Construct'] },
+      { unit: 9,  title: 'Circuits and Magnetism',        titleEs: 'Circuitos y Magnetismo',          zone: 'Tesla Labyrinth',        zoneEs: 'Laberinto de Tesla',       icon: '🧲', sky: ['#3b0764','#6b21a8'], ground: '#1f2937', accent: '#ec4899', prop: 'magnets',  boss: 'Solenoid Hydra',           minions: ['Resistor Mimic','Ohm Phantom','Ampere Serpent','Lorentz Paladin'] },
+      { unit: 10, title: 'Waves and Sound',               titleEs: 'Ondas y Sonido',                  zone: 'Harmonic Reef',          zoneEs: 'Arrecife Armónico',        icon: '🌊', sky: ['#083344','#0e7490'], ground: '#155e75', accent: '#22d3ee', prop: 'waves',    boss: 'Doppler Abyssal Kraken',   minions: ['Node Jellyfish','Crest Siren','Resonance Shark','Decibel Mantis'] },
+      { unit: 11, title: 'Light and Optics',              titleEs: 'Luz y Óptica',                    zone: 'Prism Sanctum',          zoneEs: 'Santuario del Prisma',     icon: '🔮', sky: ['#311042','#86198f'], ground: '#4a044e', accent: '#e879f9', prop: 'prisms',   boss: 'Refraction Sphinx',        minions: ['Photon Shade','Snell Mirror','Focal Prism','Diffraction Djinn'] },
+      { unit: 12, title: 'Quantum Physics',               titleEs: 'Física Cuántica',                 zone: 'Schrödinger Void',       zoneEs: 'Vacío de Schrödinger',     icon: '🌌', sky: ['#020617','#0f172a'], ground: '#1e1b4b', accent: '#34d399', prop: 'atoms',    boss: 'Planck Reality Weaver',    minions: ['Quark Glitch','Photon Packet','Wavefunction Orb','Entangled Reaper'] }
     ];
 
     const CLASSES = {
-      mage:   { id: 'mage',   name: 'Vector Mage',     rarity: 'Common', icon: '🧙‍♂️', cost: 0,   atk: 6,  hp: 0,  skill: '⚡ Eliminate 2 Choices', desc: '+6 ATK. Fires Arcane Vector Bolts.' },
-      knight: { id: 'knight', name: 'Scalar Paladin',  rarity: 'Rare',   icon: '🛡️', cost: 220, atk: 0,  hp: 45, skill: '💚 Heal +45 HP',         desc: '+45 HP. Golden Crescent Slash.' },
-      rogue:  { id: 'rogue',  name: 'Quantum Striker', rarity: 'Epic',   icon: '🗡️', cost: 350, atk: 12, hp: 15, skill: '💥 2.5× Crit Strike',    desc: '+12 ATK, +15 HP. Shadow-blink strike.' }
+      mage:   { id: 'mage',   name: 'Vector Mage',     nameEs: 'Mago Vectorial',    rarity: 'Common', icon: '🧙‍♂️', cost: 0,   atk: 6,  hp: 0,  skill: '⚡ Eliminate 2 Choices', skillEs: '⚡ Eliminar 2 Opciones', desc: '+6 ATK. Fires Arcane Vector Bolts.', descEs: '+6 ATQ. Lanza rayos vectoriales arcanos.' },
+      knight: { id: 'knight', name: 'Scalar Paladin',  nameEs: 'Paladín Escalar',   rarity: 'Rare',   icon: '🛡️', cost: 220, atk: 0,  hp: 45, skill: '💚 Heal +45 HP',         skillEs: '💚 Curar +45 PS',        desc: '+45 HP. Golden Crescent Slash.',     descEs: '+45 PS. Tajo creciente dorado.' },
+      rogue:  { id: 'rogue',  name: 'Quantum Striker', nameEs: 'Asesino Cuántico',  rarity: 'Epic',   icon: '🗡️', cost: 350, atk: 12, hp: 15, skill: '💥 2.5× Crit Strike',    skillEs: '💥 Golpe Crítico 2.5×',  desc: '+12 ATK, +15 HP. Shadow-blink strike.', descEs: '+12 ATQ, +15 PS. Golpe sombra crítico.' }
     };
 
     const ARMORS = {
-      cloth:    { id: 'cloth',    name: 'Lab Coat',           rarity: 'Common',    icon: '🥼', cost: 0,   def: 0,  hp: 0,  desc: '0% DEF.' },
-      leather:  { id: 'leather',  name: 'Vernier Leather',    rarity: 'Rare',      icon: '🦺', cost: 140, def: 18, hp: 20, desc: '18% DEF, +20 HP.' },
-      titanium: { id: 'titanium', name: 'SI-Alloy Plate',     rarity: 'Epic',      icon: '🛡️', cost: 320, def: 34, hp: 45, desc: '34% DEF, +45 HP.' },
-      aegis:    { id: 'aegis',    name: 'Summit Aegis Armor', rarity: 'Legendary', icon: '👑', cost: 600, def: 48, hp: 80, desc: '48% DEF, +80 HP.' }
+      cloth:    { id: 'cloth',    name: 'Lab Coat',           nameEs: 'Bata de Laboratorio', rarity: 'Common',    icon: '🥼', cost: 0,   def: 0,  hp: 0,  desc: '0% DEF.',            descEs: '0% DEF.' },
+      leather:  { id: 'leather',  name: 'Vernier Leather',    nameEs: 'Cuero Vernier',       rarity: 'Rare',      icon: '🦺', cost: 140, def: 18, hp: 20, desc: '18% DEF, +20 HP.',   descEs: '18% DEF, +20 PS.' },
+      titanium: { id: 'titanium', name: 'SI-Alloy Plate',     nameEs: 'Placa Aleación SI',   rarity: 'Epic',      icon: '🛡️', cost: 320, def: 34, hp: 45, desc: '34% DEF, +45 HP.',   descEs: '34% DEF, +45 PS.' },
+      aegis:    { id: 'aegis',    name: 'Summit Aegis Armor', nameEs: 'Armadura Égida',      rarity: 'Legendary', icon: '👑', cost: 600, def: 48, hp: 80, desc: '48% DEF, +80 HP.',   descEs: '48% DEF, +80 PS.' }
     };
 
     /* ==================== 3. COSMETIC CATALOG & LAZY Skins.html LOADER ==================== */
@@ -591,13 +606,12 @@
       ctx.restore();
     }
 
-    // Dynamically fetches and executes Skins.html ONLY when a non-default cosmetic is needed
     async function ensureSkinsModuleLoaded() {
       if (externalSkinsEngine) return externalSkinsEngine;
       if (skinsLoadPromise) return skinsLoadPromise;
 
       const statusEl = document.getElementById('skins-module-status');
-      if (statusEl) statusEl.textContent = 'Loading Skins.html...';
+      if (statusEl) statusEl.textContent = state.lang === 'es' ? 'Cargando Skins.html...' : 'Loading Skins.html...';
 
       skinsLoadPromise = (async () => {
         for (const fileName of ['Skins.html', 'skins.html']) {
@@ -621,62 +635,522 @@
         }
 
         externalSkinsEngine = { drawCustomHero: drawFallbackCustomHero };
-        if (statusEl) statusEl.textContent = 'Local Custom Renderer';
+        if (statusEl) statusEl.textContent = state.lang === 'es' ? 'Renderizador Local' : 'Local Custom Renderer';
         return externalSkinsEngine;
       })();
 
       return skinsLoadPromise;
     }
 
-    /* ==================== 4. MODULAR QUESTION LOADER (Unit1.txt .. Unit12.txt) ==================== */
-    const unitQuestionCache = {};
+    /* ==================== 4. PARAMETERIZED QUESTION COMPILER, LATEX RENDERER & DIAGRAMS ==================== */
+    const unitTemplateCache = {};
+    const recentTemplateKeys = [];
 
-    async function loadUnitQuestions(unitNum) {
-      if (unitQuestionCache[unitNum]) return unitQuestionCache[unitNum];
-      const fileName = `Unit${unitNum}.txt`;
-      try {
-        const res = await fetch(`./${fileName}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error('File not found');
-        const raw = await res.text();
-        let parsed = [];
+    function randInt(min, max, step = 1) {
+      const steps = Math.floor((max - min) / step);
+      return min + Math.floor(Math.random() * (steps + 1)) * step;
+    }
+    function randDec(min, max) {
+      const tenths = randInt(Math.round(min * 10), Math.round(max * 10), 5);
+      return Number((tenths / 10).toFixed(1));
+    }
+    function round1(v) { return Math.round(v * 10) / 10; }
+    function round2(v) { return Math.round(v * 100) / 100; }
+    function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-        if (raw.trim().startsWith('[')) {
-          parsed = JSON.parse(raw);
-        } else {
-          parsed = raw.split(/\r?\n/)
-            .map(l => l.trim())
-            .filter(l => l && !l.startsWith('#'))
-            .map(line => {
-              const [topic, prompt, correct, w1, w2, w3, explain] = line.split('|').map(s => (s || '').trim());
-              return {
-                topic: topic || `Unit ${unitNum}`,
-                prompt,
-                correct,
-                wrongs: [w1, w2, w3].filter(Boolean),
-                explain: explain || 'Review your Unit study guide notes for this concept.'
-              };
+    // Renders KaTeX math ($...$, $$...$$, \(...\), \[...\]) AND smart physics superscripts/subscripts cleanly
+    function renderMathText(el, rawText) {
+      if (!el) return;
+      const text = String(rawText || '');
+
+      const escapeHtml = (s) => s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // Fallback HTML formatter for inline physics notation outside $...$ (e.g., 10^6, m/s^2, v_i, v_f, \Delta x)
+      const formatPlainSegment = (seg) => {
+        let out = escapeHtml(seg);
+        out = out.replace(/\\Delta\b/g, 'Δ')
+                 .replace(/\\theta\b/g, 'θ')
+                 .replace(/\\pi\b/g, 'π')
+                 .replace(/\\times\b/g, '×')
+                 .replace(/\\approx\b/g, '≈')
+                 .replace(/\\le\b/g, '≤')
+                 .replace(/\\ge\b/g, '≥')
+                 .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
+                 .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)');
+        // Exponents like 10^6, 10^{-6}, s^2, t^2
+        out = out.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
+        out = out.replace(/\^(-?\d+)/g, '<sup>$1</sup>');
+        // Subscripts like v_i, v_f, x_i, x_f, v_{i}
+        out = out.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
+        out = out.replace(/\b([vxatFd])_([if0-9]+)\b/g, '$1<sub>$2</sub>');
+        return out;
+      };
+
+      // Split on $$...$$, $...$, \[...\], or \(...\)
+      const tokenRegex = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\))/g;
+      const parts = text.split(tokenRegex);
+
+      el.innerHTML = parts.map(part => {
+        if (!part) return '';
+        let mathBody = null;
+        let displayMode = false;
+
+        if (part.startsWith('$$') && part.endsWith('$$')) {
+          mathBody = part.slice(2, -2);
+          displayMode = true;
+        } else if (part.startsWith('$') && part.endsWith('$')) {
+          mathBody = part.slice(1, -1);
+        } else if (part.startsWith('\\[') && part.endsWith('\\]')) {
+          mathBody = part.slice(2, -2);
+          displayMode = true;
+        } else if (part.startsWith('\\(') && part.endsWith('\\)')) {
+          mathBody = part.slice(2, -2);
+        }
+
+        if (mathBody !== null) {
+          if (window.katex && typeof window.katex.renderToString === 'function') {
+            try {
+              return window.katex.renderToString(mathBody.trim(), { throwOnError: false, displayMode });
+            } catch (_) {}
+          }
+          return `<span class="font-mono-tech text-cyan-200">${formatPlainSegment(mathBody)}</span>`;
+        }
+        return formatPlainSegment(part);
+      }).join('');
+    }
+
+    function buildHydratedDiagram(diagTag, vars) {
+      if (!diagTag) return null;
+      if (typeof diagTag === 'object') return diagTag;
+      const type = String(diagTag).trim().toUpperCase();
+      if (type === 'VECTOR_ADD') {
+        return { type: 'VECTOR_ADD', vDir: pickRandom(['N', 'S']), hDir: pickRandom(['E', 'W']) };
+      }
+      if (type === 'PT_PIECEWISE') {
+        const p1 = (vars && vars.p1) || 45;
+        const peak = (vars && vars.peak) || 60;
+        const mid = (vars && vars.mid) || 30;
+        return {
+          type: 'PT_PIECEWISE',
+          pts: [
+            { t: 0, x: 0 }, { t: 30, x: p1 }, { t: 60, x: peak },
+            { t: 70, x: peak }, { t: 100, x: mid }, { t: 110, x: mid }, { t: 140, x: 0 }
+          ],
+          maxY: peak + 10
+        };
+      }
+      if (type === 'PT_CURVED') {
+        return {
+          type: 'PT_CURVED',
+          plateau: (vars && vars.plateau) || 10,
+          peak: (vars && vars.peak) || 25
+        };
+      }
+      if (type === 'BUS_PATH') {
+        return {
+          type: 'BUS_PATH',
+          leg1: (vars && vars.a) || 60,
+          leg2: (vars && vars.b) || 100,
+          leg3: (vars && vars.c) || (vars && vars.a) || 60
+        };
+      }
+      if (type === 'PYTHAG') {
+        return {
+          type: 'PYTHAG',
+          dEast: (vars && vars.a) || 7.0,
+          dSouth: (vars && vars.b) || 3.0
+        };
+      }
+      return null;
+    }
+
+    // Safely interpolates {var} and {=mathExpr} tokens without breaking LaTeX braces like 10^{-6} or \frac{a}{b}
+    function instantiateTemplateLine(rawObj) {
+      const vars = {};
+      if (rawObj.varsSpec) {
+        rawObj.varsSpec.split(';').forEach(pair => {
+          const eqIdx = pair.indexOf('=');
+          if (eqIdx === -1) return;
+          const k = pair.slice(0, eqIdx).trim();
+          const expr = pair.slice(eqIdx + 1).trim();
+          if (!k || !expr) return;
+          try {
+            const fn = new Function('randInt', 'randDec', 'round1', 'round2', 'pickRandom', 'sqrt', 'abs', 'hypot', `return (${expr});`);
+            vars[k] = fn(randInt, randDec, round1, round2, pickRandom, Math.sqrt, Math.abs, Math.hypot);
+          } catch (_) { vars[k] = 5; }
+        });
+      }
+
+      // Auto-populate common variable names if a line used {a}, {b}, etc. without a varsSpec column
+      const allText = [rawObj.prompt, rawObj.correct, ...(rawObj.wrongs || []), rawObj.explain].join(' ');
+      const usedTokens = allText.match(/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g) || [];
+      usedTokens.forEach(tok => {
+        const name = tok.slice(1, -1);
+        if (vars[name] === undefined) {
+          if (name === 'a') vars.a = randInt(40, 90, 10);
+          else if (name === 'b') vars.b = randInt(10, 35, 5);
+          else if (name === 'c') vars.c = randInt(15, 45, 5);
+          else if (name === 'd') vars.d = randInt(60, 180, 20);
+          else if (name === 't') vars.t = randInt(4, 12, 2);
+          else if (name === 'v' || name === 'vi') vars[name] = randInt(4, 16, 2);
+          else if (name === 'vf') vars.vf = randInt(20, 40, 4);
+          else vars[name] = randInt(5, 25, 5);
+        }
+      });
+
+      // Replace {=expression} and {varName} while ignoring LaTeX commands like \frac{...} or 10^{-6}
+      const interpolate = (str) => {
+        if (!str) return '';
+        // 1. Evaluate {= ... } expressions first (supports nested braces or strings)
+        let out = str.replace(/\{=([^}]+)\}/g, (_, expr) => {
+          try {
+            const keys = Object.keys(vars);
+            const vals = Object.values(vars);
+            const fn = new Function(...keys, 'round1', 'round2', 'hypot', 'abs', 'sqrt', `return (${expr.trim()});`);
+            const res = fn(...vals, round1, round2, Math.hypot, Math.abs, Math.sqrt);
+            return typeof res === 'number' ? String(round2(res)) : String(res);
+          } catch (_) { return '0'; }
+        });
+
+        // 2. Replace {varName} ONLY when NOT preceded by '\' or '^' or '_' (so LaTeX \frac{a}{b} and x^{2} stay intact)
+        out = out.replace(/(?<![\\^_])\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g, (match, name) => {
+          return vars[name] !== undefined ? String(vars[name]) : match;
+        });
+
+        return out;
+      };
+
+      return {
+        key: rawObj.key,
+        topic: interpolate(rawObj.topic),
+        prompt: interpolate(rawObj.prompt),
+        correct: interpolate(rawObj.correct),
+        wrongs: rawObj.wrongs.map(interpolate),
+        explain: interpolate(rawObj.explain),
+        diagram: buildHydratedDiagram(rawObj.diagram, vars)
+      };
+    }
+
+    function parseRawTemplateBank(rawText, unitNum) {
+      if (rawText.trim().startsWith('[')) {
+        const arr = JSON.parse(rawText);
+        return arr.map((item, idx) => ({
+          key: item.key || `u${unitNum}_json_${idx}`,
+          generate: () => instantiateTemplateLine({
+            key: item.key || `u${unitNum}_json_${idx}`,
+            topic: item.topic || `Unit ${unitNum}`,
+            prompt: item.prompt,
+            correct: item.correct,
+            wrongs: item.wrongs || [],
+            explain: item.explain || (state.lang === 'es' ? 'Revisa tus apuntes de la unidad.' : 'Review your Unit study guide notes.'),
+            varsSpec: item.vars || '',
+            diagram: item.diagram || ''
+          })
+        }));
+      }
+
+      return rawText.split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(l => l && !l.startsWith('#'))
+        .map((line, idx) => {
+          const parts = line.split('|').map(s => (s || '').trim());
+          const [topic, prompt, correct, w1, w2, w3, explain, varsSpec, diagram] = parts;
+          const key = `u${unitNum}_line_${idx}_${(topic || '').slice(0, 14)}`;
+          return {
+            key,
+            generate: () => instantiateTemplateLine({
+              key,
+              topic: topic || `Unit ${unitNum}`,
+              prompt,
+              correct,
+              wrongs: [w1, w2, w3].filter(Boolean),
+              explain: explain || (state.lang === 'es' ? 'Revisa tus apuntes de la unidad.' : 'Review your Unit study guide notes for this concept.'),
+              varsSpec: varsSpec || '',
+              diagram: diagram || ''
             })
-            .filter(q => q.prompt && q.correct && q.wrongs.length >= 2);
-        }
-        if (parsed.length > 0) {
-          unitQuestionCache[unitNum] = parsed;
-          return parsed;
-        }
-      } catch (_) {}
+          };
+        })
+        .filter(t => {
+          try {
+            const test = t.generate();
+            return Boolean(test.prompt && test.correct && test.wrongs.length >= 2);
+          } catch (_) { return false; }
+        });
+    }
+
+    // Complete 60-template Unit 1 & Kinematics bank with LaTeX formatting (works even via file://)
+    const BUILTIN_UNIT1_BANK_EN = `
+Scientific Notation | Which of the following is equal to $\${a},000,000$? | $\${a} \\times 10^{6}$ | $\${a} \\times 10^{-6}$ | $\${a} \\times 10^{5}$ | $\${a} \\times 10^{-5}$ | Moving the decimal 6 places to the left gives $\${a} \\times 10^{6}$. | a=randDec(1.5,9.5) |
+Scientific Notation | Which standard decimal number is equal to $\${a} \\times 10^{-3}$? | {=a/1000} | {=a*1000} | {=a/100} | {=a*100} | A negative exponent of $-3$ moves the decimal 3 places to the left. | a=randInt(2,9,1) |
+Unit Conversions | Convert {a} kilometers to meters. | {=round1(a*1000)} m | {=round1(a*100)} m | {=round1(a/1000)} m | {=round1(a*10)} m | Multiply kilometers by $1,000\\text{ m/km}$: $\${a} \\times 1000 = {=round1(a*1000)}\\text{ m}$. | a=randDec(1.5,9.5) |
+Unit Conversions | Convert {a} centimeters to meters. | {=a/100} m | {=a*100} m | {=a/10} m | {=a*1000} m | Divide centimeters by $100\\text{ cm/m}$: $\${a} \\div 100 = {=a/100}\\text{ m}$. | a=randInt(120,480,20) |
+Unit Conversions | Convert {a} hours to seconds. | {=round1(a*3600)} s | {=round1(a*60)} s | {=round1(a*24)} s | {=round1(a/60)} s | Multiply hours by $3,600\\text{ s/hr}$: $\${a} \\times 3600 = {=round1(a*3600)}\\text{ s}$. | a=randDec(1.5,5.0) |
+Unit Conversions | Convert {a} minutes to days (round to 1 decimal place). | {=round1(a/1440)} days | {=round1(a/60)} days | {=round1(a*24)} days | {=round1(a/24)} days | There are $1,440\\text{ min}$ in $1\\text{ day}$: $\${a} \\div 1440 \\approx {=round1(a/1440)}\\text{ days}$. | a=randInt(2160,7200,360) |
+Kinematics Algebra | Solve for $t$: $\${d} = {a}t^{2}$ (round to 1 decimal place). | {=round1(sqrt(d/a))} s | {=round1(d/a)} s | {=round1(sqrt(d*a))} s | {=round1(d/(2*a))} s | Divide by {a} to get $t^{2} = {=round1(d/a)}$, then take the square root: $t \\approx {=round1(sqrt(d/a))}\\text{ s}$. | a=randInt(2,6,1); d=randInt(80,200,20) |
+Kinematics Algebra | Solve for $v_i$: $\${vf}^{2} = v_{i}^{2} + 2({a})({d})$ (round to 1 decimal place). | {=round1(sqrt(vf*vf - 2*a*d))} m/s | {=round1(vf*vf - 2*a*d)} m/s | {=round1(sqrt(vf*vf + 2*a*d))} m/s | {=round1((vf*vf)/(2*a*d))} m/s | Subtract $2({a})({d}) = {=2*a*d}$ from $\${vf}^{2} = {=vf*vf}$, then take the square root. | vf=randInt(15,25,5); a=randInt(2,5,1); d=randInt(10,20,5) |
+Kinematics Algebra | Solve for $a$: $\\frac{{num}}{{den}} = a$ (round to 1 decimal place). | {=round1(num/den)} | {=round1(num*den)} | {=round1(den/num)} | {=round1(num+den)} | Divide {num} by {den}: $\\frac{{num}}{{den}} \\approx {=round1(num/den)}$. | num=randInt(24,64,4); den=randInt(8,16,2) |
+Scalars vs. Vectors | Which of the following is a physical quantity that has magnitude (amount) but NO direction? | Scalar | Vector | Resultant | Frame of reference | A scalar quantity specifies only magnitude (size) and has no orientation or direction. | |
+Scalars vs. Vectors | Which of the following is an example of a VECTOR quantity? | Displacement | Distance | Volume | Temperature | Displacement includes both magnitude and direction, making it a vector quantity. | |
+Scalars vs. Vectors | Which of the following is a SCALAR quantity? | Speed | Velocity | Acceleration | Force | Speed measures how fast an object moves without specifying a direction. | |
+Vector Components | What is the magnitude of {a} meters south? | {a} m | {a} m south | meters south | south | Magnitude is the numerical value and unit ($\${a}\\text{ m}$) without the direction (south). | a=randInt(15,95,5) |
+Vector Components | What is the bearing (direction) of a $\${a}\\text{ km/h}$ wind blowing toward the northwest? | Northwest | {a} km/h | {a} | km/h | Bearing/direction specifies orientation (Northwest), whereas $\${a}\\text{ km/h}$ is the magnitude. | a=randInt(20,75,5) |
+Vector Addition | What is the resultant vector of the two perpendicular vectors shown in the diagram? | X | W | Y | Z | Placing a northward vector and westward vector head-to-tail produces a resultant pointing up-left (Northwest), arrow X. | | VECTOR_ADD
+1D Displacement | A student walks {a} m east to the auditorium, then walks {b} m west to engineering class. What is his total displacement? | {=a-b} m east | {=a+b} m east | {=a-b} m west | {=a+b} m west | Opposite directions subtract: $\${a}\\text{ m east} - {b}\\text{ m west} = {=a-b}\\text{ m east}$. | a=randInt(45,95,5); b=randInt(15,40,5) |
+1D Path Distance | On a number line, a runner starts at $0\\text{ m}$, runs to $+{a}\\text{ m}$ east, and then runs to $-{b}\\text{ m}$ west. What is the runner's total DISTANCE traveled? | {=2*a+b} m | {=a+b} m | {b} m | 0 m | Distance adds total path length: $\${a}\\text{ m east} + ({a} + {b})\\text{ m west} = {=2*a+b}\\text{ m}$. | a=randInt(100,300,50); b=randInt(100,250,50) |
+1D Net Displacement | A runner starts at $0\\text{ m}$, runs to $+{a}\\text{ m}$ east, and finishes at $-{b}\\text{ m}$ west. What is the runner's net DISPLACEMENT? | {b} m west | {=a+b} m east | {=2*a+b} m west | {a} m east | Displacement depends only on start ($0\\text{ m}$) and finish ($-{b}\\text{ m}$): $\${b}\\text{ m west}$. | a=randInt(100,300,50); b=randInt(100,250,50) |
+Distance vs. Displacement | Tina rides a bus {a} m west, {b} m south, and {a} m west. How does the magnitude of her displacement compare to the distance traveled? | The displacement is less than the distance. | The distance and displacement have the same magnitude. | The displacement is greater than the distance. | There is not enough information to determine that. | Because the bus changes direction, the straight-line resultant is shorter than the sum of all path segments. | a=randInt(40,80,10); b=randInt(80,140,10) | BUS_PATH
+Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ oval track, completing {laps} full laps and finishing at the exact starting line. What is his displacement? | 0 m | {=laps*400} m | 400 m | {=laps*200} m | Since Miguel starts and ends at the exact same position, his net displacement is $0\\text{ m}$. | laps=randInt(2,6,1) |
+2D Vector Displacement | Twins Gary and Glenn bike to the park. Gary rides {a} km east and {b} km south. Glenn bikes directly to the park as shown. What is Glenn's displacement? | {=round1(hypot(a,b))} km SE | {=round1(a+b)} km SE | {=round1(abs(a-b)+0.4)} km SE | {=round1(a*a+b*b)} km SE | Using the Pythagorean theorem: $\\sqrt{{a}^{2} + {b}^{2}} \\approx {=round1(hypot(a,b))}\\text{ km SE}$. | a=randDec(3.0,8.0); b=randDec(3.0,8.0) | PYTHAG
+2D Vector Displacement | The riverboat Mississippi Queen sails due east {a} m while the river current pushes it south {b} m. What is the magnitude of its displacement? | {=round1(hypot(a,b))} m | {=round1(a+b)} m | {=round1(a-b)} m | {=round1(a/2)} m | Perpendicular components combine via Pythagoras: $\\sqrt{{a}^{2} + {b}^{2}} \\approx {=round1(hypot(a,b))}\\text{ m}$. | a=randInt(300,600,50); b=randInt(150,350,50) |
+Multi-Leg 2D Resultant | A jet fighter flies {w} km west, turns north for {n} km, and then heads east for {e} km. What is the magnitude of the jet's net displacement? | {=round1(hypot(e-w,n))} km | {=round1(w+n+e)} km | {=round1((e-w)+n)} km | {=round1(w+e-n)} km | Net east-west displacement is $\${e} - {w} = {=e-w}\\text{ km east}$, combined with $\${n}\\text{ km north}$: $\\sqrt{{=e-w}^{2} + {n}^{2}} \\approx {=round1(hypot(e-w,n))}\\text{ km}$. | w=randInt(150,250,25); n=randInt(300,450,25); e=randInt(500,650,25) |
+Multi-Leg 2D Distance | A jet fighter flies {w} km west, turns north for {n} km, and then heads east for {e} km. What is the total DISTANCE traveled by the jet? | {=w+n+e} km | {=round1(hypot(e-w,n))} km | {=e-w+n} km | {=e+w-n} km | Total distance sums all three flight legs: $\${w} + {n} + {e} = {=w+n+e}\\text{ km}$. | w=randInt(150,250,25); n=randInt(300,450,25); e=randInt(500,650,25) |
+Concept Check | Under what condition are an object's distance traveled and magnitude of displacement exactly equal? | When the object moves in a straight line without changing direction. | Whenever the object returns to its starting point. | Whenever the object moves at a constant speed around a circle. | Distance and displacement can never be equal. | Without turning or curving, the path length equals the straight-line distance between start and finish. | |
+Frame of Reference | Kyle jogs at $\${v1}\\text{ m/s}$ east on a cruise ship moving $\${v2}\\text{ m/s}$ east parallel to the shore. From Kathryn's frame of reference on the shore, how fast is Kyle moving? | {=v1+v2} m/s | {=v2-v1} m/s | {v1} m/s | {v2} m/s | Both velocities point east, so they add from the shore frame: $\${v1} + {v2} = {=v1+v2}\\text{ m/s}$. | v1=randInt(2,6,1); v2=randInt(15,30,5) |
+Frame of Reference | A boat has a maximum speed of $\${b}\\text{ m/s}$ in still water and points upstream against a $\${c}\\text{ m/s}$ river current. Which way does the boat move relative to the shore? | Downstream at {=c-b} m/s | Upstream at {=b+c} m/s | Upstream at {=c-b} m/s | Stationary (0 m/s) | Because the downstream current ($\${c}\\text{ m/s}$) is stronger than the boat ($\${b}\\text{ m/s}$), net velocity is $\${c} - {b} = {=c-b}\\text{ m/s}$ downstream. | b=randInt(2,5,1); c=randInt(6,10,1) |
+Frame of Reference | Omar runs $\${v1}\\text{ m/s}$ left while Lamar runs $\${v2}\\text{ m/s}$ right. From Omar's frame of reference, how fast is Lamar moving away? | {=v1+v2} m/s | {=abs(v2-v1)} m/s | {v2} m/s | {v1} m/s | Moving in opposite directions increases relative separation speed: $\${v1} + {v2} = {=v1+v2}\\text{ m/s}$. | v1=randDec(1.5,3.5); v2=randDec(2.5,5.0) |
+Instantaneous vs. Average | Which of these is an example of INSTANTANEOUS speed? | Brandon's speedometer reads {v} mph right now. | Karen traveled 750 miles in 2 days. | Kim drove 20 miles in 30 minutes. | A baby took 8 minutes to crawl 10 meters. | Instantaneous speed is the speed at one exact instant in time (such as a speedometer reading). | v=randInt(30,75,5) |
+Instantaneous vs. Average | Which scenario represents AVERAGE speed rather than instantaneous speed? | Flying {d} miles in {t} hours. | Getting a speeding ticket from a radar gun. | Glancing at a car's speedometer at a green light. | A baseball crossing home plate at 92 mph. | Average speed is calculated over an extended time interval ($v_{\\text{avg}} = \\frac{\\Delta d}{\\Delta t}$). | d=randInt(400,900,100); t=randInt(2,4,1) |
+Speed vs. Velocity | Which statement describes VELOCITY rather than just speed? | A car moves at {v} m/s east. | A bike moves at 8 m/s. | A bird flies at 20 m/s. | A ball rolls at 10 m/s. | Velocity is a vector requiring both speed ($\${v}\\text{ m/s}$) and direction (east). | v=randInt(15,35,5) |
+Speed & Race Comparison | Ball A rolls at $\${v1}\\text{ m/s}$ and Ball B rolls at $\${v2}\\text{ m/s}$. Which ball travels {d} meters first? | Ball A | Ball B | They arrive at the exact same time. | Neither ball can reach {d} meters. | Because Ball A has a greater speed ($\${v1}\\text{ m/s} > {v2}\\text{ m/s}$), it covers {d} m in less time. | v1=randInt(18,28,2); v2=randInt(10,16,2); d=randInt(100,300,50) |
+Average Speed Calculation | A dog runs a {d}-meter racecourse in {t} seconds. How far does the dog travel each second (average speed)? | {=round1(d/t)} m/s | {=round1(t/d)} m/s | {=round1(d*t)} m/s | {=round1(d-t)} m/s | Divide distance by time: $v = \\frac{{d}\\text{ m}}{{t}\\text{ s}} = {=round1(d/t)}\\text{ m/s}$. | d=randInt(60,120,20); t=randInt(15,30,5) |
+Travel Time Calculation | An object travels at $\${v}\\text{ m/s}$. How long does it take to travel {d} meters? | {=round1(d/v)} s | {=round1(d*v)} s | {=round1(v/d)} s | {=round1(d-v)} s | Use $t = \\frac{d}{v} = \\frac{{d}\\text{ m}}{{v}\\text{ m/s}} = {=round1(d/v)}\\text{ s}$. | v=randInt(10,20,2); d=randInt(200,360,20) |
+Distance from Velocity | A ladybug flies straight up a building at $\${v}\\text{ m/s}$ for {t} seconds. How tall is the building? | {=round1(v*t)} m | {=round1(v/t)} m | {=round1(t/v)} m | {=round1(v+t)} m | Multiply velocity by time: $\\Delta x = v \\cdot t = {v}\\text{ m/s} \\times {t}\\text{ s} = {=round1(v*t)}\\text{ m}$. | v=randDec(4.5,9.5); t=randInt(3,8,1) |
+Average Speed (Multi-Leg) | A driver travels {d1} miles in {t1} minutes to school, then {d2} miles in {t2} minutes to the grocery store. What is the average speed in mph? | {=round1((d1+d2)/((t1+t2)/60))} mph | {=round1((d1+d2)/(t1+t2))} mph | {=round1((t1+t2)/(d1+d2))} mph | {=round1((d1/t1)+(d2/t2))} mph | Total distance is {=d1+d2} miles and total time is {=t1+t2} min = {=round1((t1+t2)/60)} hr; divide distance by hours. | d1=randInt(6,12,2); t1=randInt(10,20,5); d2=randInt(12,24,3); t2=randInt(25,40,5) |
+Variables & Speed | If the distance traveled stays constant while the travel time decreases, what happens to the speed? | Speed increases | Speed decreases | Speed stays the same | Speed becomes zero | Since $v = \\frac{d}{t}$, dividing the same distance by a smaller time produces a greater speed. | |
+Variables & Speed | If the travel time stays constant while the distance traveled increases, what happens to the speed? | Speed increases | Speed decreases | Speed stays the same | Speed becomes negative | Since $v = \\frac{d}{t}$, covering more distance in the same amount of time means a higher speed. | |
+Motion Diagrams (Ticker Tape) | On a ticker-tape motion diagram (dots stamped every $0.1\\text{ s}$), how does CONSTANT SPEED appear? | Dots spaced equally apart from start to finish. | Dots getting progressively farther apart. | Dots getting progressively closer together. | A single dot in one location. | Equal spacing between equal time intervals indicates constant distance per unit time (constant speed). | |
+Motion Diagrams (Ticker Tape) | On a motion diagram moving left to right, dots that start close together and get farther apart indicate the object is: | Speeding up (accelerating) | Slowing down (decelerating) | Moving at constant velocity | At rest | Increasing spacing between equal time ticks shows increasing speed. | |
+P-T Graph Analysis | The P–T graph shows Rover's walk around home. What is Rover's distance traveled and displacement at $t = 90\\text{ s}$, respectively? | 80 m, 40 m | 40 m, 80 m | 60 m, 40 m | 80 m, 20 m | Rover walks out to $60\\text{ m}$ and back to $40\\text{ m}$: distance $= 60 + 20 = 80\\text{ m}$; displacement $= 40\\text{ m} - 0\\text{ m} = 40\\text{ m}$. | | PT_PIECEWISE
+P-T Graph Distance | What was the total distance traveled by the object during the $12.0\\text{ s}$ interval shown on the curved P–T graph? | 40 m | 25 m | 10 m | 0 m | The object moves from $0\\text{ m}$ up to a peak of $25\\text{ m}$, then back down to $10\\text{ m}$: $25 + (25 - 10) = 40\\text{ m}$. | | PT_CURVED
+P-T Graph Velocity | On a Position–Time (P–T) graph, what does a horizontal flat line represent? | Zero velocity (the object is stationary). | Constant positive acceleration. | Maximum forward speed. | Moving backward at constant speed. | Slope on a P–T graph equals velocity; a horizontal line has $\\text{slope} = 0\\text{ m/s}$. | |
+P-T Graph Velocity | On a Position–Time (P–T) graph, what does a straight line with a NEGATIVE downward slope indicate? | Constant velocity in the negative (backward) direction. | Slowing down to a stop. | Constant velocity in the positive (forward) direction. | Increasing acceleration. | A constant downward slope means position decreases at a steady rate (constant negative velocity). | |
+P-T Graph Acceleration | Which Position–Time (P–T) graph shape represents an object whose velocity is INCREASING? | A curve that bends upward (getting steeper over time). | A straight diagonal line sloping upward. | A flat horizontal line. | A straight diagonal line sloping downward. | Because $\\text{slope} = v$, an upward-curving parabola shows velocity increasing every second. | |
+P-T Graph Slope | An object moves from position $\${x1}\\text{ m}$ at $t = {t1}\\text{ s}$ to position $\${x2}\\text{ m}$ at $t = {t2}\\text{ s}$. What is its velocity during this interval? | {=round1((x2-x1)/(t2-t1))} m/s | {=round1((x1-x2)/(t2-t1))} m/s | {=round1((x2-x1)*(t2-t1))} m/s | {=round1(x2/t2)} m/s | Velocity is the slope $v = \\frac{\\Delta x}{\\Delta t} = \\frac{{x2} - {x1}}{{t2} - {t1}} = {=round1((x2-x1)/(t2-t1))}\\text{ m/s}$. | x1=randInt(20,40,10); x2=randInt(5,15,5); t1=randInt(2,4,2); t2=randInt(8,12,2) |
+P-T Graph Slope | A train starts at $0\\text{ m}$ at $t = 0\\text{ s}$ and reaches $\${x}\\text{ m}$ at $t = {t}\\text{ s}$, then stops from $t = {t}\\text{ s}$ to $t = 9\\text{ s}$. What is its velocity from $0$ to {t} s? | {=round1(x/t)} m/s | 0 m/s | {=round1(x*t)} m/s | {=round1(t/x)} m/s | Slope $= \\frac{\\Delta x}{\\Delta t} = \\frac{{x}\\text{ m} - 0\\text{ m}}{{t}\\text{ s} - 0\\text{ s}} = {=round1(x/t)}\\text{ m/s}$. | x=randInt(20,40,5); t=randInt(4,5,1) |
+Acceleration Definition | Why are BOTH slowing down and turning a corner at constant speed considered acceleration? | Acceleration is any change in velocity (magnitude OR direction). | Acceleration only occurs when speed increases. | Turning changes mass, which creates acceleration. | Slowing down is negative speed, not acceleration. | Velocity is a vector; changing either speed or direction changes velocity, which is acceleration. | |
+Acceleration Formula | A boat accelerates from $\${vi}\\text{ m/s}$ to $\${vf}\\text{ m/s}$ in {t} seconds. What is the boat's acceleration? | {=round1((vf-vi)/t)} m/s² | {=round1((vf+vi)/t)} m/s² | {=round1((vf-vi)*t)} m/s² | {=round1(t/(vf-vi))} m/s² | Use $a = \\frac{v_f - v_i}{t} = \\frac{{vf} - {vi}}{{t}} \\approx {=round1((vf-vi)/t)}\\text{ m/s}^{2}$. | vi=randDec(2.0,5.0); vf=randDec(10.0,22.0); t=randInt(4,10,2) |
+Deceleration / Braking | A truck traveling at $\${vi}\\text{ m/s}$ slows down to $\${vf}\\text{ m/s}$ in {t} seconds. What is the truck's acceleration? | {=round1((vf-vi)/t)} m/s² | {=round1((vi-vf)/t)} m/s² | {=round1((vi+vf)/t)} m/s² | {=round1((vf-vi)*t)} m/s² | Because the truck slows down, $v_f < v_i$: $a = \\frac{{vf} - {vi}}{{t}} = {=round1((vf-vi)/t)}\\text{ m/s}^{2}$. | vi=randInt(24,36,4); vf=randInt(8,16,4); t=randInt(4,8,2) |
+Emergency Braking | A train moving at $\${vi}\\text{ m/s}$ hits its emergency brake and comes to a complete stop in {t} seconds. What is its acceleration? | {=round1(-vi/t)} m/s² | {=round1(vi/t)} m/s² | {=round1(-vi*t)} m/s² | 0 m/s² | Stopping means $v_f = 0\\text{ m/s}$: $a = \\frac{0 - {vi}}{{t}} = {=round1(-vi/t)}\\text{ m/s}^{2}$. | vi=randInt(25,50,5); t=randInt(10,25,5) |
+Final Velocity | A car with an initial velocity of $\${vi}\\text{ m/s}$ experiences a constant acceleration of $\${a}\\text{ m/s}^{2}$ for {t} seconds. What is its final velocity? | {=round1(vi+a*t)} m/s | {=round1(vi+a+t)} m/s | {=round1(a*t)} m/s | {=round1(vi*t+a)} m/s | Use $v_f = v_i + at = {vi} + ({a})({t}) = {=round1(vi+a*t)}\\text{ m/s}$. | vi=randDec(2.0,6.0); a=randDec(1.5,4.0); t=randInt(4,8,1) |
+Displacement from Rest | A car starts from rest and accelerates uniformly at $\${a}\\text{ m/s}^{2}$ for {t} seconds. How far does the car travel? | {=round1(0.5*a*t*t)} m | {=round1(a*t*t)} m | {=round1(a*t)} m | {=round1(0.5*a*t)} m | With $v_i = 0$, $\\Delta x = \\frac{1}{2}at^{2} = 0.5 \\times {a} \\times {t}^{2} = {=round1(0.5*a*t*t)}\\text{ m}$. | a=randDec(2.0,5.0); t=randInt(4,10,2) |
+Kinematics Displacement | A fishing boat moving at $\${vi}\\text{ m/s}$ accelerates uniformly at $\${a}\\text{ m/s}^{2}$ for {t} seconds. How far does it travel? | {=round1(vi*t + 0.5*a*t*t)} m | {=round1(vi*t + a*t*t)} m | {=round1(vi + 0.5*a*t*t)} m | {=round1(vi*t + 0.5*a*t)} m | Use $\\Delta x = v_i t + \\frac{1}{2}at^{2} = ({vi})({t}) + 0.5({a})({t}^{2}) = {=round1(vi*t + 0.5*a*t*t)}\\text{ m}$. | vi=randDec(4.0,8.0); a=randDec(1.5,3.0); t=randInt(4,8,2) |
+Time from Rest | Starting from rest, a skateboarder travels {d} m while accelerating uniformly at $\${a}\\text{ m/s}^{2}$. How long does it take (round to 1 decimal)? | {=round1(sqrt(2*d/a))} s | {=round1(sqrt(d/a))} s | {=round1(2*d/a)} s | {=round1(d/(2*a))} s | Solve $\\Delta x = \\frac{1}{2}at^{2}$ for $t$: $t = \\sqrt{\\frac{2\\Delta x}{a}} = \\sqrt{\\frac{{=2*d}}{{a}}} \\approx {=round1(sqrt(2*d/a))}\\text{ s}$. | a=randDec(1.5,3.5); d=randInt(60,140,20) |
+Final Velocity (No Time) | An antelope moving at $\${vi}\\text{ m/s}$ accelerates uniformly at $\${a}\\text{ m/s}^{2}$ over a distance of {d} m. What is its final velocity (round to 1 decimal)? | {=round1(sqrt(vi*vi + 2*a*d))} m/s | {=round1(vi*vi + 2*a*d)} m/s | {=round1(sqrt(vi + 2*a*d))} m/s | {=round1(vi + 2*a*d)} m/s | Use $v_f^{2} = v_i^{2} + 2a\\Delta x = {vi}^{2} + 2({a})({d}) = {=round1(vi*vi+2*a*d)}$, then take the square root. | vi=randInt(3,6,1); a=randDec(1.5,3.0); d=randInt(10,25,5) |
+Acceleration (No Time) | A pitcher accelerates a baseball from rest to $\${vf}\\text{ m/s}$ over a distance of {d} m. What is the ball's acceleration (round to 1 decimal)? | {=round1((vf*vf)/(2*d))} m/s² | {=round1(vf/(2*d))} m/s² | {=round1((vf*vf)/d)} m/s² | {=round1(2*d*vf)} m/s² | With $v_i = 0$, $a = \\frac{v_f^{2}}{2\\Delta x} = \\frac{{vf}^{2}}{2 \\times {d}} \\approx {=round1((vf*vf)/(2*d))}\\text{ m/s}^{2}$. | vf=randInt(20,36,4); d=randDec(0.5,2.0) |
+Braking Acceleration | A shopping cart rolls to a stop from $\${vi}\\text{ m/s}$ over a distance of {d} m. What is the cart's acceleration (round to 1 decimal)? | {=round1(-(vi*vi)/(2*d))} m/s² | {=round1((vi*vi)/(2*d))} m/s² | {=round1(-vi/(2*d))} m/s² | {=round1(-(vi*vi)/d)} m/s² | With $v_f = 0$, $a = -\\frac{v_i^{2}}{2\\Delta x} = -\\frac{{vi}^{2}}{2 \\times {d}} \\approx {=round1(-(vi*vi)/(2*d))}\\text{ m/s}^{2}$. | vi=randDec(4.0,10.0); d=randDec(5.0,15.0) |
+V-T Graph Interpretation | On a Velocity–Time (V–T) graph, what does a horizontal line above the time axis (e.g., at $v = {v}\\text{ m/s}$) represent? | Constant positive velocity (zero acceleration). | The object is standing completely still. | Constant positive acceleration. | Moving backward at {v} m/s. | A flat line on a V–T graph means velocity is not changing ($a = 0\\text{ m/s}^{2}$), while $v = {v}\\text{ m/s} \\neq 0$. | v=randInt(5,20,5) |
+V-T Graph Slope | On a Velocity–Time (V–T) graph, what physical quantity does the slope of the line represent? | Acceleration | Displacement | Distance | Position | Slope on a V–T graph is $\\frac{\\Delta v}{\\Delta t}$, which is the definition of acceleration. | |
+`;
+
+    // Spanish Built-in Bank with LaTeX formatting
+    const BUILTIN_UNIT1_BANK_ES = `
+Notación Científica | ¿Cuál de las siguientes expresiones es igual a $\${a},000,000$? | $\${a} \\times 10^{6}$ | $\${a} \\times 10^{-6}$ | $\${a} \\times 10^{5}$ | $\${a} \\times 10^{-5}$ | Mover el punto decimal 6 lugares a la izquierda da $\${a} \\times 10^{6}$. | a=randDec(1.5,9.5) |
+Conversiones de Unidades | Convierte {a} kilómetros a metros. | {=round1(a*1000)} m | {=round1(a*100)} m | {=round1(a/1000)} m | {=round1(a*10)} m | Multiplica kilómetros por $1,000\\text{ m/km}$: $\${a} \\times 1000 = {=round1(a*1000)}\\text{ m}$. | a=randDec(1.5,9.5) |
+Conversiones de Unidades | Convierte {a} centímetros a metros. | {=a/100} m | {=a*100} m | {=a/10} m | {=a*1000} m | Divide centímetros entre $100\\text{ cm/m}$: $\${a} \\div 100 = {=a/100}\\text{ m}$. | a=randInt(120,480,20) |
+Conversiones de Unidades | Convierte {a} horas a segundos. | {=round1(a*3600)} s | {=round1(a*60)} s | {=round1(a*24)} s | {=round1(a/60)} s | Multiplica horas por $3,600\\text{ s/h}$: $\${a} \\times 3600 = {=round1(a*3600)}\\text{ s}$. | a=randDec(1.5,5.0) |
+Álgebra Cinemática | Despeja $t$ en: $\${d} = {a}t^{2}$ (redondea a 1 decimal). | {=round1(sqrt(d/a))} s | {=round1(d/a)} s | {=round1(sqrt(d*a))} s | {=round1(d/(2*a))} s | Divide entre {a} para obtener $t^{2} = {=round1(d/a)}$ y saca la raíz cuadrada: $t \\approx {=round1(sqrt(d/a))}\\text{ s}$. | a=randInt(2,6,1); d=randInt(80,200,20) |
+Escalares vs. Vectores | ¿Cuál de las siguientes es una cantidad física que tiene magnitud pero NO dirección? | Escalar | Vector | Resultante | Marco de referencia | Una cantidad escalar solo especifica tamaño (magnitud) sin dirección. | |
+Escalares vs. Vectores | ¿Cuál de los siguientes es un ejemplo de una cantidad VECTORIAL? | Desplazamiento | Distancia | Volumen | Temperatura | El desplazamiento incluye magnitud y dirección, por lo que es un vector. | |
+Componentes de un Vector | ¿Cuál es la magnitud de {a} metros al sur? | {a} m | {a} m al sur | metros al sur | sur | La magnitud es el número y la unidad ($\${a}\\text{ m}$) sin la dirección. | a=randInt(15,95,5) |
+Suma de Vectores | ¿Cuál es el vector resultante de los dos vectores perpendiculares mostrados en el diagrama? | X | W | Y | Z | Al unir un vector norte y uno oeste cabeza con cola, la resultante apunta arriba-izquierda (flecha X). | | VECTOR_ADD
+Desplazamiento 1D | Un estudiante camina {a} m al este y luego {b} m al oeste. ¿Cuál es su desplazamiento total? | {=a-b} m al este | {=a+b} m al este | {=a-b} m al oeste | {=a+b} m al oeste | Las direcciones opuestas se restan: $\${a} - {b} = {=a-b}\\text{ m al este}$. | a=randInt(45,95,5); b=randInt(15,40,5) |
+Distancia vs. Desplazamiento | Tina viaja en autobús {a} m al oeste, {b} m al sur y {a} m al oeste. ¿Cómo se compara la magnitud de su desplazamiento con la distancia total? | El desplazamiento es menor que la distancia. | La distancia y el desplazamiento tienen la misma magnitud. | El desplazamiento es mayor que la distancia. | No hay suficiente información. | Al cambiar de dirección, la línea recta entre inicio y fin es más corta que la trayectoria total. | a=randInt(40,80,10); b=randInt(80,140,10) | BUS_PATH
+Pista Cerrada | Miguel corre {=laps*400} metros en una pista ovalada de $400\\text{ m}$, completando {laps} vueltas completas y terminando en la línea de salida. ¿Cuál es su desplazamiento? | 0 m | {=laps*400} m | 400 m | {=laps*200} m | Al iniciar y terminar en el mismo punto, el desplazamiento neto es $0\\text{ m}$. | laps=randInt(2,6,1) |
+Desplazamiento 2D | Glenn va directo al parque recorriendo {a} km al este y {b} km al sur como se muestra. ¿Cuál es el desplazamiento de Glenn? | {=round1(hypot(a,b))} km SE | {=round1(a+b)} km SE | {=round1(abs(a-b)+0.4)} km SE | {=round1(a*a+b*b)} km SE | Teorema de Pitágoras: $\\sqrt{{a}^{2} + {b}^{2}} \\approx {=round1(hypot(a,b))}\\text{ km SE}$. | a=randDec(3.0,8.0); b=randDec(3.0,8.0) | PYTHAG
+Marco de Referencia | Kyle trota a $\${v1}\\text{ m/s}$ al este en un crucero que avanza a $\${v2}\\text{ m/s}$ al este. Desde la orilla, ¿qué tan rápido se mueve Kyle? | {=v1+v2} m/s | {=v2-v1} m/s | {v1} m/s | {v2} m/s | Ambas velocidades van al este y se suman: $\${v1} + {v2} = {=v1+v2}\\text{ m/s}$. | v1=randInt(2,6,1); v2=randInt(15,30,5) |
+Rapidez Promedio | Un perro corre una pista de {d} metros en {t} segundos. ¿Cuál es su rapidez promedio? | {=round1(d/t)} m/s | {=round1(t/d)} m/s | {=round1(d*t)} m/s | {=round1(d-t)} m/s | Divide distancia entre tiempo: $\\frac{{d}\\text{ m}}{{t}\\text{ s}} = {=round1(d/t)}\\text{ m/s}$. | d=randInt(60,120,20); t=randInt(15,30,5) |
+Gráfica P–T | La gráfica P–T muestra el recorrido de Rover. ¿Cuál fue su distancia recorrida y desplazamiento en $t = 90\\text{ s}$, respectivamente? | 80 m, 40 m | 40 m, 80 m | 60 m, 40 m | 80 m, 20 m | Camina hasta $60\\text{ m}$ y regresa a $40\\text{ m}$: distancia $= 60 + 20 = 80\\text{ m}$; desplazamiento $= 40\\text{ m}$. | | PT_PIECEWISE
+Gráfica P–T Curva | ¿Cuál fue la distancia total recorrida por el objeto durante los $12.0\\text{ s}$ mostrados en la gráfica P–T? | 40 m | 25 m | 10 m | 0 m | Sube de $0\\text{ m}$ a $25\\text{ m}$ y baja a $10\\text{ m}$: $25 + (25 - 10) = 40\\text{ m}$. | | PT_CURVED
+Aceleración | Un bote acelera de $\${vi}\\text{ m/s}$ a $\${vf}\\text{ m/s}$ en {t} segundos. ¿Cuál es su aceleración? | {=round1((vf-vi)/t)} m/s² | {=round1((vf+vi)/t)} m/s² | {=round1((vf-vi)*t)} m/s² | {=round1(t/(vf-vi))} m/s² | Usa $a = \\frac{v_f - v_i}{t} = \\frac{{vf} - {vi}}{{t}} \\approx {=round1((vf-vi)/t)}\\text{ m/s}^{2}$. | vi=randDec(2.0,5.0); vf=randDec(10.0,22.0); t=randInt(4,10,2) |
+Frenado | Un tren que viaja a $\${vi}\\text{ m/s}$ frena hasta detenerse por completo en {t} segundos. ¿Cuál es su aceleración? | {=round1(-vi/t)} m/s² | {=round1(vi/t)} m/s² | {=round1(-vi*t)} m/s² | 0 m/s² | Al detenerse $v_f = 0$: $a = \\frac{0 - {vi}}{{t}} = {=round1(-vi/t)}\\text{ m/s}^{2}$. | vi=randInt(25,50,5); t=randInt(10,25,5) |
+Cinemática | Partiendo del reposo, un auto acelera uniformemente a $\${a}\\text{ m/s}^{2}$ durante {t} segundos. ¿Qué distancia recorre? | {=round1(0.5*a*t*t)} m | {=round1(a*t*t)} m | {=round1(a*t)} m | {=round1(0.5*a*t)} m | Con $v_i = 0$, $\\Delta x = \\frac{1}{2}at^{2} = 0.5 \\times {a} \\times {t}^{2} = {=round1(0.5*a*t*t)}\\text{ m}$. | a=randDec(2.0,5.0); t=randInt(4,10,2) |
+`;
+
+    async function loadUnitTemplates(unitNum) {
+      const cacheKey = `${unitNum}_${state.lang}`;
+      if (unitTemplateCache[cacheKey]) return unitTemplateCache[cacheKey];
+
+      const candidateFiles = state.lang === 'es'
+        ? [`Unit${unitNum}_es.txt`, `Unit${unitNum}.txt`]
+        : [`Unit${unitNum}.txt`];
+
+      for (const fileName of candidateFiles) {
+        try {
+          const res = await fetch(`./${fileName}`, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const raw = await res.text();
+          const templates = parseRawTemplateBank(raw, unitNum);
+          if (templates.length > 0) {
+            unitTemplateCache[cacheKey] = templates;
+            return templates;
+          }
+        } catch (_) {}
+      }
+
+      if (unitNum === 1 || unitNum === 2) {
+        const rawFallback = state.lang === 'es' ? BUILTIN_UNIT1_BANK_ES : BUILTIN_UNIT1_BANK_EN;
+        const templates = parseRawTemplateBank(rawFallback, unitNum);
+        unitTemplateCache[cacheKey] = templates;
+        return templates;
+      }
 
       const realm = REALMS[unitNum - 1];
+      const fileName = `Unit${unitNum}.txt`;
       return [{
-        topic: `${realm.icon} ${fileName} Ready`,
-        prompt: `[Modular Slot: ${fileName}] Upload ${fileName} in Physics-Quest/ (format: Topic | Question | Correct | Wrong1 | Wrong2 | Wrong3 | Explanation) to populate Unit ${unitNum}: ${realm.title}!`,
-        correct: `Continue Battle (${realm.zone})`,
-        wrongs: ['Placeholder Distractor A', 'Placeholder Distractor B', 'Placeholder Distractor C'],
-        explain: `Once ${fileName} is placed beside index.html, questions load automatically.`
+        key: `placeholder_${unitNum}`,
+        generate: () => ({
+          key: `placeholder_${unitNum}`,
+          topic: `${realm.icon} ${fileName}`,
+          prompt: state.lang === 'es'
+            ? `[Espacio Modular: ${fileName}] Sube ${fileName} en Physics-Quest/ para cargar las preguntas de la Unidad ${unitNum}: ${realm.titleEs}.`
+            : `[Modular Slot: ${fileName}] Upload ${fileName} in Physics-Quest/ (Topic | Question | Correct | W1 | W2 | W3 | Explanation | Vars) to populate Unit ${unitNum}: ${realm.title}!`,
+          correct: state.lang === 'es' ? `Continuar Batalla (${realm.zoneEs})` : `Continue Battle (${realm.zone})`,
+          wrongs: state.lang === 'es'
+            ? ['Distractor de ejemplo A', 'Distractor de ejemplo B', 'Distractor de ejemplo C']
+            : ['Placeholder Distractor A', 'Placeholder Distractor B', 'Placeholder Distractor C'],
+          explain: state.lang === 'es'
+            ? `Una vez que ${fileName} esté junto a index.html, las preguntas cargarán automáticamente.`
+            : `Once ${fileName} is placed beside index.html, questions load automatically.`,
+          diagram: null
+        })
       }];
     }
 
-    /* ==================== 5. GAME STATE, CHEAT CODES & PROGRESSION ==================== */
+    /* ==================== PROCEDURAL QUESTION DIAGRAM RENDERER ==================== */
+    function renderQuestionDiagram(diagram) {
+      const box = document.getElementById('question-diagram-box');
+      const qCanvas = document.getElementById('questionCanvas');
+      if (!diagram || !qCanvas) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      const g = qCanvas.getContext('2d');
+      const cw = qCanvas.width, ch = qCanvas.height;
+      const es = state.lang === 'es';
+      g.clearRect(0, 0, cw, ch);
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, cw, ch);
+
+      const drawArrow = (x1, y1, x2, y2, color = '#0f172a', width = 3.5) => {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        g.save();
+        g.strokeStyle = color; g.fillStyle = color; g.lineWidth = width; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+        g.beginPath();
+        g.moveTo(x2, y2);
+        g.lineTo(x2 - 11 * Math.cos(ang - 0.42), y2 - 11 * Math.sin(ang - 0.42));
+        g.lineTo(x2 - 11 * Math.cos(ang + 0.42), y2 - 11 * Math.sin(ang + 0.42));
+        g.closePath(); g.fill();
+        g.restore();
+      };
+
+      if (diagram.type === 'VECTOR_ADD') {
+        const cx = 95, cy = 108;
+        if (diagram.vDir === 'N') drawArrow(cx - 28, cy + 52, cx - 28, cy - 52, '#0f172a', 5);
+        else drawArrow(cx - 28, cy - 52, cx - 28, cy + 52, '#0f172a', 5);
+
+        if (diagram.hDir === 'W') drawArrow(cx + 68, cy, cx - 12, cy, '#0f172a', 5);
+        else drawArrow(cx - 12, cy, cx + 68, cy, '#0f172a', 5);
+
+        g.strokeStyle = '#cbd5e1'; g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(195, 18); g.lineTo(195, ch - 18); g.stroke();
+
+        const choices = [
+          { lbl: 'W', x: 245, y: 58,  dx: -22, dy: 22 },
+          { lbl: 'X', x: 345, y: 58,  dx: -22, dy: -22 },
+          { lbl: 'Y', x: 245, y: 152, dx: 22,  dy: -22 },
+          { lbl: 'Z', x: 345, y: 152, dx: 22,  dy: 22 }
+        ];
+        g.font = 'bold 14px "JetBrains Mono", monospace';
+        g.textAlign = 'center';
+        choices.forEach(c => {
+          drawArrow(c.x - c.dx, c.y - c.dy, c.x + c.dx, c.y + c.dy, '#0284c7', 3);
+          g.fillStyle = '#0f172a';
+          g.fillText(c.lbl, c.x, c.y + 38);
+        });
+      } else if (diagram.type === 'PT_PIECEWISE' || diagram.type === 'PT_CURVED') {
+        const ox = 52, oy = ch - 34, pw = cw - 74, ph = ch - 62;
+        const maxT = diagram.type === 'PT_CURVED' ? 12 : 140;
+        const maxY = diagram.type === 'PT_CURVED' ? Math.max(30, diagram.peak + 5) : diagram.maxY;
+
+        g.strokeStyle = '#e2e8f0'; g.lineWidth = 1;
+        const cols = diagram.type === 'PT_CURVED' ? 6 : 7;
+        const rows = 6;
+        for (let i = 1; i <= cols; i++) {
+          const gx = ox + (pw * i) / cols;
+          g.beginPath(); g.moveTo(gx, oy - ph); g.lineTo(gx, oy); g.stroke();
+        }
+        for (let j = 1; j <= rows; j++) {
+          const gy = oy - (ph * j) / rows;
+          g.beginPath(); g.moveTo(ox, gy); g.lineTo(ox + pw, gy); g.stroke();
+        }
+
+        drawArrow(ox, oy, ox + pw + 10, oy, '#0f172a', 2.2);
+        drawArrow(ox, oy, ox, oy - ph - 10, '#0f172a', 2.2);
+        g.fillStyle = '#0f172a'; g.font = 'bold 12px sans-serif'; g.textAlign = 'center';
+        g.fillText(es ? 'Gráfica P–T' : 'P–T Graph', ox + pw / 2, 16);
+        g.fillText(es ? 'Tiempo (s)' : 'Time (s)', ox + pw / 2, ch - 6);
+        g.save(); g.translate(15, oy - ph / 2); g.rotate(-Math.PI / 2);
+        g.fillText(es ? 'Posición (m)' : 'Position (m)', 0, 0); g.restore();
+
+        g.font = 'bold 10px "JetBrains Mono", monospace';
+        for (let i = 1; i <= cols; i++) {
+          const val = Math.round((maxT * i) / cols);
+          g.fillText(val, ox + (pw * i) / cols, oy + 13);
+        }
+        g.textAlign = 'right';
+        for (let j = 1; j <= rows; j++) {
+          const val = Math.round((maxY * j) / rows);
+          g.fillText(val, ox - 6, oy - (ph * j) / rows + 3);
+        }
+
+        g.strokeStyle = '#0284c7'; g.lineWidth = 4; g.lineJoin = 'round'; g.beginPath();
+        if (diagram.type === 'PT_PIECEWISE') {
+          diagram.pts.forEach((pt, idx) => {
+            const px = ox + (pt.t / maxT) * pw;
+            const py = oy - (pt.x / maxY) * ph;
+            if (idx === 0) g.moveTo(px, py); else g.lineTo(px, py);
+          });
+        } else {
+          const toX = t => ox + (t / 12) * pw;
+          const toY = y => oy - (y / maxY) * ph;
+          g.moveTo(toX(0), toY(0));
+          g.lineTo(toX(2), toY(diagram.plateau));
+          g.lineTo(toX(4), toY(diagram.plateau));
+          g.quadraticCurveTo(toX(7), toY(diagram.peak * 2 - diagram.plateau), toX(10), toY(diagram.plateau));
+          g.lineTo(toX(12), toY(diagram.plateau));
+        }
+        g.stroke();
+      } else if (diagram.type === 'BUS_PATH') {
+        drawArrow(320, 42, 220, 42, '#0f172a', 3.5);
+        drawArrow(220, 42, 220, 165, '#0f172a', 3.5);
+        drawArrow(220, 165, 110, 165, '#0f172a', 3.5);
+        g.fillStyle = '#0f172a'; g.font = 'bold 12px "JetBrains Mono", monospace'; g.textAlign = 'center';
+        g.fillText(es ? `🚌 Inicio (${diagram.leg1} m O)` : `🚌 Start (${diagram.leg1} m W)`, 280, 26);
+        g.fillText(`${diagram.leg2} m S`, 262, 108);
+        g.fillText(es ? `🏁 Fin (${diagram.leg3} m O)` : `🏁 End (${diagram.leg3} m W)`, 155, 188);
+      } else if (diagram.type === 'PYTHAG') {
+        const x0 = 110, y0 = 42, x1 = 305, y1 = 172;
+        drawArrow(x0, y0, x1, y0, '#0284c7', 3);
+        drawArrow(x1, y0, x1, y1, '#0284c7', 3);
+        drawArrow(x0, y0, x1 - 3, y1 - 2, '#e11d48', 3.5);
+        g.fillStyle = '#0f172a'; g.font = 'bold 12px "JetBrains Mono", monospace'; g.textAlign = 'center';
+        g.fillText(es ? `🏠 Casa → Gary: ${diagram.dEast} km E` : `🏠 Home → Gary: ${diagram.dEast} km E`, (x0 + x1) / 2, y0 - 12);
+        g.textAlign = 'left';
+        g.fillText(es ? `Alex → Parque: ${diagram.dSouth} km S` : `Alex → Park: ${diagram.dSouth} km S`, x1 + 8, (y0 + y1) / 2);
+        g.fillStyle = '#e11d48'; g.textAlign = 'right';
+        g.fillText(es ? 'Glenn = ? km SE 🏞️' : 'Glenn = ? km SE 🏞️', (x0 + x1) / 2 - 12, (y0 + y1) / 2 + 16);
+      }
+    }
+
+    /* ==================== 5. GAME STATE, SPANISH TOGGLE, CHEATS & PROGRESSION ==================== */
     const SAVE_KEY = 'physics_quest_modular_v3';
     const state = {
+      lang: 'en',
       coins: 0, chests: 1, level: 1, xp: 0, activeRealm: 1,
       selectedClass: 'mage', equippedArmor: 'cloth',
       unlockedClasses: ['mage'], unlockedArmors: ['cloth'],
@@ -701,6 +1175,16 @@
       effects: [], particles: []
     };
 
+    function toggleLanguage() {
+      state.lang = state.lang === 'en' ? 'es' : 'en';
+      recentTemplateKeys.length = 0;
+      audio.tone(680, 'triangle', 0.12);
+      saveQuest();
+      refreshUI();
+      if (!state.turnLocked) loadNextQuestion();
+      toast(state.lang === 'es' ? '🌐 Modo Español Activado' : '🇺🇸 English Mode Enabled', window.innerWidth * 0.5, 90, '#38bdf8');
+    }
+
     function getRealmMaxLevel() { return state.activeRealm * 5; }
     function getXpNeeded(lvl) { return Math.max(1, lvl) * 125; }
     function getXpMultiplier() { return 1 + (state.upgrades.xpLvl || 0) * 0.10; }
@@ -722,6 +1206,7 @@
       const inputEl = document.getElementById('cheat-code-input');
       const fbEl = document.getElementById('cheat-feedback');
       const code = (inputEl.value || '').trim();
+      const es = state.lang === 'es';
 
       const showFeedback = (msg, ok) => {
         fbEl.textContent = msg;
@@ -745,8 +1230,8 @@
         refreshUI();
         if (!document.getElementById('armory-modal').classList.contains('hidden')) renderArmory();
         if (!document.getElementById('quickview-modal').classList.contains('hidden')) renderQuickViewCatalog();
-        showFeedback('🌟 UnlockAllKlein67 activated! All classes, armors, skins, faces, mouths, outfits & weapons unlocked!', true);
-        toast('🌟 ALL ITEMS UNLOCKED!', window.innerWidth * 0.5, 95, '#fde047');
+        showFeedback(es ? '🌟 ¡UnlockAllKlein67 activado! Todo desbloqueado.' : '🌟 UnlockAllKlein67 activated! All items unlocked!', true);
+        toast(es ? '🌟 ¡TODO DESBLOQUEADO!' : '🌟 ALL ITEMS UNLOCKED!', window.innerWidth * 0.5, 95, '#fde047');
         inputEl.value = '';
       } else if (code === 'ResetCharacter67') {
         state.level = 0;
@@ -759,8 +1244,8 @@
         audio.tone(180, 'sawtooth', 0.2);
         saveQuest();
         refreshUI();
-        showFeedback('🔄 ResetCharacter67 activated! Character reset to Lv. 0 and 0 🪙.', true);
-        toast('🔄 Character Reset (Lv. 0 • 0 🪙)', window.innerWidth * 0.5, 95, '#38bdf8');
+        showFeedback(es ? '🔄 ¡ResetCharacter67 activado! Personaje reiniciado a Nv. 0 y 0 🪙.' : '🔄 ResetCharacter67 activated! Character reset to Lv. 0 and 0 🪙.', true);
+        toast(es ? '🔄 Personaje Reiniciado (Nv. 0 • 0 🪙)' : '🔄 Character Reset (Lv. 0 • 0 🪙)', window.innerWidth * 0.5, 95, '#38bdf8');
         inputEl.value = '';
       } else if (code === 'ResetUnlocks67') {
         state.selectedClass = 'mage';
@@ -768,18 +1253,11 @@
         state.unlockedClasses = ['mage'];
         state.unlockedArmors = ['cloth'];
         state.cosmetics = {
-          skin: 'default',
-          face: 'default',
-          mouth: 'default',
-          clothes: 'default',
-          weapon: 'default',
-          unlockedSkins: ['default'],
-          unlockedFaces: ['default'],
-          unlockedMouths: ['default'],
-          unlockedClothes: ['default'],
-          unlockedWeapons: ['default']
+          skin: 'default', face: 'default', mouth: 'default', clothes: 'default', weapon: 'default',
+          unlockedSkins: ['default'], unlockedFaces: ['default'], unlockedMouths: ['default'],
+          unlockedClothes: ['default'], unlockedWeapons: ['default']
         };
-        document.getElementById('skins-module-status').textContent = 'Default Renderer';
+        document.getElementById('skins-module-status').textContent = es ? 'Renderizador Predeterminado' : 'Default Renderer';
         const st = getStats();
         state.heroMaxHp = st.maxHp;
         state.heroHp = Math.min(state.heroHp, st.maxHp);
@@ -788,20 +1266,20 @@
         refreshUI();
         if (!document.getElementById('armory-modal').classList.contains('hidden')) renderArmory();
         if (!document.getElementById('quickview-modal').classList.contains('hidden')) renderQuickViewCatalog();
-        showFeedback('🔒 ResetUnlocks67 activated! All unlocks reset to default starter gear.', true);
-        toast('🔒 All Unlocks Reset', window.innerWidth * 0.5, 95, '#fb7185');
+        showFeedback(es ? '🔒 ¡ResetUnlocks67 activado! Desbloqueos reiniciados.' : '🔒 ResetUnlocks67 activated! All unlocks reset to default starter gear.', true);
+        toast(es ? '🔒 Desbloqueos Reiniciados' : '🔒 All Unlocks Reset', window.innerWidth * 0.5, 95, '#fb7185');
         inputEl.value = '';
       } else if (code === 'InfiniteMoneyGlich67') {
         state.coins += 100000;
         audio.playChestOpen();
         saveQuest();
         refreshUI();
-        showFeedback('🪙 InfiniteMoneyGlich67 activated! +100,000 Coins added!', true);
-        toast('🪙 +100,000 COINS!', window.innerWidth * 0.5, 95, '#fde047');
+        showFeedback(es ? '🪙 ¡InfiniteMoneyGlich67 activado! +100,000 monedas añadidas.' : '🪙 InfiniteMoneyGlich67 activated! +100,000 Coins added!', true);
+        toast(es ? '🪙 +100,000 MONEDAS!' : '🪙 +100,000 COINS!', window.innerWidth * 0.5, 95, '#fde047');
         inputEl.value = '';
       } else {
         audio.tone(130, 'sawtooth', 0.18);
-        showFeedback('❌ Invalid cheat code. Check capitalization and try again.', false);
+        showFeedback(es ? '❌ Código inválido. Revisa las mayúsculas e intenta de nuevo.' : '❌ Invalid cheat code. Check capitalization and try again.', false);
       }
     }
 
@@ -809,7 +1287,7 @@
       state.levelUpAnim = 1.0;
       audio.playLevelUp();
       const rect = canvas.getBoundingClientRect();
-      toast(`⭐ LEVEL UP! Lv. ${state.level}`, rect.left + Math.max(95, W * 0.22), rect.top + H * 0.35, '#fde047');
+      toast(state.lang === 'es' ? `⭐ ¡SUBISTE DE NIVEL! Nv. ${state.level}` : `⭐ LEVEL UP! Lv. ${state.level}`, rect.left + Math.max(95, W * 0.22), rect.top + H * 0.35, '#fde047');
       const hx = Math.max(95, W * 0.22);
       const hy = H - 78;
       for (let i = 0; i < 36; i++) {
@@ -846,6 +1324,7 @@
 
     function saveQuest() {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
+        lang: state.lang,
         coins: state.coins, chests: state.chests, level: state.level, xp: state.xp,
         activeRealm: state.activeRealm, selectedClass: state.selectedClass,
         equippedArmor: state.equippedArmor, unlockedClasses: state.unlockedClasses,
@@ -902,6 +1381,7 @@
 
     function switchRealm(unitNum) {
       state.activeRealm = unitNum;
+      recentTemplateKeys.length = 0;
       saveQuest();
       startNewRun();
     }
@@ -926,13 +1406,26 @@
 
     async function loadNextQuestion() {
       state.turnLocked = false;
-      const pool = await loadUnitQuestions(state.activeRealm);
-      const q = pool[Math.floor(Math.random() * pool.length)];
-      state.currentQuestion = q;
+      const templates = await loadUnitTemplates(state.activeRealm);
 
+      let eligible = templates.filter(t => !recentTemplateKeys.includes(t.key));
+      if (eligible.length === 0) eligible = templates;
+
+      let q = pickRandom(eligible).generate();
+      for (let tries = 0; tries < 6 && recentTemplateKeys.includes(q.key) && eligible.length > 1; tries++) {
+        q = pickRandom(eligible).generate();
+      }
+
+      recentTemplateKeys.push(q.key);
+      if (recentTemplateKeys.length > 3) recentTemplateKeys.shift();
+
+      state.currentQuestion = q;
+      renderQuestionDiagram(q.diagram);
+
+      const es = state.lang === 'es';
       document.getElementById('q-topic-badge').textContent = q.topic;
-      document.getElementById('q-difficulty-badge').textContent = `WAVE ${state.encounterIdx + 1}`;
-      document.getElementById('question-prompt').textContent = q.prompt;
+      document.getElementById('q-difficulty-badge').textContent = `${es ? 'OLEADA' : 'WAVE'} ${state.encounterIdx + 1}`;
+      renderMathText(document.getElementById('question-prompt'), q.prompt);
       document.getElementById('explanation-box').classList.add('hidden');
 
       const box = document.getElementById('answer-options');
@@ -943,7 +1436,7 @@
           const b = document.createElement('button');
           b.className = 'rpg-btn w-full text-left px-4 py-3 rounded-2xl bg-slate-950/90 border-2 border-slate-700 hover:border-cyan-400 text-xs sm:text-sm font-bold text-slate-100';
           b.dataset.ok = c.ok ? '1' : '0';
-          b.textContent = c.text;
+          renderMathText(b, c.text);
           b.onclick = () => handleAnswer(b, c.ok);
           box.appendChild(b);
         });
@@ -960,7 +1453,7 @@
         state.heroHp = Math.min(state.heroMaxHp, state.heroHp + 45);
         audio.playHeal();
         const rect = canvas.getBoundingClientRect();
-        toast('+45 HP', rect.left + Math.max(95, W * 0.22), rect.top + H * 0.5, '#4ade80');
+        toast(state.lang === 'es' ? '+45 PS' : '+45 HP', rect.left + Math.max(95, W * 0.22), rect.top + H * 0.5, '#4ade80');
       } else {
         state.critPrimed = true;
       }
@@ -978,6 +1471,7 @@
         else if (b === btn) b.classList.add('bg-rose-950', 'border-rose-500');
       });
 
+      const es = state.lang === 'es';
       const st = getStats();
       const enemy = getEnemyForWave(state.activeRealm, state.encounterIdx);
       const expBox = document.getElementById('explanation-box');
@@ -998,7 +1492,7 @@
         state.effects.push({ fromHero: true, p: 0, crit, cls: state.selectedClass });
         audio.tone(crit ? 880 : 440, 'square', 0.15);
         const gainedXp = grantXP(12);
-        toast(`-${dmg} HP (+${gainedXp} XP)`, enemyScreenX, rect.top + H * 0.45, crit ? '#fde047' : '#34d399');
+        toast(`-${dmg} ${es ? 'PS' : 'HP'} (+${gainedXp} XP)`, enemyScreenX, rect.top + H * 0.45, crit ? '#fde047' : '#34d399');
 
         if (state.enemyHp > 0) {
           const chipDmg = Math.max(2, Math.round(enemy.dmg * 0.18 * (1 - st.def / 100)));
@@ -1006,8 +1500,10 @@
           state.combatDamageTaken += chipDmg;
           state.effects.push({ fromHero: false, p: -0.35, small: true });
           audio.tone(185, 'triangle', 0.11, 0.22, 0.09);
-          setTimeout(() => toast(`-${chipDmg} HP (Counter)`, heroScreenX, rect.top + H * 0.52, '#fda4af'), 220);
-          document.getElementById('explanation-title').textContent = `✅ Hit for ${dmg} DMG! (+${gainedXp} XP • Took ${chipDmg} counter DMG)`;
+          setTimeout(() => toast(`-${chipDmg} ${es ? 'PS (Contraataque)' : 'HP (Counter)'}`, heroScreenX, rect.top + H * 0.52, '#fda4af'), 220);
+          document.getElementById('explanation-title').textContent = es
+            ? `✅ ¡Golpe de ${dmg} DAÑO! (+${gainedXp} XP • Recibiste ${chipDmg} de contraataque)`
+            : `✅ Hit for ${dmg} DMG! (+${gainedXp} XP • Took ${chipDmg} counter DMG)`;
         } else {
           const gold = Math.round(enemy.reward * st.coinMult);
           state.coins += gold;
@@ -1021,11 +1517,17 @@
             const actualHealed = Math.min(state.heroMaxHp - state.heroHp, healAmt);
             state.heroHp += actualHealed;
             audio.playHeal();
-            setTimeout(() => toast(`+${healAmt} HP Recovered`, heroScreenX, rect.top + H * 0.42, '#4ade80'), 180);
-            healNote = ` • Recovered +${healAmt} HP (${Math.round(healRatio * 100)}%)`;
+            setTimeout(() => toast(`+${healAmt} ${es ? 'PS Recuperados' : 'HP Recovered'}`, heroScreenX, rect.top + H * 0.42, '#4ade80'), 180);
+            healNote = es
+              ? ` • Recuperaste +${healAmt} PS (${Math.round(healRatio * 100)}%)`
+              : ` • Recovered +${healAmt} HP (${Math.round(healRatio * 100)}%)`;
           }
-          document.getElementById('explanation-title').textContent = `🏆 Defeated ${enemy.name}! (+${gold} 🪙, +${clearXp} XP${healNote})`;
-          document.getElementById('combat-log').textContent = `🏆 Defeated ${enemy.name}! +${gold} 🪙${healNote}`;
+          document.getElementById('explanation-title').textContent = es
+            ? `🏆 ¡Derrotaste a ${enemy.name}! (+${gold} 🪙, +${clearXp} XP${healNote})`
+            : `🏆 Defeated ${enemy.name}! (+${gold} 🪙, +${clearXp} XP${healNote})`;
+          document.getElementById('combat-log').textContent = es
+            ? `🏆 ¡Derrotaste a ${enemy.name}! +${gold} 🪙${healNote}`
+            : `🏆 Defeated ${enemy.name}! +${gold} 🪙${healNote}`;
         }
       } else {
         state.streak = 0; state.critPrimed = false;
@@ -1034,11 +1536,13 @@
         state.combatDamageTaken += taken;
         state.effects.push({ fromHero: false, p: 0, small: false });
         audio.tone(140, 'sawtooth', 0.2);
-        toast(`-${taken} HP`, heroScreenX, rect.top + H * 0.48, '#fb7185');
-        document.getElementById('explanation-title').textContent = `❌ Took ${taken} DMG!`;
+        toast(`-${taken} ${es ? 'PS' : 'HP'}`, heroScreenX, rect.top + H * 0.48, '#fb7185');
+        document.getElementById('explanation-title').textContent = es
+          ? `❌ ¡Recibiste ${taken} de DAÑO!`
+          : `❌ Took ${taken} DMG!`;
       }
 
-      document.getElementById('explanation-text').textContent = state.currentQuestion.explain;
+      renderMathText(document.getElementById('explanation-text'), state.currentQuestion.explain);
       saveQuest(); refreshUI();
     }
 
@@ -1053,9 +1557,14 @@
 
     function showEndModal(win) {
       const r = REALMS[state.activeRealm - 1];
+      const es = state.lang === 'es';
       document.getElementById('run-end-icon').textContent = win ? '🏆' : '💀';
-      document.getElementById('run-end-title').textContent = win ? `${r.boss} Defeated!` : `Defeated in ${r.zone}!`;
-      document.getElementById('run-end-desc').textContent = `Coins (${state.coins} 🪙) & Character Level (Lv. ${state.level}) saved!`;
+      document.getElementById('run-end-title').textContent = es
+        ? (win ? `¡${r.boss} Derrotado!` : `¡Derrotado en ${r.zoneEs}!`)
+        : (win ? `${r.boss} Defeated!` : `Defeated in ${r.zone}!`);
+      document.getElementById('run-end-desc').textContent = es
+        ? `¡Monedas (${state.coins} 🪙) y Nivel (Nv. ${state.level}) guardados!`
+        : `Coins (${state.coins} 🪙) & Character Level (Lv. ${state.level}) saved!`;
       openModal('run-end-modal');
     }
 
@@ -1208,35 +1717,36 @@
         await ensureSkinsModuleLoaded();
       }
 
+      const es = state.lang === 'es';
       let item, unlocked = false, catLabel = '';
       if (slot === 'skin') {
         item = COSMETIC_CATALOG.skins.find(x => x.id === id);
         unlocked = state.cosmetics.unlockedSkins.includes(id);
-        catLabel = 'FULL SKIN';
+        catLabel = es ? 'ASPECTO COMPLETO' : 'FULL SKIN';
       } else if (slot === 'face') {
         item = COSMETIC_CATALOG.faces.find(x => x.id === id);
         unlocked = state.cosmetics.unlockedFaces.includes(id);
-        catLabel = 'FACE / EMOJI';
+        catLabel = es ? 'ROSTRO / EMOJI' : 'FACE / EMOJI';
       } else if (slot === 'mouth') {
         item = COSMETIC_CATALOG.mouths.find(x => x.id === id);
         unlocked = state.cosmetics.unlockedMouths.includes(id);
-        catLabel = 'MOUTH / EXPRESSION';
+        catLabel = es ? 'EXPRESIÓN' : 'MOUTH / EXPRESSION';
       } else if (slot === 'clothes') {
         item = COSMETIC_CATALOG.clothes.find(x => x.id === id);
         unlocked = state.cosmetics.unlockedClothes.includes(id);
-        catLabel = 'OUTFIT';
+        catLabel = es ? 'ATUENDO' : 'OUTFIT';
       } else if (slot === 'weapon') {
         item = COSMETIC_CATALOG.weapons.find(x => x.id === id);
         unlocked = state.cosmetics.unlockedWeapons.includes(id);
-        catLabel = 'WEAPON';
+        catLabel = es ? 'ARMA' : 'WEAPON';
       } else if (slot === 'armor') {
         item = ARMORS[id];
         unlocked = state.unlockedArmors.includes(id);
-        catLabel = 'ARMOR TIER';
+        catLabel = es ? 'ARMADURA' : 'ARMOR TIER';
       } else {
         item = CLASSES[id];
         unlocked = state.unlockedClasses.includes(id);
-        catLabel = 'HERO CLASS';
+        catLabel = es ? 'CLASE' : 'HERO CLASS';
       }
 
       const rStyle = RARITY_STYLES[item.rarity || 'Common'];
@@ -1245,21 +1755,23 @@
       rBadge.textContent = (item.rarity || 'Common').toUpperCase();
       rBadge.className = `text-[10px] font-mono-tech font-extrabold px-2 py-0.5 rounded border ${rStyle.badge}`;
 
-      document.getElementById('qv-item-title').textContent = `${item.icon || ''} ${item.name}`;
-      document.getElementById('qv-item-desc').textContent = item.desc || '';
+      document.getElementById('qv-item-title').textContent = `${item.icon || ''} ${(es && item.nameEs) ? item.nameEs : item.name}`;
+      document.getElementById('qv-item-desc').textContent = (es && item.descEs) ? item.descEs : (item.desc || '');
 
       const statusEl = document.getElementById('qv-item-status');
       const actionBtn = document.getElementById('qv-action-btn');
 
       if (unlocked) {
-        statusEl.textContent = '✓ Unlocked in your collection';
+        statusEl.textContent = es ? '✓ Desbloqueado en tu colección' : '✓ Unlocked in your collection';
         statusEl.className = 'text-[11px] font-bold text-emerald-300 mt-1.5';
-        actionBtn.textContent = 'Equip Now';
+        actionBtn.textContent = es ? 'Equipar Ahora' : 'Equip Now';
         actionBtn.className = 'rpg-btn flex-1 py-2 rounded-xl bg-emerald-500 border-emerald-800 text-slate-950 font-extrabold text-xs';
       } else {
-        statusEl.textContent = item.cost ? `🔒 Locked (${item.cost} 🪙 or Loot Chest)` : '🔒 Locked — Found in Relic Loot Chests';
+        statusEl.textContent = item.cost
+          ? (es ? `🔒 Bloqueado (${item.cost} 🪙 o Cofre)` : `🔒 Locked (${item.cost} 🪙 or Loot Chest)`)
+          : (es ? '🔒 Bloqueado — Se obtiene en Cofres' : '🔒 Locked — Found in Relic Loot Chests');
         statusEl.className = 'text-[11px] font-bold text-amber-300 mt-1.5';
-        actionBtn.textContent = '🧪 Test Equip in Arena';
+        actionBtn.textContent = es ? '🧪 Probar en Arena' : '🧪 Test Equip in Arena';
         actionBtn.className = 'rpg-btn flex-1 py-2 rounded-xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs';
       }
 
@@ -1278,18 +1790,19 @@
       }
       saveQuest();
       refreshUI();
-      toast('✨ Equipped to Arena Hero!', window.innerWidth * 0.5, 110, '#f472b6');
+      toast(state.lang === 'es' ? '✨ ¡Equipado en la Arena!' : '✨ Equipped to Arena Hero!', window.innerWidth * 0.5, 110, '#f472b6');
     }
 
     function renderQuickViewCatalog() {
+      const es = state.lang === 'es';
       const sections = [
-        { title: '🌟 Full Skins (16 Procedural Palettes)', slot: 'skin', items: COSMETIC_CATALOG.skins, unlockedList: state.cosmetics.unlockedSkins },
-        { title: '😎 Faces & Emoji Masks', slot: 'face', items: COSMETIC_CATALOG.faces, unlockedList: state.cosmetics.unlockedFaces },
-        { title: '😁 Mouths & Expressions', slot: 'mouth', items: COSMETIC_CATALOG.mouths, unlockedList: state.cosmetics.unlockedMouths },
-        { title: '🧥 Textured Outfits & Cloaks', slot: 'clothes', items: COSMETIC_CATALOG.clothes, unlockedList: state.cosmetics.unlockedClothes },
-        { title: '🗡️ Custom Animated Weapons', slot: 'weapon', items: COSMETIC_CATALOG.weapons, unlockedList: state.cosmetics.unlockedWeapons },
-        { title: '🛡️ Armor Tiers', slot: 'armor', items: Object.values(ARMORS), unlockedList: state.unlockedArmors },
-        { title: '⚔️ Hero Classes', slot: 'cls', items: Object.values(CLASSES), unlockedList: state.unlockedClasses }
+        { title: es ? '🌟 Aspectos Completos (16 Paletas)' : '🌟 Full Skins (16 Procedural Palettes)', slot: 'skin', items: COSMETIC_CATALOG.skins, unlockedList: state.cosmetics.unlockedSkins },
+        { title: es ? '😎 Rostros y Emojis' : '😎 Faces & Emoji Masks', slot: 'face', items: COSMETIC_CATALOG.faces, unlockedList: state.cosmetics.unlockedFaces },
+        { title: es ? '😁 Expresiones' : '😁 Mouths & Expressions', slot: 'mouth', items: COSMETIC_CATALOG.mouths, unlockedList: state.cosmetics.unlockedMouths },
+        { title: es ? '🧥 Atuendos y Capas' : '🧥 Textured Outfits & Cloaks', slot: 'clothes', items: COSMETIC_CATALOG.clothes, unlockedList: state.cosmetics.unlockedClothes },
+        { title: es ? '🗡️ Armas Animadas' : '🗡️ Custom Animated Weapons', slot: 'weapon', items: COSMETIC_CATALOG.weapons, unlockedList: state.cosmetics.unlockedWeapons },
+        { title: es ? '🛡️ Armaduras' : '🛡️ Armor Tiers', slot: 'armor', items: Object.values(ARMORS), unlockedList: state.unlockedArmors },
+        { title: es ? '⚔️ Clases de Héroe' : '⚔️ Hero Classes', slot: 'cls', items: Object.values(CLASSES), unlockedList: state.unlockedClasses }
       ];
 
       document.getElementById('quickview-catalog-list').innerHTML = sections.map(sec => `
@@ -1301,6 +1814,7 @@
               const st = RARITY_STYLES[r];
               const isSelected = quickViewState.slot === sec.slot && quickViewState.itemId === it.id;
               const isUnlocked = sec.unlockedList.includes(it.id);
+              const label = (es && it.nameEs) ? it.nameEs : it.name;
               return `
                 <button onclick="selectQuickViewItem('${sec.slot}', '${it.id}')"
                   class="p-2.5 rounded-xl border-2 text-left transition ${isSelected ? 'ring-2 ring-pink-400 bg-slate-900 ' + st.border : 'bg-slate-950/90 hover:bg-slate-900 ' + st.border}">
@@ -1308,9 +1822,9 @@
                     <span class="text-lg">${it.icon || '✨'}</span>
                     <span class="text-[9px] font-mono-tech font-extrabold px-1.5 py-0.5 rounded border ${st.badge}">${r}</span>
                   </div>
-                  <div class="font-bold text-xs text-white mt-1 truncate">${it.name}</div>
+                  <div class="font-bold text-xs text-white mt-1 truncate">${label}</div>
                   <div class="text-[10px] font-bold mt-0.5 ${isUnlocked ? 'text-emerald-400' : 'text-slate-500'}">
-                    ${isUnlocked ? '✓ Owned' : '🔒 Locked'}
+                    ${isUnlocked ? (es ? '✓ Obtenido' : '✓ Owned') : (es ? '🔒 Bloqueado' : '🔒 Locked')}
                   </div>
                 </button>`;
             }).join('')}
@@ -1345,40 +1859,41 @@
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     function renderShop() {
+      const es = state.lang === 'es';
       const xpLvl = state.upgrades.xpLvl || 0;
       const xpMaxed = xpLvl >= 10;
       const items = [
         {
-          name: `Weapon ATK (Lv.${state.upgrades.atkLvl})`,
-          sub: '+7 Base Attack Power',
+          name: es ? `ATQ de Arma (Nv.${state.upgrades.atkLvl})` : `Weapon ATK (Lv.${state.upgrades.atkLvl})`,
+          sub: es ? '+7 Poder de Ataque Base' : '+7 Base Attack Power',
           cost: 60 + state.upgrades.atkLvl * 45,
           maxed: false,
           fn: () => state.upgrades.atkLvl++
         },
         {
-          name: `Max HP (Lv.${state.upgrades.hpLvl})`,
-          sub: '+22 Max Health',
+          name: es ? `PS Máximos (Nv.${state.upgrades.hpLvl})` : `Max HP (Lv.${state.upgrades.hpLvl})`,
+          sub: es ? '+22 Salud Máxima' : '+22 Max Health',
           cost: 55 + state.upgrades.hpLvl * 40,
           maxed: false,
           fn: () => state.upgrades.hpLvl++
         },
         {
-          name: `Coin Mult (Lv.${state.upgrades.coinLvl})`,
-          sub: '+25% Gold Earned',
+          name: es ? `Mult. Monedas (Nv.${state.upgrades.coinLvl})` : `Coin Mult (Lv.${state.upgrades.coinLvl})`,
+          sub: es ? '+25% Oro Ganado' : '+25% Gold Earned',
           cost: 75 + state.upgrades.coinLvl * 55,
           maxed: false,
           fn: () => state.upgrades.coinLvl++
         },
         {
-          name: `⭐ XP Gain Boost (Lv.${xpLvl}/10)`,
-          sub: `Current: +${xpLvl * 10}% XP (Max +100%)`,
+          name: es ? `⭐ Impulso de XP (Nv.${xpLvl}/10)` : `⭐ XP Gain Boost (Lv.${xpLvl}/10)`,
+          sub: es ? `Actual: +${xpLvl * 10}% XP (Máx +100%)` : `Current: +${xpLvl * 10}% XP (Max +100%)`,
           cost: 80 + xpLvl * 50,
           maxed: xpMaxed,
           fn: () => { if ((state.upgrades.xpLvl || 0) < 10) state.upgrades.xpLvl = (state.upgrades.xpLvl || 0) + 1; }
         },
         {
-          name: 'Relic & Cosmetic Chest',
-          sub: 'Skins, Faces, Mouths, Outfits, Weapons & Gold',
+          name: es ? 'Cofre de Reliquias y Aspectos' : 'Relic & Cosmetic Chest',
+          sub: es ? 'Aspectos, Rostros, Atuendos, Armas y Oro' : 'Skins, Faces, Mouths, Outfits, Weapons & Gold',
           cost: 120,
           maxed: false,
           fn: () => state.chests++
@@ -1392,7 +1907,7 @@
           </div>
           <button onclick="buyUpgrade(${i})" ${it.maxed ? 'disabled' : ''}
             class="rpg-btn px-3 py-1.5 rounded-lg ${it.maxed ? 'bg-slate-800 border-slate-900 text-emerald-300' : 'bg-amber-400 border-amber-600 text-slate-950'} font-extrabold text-xs shrink-0">
-            ${it.maxed ? 'MAXED' : it.cost + ' 🪙'}
+            ${it.maxed ? (es ? 'MÁX' : 'MAXED') : it.cost + ' 🪙'}
           </button>
         </div>`).join('');
       window._shopItems = items;
@@ -1421,6 +1936,7 @@
       state.chests--;
       triggerChestOpenAnimation();
 
+      const es = state.lang === 'es';
       const lockSkins   = COSMETIC_CATALOG.skins.filter(x => !state.cosmetics.unlockedSkins.includes(x.id));
       const lockFaces   = COSMETIC_CATALOG.faces.filter(x => !state.cosmetics.unlockedFaces.includes(x.id));
       const lockMouths  = COSMETIC_CATALOG.mouths.filter(x => !state.cosmetics.unlockedMouths.includes(x.id));
@@ -1437,43 +1953,45 @@
         state.cosmetics.unlockedSkins.push(pick.id);
         state.cosmetics.skin = pick.id;
         await ensureSkinsModuleLoaded();
-        msg = `${pick.icon} [${pick.rarity}] Full Skin Unlocked & Equipped: ${pick.name}!`;
+        msg = es ? `${pick.icon} [${pick.rarity}] Aspecto desbloqueado: ${pick.name}!` : `${pick.icon} [${pick.rarity}] Full Skin Unlocked & Equipped: ${pick.name}!`;
       } else if (roll < 0.36 && lockFaces.length) {
         const pick = lockFaces[Math.floor(Math.random() * lockFaces.length)];
         state.cosmetics.unlockedFaces.push(pick.id);
         state.cosmetics.face = pick.id;
         await ensureSkinsModuleLoaded();
-        msg = `${pick.icon} [${pick.rarity}] Face/Emoji Unlocked & Equipped: ${pick.name}!`;
+        msg = es ? `${pick.icon} [${pick.rarity}] Rostro/Emoji desbloqueado: ${pick.name}!` : `${pick.icon} [${pick.rarity}] Face/Emoji Unlocked & Equipped: ${pick.name}!`;
       } else if (roll < 0.52 && lockMouths.length) {
         const pick = lockMouths[Math.floor(Math.random() * lockMouths.length)];
         state.cosmetics.unlockedMouths.push(pick.id);
         state.cosmetics.mouth = pick.id;
         await ensureSkinsModuleLoaded();
-        msg = `${pick.icon} [${pick.rarity}] Expression Unlocked & Equipped: ${pick.name}!`;
+        msg = es ? `${pick.icon} [${pick.rarity}] Expresión desbloqueada: ${pick.name}!` : `${pick.icon} [${pick.rarity}] Expression Unlocked & Equipped: ${pick.name}!`;
       } else if (roll < 0.68 && lockClothes.length) {
         const pick = lockClothes[Math.floor(Math.random() * lockClothes.length)];
         state.cosmetics.unlockedClothes.push(pick.id);
         state.cosmetics.clothes = pick.id;
         await ensureSkinsModuleLoaded();
-        msg = `${pick.icon} [${pick.rarity}] Outfit Unlocked & Equipped: ${pick.name}!`;
+        msg = es ? `${pick.icon} [${pick.rarity}] Atuendo desbloqueado: ${pick.name}!` : `${pick.icon} [${pick.rarity}] Outfit Unlocked & Equipped: ${pick.name}!`;
       } else if (roll < 0.82 && lockWeapons.length) {
         const pick = lockWeapons[Math.floor(Math.random() * lockWeapons.length)];
         state.cosmetics.unlockedWeapons.push(pick.id);
         state.cosmetics.weapon = pick.id;
         await ensureSkinsModuleLoaded();
-        msg = `${pick.icon} [${pick.rarity}] Weapon Unlocked & Equipped: ${pick.name}!`;
+        msg = es ? `${pick.icon} [${pick.rarity}] Arma desbloqueada: ${pick.name}!` : `${pick.icon} [${pick.rarity}] Weapon Unlocked & Equipped: ${pick.name}!`;
       } else if (roll < 0.90 && lockArmor.length) {
         state.unlockedArmors.push(lockArmor[0]);
         state.equippedArmor = lockArmor[0];
-        msg = `🛡️ Unlocked Armor: ${ARMORS[lockArmor[0]].name}!`;
+        const aName = es ? ARMORS[lockArmor[0]].nameEs : ARMORS[lockArmor[0]].name;
+        msg = es ? `🛡️ Armadura desbloqueada: ${aName}!` : `🛡️ Unlocked Armor: ${aName}!`;
       } else if (roll < 0.95 && lockClass.length) {
         state.unlockedClasses.push(lockClass[0]);
         state.selectedClass = lockClass[0];
-        msg = `⚔️ Unlocked Class: ${CLASSES[lockClass[0]].name}!`;
+        const cName = es ? CLASSES[lockClass[0]].nameEs : CLASSES[lockClass[0]].name;
+        msg = es ? `⚔️ Clase desbloqueada: ${cName}!` : `⚔️ Unlocked Class: ${cName}!`;
       } else {
         const g = 125 + state.activeRealm * 20;
         state.coins += g;
-        msg = `🪙 Found +${g} Gold Coins!`;
+        msg = es ? `🪙 ¡Encontraste +${g} Monedas de Oro!` : `🪙 Found +${g} Gold Coins!`;
       }
 
       const b = document.getElementById('chest-reward-banner');
@@ -1496,6 +2014,7 @@
     }
 
     function renderArmoryGrid(containerId, list, unlockedList, activeId, slotName, activeBorderClass, activeTextClass) {
+      const es = state.lang === 'es';
       document.getElementById(containerId).innerHTML = list.map(item => {
         const unlocked = unlockedList.includes(item.id);
         const active = activeId === item.id;
@@ -1503,21 +2022,24 @@
           class="p-3 rounded-xl border-2 text-left transition ${active ? activeBorderClass : unlocked ? 'border-slate-700 bg-slate-950 hover:border-indigo-400' : 'border-slate-900 bg-slate-950/40 opacity-50'}">
           <div class="flex justify-between items-center"><span class="text-xl">${item.icon}</span><span class="text-[10px] font-mono-tech text-amber-300">${item.rarity}</span></div>
           <div class="font-bold text-xs text-white mt-1">${item.name}</div>
-          <div class="text-[10px] font-bold mt-1 ${active ? activeTextClass : unlocked ? 'text-emerald-300' : 'text-slate-500'}">${active ? '✓ Equipped' : unlocked ? 'Click to Equip' : '🔒 Loot Chest'}</div>
+          <div class="text-[10px] font-bold mt-1 ${active ? activeTextClass : unlocked ? 'text-emerald-300' : 'text-slate-500'}">
+            ${active ? (es ? '✓ Equipado' : '✓ Equipped') : unlocked ? (es ? 'Clic para Equipar' : 'Click to Equip') : (es ? '🔒 Cofre' : '🔒 Loot Chest')}
+          </div>
         </button>`;
       }).join('');
     }
 
     function renderArmory() {
+      const es = state.lang === 'es';
       document.getElementById('classes-grid').innerHTML = Object.values(CLASSES).map(c => `
         <button onclick="selectClass('${c.id}')" class="p-3 rounded-xl border-2 text-left ${state.selectedClass===c.id?'border-indigo-400 bg-indigo-950/60':'border-slate-800 bg-slate-950'}">
-          <div class="font-bold text-sm">${c.name}</div><div class="text-[11px] text-slate-400">${c.desc}</div>
-          <div class="text-xs font-bold text-amber-300 mt-1">${state.unlockedClasses.includes(c.id)?'Equip':c.cost+' 🪙'}</div>
+          <div class="font-bold text-sm">${es ? c.nameEs : c.name}</div><div class="text-[11px] text-slate-400">${es ? c.descEs : c.desc}</div>
+          <div class="text-xs font-bold text-amber-300 mt-1">${state.unlockedClasses.includes(c.id)?(es ? 'Equipar' : 'Equip'):c.cost+' 🪙'}</div>
         </button>`).join('');
       document.getElementById('armors-grid').innerHTML = Object.values(ARMORS).map(a => `
         <button onclick="selectArmor('${a.id}')" class="p-3 rounded-xl border-2 text-left ${state.equippedArmor===a.id?'border-cyan-400 bg-cyan-950/60':'border-slate-800 bg-slate-950'}">
-          <div class="font-bold text-sm">${a.name}</div><div class="text-[11px] text-slate-400">${a.desc}</div>
-          <div class="text-xs font-bold text-amber-300 mt-1">${state.unlockedArmors.includes(a.id)?'Equip':a.cost+' 🪙'}</div>
+          <div class="font-bold text-sm">${es ? a.nameEs : a.name}</div><div class="text-[11px] text-slate-400">${es ? a.descEs : a.desc}</div>
+          <div class="text-xs font-bold text-amber-300 mt-1">${state.unlockedArmors.includes(a.id)?(es ? 'Equipar' : 'Equip'):a.cost+' 🪙'}</div>
         </button>`).join('');
 
       renderArmoryGrid('armory-tab-skins', COSMETIC_CATALOG.skins, state.cosmetics.unlockedSkins, state.cosmetics.skin, 'skin', 'border-pink-400 bg-pink-950/50', 'text-pink-300');
@@ -1532,7 +2054,7 @@
       if (isUsingCustomCosmetics()) {
         await ensureSkinsModuleLoaded();
       } else {
-        document.getElementById('skins-module-status').textContent = 'Default Renderer';
+        document.getElementById('skins-module-status').textContent = state.lang === 'es' ? 'Renderizador Predeterminado' : 'Default Renderer';
       }
       audio.tone(720, 'triangle', 0.12);
       saveQuest(); refreshUI(); renderArmory();
@@ -1544,7 +2066,7 @@
       state.cosmetics.mouth = 'default';
       state.cosmetics.clothes = 'default';
       state.cosmetics.weapon = 'default';
-      document.getElementById('skins-module-status').textContent = 'Default Renderer';
+      document.getElementById('skins-module-status').textContent = state.lang === 'es' ? 'Renderizador Predeterminado' : 'Default Renderer';
       saveQuest(); refreshUI(); renderArmory();
     }
 
@@ -1564,15 +2086,16 @@
     }
 
     function renderRealms() {
+      const es = state.lang === 'es';
       document.getElementById('realms-grid').innerHTML = REALMS.map(r => `
         <button onclick="closeModal('realms-modal'); switchRealm(${r.unit})"
           class="p-3 rounded-xl border-2 text-left transition ${state.activeRealm===r.unit?'border-emerald-400 bg-emerald-950/60':'border-slate-800 bg-slate-950 hover:border-amber-400'}">
           <div class="flex justify-between items-center">
             <span class="text-xl">${r.icon}</span>
-            <span class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300">Unit${r.unit}.txt • Max Lv.${r.unit*5}</span>
+            <span class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300">Unit${r.unit}.txt • ${es ? 'Nv. Máx' : 'Max Lv.'}${r.unit*5}</span>
           </div>
-          <div class="font-extrabold text-sm text-white mt-1">Unit ${r.unit}: ${r.title}</div>
-          <div class="text-xs text-slate-400">${r.zone}</div>
+          <div class="font-extrabold text-sm text-white mt-1">${es ? 'Unidad' : 'Unit'} ${r.unit}: ${es ? r.titleEs : r.title}</div>
+          <div class="text-xs text-slate-400">${es ? r.zoneEs : r.zone}</div>
         </button>`).join('');
     }
 
@@ -1583,27 +2106,75 @@
     }
 
     function refreshUI() {
+      const es = state.lang === 'es';
       const st = getStats(), r = REALMS[state.activeRealm - 1], en = getEnemyForWave(state.activeRealm, state.encounterIdx), cap = getRealmMaxLevel();
       const xpReq = getXpNeeded(state.level);
       const xpBonusPct = (state.upgrades.xpLvl || 0) * 10;
 
+      const langBtn = document.getElementById('lang-toggle-btn');
+      if (langBtn) {
+        langBtn.textContent = es ? '🇺🇸 English' : '🌐 Español';
+        langBtn.className = es
+          ? 'rpg-btn px-3 py-1.5 rounded-2xl bg-amber-300 border-amber-600 text-slate-950 font-extrabold text-xs'
+          : 'rpg-btn px-3 py-1.5 rounded-2xl bg-sky-500 border-sky-800 text-slate-950 font-extrabold text-xs';
+      }
+      document.getElementById('hud-home-btn').textContent = es ? '🏠 Inicio' : '🏠 Home';
+      document.getElementById('hud-subtitle').textContent = es ? 'Roguelite Modular de 12 Reinos' : '12-Realm Modular Roguelite';
+      document.getElementById('hud-realms-pill').textContent = es ? '12 Reinos' : '12 Realms';
+      document.getElementById('hud-quickview-btn').textContent = es ? '👁️ Vista Rápida' : '👁️ Quick View';
+      document.getElementById('hud-cheats-btn').textContent = es ? '🎟️ Trucos' : '🎟️ Cheats';
+      document.getElementById('hud-loot-btn').innerHTML = `${es ? '🧰 Botín' : '🧰 Loot'} (<span id="hud-chest-count">${state.chests}</span>)`;
+      document.getElementById('hud-shop-btn').textContent = es ? '🏪 Tienda' : '🏪 Shop';
+      document.getElementById('restart-run-btn').textContent = es ? '🔄 Reiniciar' : '🔄 Restart';
+      document.getElementById('hero-hp-label').textContent = es ? 'PS' : 'HP';
+      document.getElementById('q-calc-btn').textContent = es ? '🧮 Calc' : '🧮 Sci Calc';
+      document.getElementById('next-turn-btn').textContent = es ? 'Continuar →' : 'Continue →';
+      document.getElementById('desmos-title').textContent = es ? '🧮 Calculadora Científica Desmos' : '🧮 Desmos Scientific Calculator';
+      document.getElementById('desmos-full-link').textContent = es ? 'Gráfica ↗' : 'Full Graph ↗';
+
+      document.getElementById('cheat-modal-title').textContent = es ? '🎟️ Ingresar Código Secreto' : '🎟️ Enter Secret Cheat Code';
+      document.getElementById('cheat-modal-desc').innerHTML = es ? 'Escribe un código secreto y presiona <strong>Canjear</strong>:' : 'Type a secret code below and press <strong>Redeem</strong>:';
+      document.getElementById('cheat-code-input').placeholder = es ? 'Ingresa el código...' : 'Enter code...';
+      document.getElementById('cheat-redeem-btn').textContent = es ? 'Canjear' : 'Redeem';
+      document.getElementById('qv-modal-title').textContent = es ? '👁️ Vista Rápida: Objetos y Rarezas' : '👁️ Quick View: All Loot Items & Rarities';
+      document.getElementById('qv-modal-sub').textContent = es ? 'Haz clic en cualquier objeto para probarlo en tu personaje.' : 'Click any item below to preview it live on your character.';
+      document.getElementById('shop-modal-title').textContent = es ? '🏪 Tienda de Mejoras Roguelite' : '🏪 Roguelite Upgrade Shop';
+      document.getElementById('loot-modal-title').textContent = es ? '🧰 Cofres de Reliquias y Aspectos' : '🧰 Relic & Cosmetic Chests';
+      document.getElementById('loot-avail-label').textContent = es ? 'Cofres Disponibles:' : 'Chests Available:';
+      document.getElementById('open-chest-btn').textContent = es ? '✨ Abrir Cofre' : '✨ Open Chest';
+      document.getElementById('buy-chest-btn').textContent = es ? 'Comprar (120 🪙)' : 'Buy (120 🪙)';
+      document.getElementById('armory-modal-title').textContent = es ? '⚔️ Clases, Armaduras y Vestuario' : '⚔️ Classes, Armor & Custom Wardrobe';
+      document.getElementById('armory-preview-label').textContent = es ? 'VISTA PREVIA EN VIVO' : 'LIVE CHARACTER PREVIEW';
+      document.getElementById('armory-reset-btn').textContent = es ? '♻️ Aspecto Predeterminado' : '♻️ Reset to Default Skin';
+      document.getElementById('tab-btn-gear').textContent = es ? '⚔️ Clase y Armadura' : '⚔️ Class & Armor';
+      document.getElementById('tab-btn-skins').textContent = es ? '🌟 Aspectos' : '🌟 Full Skins';
+      document.getElementById('tab-btn-faces').textContent = es ? '😎 Rostros' : '😎 Faces';
+      document.getElementById('tab-btn-mouths').textContent = es ? '😁 Expresiones' : '😁 Mouths';
+      document.getElementById('tab-btn-clothes').textContent = es ? '🧥 Atuendos' : '🧥 Outfits';
+      document.getElementById('tab-btn-weapons').textContent = es ? '🗡️ Armas' : '🗡️ Weapons';
+      document.getElementById('realms-modal-title').textContent = es ? '🗺️ Los 12 Reinos de Física (Unit1.txt – Unit12.txt)' : '🗺️ All 12 Physics Realms (Modular Unit1.txt – Unit12.txt)';
+      document.getElementById('realms-modal-sub').innerHTML = es ? 'Haz clic en cualquier reino para cargar su arena y preguntas.' : 'Click any realm to load its themed arena and fetch <code>UnitX.txt</code>.';
+      document.getElementById('run-end-shop-btn').textContent = es ? '🏪 Tienda' : '🏪 Shop';
+      document.getElementById('run-end-again-btn').textContent = es ? '⚔️ Jugar de Nuevo' : '⚔️ Play Again';
+
+      if (window.__questCloud) window.__questCloud.updateAuthUI();
+
       document.getElementById('hud-coins').textContent = state.coins;
-      document.getElementById('hud-chest-count').textContent = state.chests;
       document.getElementById('hud-realm-icon').textContent = r.icon;
-      document.getElementById('hud-realm-label').textContent = `Realm ${r.unit}: ${r.zone}`;
-      document.getElementById('hud-class-name').textContent = st.cls.name;
-      document.getElementById('hud-level-pill').textContent = `Lv. ${state.level}/${cap}`;
+      document.getElementById('hud-realm-label').textContent = `${es ? 'Reino' : 'Realm'} ${r.unit}: ${es ? r.zoneEs : r.zone}`;
+      document.getElementById('hud-class-name').textContent = es ? st.cls.nameEs : st.cls.name;
+      document.getElementById('hud-level-pill').textContent = `${es ? 'Nv.' : 'Lv.'} ${state.level}/${cap}`;
 
       const activeSkinObj = COSMETIC_CATALOG.skins.find(s => s.id === state.cosmetics.skin);
       document.getElementById('hud-skin-badge').textContent = isUsingCustomCosmetics()
-        ? (state.cosmetics.skin !== 'default' ? activeSkinObj.name : 'Custom Look')
-        : st.arm.name;
+        ? (state.cosmetics.skin !== 'default' ? activeSkinObj.name : (es ? 'Personalizado' : 'Custom Look'))
+        : (es ? st.arm.nameEs : st.arm.name);
 
       document.getElementById('source-file-badge').textContent = `Unit${r.unit}.txt`;
-      document.getElementById('stage-badge').textContent = `${r.icon} UNIT ${r.unit} • WAVE ${state.encounterIdx + 1}/5`;
+      document.getElementById('stage-badge').textContent = `${r.icon} ${es ? 'UNIDAD' : 'UNIT'} ${r.unit} • ${es ? 'OLEADA' : 'WAVE'} ${state.encounterIdx + 1}/5`;
       document.getElementById('streak-badge').textContent = `🔥 ${state.streak}x`;
-      document.getElementById('canvas-hero-name').textContent = st.cls.name;
-      document.getElementById('canvas-hero-lvl').textContent = `LV ${state.level}/${cap}`;
+      document.getElementById('canvas-hero-name').textContent = es ? st.cls.nameEs : st.cls.name;
+      document.getElementById('canvas-hero-lvl').textContent = `${es ? 'NV' : 'LV'} ${state.level}/${cap}`;
       document.getElementById('canvas-hero-hp-text').textContent = `${state.heroHp}/${state.heroMaxHp}`;
       document.getElementById('canvas-hero-hp-bar').style.width = `${(state.heroHp / state.heroMaxHp) * 100}%`;
       document.getElementById('xp-bonus-tag').textContent = `+${xpBonusPct}%`;
@@ -1615,15 +2186,15 @@
       document.getElementById('canvas-enemy-hp-text').textContent = `${state.enemyHp}/${state.enemyMaxHp}`;
       document.getElementById('canvas-enemy-hp-bar').style.width = `${(state.enemyHp / state.enemyMaxHp) * 100}%`;
       document.getElementById('enemy-dmg-stat').textContent = en.dmg;
-      document.getElementById('enemy-tier-tag').textContent = en.isBoss ? '👑 BOSS' : 'MINION';
-      document.getElementById('skill-btn-label').textContent = st.cls.skill;
+      document.getElementById('enemy-tier-tag').textContent = en.isBoss ? (es ? '👑 JEFE' : '👑 BOSS') : (es ? 'ESBIRRO' : 'MINION');
+      document.getElementById('skill-btn-label').textContent = es ? st.cls.skillEs : st.cls.skill;
       document.getElementById('skill-charges').textContent = `${state.skillCharges}/1`;
-      document.getElementById('dungeon-path-label').textContent = `UNIT ${r.unit}: ${r.zone.toUpperCase()}`;
+      document.getElementById('dungeon-path-label').textContent = `${es ? 'UNIDAD' : 'UNIT'} ${r.unit}: ${(es ? r.zoneEs : r.zone).toUpperCase()}`;
       const acc = state.runTotal ? Math.round((state.runCorrect / state.runTotal) * 100) : 100;
-      document.getElementById('run-accuracy-label').textContent = `Accuracy: ${acc}% (${state.runCorrect}/${state.runTotal})`;
+      document.getElementById('run-accuracy-label').textContent = `${es ? 'Precisión' : 'Accuracy'}: ${acc}% (${state.runCorrect}/${state.runTotal})`;
       document.getElementById('dungeon-nodes').innerHTML = [0,1,2,3,4].map(i => `
         <div class="py-1.5 rounded-lg border ${i<state.encounterIdx?'bg-emerald-950 border-emerald-500 text-emerald-300':i===state.encounterIdx?'bg-amber-500/20 border-amber-400 text-amber-200':'bg-slate-900 border-slate-800 text-slate-500'}">
-          ${i===4 ? '👑 BOSS' : 'Wave ' + (i+1)}
+          ${i===4 ? (es ? '👑 JEFE' : '👑 BOSS') : (es ? 'Oleada ' : 'Wave ') + (i+1)}
         </div>`).join('');
     }
 
@@ -1752,10 +2323,11 @@
         drawDefaultHero(targetCtx, 0, 0, tick, opts);
       }
 
+      const lvlPrefix = state.lang === 'es' ? 'Nv.' : 'Lv.';
       targetCtx.font = 'bold 11px "JetBrains Mono", monospace';
       targetCtx.textAlign = 'center';
       targetCtx.fillStyle = state.levelUpAnim > 0 && targetCtx === ctx ? '#ffffff' : '#fde047';
-      targetCtx.fillText(state.levelUpAnim > 0 && targetCtx === ctx ? `★ LV.${state.level} ★` : `Lv.${state.level}`, 0, -56);
+      targetCtx.fillText(state.levelUpAnim > 0 && targetCtx === ctx ? `★ ${lvlPrefix.toUpperCase()}${state.level} ★` : `${lvlPrefix}${state.level}`, 0, -56);
       targetCtx.restore();
     }
 
