@@ -12,6 +12,7 @@
 
   <!-- Firebase Cloud Sync (kleinlessons-4881d) -->
   <script type="module">
+    import { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -29,6 +30,88 @@
     const provider = new GoogleAuthProvider();
 
     window.__questCloud = {
+      async syncCloudQuest(s) {
+        if (!this.user) return;
+        const uid = this.user.uid;
+        const displayName = this.isSignedIn()
+          ? (this.user.displayName || 'Student').slice(0, 18)
+          : `Scholar_${uid.slice(0, 5)}`;
+        const score = (s.level || 0) * 1000 + (s.coins || 0) + (s.runCorrect || 0) * 25;
+
+        try {
+          // 1. Public leaderboard document (readable by all players)
+          const lbRef = doc(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard', uid);
+          await setDoc(lbRef, {
+            uid,
+            displayName,
+            level: s.level || 0,
+            coins: s.coins || 0,
+            score,
+            selectedClass: s.selectedClass || 'mage',
+            activeRealm: s.activeRealm || 1,
+            updatedAt: Date.now()
+          }, { merge: true });
+
+          // 2. Private profile save data when signed in with Google
+          if (this.isSignedIn()) {
+            const ref = doc(db, 'artifacts', 'kleinlessons-live', 'users', uid, 'profile', 'saveData');
+            await setDoc(ref, {
+              displayName,
+              physicsQuest: {
+                coins: s.coins, chests: s.chests, level: s.level, xp: s.xp,
+                activeRealm: s.activeRealm, selectedClass: s.selectedClass,
+                equippedArmor: s.equippedArmor, unlockedClasses: s.unlockedClasses,
+                unlockedArmors: s.unlockedArmors, upgrades: s.upgrades,
+                cosmetics: s.cosmetics
+              },
+              updatedAt: Date.now()
+            }, { merge: true });
+          }
+        } catch (_) {}
+      },
+
+      async loadLeaderboard() {
+        const container = document.getElementById('leaderboard-rows');
+        if (!container) return;
+        const es = typeof state !== 'undefined' && state.lang === 'es';
+        container.innerHTML = `<div class="text-center text-slate-400 py-6">${es ? 'Cargando clasificación...' : 'Loading global rankings...'}</div>`;
+
+        try {
+          const lbCol = collection(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard');
+          const q = query(lbCol, orderBy('score', 'desc'), limit(25));
+          const snap = await getDocs(q);
+
+          if (snap.empty) {
+            container.innerHTML = `<div class="text-center text-slate-400 py-6">${es ? 'Aún no hay puntajes registrados.' : 'No leaderboard scores recorded yet.'}</div>`;
+            return;
+          }
+
+          const myUid = this.user ? this.user.uid : null;
+          let rank = 0;
+          container.innerHTML = snap.docs.map(d => {
+            rank++;
+            const row = d.data();
+            const isMe = myUid && row.uid === myUid;
+            const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+            return `
+              <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border ${isMe ? 'bg-emerald-950/60 border-emerald-400' : 'bg-slate-950/85 border-slate-800'}">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="font-mono-tech font-extrabold text-sm w-8 text-amber-300">${medal}</span>
+                  <div class="truncate">
+                    <div class="font-extrabold text-white truncate">${row.displayName || 'Player'} ${isMe ? `<span class="text-[10px] text-emerald-300">${es ? '(Tú)' : '(You)'}</span>` : ''}</div>
+                    <div class="text-[10px] text-slate-400">${es ? 'Reino' : 'Realm'} ${row.activeRealm || 1} • ${row.selectedClass || 'mage'}</div>
+                  </div>
+                </div>
+                <div class="text-right font-mono-tech shrink-0">
+                  <div class="font-extrabold text-amber-300">${(row.score || 0).toLocaleString()} PTS</div>
+                  <div class="text-[10px] text-cyan-300">${es ? 'Nv.' : 'Lv.'} ${row.level || 0} • 🪙 ${(row.coins || 0).toLocaleString()}</div>
+                </div>
+              </div>`;
+          }).join('');
+        } catch (err) {
+          container.innerHTML = `<div class="text-center text-rose-300 py-6">${es ? 'Error al cargar la tabla:' : 'Failed to load leaderboard:'} ${err.message}</div>`;
+        }
+      },
       user: null,
       isSignedIn() { return Boolean(this.user && !this.user.isAnonymous); },
       async signInWithGoogle() {
@@ -133,6 +216,7 @@
         <button id="lang-toggle-btn" onclick="toggleLanguage()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-sky-500 border-sky-800 text-slate-950 font-extrabold text-xs">🌐 Español</button>
         <button id="hud-quickview-btn" onclick="openModal('quickview-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">👁️ Quick View</button>
         <button id="hud-cheats-btn" onclick="openModal('cheat-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-amber-300 font-extrabold text-xs">🎟️ Cheats</button>
+        <button id="hud-leaderboard-btn" onclick="openModal('leaderboard-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-500/20 border-amber-700 text-amber-200 font-extrabold text-xs">🏆 Leaderboard</button>
         <button id="desmos-toggle-btn" onclick="toggleDesmos()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-teal-500 border-teal-800 text-slate-950 font-extrabold text-xs">🧮 Desmos</button>
         <button id="quest-auth-btn" onclick="window.__questCloud.isSignedIn() ? window.__questCloud.signOutUser() : window.__questCloud.signInWithGoogle()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-slate-100 font-bold text-xs">🔑 Sign In</button>
         <div class="bg-slate-900 border-2 border-amber-400/60 rounded-2xl px-3 py-1 font-mono-tech font-extrabold text-sm text-amber-300">🪙 <span id="hud-coins">0</span></div>
@@ -142,7 +226,25 @@
       </div>
     </div>
   </header>
+<!-- GLOBAL LEADERBOARD MODAL -->
+<div id="leaderboard-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="rpg-card max-w-2xl w-full p-5 space-y-4 max-h-[88vh] overflow-y-auto border-amber-400/60">
+    <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+      <div>
+        <h2 id="lb-modal-title" class="text-lg font-extrabold text-amber-300">🏆 Global Physics Quest Leaderboard</h2>
+        <p id="lb-modal-sub" class="text-xs text-slate-400">Synced live via Firebase Firestore (Top 25 players)</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="window.__questCloud?.loadLeaderboard && window.__questCloud.loadLeaderboard()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold">↻ Refresh</button>
+        <button onclick="closeModal('leaderboard-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+    </div>
 
+    <div id="leaderboard-rows" class="space-y-2 text-xs">
+      <div class="text-center text-slate-400 py-6">Loading global rankings...</div>
+    </div>
+  </div>
+</div>
   <!-- WORKSPACE: ARENA + DESMOS SCIENTIFIC SIDEBAR -->
   <div class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 flex flex-col xl:flex-row gap-4 items-start">
     <main class="flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -1815,6 +1917,9 @@ Desplazamiento 2D | Glenn va directo al parque recorriendo {a} km al este y {b} 
 
     /* ==================== 9. SHOP, LOOT CRATES & ARMORY WARDROBE ==================== */
     function openModal(id) {
+      if (id === 'leaderboard-modal' && window.__questCloud?.loadLeaderboard) {
+        window.__questCloud.loadLeaderboard();
+      }
       if (id === 'shop-modal') renderShop();
       if (id === 'armory-modal') {
         ensureSkinsModuleLoaded();
