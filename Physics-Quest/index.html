@@ -1948,11 +1948,32 @@ function getQuestScore() {
     }
     /* ==================== 9. SHOP, LOOT CRATES & ARMORY WARDROBE ==================== */
     function openModal(id) {
-      if (id === 'leaderboard-modal') {
-        const scoreEl = document.getElementById('lb-my-score');
-        if (scoreEl) scoreEl.textContent = `${getQuestScore().toLocaleString()} PTS`;
-        loadLeaderboard();
-      }
+  if (id === 'leaderboard-modal') {
+    const scoreEl = document.getElementById('lb-my-score');
+    if (scoreEl) scoreEl.textContent = `${getQuestScore().toLocaleString()} PTS`;
+    loadLeaderboard();
+  }
+  if (id === 'shop-modal') renderShop();
+  if (id === 'armory-modal') {
+    ensureSkinsModuleLoaded();
+    renderArmory();
+  }
+  if (id === 'quickview-modal') {
+    ensureSkinsModuleLoaded();
+    selectQuickViewItem(quickViewState.slot, quickViewState.itemId);
+  }
+  if (id === 'cheat-modal') {
+    document.getElementById('cheat-feedback').classList.add('hidden');
+    setTimeout(() => document.getElementById('cheat-code-input').focus(), 40);
+  }
+  if (id === 'realms-modal') renderRealms();
+  if (id === 'loot-modal') {
+    document.getElementById('modal-chest-num').textContent = state.chests;
+    document.getElementById('chest-reward-banner').classList.add('hidden');
+    resetChestVisual(false);
+  }
+  document.getElementById(id).classList.remove('hidden');
+}
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     function renderShop() {
@@ -2517,4 +2538,4 @@ function getQuestScore() {
   </script>
 </body>
 </html>
-```[cite: 166]
+
