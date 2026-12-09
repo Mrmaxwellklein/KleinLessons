@@ -745,7 +745,7 @@
         out = out.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
         out = out.replace(/\^(-?\d+)/g, '<sup>$1</sup>');
         out = out.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
-        out = out.replace(/\b([vxatFd])_([if0-9]+)\b/g, '$1<sub>$2</sub>');
+        out = out.replace(/\b([A-Za-z]{1,3})_([A-Za-z0-9]+)\b/g, '$1<sub>$2</sub>');
         return out;
       };
 
