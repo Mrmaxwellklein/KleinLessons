@@ -1,0 +1,245 @@
+# ==============================================================================
+
+# Physics Quest — Unit5.txt (Universal Gravitation & Circular Motion)
+
+# Aligned to Texas TEKS: P.5D, P.5F, P.5H
+
+# Format: Topic | Prompt | Correct | Wrong1 | Wrong2 | Wrong3 | Explanation | Vars | Diagram
+
+# ==============================================================================
+
+
+
+# --- 1. UNIFORM CIRCULAR MOTION: DIRECTIONS, VELOCITY & INERTIA (TEKS P.5D, P.5F) ---
+
+Centripetal Direction | A car is traveling clockwise around a circular track at a constant speed and is presently located on the west side of the track. What is the direction of its centripetal acceleration? | East (toward the center of the circle) | West (away from the center) | North (tangent to the track) | South (opposite its velocity) | Centripetal acceleration always points radially inward toward the center of the circular path; from the west side, the center is east. | |
+
+Centripetal Direction | A car is traveling counterclockwise around a circular track at a constant speed and is presently on the north side of the track. What is the direction of its centripetal acceleration? | South (toward the center) | North (outward) | West (tangent forward) | East (tangent backward) | From the north side of a circle, pointing inward toward the center means pointing due south. | |
+
+Centripetal Direction | A race car is moving clockwise around a circular track at constant speed and is currently at the south point of the track. Which way does the net centripetal force point? | North (toward the center) | South (away from the center) | West (forward along the track) | East (backward along the track) | Net centripetal force always points toward the center of curvature; from the south point, the center lies north. | |
+
+Centripetal Direction | A runner rounds a circular track at constant speed and is currently on the east edge of the track. Which direction does her centripetal acceleration vector point? | West (inward toward the center) | East (radially outward) | North (tangent to the curve) | South (tangent to the curve) | Centripetal means "center-seeking," so from the east edge of the circle it points west toward the center. | |
+
+Velocity & Acceleration Angle | A ball on the end of a string travels in a horizontal circle. At an instant when its centripetal acceleration points due LEFT, in which two possible directions could the ball be moving? | Upward (top of page) or downward (bottom of page) | Left or right | Diagonally up-left or down-left | Only to the right | Velocity in uniform circular motion is always perpendicular ($90^{\circ}$) to centripetal acceleration; perpendicular to left is up or down. | |
+
+Velocity & Acceleration Angle | A car is turning at a constant speed. At the exact instant the car is headed due NORTH, which directions could describe its centripetal acceleration? | East or West | North or South | Northeast or Northwest | Upward or downward | Because centripetal acceleration is perpendicular to tangential velocity, a car moving north accelerates either east (right turn) or west (left turn). | |
+
+Velocity & Acceleration Angle | A satellite orbits Earth in a circular path. What is the angle between the satellite's instantaneous velocity vector and its gravitational acceleration vector? | $90^{\circ}$ (perpendicular) | $0^{\circ}$ (parallel) | $180^{\circ}$ (opposite) | $45^{\circ}$ | In uniform circular motion, tangential velocity is always perpendicular ($90^{\circ}$) to the inward centripetal acceleration. | |
+
+Inertia in Circular Motion | A ball on a string travels in a clockwise horizontal circle and is at the far RIGHT (east) point of the circle when the string suddenly snaps. Which path does the ball immediately follow? | Straight downward (south), tangent to the circle | Straight inward (west) toward the center | Straight outward (east) away from the center | Continuing in a curved arc | By Newton's First Law (inertia), once the inward tension force disappears, the ball flies off in a straight line tangent to its velocity (south). | |
+
+Inertia in Circular Motion | A stone is whirled counterclockwise in a horizontal circle. When the stone is at the TOP (north) of the circle, the string breaks. In what direction does the stone fly? | Straight left (west), tangent to the circle | Straight up (north), radially outward | Straight down (south), toward the center | Straight right (east) | Moving counterclockwise at the top of a circle gives a leftward (west) tangential velocity; inertia carries it straight west when released. | |
+
+Inertia in Circular Motion | A mud clump clings to the bottom edge of a car tire spinning clockwise (moving forward to the right). If the mud breaks free at the very bottom of the tire, which way does it initially fly? | Backward (left), tangent to the bottom of the tire | Forward (right) | Straight up toward the axle | Straight down into the ground | At the bottom of a clockwise-spinning wheel, the rim moves backward (left), so the released mud moves tangentially left. | |
+
+Net Force on a Loop | A roller coaster car is at the very TOP of a vertical circular loop, upside down. What is the direction of the net centripetal force on the car? | Straight downward toward the center of the loop | Straight upward away from the loop | Horizontally forward | Horizontally backward | At the top of a vertical loop, the center of the circle is directly below the car, so net force points straight down. | |
+
+Net Force on a Loop | A roller coaster car passes through the very BOTTOM of a vertical circular loop. What is the direction of the net force on the car at that instant? | Straight upward toward the center of the loop | Straight downward toward the track | Horizontally forward | Zero, because speed is momentarily constant | At the bottom of a vertical loop, the center of curvature is directly above the car, so normal force exceeds gravity and $F_{\text{net}}$ points straight up. | |
+
+Yo-Yo Net Force | Lucas spins a yo-yo in a horizontal circle. When the yo-yo is on the far RIGHT side of the circle, which direction does the net force on the yo-yo point? | Left (inward toward Lucas's hand at the center) | Right (outward away from the hand) | Upward along the tangent | Downward along the tangent | String tension provides the inward centripetal net force pointing from the right edge toward the center (left). | |
+
+Constant Speed Acceleration | Why is an object moving in a circle at a constant speed of $15\text{ m/s}$ still accelerating? | Its direction of motion is continuously changing, so its velocity vector is changing. | Its speed is secretly increasing every second. | Gravity increases its mass as it turns. | Acceleration happens whenever net force is zero. | Acceleration is the rate of change of velocity; even with constant speed, continuously changing direction produces centripetal acceleration. | |
+
+Centripetal Force Agent | When a car turns around a flat, unbanked circular highway curve, what physical force provides the inward centripetal force? | Static friction between the tires and the road | Gravity pulling down on the car | Normal force pushing upward | Engine thrust pushing forward | Static friction prevents the tires from skidding outward, supplying the inward force required to curve the car's path. | |
+
+Centripetal Force Agent | What physical force provides the centripetal force that keeps the Moon in orbit around Earth? | Earth's gravitational attraction on the Moon | Magnetic attraction between Earth and the Moon | Tension from space gases | The Moon's rotational inertia | Gravity acts as the inward centripetal force keeping planets, moons, and satellites in orbit. | |
+
+Centripetal Force Agent | In a washing machine's spin cycle, water droplets escape through small holes in the drum. Why do the droplets fly outward through the holes? | Inertia carries the water droplets in a straight line tangent to the drum where no wall exerts an inward normal force. | A mysterious outward centrifugal force pushes the water out. | Gravity pulls the water horizontally through the holes. | Friction accelerates the water radially outward. | Clothes are pushed inward by the drum wall, while water at the holes lacks an inward force and continues straight by inertia. | |
+
+Banked Curve Physics | Why are high-speed NASCAR and velodrome tracks banked (tilted inward)? | A horizontal component of the normal force helps supply the inward centripetal force. | Banking eliminates gravity on the cars. | Banking reduces the car's mass around turns. | Banking makes tangential velocity equal to zero. | Tilting the track aims part of the support (normal) force toward the center of the turn, reducing reliance on tire friction. | |
+
+
+
+# --- 2. TANGENTIAL SPEED & ROTATIONAL RADIUS (TEKS P.5D) ---
+
+Tangential Speed vs. Radius | A bicycle wheel spins at a constant $200\text{ rpm}$. Which location on the wheel has a GREATER tangential speed? | A point near the outer edge of the tire | A point near the center hub | Both points have the exact same tangential speed | A point at the very center axle | Because $v = \frac{2\pi r}{T}$, points farther from the center (larger $r$) travel a larger circumference in the same rotation time. | |
+
+Tangential Speed vs. Radius | A vinyl record spins at $33\text{ rpm}$. How does the tangential speed of the black outer edge compare to the edge of the inner pink paper label? | The black outer edge has a greater tangential speed than the pink label's edge. | The black outer edge has a lesser tangential speed than the pink label. | Both edges have the exact same tangential speed. | Tangential speed does not depend on distance from the center. | Every point on a rigid spinning disc has the same rotational period $T$, so greater radius $r$ gives greater linear speed $v = \frac{2\pi r}{T}$. | |
+
+Tangential Speed vs. Radius | Two horses are on a spinning carousel: Horse A is $2.0\text{ m}$ from the center and Horse B is $6.0\text{ m}$ from the center. How does Horse B's tangential speed compare to Horse A's? | Horse B moves $3\times$ as fast as Horse A. | Horse B moves $\frac{1}{3}$ as fast as Horse A. | Both horses have the exact same tangential speed. | Horse B moves $9\times$ as fast as Horse A. | Since $v = \frac{2\pi r}{T}$ and period $T$ is identical for both riders, tripling radius $r$ ($6\text{ m}$ vs. $2\text{ m}$) triples tangential speed. | |
+
+Tangential Speed Formula | A Ferris wheel of radius ${r}\text{ m}$ completes one full rotation every ${T}\text{ s}$. What is the tangential speed of a passenger on the rim (round to 1 decimal)? | {=round1(2*3.1416*r/T)} m/s | {=round1(r/T)} m/s | {=round1(3.1416*r*r/T)} m/s | {=round1(2*r*T)} m/s | Tangential speed is circumference divided by period: $v = \frac{2\pi r}{T} = \frac{2\pi({r})}{{T}} \approx {=round1(2*3.1416*r/T)}\text{ m/s}$. | r=randInt(10,30,5); T=randInt(20,50,10) |
+
+Frequency & Period | A centrifuge spins at ${f}\text{ revolutions per second}$ (Hz). What is the period ($T$) of one complete revolution? | {=round2(1/f)} s | {f} s | {=round1(2*3.1416*f)} s | {=round1(f*60)} s | Period is the reciprocal of frequency: $T = \frac{1}{f} = \frac{1}{{f}} \approx {=round2(1/f)}\text{ s}$. | f=pickRandom([4,5,8,10,20,25]) |
+
+RPM to Period | A turntable spins at $30\text{ rpm}$ (revolutions per minute). How many seconds does it take to complete ONE full rotation (its period $T$)? | $2.0\text{ s}$ | $30\text{ s}$ | $0.5\text{ s}$ | $60\text{ s}$ | $30\text{ revolutions in } 60\text{ s}$ means $T = \frac{60\text{ s}}{30\text{ rev}} = 2.0\text{ s}$. | |
+
+RPM to Tangential Speed | A fan blade of radius $0.50\text{ m}$ spins at $120\text{ rpm}$ ($2.0\text{ rev/s}$). What is the tangential speed of the blade tip? | $6.28\text{ m/s}$ | $1.00\text{ m/s}$ | $3.14\text{ m/s}$ | $60.0\text{ m/s}$ | At $2.0\text{ rev/s}$ ($T = 0.50\text{ s}$), $v = 2\pi r f = 2\pi(0.50)(2.0) \approx 6.28\text{ m/s}$. | |
+
+Period from Speed & Radius | A model train travels at a constant speed of ${v}\text{ m/s}$ around a circular track of radius ${r}\text{ m}$. How long does one lap take (round to 1 decimal)? | {=round1(2*3.1416*r/v)} s | {=round1(r/v)} s | {=round1(v/(2*3.1416*r))} s | {=round1(3.1416*r*r/v)} s | Solve $v = \frac{2\pi r}{T}$ for $T$: $T = \frac{2\pi r}{v} = \frac{2\pi({r})}{{v}} \approx {=round1(2*3.1416*r/v)}\text{ s}$. | r=randInt(2,8,2); v=randInt(4,10,2) |
+
+
+
+# --- 3. CENTRIPETAL ACCELERATION CALCULATIONS & PROPORTIONS (TEKS P.5D) ---
+
+Centripetal Acceleration | A car travels at a constant speed of ${v}\text{ m/s}$ around a circular curve of radius ${r}\text{ m}$. What is its centripetal acceleration (round to 1 decimal)? | {=round1((v*v)/r)} m/s² | {=round1(v/r)} m/s² | {=round1(r/v)} m/s² | 0 m/s² | Use $a_c = \frac{v^{2}}{r} = \frac{{v}^{2}}{{r}} = {=round1((v*v)/r)}\text{ m/s}^{2}$. | v=randInt(10,24,2); r=randInt(20,50,10) |
+
+Centripetal Acceleration | A roller coaster car enters a vertical loop of radius ${r}\text{ m}$ at a speed of ${v}\text{ m/s}$. What is its centripetal acceleration (round to 1 decimal)? | {=round1((v*v)/r)} m/s² | {=round1(v*r)} m/s² | {=round1(v/r)} m/s² | {=round1((v*v)*r)} m/s² | Calculate $a_c = \frac{v^{2}}{r} = \frac{{v}^{2}}{{r}} = {=round1((v*v)/r)}\text{ m/s}^{2}$. | v=randInt(15,30,5); r=randInt(15,30,5) |
+
+Speed from Centripetal Accel | A car travels around a circular track of radius ${r}\text{ m}$ with a centripetal acceleration of ${ac}\text{ m/s}^{2}$. What is the speed of the car (round to 1 decimal)? | {=round1(sqrt(ac*r))} m/s | {=round1(ac*r)} m/s | {=round1(ac/r)} m/s | {=round1(r/ac)} m/s | Solve $a_c = \frac{v^{2}}{r}$ for $v$: $v = \sqrt{a_c \cdot r} = \sqrt{{ac} \times {r}} \approx {=round1(sqrt(ac*r))}\text{ m/s}$. | ac=pickRandom([4.0,4.5,5.0,8.0,9.0]); r=randInt(40,100,20) |
+
+Speed from Centripetal Accel | A ball swung on a rope of radius ${r}\text{ m}$ experiences a centripetal acceleration of ${ac}\text{ m/s}^{2}$. How fast is the ball moving (round to 1 decimal)? | {=round1(sqrt(ac*r))} m/s | {=round1(ac/r)} m/s | {=round1(ac*r)} m/s | {=round1(sqrt(ac/r))} m/s | Rearrange $a_c = \frac{v^{2}}{r}$ to $v = \sqrt{a_c r} = \sqrt{{ac} \times {r}} \approx {=round1(sqrt(ac*r))}\text{ m/s}$. | r=pickRandom([1.0,1.5,2.0,2.5]); ac=pickRandom([10,16,18,20,25]) |
+
+Radius from Centripetal Accel | A space station rotates so its outer edge moves at ${v}\text{ m/s}$ and simulates a gravitational acceleration of ${ac}\text{ m/s}^{2}$. What is the radius of the station (round to 1 decimal)? | {=round1((v*v)/ac)} m | {=round1(v/ac)} m | {=round1(ac/(v*v))} m | {=round1(v*ac)} m | Solve $a_c = \frac{v^{2}}{r}$ for $r$: $r = \frac{v^{2}}{a_c} = \frac{{v}^{2}}{{ac}} \approx {=round1((v*v)/ac)}\text{ m}$. | v=randInt(40,80,10); ac=pickRandom([4,5,8,10]) |
+
+Radius from Centripetal Accel | A car rounds a curve at ${v}\text{ m/s}$ while experiencing a centripetal acceleration of ${ac}\text{ m/s}^{2}$. What is the radius of the curve (round to 1 decimal)? | {=round1((v*v)/ac)} m | {=round1(v/ac)} m | {=round1(ac/v)} m | {=round1(v*ac)} m | Use $r = \frac{v^{2}}{a_c} = \frac{{v}^{2}}{{ac}} \approx {=round1((v*v)/ac)}\text{ m}$. | v=randInt(12,24,2); ac=pickRandom([4,5,6,8]) |
+
+Centripetal Accel Proportions | If a car's speed around a fixed circular turn is DOUBLED ($2v$), how does its centripetal acceleration change? | Multiplied by 4 ($4\times$) | Multiplied by 2 ($2\times$) | Divided by 2 ($\frac{1}{2}\times$) | Divided by 4 ($\frac{1}{4}\times$) | Because $a_c = \frac{v^{2}}{r}$ depends on $v^{2}$, doubling $v$ increases $a_c$ by $2^{2} = 4\times$. | |
+
+Centripetal Accel Proportions | If a satellite moves at the same speed $v$ in a circular orbit with TWICE the radius ($2r$), what happens to its centripetal acceleration? | Divided by 2 ($\frac{1}{2}\times$) | Multiplied by 2 ($2\times$) | Divided by 4 ($\frac{1}{4}\times$) | Multiplied by 4 ($4\times$) | Since $a_c = \frac{v^{2}}{r}$ is inversely proportional to $r$, doubling $r$ cuts $a_c$ in half. | |
+
+Artificial Gravity Centrifuge | How does a rotating cylindrical space habitat simulate gravity for astronauts inside its outer hull? | The rotating hull exerts an inward normal force on the astronauts, providing centripetal acceleration $a_c = v^{2}/r$. | Spinning creates mass inside the hull's metal walls. | Rotational motion cancels Newton's First Law. | Air pressure pushes astronauts outward against the ceiling. | By inertia, astronauts tend to move tangentially; the curved floor pushes them inward with $F_N = m\frac{v^{2}}{r}$, mimicking weight. | |
+
+
+
+# --- 4. CENTRIPETAL FORCE CALCULATIONS & PROPORTIONAL REASONING (TEKS P.5D, P.5F) ---
+
+Centripetal Force | A ${m}\text{ kg}$ ball on a rope is swung in a horizontal circle of radius ${r}\text{ m}$ at ${v}\text{ m/s}$. What is the centripetal force on the ball (round to 1 decimal)? | {=round1((m*v*v)/r)} N | {=round1((m*v)/r)} N | {=round1(m*v*r)} N | {=round1((v*v)/r)} N | Use $F_c = \frac{mv^{2}}{r} = \frac{({m})({v}^{2})}{{r}} \approx {=round1((m*v*v)/r)}\text{ N}$. | m=pickRandom([0.1,0.2,0.5,1.0]); r=pickRandom([1.0,1.5,2.0]); v=randInt(10,30,5) |
+
+Centripetal Force (Tire Stone) | A ${m}\text{ kg}$ stone is wedged in the tread of a car tire of radius $0.25\text{ m}$. When the car moves at ${v}\text{ m/s}$, what centripetal force acts on the stone (round to 1 decimal)? | {=round1((m*v*v)/0.25)} N | {=round1((m*v)/0.25)} N | {=round1(m*v*0.25)} N | {=round1((v*v)/0.25)} N | Calculate $F_c = \frac{mv^{2}}{r} = \frac{({m})({v}^{2})}{0.25} = {=round1((m*v*v)/0.25)}\text{ N}$. | m=pickRandom([0.05,0.08,0.10]); v=randInt(10,25,5) |
+
+Centripetal Force (Car Turn) | A ${m}\text{ kg}$ car rounds a curve of radius ${r}\text{ m}$ at ${v}\text{ m/s}$. What friction force is required to keep the car on the road? | {=round1((m*v*v)/r)} N | {=round1((m*v)/r)} N | {=round1(m*r/v)} N | {=round1((m*v*v)*r)} N | Static friction supplies $F_c = \frac{mv^{2}}{r} = \frac{({m})({v}^{2})}{{r}} = {=round1((m*v*v)/r)}\text{ N}$. | m=randInt(1000,2000,500); r=randInt(25,50,25); v=randInt(10,20,5) |
+
+Speed from Centripetal Force | A ${m}\text{ kg}$ student rides a carousel at a radius of ${r}\text{ m}$ and experiences a centripetal force of ${Fc}\text{ N}$. How fast is she moving (round to 2 decimals)? | {=round2(sqrt((Fc*r)/m))} m/s | {=round2((Fc*r)/m)} m/s | {=round2(sqrt(Fc/(m*r)))} m/s | {=round2(Fc/(m*r))} m/s | Solve $F_c = \frac{mv^{2}}{r}$ for $v$: $v = \sqrt{\frac{F_c \cdot r}{m}} = \sqrt{\frac{{Fc} \times {r}}{{m}}} \approx {=round2(sqrt((Fc*r)/m))}\text{ m/s}$. | m=randInt(50,80,10); r=randInt(2,5,1); Fc=randInt(25,100,25) |
+
+Speed from Friction Limit | A $4,000\text{ kg}$ truck rounds a curve of radius $30\text{ m}$ where maximum tire friction is $24,000\text{ N}$. What is the maximum speed the truck can safely maintain (round to 1 decimal)? | $13.4\text{ m/s}$ | $180\text{ m/s}$ | $6.0\text{ m/s}$ | $1.2\text{ m/s}$ | Solve $v = \sqrt{\frac{F_c r}{m}} = \sqrt{\frac{24,000 \times 30}{4,000}} = \sqrt{180} \approx 13.4\text{ m/s}$. | |
+
+Radius from Centripetal Force | A ${m}\text{ kg}$ model plane flies in a horizontal circle at ${v}\text{ m/s}$ held by a control wire with ${Fc}\text{ N}$ of tension. What is the radius of its flight circle (round to 1 decimal)? | {=round1((m*v*v)/Fc)} m | {=round1((m*v)/Fc)} m | {=round1(Fc/(m*v*v))} m | {=round1((Fc*v)/m)} m | Rearrange $F_c = \frac{mv^{2}}{r}$ to $r = \frac{mv^{2}}{F_c} = \frac{({m})({v}^{2})}{{Fc}} \approx {=round1((m*v*v)/Fc)}\text{ N}$. | m=pickRandom([0.5,1.0,1.5]); v=randInt(10,20,5); Fc=randInt(20,50,10) |
+
+Mass from Centripetal Force | An object swings in a circle of radius ${r}\text{ m}$ at ${v}\text{ m/s}$ under a centripetal force of ${Fc}\text{ N}$. What is the object's mass (round to 2 decimals)? | {=round2((Fc*r)/(v*v))} kg | {=round2((Fc*v*v)/r)} kg | {=round2((Fc*r)/v)} kg | {=round2(Fc/(r*v))} kg | Solve $F_c = \frac{mv^{2}}{r}$ for $m$: $m = \frac{F_c \cdot r}{v^{2}} = \frac{{Fc} \times {r}}{{v}^{2}} \approx {=round2((Fc*r)/(v*v))}\text{ kg}$. | r=randInt(2,6,2); v=randInt(4,10,2); Fc=randInt(40,120,20) |
+
+Centripetal Force Proportions | A student swings a ball on a rope in a horizontal circle. If the student TRIPLES the radius ($3r$) while keeping the original speed $v$, how does the required centripetal force change? | Divided by 3 ($\frac{1}{3}\times$) | Multiplied by 3 ($3\times$) | Multiplied by 9 ($9\times$) | Divided by 9 ($\frac{1}{9}\times$) | Since $F_c = \frac{mv^{2}}{r}$, tripling the denominator $r$ divides $F_c$ by $3$. | |
+
+Centripetal Force Proportions | A student swings a ball on a rope of fixed radius $r$. If the student TRIPLES the speed of the ball ($3v$), how does the required centripetal force change? | Multiplied by 9 ($9\times$) | Multiplied by 3 ($3\times$) | Divided by 3 ($\frac{1}{3}\times$) | Divided by 9 ($\frac{1}{9}\times$) | Because $F_c = \frac{mv^{2}}{r}$ depends on $v^{2}$, tripling speed multiplies $F_c$ by $3^{2} = 9$. | |
+
+Centripetal Force Proportions | If you DOUBLE the mass ($2m$) and DOUBLE the speed ($2v$) of an object moving in a circle of fixed radius $r$, by what factor does $F_c$ change? | Multiplied by 8 ($8\times$) | Multiplied by 4 ($4\times$) | Multiplied by 2 ($2\times$) | Multiplied by 6 ($6\times$) | $F_c = \frac{(2m)(2v)^{2}}{r} = \frac{2 \times 4 \cdot mv^{2}}{r} = 8F_c$. | |
+
+Vertical Loop Apparent Weight | At the top of a vertical roller coaster loop, what forces act downward on a rider to provide the centripetal force? | Both gravity ($F_g$) and the downward normal force ($F_N$) from the seat/track | Only the upward normal force ($F_N$) | Only centrifugal force pushing upward | Friction and air resistance only | At the apex of a loop, both weight and the track's normal push point downward toward the loop's center: $F_c = F_g + F_N$. | |
+
+Minimum Loop Speed | What happens at the top of a vertical roller coaster loop if the car's speed drops so low that $F_g > \frac{mv^{2}}{r}$? | The car loses contact with the track and falls inward out of the circular path. | The car speeds up automatically to stay on the track. | Normal force becomes negative and pulls the car upward. | Gravity shuts off at the top of the loop. | To stay on the circular path without falling, the car needs at least $v_{\min} = \sqrt{gr}$ so gravity alone doesn't exceed required $F_c$. | |
+
+
+
+# --- 5. NEWTON'S LAW OF UNIVERSAL GRAVITATION: CONCEPTS & PROPORTIONS (TEKS P.5H) ---
+
+Universal Gravitation Concept | According to Newton's Law of Universal Gravitation ($F_g = G\frac{m_1 m_2}{r^{2}}$), which two factors determine the gravitational force between any two objects? | The product of their masses ($m_1 m_2$) and the center-to-center distance ($r$) between them | Only the larger object's mass and its temperature | Their electric charges and rotational speeds | Their volumes and atmospheric pressures | Every mass in the universe attracts every other mass with a force proportional to $m_1 m_2$ and inversely proportional to $r^{2}$. | |
+
+Center-to-Center Distance | Two spherical masses have diameters of $18\text{ m}$ and $6\text{ m}$, and their nearest surfaces are separated by $760\text{ m}$. What is the center-to-center distance ($r$) used in Newton's gravitation equation? | $772\text{ m}$ | $760\text{ m}$ | $784\text{ m}$ | $24\text{ m}$ | Add both radii ($r_1 = 9\text{ m}$, $r_2 = 3\text{ m}$) to the surface gap: $r = 9 + 760 + 3 = 772\text{ m}$. | |
+
+Center-to-Center Distance | Two spheres have diameters of $20\text{ m}$ and $25\text{ m}$, with a surface-to-surface gap of $246\text{ m}$. What is the distance between their centers of mass? | $268.5\text{ m}$ | $291\text{ m}$ | $246\text{ m}$ | $145.5\text{ m}$ | Radii are $\frac{20}{2} = 10\text{ m}$ and $\frac{25}{2} = 12.5\text{ m}$; center-to-center distance $= 10 + 246 + 12.5 = 268.5\text{ m}$. | |
+
+Center-to-Center Distance | When calculating the gravitational force on an astronaut standing on Earth's surface, what distance $r$ must be used in $F_g = G\frac{m_1 m_2}{r^{2}}$? | Earth's radius ($R_{\text{Earth}} \approx 6.37 \times 10^{6}\text{ m}$) | $0\text{ m}$, because the astronaut touches the ground | The astronaut's height ($1.8\text{ m}$) | The distance from Earth to the Moon | Gravity acts as if all of Earth's mass is concentrated at its center, so $r$ is measured from Earth's center to the astronaut. | |
+
+Gravitation Proportions (Mass) | Two masses are separated by distance $d$. What happens to the gravitational force between them if you DOUBLE BOTH masses ($2M$ and $2M$)? | The force will quadruple ($4\times$). | The force will double ($2\times$). | The force will be cut in half ($\frac{1}{2}\times$). | The force will be reduced by a factor of 4. | $F_g \propto m_1 m_2$; doubling both masses gives $2 \times 2 = 4\times$ the gravitational force. | |
+
+Gravitation Proportions (Mass) | If you TRIPLE one mass ($3m_1$) and DOUBLE the other mass ($2m_2$) while keeping distance constant, how does the gravitational force change? | Multiplied by 6 ($6\times$) | Multiplied by 5 ($5\times$) | Multiplied by 3 ($3\times$) | Divided by 6 ($\frac{1}{6}\times$) | $F_g \propto m_1 m_2$, so $3 \times 2 = 6\times$ the original force. | |
+
+Inverse-Square Law (Distance) | If the distance between the Sun and Venus were QUADRUPLED ($4r$), what would happen to the gravitational force between them? | It would decrease by a factor of 16 ($\frac{1}{16}\times$). | It would decrease by a factor of 4 ($\frac{1}{4}\times$). | It would increase by a factor of 16 ($16\times$). | It would increase by a factor of 4 ($4\times$). | By the inverse-square law ($F_g \propto \frac{1}{r^{2}}$), multiplying distance by $4$ divides force by $4^{2} = 16$. | |
+
+Inverse-Square Law (Distance) | Two planets experience a gravitational force of $3.00 \times 10^{20}\text{ N}$. If the distance between them is CUT IN HALF ($\frac{1}{2}r$), what is the new gravitational force? | $1.20 \times 10^{21}\text{ N}$ ($4\times$ larger) | $6.00 \times 10^{20}\text{ N}$ ($2\times$ larger) | $1.50 \times 10^{20}\text{ N}$ ($\frac{1}{2}\times$) | $7.50 \times 10^{19}\text{ N}$ ($\frac{1}{4}\times$) | Halving distance multiplies force by $\frac{1}{(1/2)^{2}} = 4$: $4 \times (3.00 \times 10^{20}\text{ N}) = 1.20 \times 10^{21}\text{ N}$. | |
+
+Inverse-Square Law (Distance) | If the distance between two asteroids is TRIPLED ($3r$), what happens to the gravitational force between them? | Reduced to $\frac{1}{9}$ of the original force | Reduced to $\frac{1}{3}$ of the original force | Tripled ($3\times$) | Multiplied by 9 ($9\times$) | Since $F_g \propto \frac{1}{r^{2}}$, tripling $r$ changes the force by $\frac{1}{3^{2}} = \frac{1}{9}$. | |
+
+Combined Mass & Distance Scaling | If you DOUBLE both masses ($2m_1, 2m_2$) AND DOUBLE the distance between them ($2r$), what happens to the gravitational force? | It stays the exact same ($1\times$). | It quadruples ($4\times$). | It doubles ($2\times$). | It is cut in half ($\frac{1}{2}\times$). | Numerator increases by $2 \times 2 = 4$, while denominator $r^{2}$ also increases by $2^{2} = 4$: $\frac{4}{4} = 1$. | |
+
+Ranking Gravitational Forces | Rank these pairs from LARGEST gravitational force to SMALLEST: Pair A ($M, M$ at $\frac{1}{2}d$), Pair B ($M, M$ at $d$), Pair C ($2M, M$ at $d$). | A (largest), C (middle), B (smallest) | C (largest), A (middle), B (smallest) | B (largest), C (middle), A (smallest) | A (largest), B (middle), C (smallest) | Relative strengths: Pair A $= \frac{1}{(1/2)^{2}} = 4F_0$; Pair C $= \frac{2}{1^{2}} = 2F_0$; Pair B $= 1F_0$. | |
+
+Ranking Gravitational Forces | Rank these pairs from SMALLEST gravitational force to LARGEST: Pair A ($2M, M$ at $2d$), Pair B ($2M, 2M$ at $2d$), Pair C ($2M, 2M$ at $d$), Pair D ($2M, M$ at $d$). | A (smallest), B, D, C (largest) | C (smallest), D, B, A (largest) | A (smallest), D, B, C (largest) | B (smallest), A, D, C (largest) | Relative forces: A $= \frac{2}{4} = 0.5F_0$; B $= \frac{4}{4} = 1.0F_0$; D $= \frac{2}{1} = 2.0F_0$; C $= \frac{4}{1} = 4.0F_0$. | |
+
+Mutual Gravitational Pull | Earth pulls downward on a $1.0\text{ kg}$ apple with a force of $9.8\text{ N}$. With what gravitational force does the $1.0\text{ kg}$ apple pull upward on Earth? | $9.8\text{ N}$ upward | $0\text{ N}$ (apples have no gravity) | Much less than $9.8\text{ N}$ | $9.8 \times 10^{24}\text{ N}$ | By Newton's Third Law and $F_g = G\frac{m_1 m_2}{r^{2}}$, both bodies experience the exact same gravitational force magnitude ($9.8\text{ N}$). | |
+
+Universal Gravitation Constant | What is the value and unit of the universal gravitational constant $G$? | $6.67 \times 10^{-11}\text{ N}\cdot\text{m}^{2}/\text{kg}^{2}$ | $9.80\text{ m/s}^{2}$ | $3.00 \times 10^{8}\text{ m/s}$ | $6.02 \times 10^{23}\text{ mol}^{-1}$ | $G = 6.67 \times 10^{-11}\text{ N}\cdot\text{m}^{2}/\text{kg}^{2}$ is the universal constant linking mass, distance, and gravitational force. | |
+
+
+
+# --- 6. UNIVERSAL GRAVITATION & GRAVITATIONAL FIELD CALCULATIONS (TEKS P.5H) ---
+
+Force of Gravity on Mars | Mars has a mass of $6.40 \times 10^{23}\text{ kg}$ and a radius of $3.40 \times 10^{6}\text{ m}$. What is the force of gravity on a $72.0\text{ kg}$ astronaut standing on Mars's surface? | $266\text{ N}$ | $3.69\text{ N}$ | $1.25 \times 10^{7}\text{ N}$ | $9.04 \times 10^{9}\text{ N}$ | $F_g = \frac{(6.67 \times 10^{-11})(6.40 \times 10^{23})(72.0)}{(3.40 \times 10^{6})^{2}} \approx 266\text{ N}$. | |
+
+Force of Gravity on Jupiter | Jupiter has a mass of $1.90 \times 10^{27}\text{ kg}$ and a radius of $7.15 \times 10^{7}\text{ m}$. What is the force of gravity on a $72.0\text{ kg}$ person standing at Jupiter's cloud tops? | $1,780\text{ N}$ | $24.8\text{ N}$ | $1.77 \times 10^{9}\text{ N}$ | $1.28 \times 10^{11}\text{ N}$ | $F_g = \frac{(6.67 \times 10^{-11})(1.90 \times 10^{27})(72.0)}{(7.15 \times 10^{7})^{2}} \approx 1,780\text{ N}$. | |
+
+Deep-Space Probe Gravity | Voyager 1 ($m = 722\text{ kg}$) is located $2.33 \times 10^{13}\text{ m}$ from Earth ($M = 5.97 \times 10^{24}\text{ kg}$). Calculate Earth's gravitational force on Voyager 1. | $5.30 \times 10^{-10}\text{ N}$ | $1.84 \times 10^{-14}\text{ N}$ | $1.23 \times 10^{4}\text{ N}$ | $7.94\text{ N}$ | $F_g = \frac{(6.67 \times 10^{-11})(5.97 \times 10^{24})(722)}{(2.33 \times 10^{13})^{2}} \approx 5.30 \times 10^{-10}\text{ N}$. | |
+
+Three-Body Gravity Calculation | A yellow mass ($1.6 \times 10^{8}\text{ kg}$) is $9.0 \times 10^{6}\text{ m}$ from a green mass ($5.3 \times 10^{7}\text{ kg}$). What is the gravitational force between them? | $6.99 \times 10^{-9}\text{ N}$ | $0.0629\text{ N}$ | $9.42 \times 10^{-8}\text{ N}$ | $104\text{ N}$ | $F_g = \frac{(6.67 \times 10^{-11})(1.6 \times 10^{8})(5.3 \times 10^{7})}{(9.0 \times 10^{6})^{2}} \approx 6.99 \times 10^{-9}\text{ N}$. | |
+
+Small Masses Attraction | Two bowling balls of mass ${m1}\text{ kg}$ and ${m2}\text{ kg}$ sit $1.0\text{ m}$ apart. What is the gravitational force between them (in units of $10^{-10}\text{ N}$)? | {=round1(0.667*m1*m2)} × 10⁻¹⁰ N | {=round1(6.67*m1*m2)} N | {=round1(m1*m2)} × 10⁻¹⁰ N | 0 N | $F_g = \frac{(6.67 \times 10^{-11})({m1})({m2})}{1.0^{2}} = {=round1(0.667*m1*m2)} \times 10^{-10}\text{ N}$. | m1=randInt(5,10,5); m2=randInt(5,10,5) |
+
+Finding Distance from Gravity | A $65\text{ kg}$ teacher and a $55\text{ kg}$ student exert a gravitational force of $1.06 \times 10^{-7}\text{ N}$ on each other. How far apart are their centers (round to 1 decimal)? | $1.5\text{ m}$ | $2.25\text{ m}$ | $0.67\text{ m}$ | $15.0\text{ m}$ | Solve $r = \sqrt{\frac{Gm_1 m_2}{F_g}} = \sqrt{\frac{(6.67 \times 10^{-11})(65)(55)}{1.06 \times 10^{-7}}} \approx 1.5\text{ m}$. | |
+
+Finding Distance from Gravity | A $10.0\text{ kg}$ mass and a $25.0\text{ kg}$ mass experience a gravitational attraction of $2.67 \times 10^{-11}\text{ N}$. What is the distance between them? | $25.0\text{ m}$ | $625\text{ m}$ | $5.0\text{ m}$ | $12.5\text{ m}$ | $r = \sqrt{\frac{(6.67 \times 10^{-11})(10.0)(25.0)}{2.67 \times 10^{-11}}} = \sqrt{625} = 25.0\text{ m}$. | |
+
+Finding Planet Radius | A $15.0\text{ kg}$ object on the surface of a planet ($M = 7.40 \times 10^{25}\text{ kg}$) experiences a gravitational force of $38.6\text{ N}$. What is the radius of the planet? | $4.38 \times 10^{7}\text{ m}$ | $2.86 \times 10^{18}\text{ m}$ | $1.69 \times 10^{9}\text{ m}$ | $1.92 \times 10^{15}\text{ m}$ | $r = \sqrt{\frac{GMm}{F_g}} = \sqrt{\frac{(6.67 \times 10^{-11})(7.40 \times 10^{25})(15.0)}{38.6}} \approx 4.38 \times 10^{7}\text{ m}$. | |
+
+Finding Planet Mass | A $65.0\text{ kg}$ person on Jupiter ($r = 7.15 \times 10^{7}\text{ m}$) experiences a gravitational force of $1,785\text{ N}$. Calculate Jupiter's mass. | $2.10 \times 10^{27}\text{ kg}$ | $1.31 \times 10^{41}\text{ kg}$ | $2.94 \times 10^{19}\text{ kg}$ | $8.88 \times 10^{30}\text{ kg}$ | $M = \frac{F_g r^{2}}{Gm} = \frac{(1,785)(7.15 \times 10^{7})^{2}}{(6.67 \times 10^{-11})(65.0)} \approx 2.10 \times 10^{27}\text{ kg}$. | |
+
+Finding Unknown Mass | A blue sphere ($2.8 \times 10^{7}\text{ kg}$) and a yellow sphere separated by $3.0 \times 10^{6}\text{ m}$ attract each other with $F_g = 2,000\text{ N}$. What is the yellow sphere's mass? | $9.64 \times 10^{18}\text{ kg}$ | $3.21 \times 10^{12}\text{ kg}$ | $7.55 \times 10^{33}\text{ kg}$ | $2.51 \times 10^{34}\text{ kg}$ | $m_2 = \frac{F_g r^{2}}{Gm_1} = \frac{(2,000)(3.0 \times 10^{6})^{2}}{(6.67 \times 10^{-11})(2.8 \times 10^{7})} \approx 9.64 \times 10^{18}\text{ kg}$. | |
+
+Finding Neptune's Mass | Neptune and Pluto ($m = 1.31 \times 10^{22}\text{ kg}$) are separated by $4.50 \times 10^{12}\text{ m}$ with $F_g = 4.42 \times 10^{12}\text{ N}$. Calculate Neptune's mass. | $1.02 \times 10^{26}\text{ kg}$ | $1.76 \times 10^{70}\text{ kg}$ | $0.191\text{ kg}$ | $2.27 \times 10^{13}\text{ kg}$ | $M = \frac{F_g r^{2}}{Gm} = \frac{(4.42 \times 10^{12})(4.50 \times 10^{12})^{2}}{(6.67 \times 10^{-11})(1.31 \times 10^{22})} \approx 1.02 \times 10^{26}\text{ kg}$. | |
+
+Gravitational Field (Io) | Jupiter's moon Io has a mass of $8.39 \times 10^{22}\text{ kg}$ and a radius of $1.82 \times 10^{6}\text{ m}$. What is the surface gravitational field strength ($g$) of Io? | $1.69\text{ N/kg}$ | $0.422\text{ N/kg}$ | $2.30 \times 10^{16}\text{ N/kg}$ | $6.32 \times 10^{9}\text{ N/kg}$ | Use $g = \frac{GM}{r^{2}} = \frac{(6.67 \times 10^{-11})(8.39 \times 10^{22})}{(1.82 \times 10^{6})^{2}} \approx 1.69\text{ N/kg}$. | |
+
+Gravitational Field (Venus) | Venus has a mass of $4.87 \times 10^{24}\text{ kg}$ and a radius of $6.05 \times 10^{6}\text{ m}$. Find the gravitational field ($g$) on Venus's surface. | $8.88\text{ N/kg}$ | $639.25\text{ N/kg}$ | $3.86 \times 10^{12}\text{ N/kg}$ | $5.37 \times 10^{7}\text{ N/kg}$ | $g = \frac{GM}{r^{2}} = \frac{(6.67 \times 10^{-11})(4.87 \times 10^{24})}{(6.05 \times 10^{6})^{2}} \approx 8.88\text{ N/kg}$. | |
+
+Gravitational Field (Ganymede) | Jupiter's moon Ganymede has a mass of $1.48 \times 10^{23}\text{ kg}$ and a radius of $2.63 \times 10^{6}\text{ m}$. What is the gravitational field ($g$) on Ganymede? | $1.43\text{ N/kg}$ | $2.14 \times 10^{10}\text{ N/kg}$ | $5.63 \times 10^{16}\text{ N/kg}$ | $3.76 \times 10^{6}\text{ N/kg}$ | $g = \frac{GM}{r^{2}} = \frac{(6.67 \times 10^{-11})(1.48 \times 10^{23})}{(2.63 \times 10^{6})^{2}} \approx 1.43\text{ N/kg}$. | |
+
+Gravitational Field (Earth) | Earth has a mass of $5.97 \times 10^{24}\text{ kg}$ and a radius of $6.37 \times 10^{6}\text{ m}$. What does $g = \frac{GM}{r^{2}}$ equal at Earth's surface? | $9.81\text{ N/kg}$ (or $\text{m/s}^{2}$) | $1.62\text{ N/kg}$ | $3.71\text{ N/kg}$ | $24.8\text{ N/kg}$ | $g = \frac{(6.67 \times 10^{-11})(5.97 \times 10^{24})}{(6.37 \times 10^{6})^{2}} \approx 9.81\text{ N/kg}$. | |
+
+Gravitational Field Independence | Does the gravitational field strength $g = \frac{GM}{r^{2}}$ of a planet depend on the mass of the object placed in the field? | No; $g$ depends only on the planet's mass $M$ and distance $r$ from its center. | Yes; heavier objects experience a larger gravitational field $g$. | Yes; $g$ is inversely proportional to the test object's mass. | Only when the object is in a vacuum. | Gravitational field $g = \frac{F_g}{m} = \frac{GM}{r^{2}}$ is a property of the source mass $M$ and location $r$ alone. | |
+
+Altitude & Gravitational Field | When an astronaut orbits at an altitude equal to ONE Earth radius above Earth's surface (total distance $r = 2R_{\text{Earth}}$ from Earth's center), what is the gravitational field strength? | $\frac{1}{4}g \approx 2.45\text{ N/kg}$ | $\frac{1}{2}g \approx 4.90\text{ N/kg}$ | $0\text{ N/kg}$ (zero gravity) | $1g = 9.80\text{ N/kg}$ | At $r = 2R_{\text{Earth}}$, $g' = \frac{GM}{(2R)^{2}} = \frac{1}{4}g \approx 2.45\text{ N/kg}$. | |
+
+
+
+# --- 7. ORBITAL MECHANICS, SATELLITES & KEPLER'S LAWS (TEKS P.5D, P.5F, P.5H) ---
+
+Orbital Velocity Formula | By setting gravitational force equal to centripetal force ($G\frac{Mm}{r^{2}} = \frac{mv^{2}}{r}$), what is the speed $v$ of a satellite in a circular orbit of radius $r$? | $v = \sqrt{\frac{GM}{r}}$ | $v = \frac{GM}{r^{2}}$ | $v = \sqrt{\frac{Gm}{r}}$ | $v = \frac{GMr}{2}$ | Canceling satellite mass $m$ and one factor of $r$ gives $v^{2} = \frac{GM}{r}$, so $v = \sqrt{\frac{GM}{r}}$. | |
+
+Orbital Speed & Satellite Mass | Satellite A has a mass of $500\text{ kg}$ and Satellite B has a mass of $5,000\text{ kg}$. Both orbit Earth at the exact same orbital radius $r$. How do their orbital speeds compare? | Both satellites have the exact same orbital speed. | Satellite B moves $10\times$ faster than Satellite A. | Satellite A moves $10\times$ faster than Satellite B. | Satellite B moves $\sqrt{10}\times$ faster. | In $v = \sqrt{\frac{GM}{r}}$, the satellite's own mass $m$ cancels out, so orbital speed depends only on central mass $M$ and radius $r$. | |
+
+Orbital Speed & Altitude | How does the orbital speed of a low-Earth-orbit satellite compare to a high-altitude geostationary satellite? | The low-Earth-orbit satellite moves faster because $v = \sqrt{\frac{GM}{r}}$ is larger at smaller $r$. | The high-altitude satellite moves faster because it has a larger circumference. | Both satellites move at the exact same speed. | Low-Earth satellites move slower to avoid burning up. | Because $v = \sqrt{\frac{GM}{r}}$, planets and satellites closer to the central mass move significantly faster. | |
+
+Weightlessness in Orbit | Why do astronauts aboard the International Space Station (ISS) float as if weightless, even though Earth's gravity at ISS altitude is about $89\%$ as strong as on the ground? | Both the astronauts and the ISS are in continuous free fall around Earth at the same acceleration. | Earth's gravity stops completely above the atmosphere. | The ISS's engines push upward against gravity. | Magnetic fields inside the cabin cancel gravity. | Astronauts and their spacecraft fall around Earth together with zero normal support force between them, creating apparent weightlessness. | |
+
+Escape Velocity Concept | What happens if a spacecraft is launched horizontally from a high mountain with a speed greater than circular orbital speed ($v > \sqrt{GM/r}$) but less than escape speed? | It enters an elliptical orbit that carries it farther from Earth before looping back. | It immediately falls straight down into Earth. | It escapes the solar system in a straight line. | It hovers motionless at a fixed altitude. | Speeds above circular orbital velocity stretch the trajectory into an ellipse until escape velocity ($v_{\text{esc}} = \sqrt{\frac{2GM}{r}}$) is reached. | |
+
+Kepler's First Law | According to Kepler's First Law of Planetary Motion, what is the geometric shape of every planet's orbit around the Sun? | An ellipse with the Sun located at one focus | A perfect circle with the Sun at the exact center | A parabola that never repeats | A straight line oscillating back and forth | Kepler's First Law states that planetary orbits are ellipses with the Sun at one of the two foci. | |
+
+Kepler's Second Law | According to Kepler's Second Law (Law of Equal Areas), when does a planet move FASTEST in its elliptical orbit? | At perihelion, when it is closest to the Sun | At aphelion, when it is farthest from the Sun | Halfway between perihelion and aphelion | A planet moves at the exact same speed all year | To sweep out equal areas in equal times, a planet moves fastest when closest to the Sun (strongest gravity) and slowest when farthest away. | |
+
+Kepler's Third Law | Kepler's Third Law states that the square of a planet's orbital period is proportional to the cube of its average orbital radius ($T^{2} \propto r^{3}$). If a planet's orbital radius is $4\text{ AU}$, what is its orbital period in Earth years? | $8\text{ years}$ | $4\text{ years}$ | $16\text{ years}$ | $64\text{ years}$ | Using $T^{2} = r^{3}$ (in years and AU): $T^{2} = 4^{3} = 64$, so $T = \sqrt{64} = 8\text{ Earth years}$. | |
+
+Kepler's Third Law | An exoplanet orbits a Sun-like star with an orbital period of $27\text{ Earth years}$. Using $T^{2} = r^{3}$, what is its average orbital distance in AU? | $9\text{ AU}$ | $3\text{ AU}$ | $27\text{ AU}$ | $81\text{ AU}$ | $r^{3} = T^{2} = 27^{2} = 729$, and taking the cube root gives $r = \sqrt[3]{729} = 9\text{ AU}$. | |
+
+Geostationary Orbit | What is the orbital period of a geostationary communications satellite that stays directly above the same spot on Earth's equator? | $24\text{ hours}$ (matching Earth's rotation period) | $90\text{ minutes}$ | $365\text{ days}$ | $12\text{ hours}$ | A geostationary orbit has a period of $24\text{ hours}$ above the equator so the satellite matches Earth's spin rate. | |
+
+Tidal Forces Concept | What causes Earth's ocean tides? | Differences in the Moon's (and Sun's) gravitational pull across Earth's near and far sides | Wind blowing across the oceans in a circle | Earth's magnetic field pulling on salt water | Centripetal force pushing water toward the North Pole | Because gravity weakens with distance ($\frac{1}{r^{2}}$), the Moon pulls slightly harder on Earth's near side than its center or far side, stretching the oceans. | |
+
+
+
+# --- 8. ADDITIONAL APPLIED CIRCULAR & GRAVITATION PROBLEMS (TEKS P.5D, P.5F, P.5H) ---
+
+Horizontal Circle Tension | A ${m}\text{ kg}$ tetherball swings in a horizontal circle of radius ${r}\text{ m}$ at ${v}\text{ m/s}$. What is the horizontal component of string tension keeping it in circular motion (round to 1 decimal)? | {=round1((m*v*v)/r)} N | {=round1(m*9.8)} N | {=round1((m*v)/r)} N | {=round1(m*v*r)} N | The horizontal tension component supplies $F_c = \frac{mv^{2}}{r} = \frac{({m})({v}^{2})}{{r}} \approx {=round1((m*v*v)/r)}\text{ N}$. | m=pickRandom([0.4,0.5,0.8]); r=pickRandom([1.0,1.2,1.5]); v=randInt(4,8,2) |
+
+Hammer Throw Tension | An athlete whirls a $7.26\text{ kg}$ hammer in a circle of radius $1.20\text{ m}$ at $25.0\text{ m/s}$ just before release. What tension force acts on the wire? | $3,781\text{ N}$ | $151\text{ N}$ | $71.1\text{ N}$ | $4,538\text{ N}$ | $F_c = \frac{mv^{2}}{r} = \frac{(7.26)(25.0)^{2}}{1.20} \approx 3,781\text{ N}$. | |
+
+Centripetal Accel in g's | A fighter pilot pulls out of a dive in a circular arc of radius $400\text{ m}$ at a speed of $200\text{ m/s}$. How many $g$'s of centripetal acceleration ($1g = 10\text{ m/s}^{2}$) does the pilot experience? | $10g$ ($100\text{ m/s}^{2}$) | $5g$ ($50\text{ m/s}^{2}$) | $2g$ ($20\text{ m/s}^{2}$) | $20g$ ($200\text{ m/s}^{2}$) | $a_c = \frac{v^{2}}{r} = \frac{200^{2}}{400} = 100\text{ m/s}^{2} = 10g$. | |
+
+Unbanked Curve Max Speed | A car rounds a flat curve of radius $50\text{ m}$ where the coefficient of static friction between tires and dry asphalt is $\mu_s = 0.80$ ($g = 9.8\text{ m/s}^{2}$). What is the maximum safe speed ($v = \sqrt{\mu_s g r}$)? | $19.8\text{ m/s}$ | $39.2\text{ m/s}$ | $6.3\text{ m/s}$ | $14.0\text{ m/s}$ | Setting $\mu_s mg = \frac{mv^{2}}{r}$ gives $v = \sqrt{\mu_s g r} = \sqrt{(0.80)(9.8)(50)} \approx 19.8\text{ m/s}$. | |
+
+Icy Road Curve Safety | On an icy road, the coefficient of friction drops to $\frac{1}{4}$ of its dry value. By what factor does the maximum safe turning speed ($v = \sqrt{\mu_s g r}$) decrease? | Cut in half ($\frac{1}{2}$ of the dry speed) | Reduced to $\frac{1}{4}$ of the dry speed | Reduced to $\frac{1}{16}$ of the dry speed | Unchanged if the car is heavier | Because $v = \sqrt{\mu_s g r}$, reducing $\mu_s$ by $\frac{1}{4}$ changes maximum speed by $\sqrt{\frac{1}{4}} = \frac{1}{2}$. | |
+
+Gravitational Accel vs. Distance | Planet X has TWICE the mass of Earth ($2M$) and TWICE the radius of Earth ($2R$). How does surface gravity on Planet X compare to Earth's $g$? | $\frac{1}{2}g$ ($4.9\text{ m/s}^{2}$) | $1g$ ($9.8\text{ m/s}^{2}$) | $2g$ ($19.6\text{ m/s}^{2}$) | $\frac{1}{4}g$ ($2.45\text{ m/s}^{2}$) | $g_X = \frac{G(2M)}{(2R)^{2}} = \frac{2}{4}\left(\frac{GM}{R^{2}}\right) = \frac{1}{2}g$. | |
+
+Gravitational Accel vs. Distance | Planet Y has the SAME mass as Earth ($1M$) compressed into HALF the radius ($\frac{1}{2}R$). What is the surface gravity on Planet Y? | $4g$ ($39.2\text{ m/s}^{2}$) | $2g$ ($19.6\text{ m/s}^{2}$) | $\frac{1}{4}g$ ($2.45\text{ m/s}^{2}$) | $1g$ ($9.8\text{ m/s}^{2}$) | $g_Y = \frac{GM}{(R/2)^{2}} = 4\left(\frac{GM}{R^{2}}\right) = 4g$. | |
+
+Binary Star Attraction | Two identical stars of mass $M$ orbit their common center of mass separated by distance $d$. If one star transfers half its mass to the other (giving $1.5M$ and $0.5M$ at the same distance $d$), how does their gravitational force change? | Decreases to $0.75\times$ the original force | Stays the same ($1.0\times$) because total mass is still $2M$ | Increases to $1.5\times$ the original force | Decreases to $0.50\times$ the original force | Force depends on the product $m_1 m_2$: $(1.5M)(0.5M) = 0.75M^{2}$, which is $0.75\times$ the original $M^{2}$. | |
+
+Orbital Period & Radius | Satellite 1 orbits at radius $R$ and Satellite 2 orbits the same planet at radius $4R$. Using Kepler's Third Law ($T^{2} \propto r^{3}$), how does Satellite 2's orbital period compare to Satellite 1's? | $8\times$ longer ($T_2 = 8T_1$) | $4\times$ longer ($T_2 = 4T_1$) | $16\times$ longer ($T_2 = 16T_1$) | $2\times$ longer ($T_2 = 2T_1$) | $\left(\frac{T_2}{T_1}\right)^{2} = \left(\frac{4R}{R}\right)^{3} = 64 \implies \frac{T_2}{T_1} = \sqrt{64} = 8$. | |
+
+Circular Motion Work | A satellite moves in a perfectly circular orbit at constant speed around Earth. How much work does Earth's gravity do on the satellite during one orbit? | $0\text{ J}$, because gravitational force is always perpendicular ($90^{\circ}$) to displacement | Positive work equal to $F_g \cdot 2\pi r$ | Negative work equal to $-F_g \cdot 2\pi r$ | Work equal to $\frac{1}{2}mv^{2}$ | Because $W = Fd\cos(90^{\circ}) = 0\text{ J}$, a purely centripetal force changes direction without changing kinetic energy or speed. | |
+
+Centripetal Acceleration (Parameterized) | A go-kart drives around a circular track of radius ${r}\text{ m}$ at a constant speed of ${v}\text{ m/s}$. Calculate its centripetal acceleration (round to 1 decimal). | {=round1((v*v)/r)} m/s² | {=round1(v/r)} m/s² | {=round1(r/(v*v))} m/s² | {=round1(2*v/r)} m/s² | $a_c = \frac{v^{2}}{r} = \frac{{v}^{2}}{{r}} \approx {=round1((v*v)/r)}\text{ m/s}^{2}$. | r=randInt(15,45,5); v=randInt(6,18,2) |
+
+Centripetal Force (Parameterized) | A ${m}\text{ kg}$ cyclist rides around a circular velodrome turn of radius ${r}\text{ m}$ at ${v}\text{ m/s}$. What is the net centripetal force on the cyclist (round to 1 decimal)? | {=round1((m*v*v)/r)} N | {=round1((m*v)/r)} N | {=round1(m*v*r)} N | {=round1((v*v)/r)} N | $F_c = \frac{mv^{2}}{r} = \frac{({m})({v}^{2})}{{r}} \approx {=round1((m*v*v)/r)}\text{ N}$. | m=randInt(60,80,10); r=randInt(20,40,10); v=randInt(8,14,2) |
+
+Gravitational Force (Parameterized) | Two space rocks of mass ${m1} \times 10^{6}\text{ kg}$ and ${m2} \times 10^{6}\text{ kg}$ are separated by $100\text{ m}$. Calculate the gravitational force between them ($G = 6.67 \times 10^{-11}$). | {=round2(0.00667*m1*m2)} N | {=round2(0.667*m1*m2)} N | {=round2(6.67*m1*m2)} N | {=round2(0.0667*m1*m2)} N | $F_g = \frac{(6.67 \times 10^{-11})({m1}\times 10^{6})({m2}\times 10^{6})}{100^{2}} = 0.00667({m1})({m2}) \approx {=round2(0.00667*m1*m2)}\text{ N}$. | m1=randInt(2,8,2); m2=randInt(3,9,3) |
