@@ -37,6 +37,10 @@ h2{font-size:14px;margin:10px 0 0;color:var(--mut);font-weight:600}
 .badge.off{background:color-mix(in srgb,var(--c4) 22%,var(--card));color:var(--c4)}
 .deriv{margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd);font-size:13px;line-height:1.5}
 .deriv .eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--tx) 6%,var(--card));padding:4px 8px;border-radius:6px;margin:4px 0;display:block;overflow-x:auto}
+.caliper-box{background:color-mix(in srgb,var(--c4) 10%,var(--card));border:1px solid color-mix(in srgb,var(--c4) 40%,var(--bd));border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px}
+.caliper-readout{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:6px;font-variant-numeric:tabular-nums}
+.caliper-readout b{color:var(--tx)}
+#gc.measuring{cursor:crosshair;touch-action:none}
 @media(max-width:820px){.grid,.grid.solo{grid-template-columns:minmax(0,1fr)}.sl{grid-template-columns:90px 1fr 84px}}
 </style></head>
 <body><div class="wrap">
@@ -81,7 +85,18 @@ h2{font-size:14px;margin:10px 0 0;color:var(--mut);font-weight:600}
  </div>
  <div class="col" id="right">
   <section class="card" id="gcard">
-   <div class='row' id='quick' style='margin-top:0'><b id="graphBoxTitle">Graph:</b><button data-y='dx' id="qPos">Position</button><button data-y='sp' id="qSpd">Speed</button><button data-y='as' id="qAcc">Acceleration</button></div><div class='row'><label><span id="lblX">x-axis</span> <select id="xv"></select></label><label><span id="lblY">y-axis</span> <select id="yv"></select></label></div>
+   <div class='row' id='quick' style='margin-top:0'>
+    <b id="graphBoxTitle">Graph:</b>
+    <button data-y='dx' id="qPos">Position</button>
+    <button data-y='sp' id="qSpd">Speed</button>
+    <button data-y='as' id="qAcc">Acceleration</button>
+    <button type="button" id="calcPeriodBtn" style="margin-left:auto">Calculate Period</button>
+   </div>
+   <div class='row'><label><span id="lblX">x-axis</span> <select id="xv"></select></label><label><span id="lblY">y-axis</span> <select id="yv"></select></label></div>
+   <div class="caliper-box" id="caliperBox" hidden>
+    <div id="caliperInst"></div>
+    <div class="caliper-readout" id="caliperReadout"></div>
+   </div>
    <canvas id="gc"></canvas>
    <p class="note" id="graphNote">ΔX is horizontal distance from the center line. Velocity and acceleration are along the arc (tangential).</p>
   </section>
@@ -100,6 +115,7 @@ const col=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 const P={L:1,m:1,c:0,g:9.81,th0:15,smallAngle:true};
 let lang='en',showDeriv=false;
 let PK,S,hist,E0,paused=false,last=0,acc=0,nrec=0;
+let measureMode=false,dragStartT=null,dragEndT=null,isDragging=false,lastPlotMeta=null;
 
 const T={
  en:{
@@ -147,6 +163,11 @@ const T={
   qPos:'Position',
   qSpd:'Speed',
   qAcc:'Acceleration',
+  calcBtn:'Calculate Period',
+  calcBtnActive:'Exit Period Tool',
+  caliperInst:'<b>Measure Period (Peak-to-Peak):</b> Simulation paused on Position vs. Time. <b>Click and drag</b> across the graph from one wave peak to the next adjacent peak (snaps automatically to nearby peaks).',
+  caliperNone:'Drag from one peak to the next peak on the graph below to measure Δt.',
+  caliperResult:(t1,t2,dt)=>`<span>Start peak: <b>${t1} s</b></span><span>End peak: <b>${t2} s</b></span><span>Measured Period (Δt): <b style="color:var(--c4);font-size:14px">${dt} s</b></span>`,
   xAxis:'x-axis',
   yAxis:'y-axis',
   graphNote:'ΔX is horizontal distance from the center line. Velocity and acceleration are along the arc (tangential).',
@@ -227,6 +248,11 @@ const T={
   qPos:'Posición',
   qSpd:'Rapidez',
   qAcc:'Aceleración',
+  calcBtn:'Calcular Período',
+  calcBtnActive:'Cerrar Medidor',
+  caliperInst:'<b>Medir Período (Pico a Pico):</b> Simulación pausada en Posición vs. Tiempo. <b>Haz clic y arrastra</b> en la gráfica desde un pico de la onda hasta el siguiente pico adyacente (se ajusta automáticamente a los picos cercanos).',
+  caliperNone:'Arrastra de un pico al siguiente pico en la gráfica de abajo para medir Δt.',
+  caliperResult:(t1,t2,dt)=>`<span>Pico inicial: <b>${t1} s</b></span><span>Pico final: <b>${t2} s</b></span><span>Período medido (Δt): <b style="color:var(--c4);font-size:14px">${dt} s</b></span>`,
   xAxis:'eje x',
   yAxis:'eje y',
   graphNote:'ΔX es la distancia horizontal desde la línea central. La velocidad y la aceleración son a lo largo del arco (tangenciales).',
@@ -333,6 +359,99 @@ function updateSignifierUI(){
 $('saMode').addEventListener('change',applySmallAngleMode);
 $('saMoreBtn').addEventListener('click',()=>{showDeriv=!showDeriv;updateSignifierUI();});
 
+function updateMeasureUI(){
+ const tr=T[lang];
+ const btn=$('calcPeriodBtn');
+ btn.textContent=measureMode?tr.calcBtnActive:tr.calcBtn;
+ btn.classList.toggle('on',measureMode);
+ $('caliperBox').hidden=!measureMode;
+ $('gc').classList.toggle('measuring',measureMode);
+ $('caliperInst').innerHTML=tr.caliperInst;
+ if(dragStartT!==null&&dragEndT!==null){
+  const t1=Math.min(dragStartT,dragEndT),t2=Math.max(dragStartT,dragEndT);
+  $('caliperReadout').innerHTML=tr.caliperResult(t1.toFixed(3),t2.toFixed(3),(t2-t1).toFixed(3));
+ }else{
+  $('caliperReadout').innerHTML=`<span style="color:var(--mut)">${tr.caliperNone}</span>`;
+ }
+}
+
+function toggleMeasureMode(forceState){
+ measureMode=typeof forceState==='boolean'?forceState:!measureMode;
+ dragStartT=null;
+ dragEndT=null;
+ isDragging=false;
+ if(measureMode){
+  paused=true;
+  $('pause').textContent=T[lang].play;
+  if(!$('tg').checked){$('tg').checked=true;layout();}
+  if($('xv').value!=='t'){
+   setQ('dx');
+  }
+ }
+ updateMeasureUI();
+}
+
+$('calcPeriodBtn').addEventListener('click',()=>toggleMeasureMode());
+
+function snapToPeak(targetT){
+ if(!lastPlotMeta||lastPlotMeta.kx!=='t')return targetT;
+ const pts=lastPlotMeta.pts;
+ if(pts.length<3)return targetT;
+ const peaks=[];
+ for(let i=1;i<pts.length-1;i++){
+  if(pts[i][1]>=pts[i-1][1]&&pts[i][1]>=pts[i+1][1]){
+   peaks.push(pts[i][0]);
+  }
+ }
+ if(!peaks.length)return targetT;
+ const span=lastPlotMeta.X.hi-lastPlotMeta.X.lo;
+ const tol=span*0.045;
+ let best=targetT,bestDist=tol;
+ for(const pk of peaks){
+  const d=Math.abs(pk-targetT);
+  if(d<bestDist){bestDist=d;best=pk;}
+ }
+ return best;
+}
+
+function clientXToTime(clientX){
+ if(!lastPlotMeta||lastPlotMeta.kx!=='t')return null;
+ const rect=$('gc').getBoundingClientRect();
+ const x=clientX-rect.left;
+ const {m,pw,X}=lastPlotMeta;
+ const clamped=Math.max(m.l,Math.min(m.l+pw,x));
+ const rawT=X.lo+(clamped-m.l)/pw*(X.hi-X.lo);
+ return snapToPeak(rawT);
+}
+
+$('gc').addEventListener('pointerdown',e=>{
+ if(!measureMode)return;
+ if($('xv').value!=='t')setQ('dx');
+ const t=clientXToTime(e.clientX);
+ if(t===null)return;
+ isDragging=true;
+ dragStartT=t;
+ dragEndT=t;
+ $('gc').setPointerCapture(e.pointerId);
+ updateMeasureUI();
+});
+
+$('gc').addEventListener('pointermove',e=>{
+ if(!measureMode||!isDragging)return;
+ const t=clientXToTime(e.clientX);
+ if(t===null)return;
+ dragEndT=t;
+ updateMeasureUI();
+});
+
+$('gc').addEventListener('pointerup',e=>{
+ if(!measureMode||!isDragging)return;
+ isDragging=false;
+ const t=clientXToTime(e.clientX);
+ if(t!==null)dragEndT=t;
+ updateMeasureUI();
+});
+
 function renderAxes(){
  const prevX=$('xv').value||'t',prevY=$('yv').value||'th';
  ['xv','yv'].forEach(id=>{
@@ -349,6 +468,7 @@ function bindLabBtn(){
  const btn=$('labset');
  if(!btn)return;
  btn.onclick=()=>{
+  if(measureMode)toggleMeasureMode(false);
   $('saMode').checked=false;
   applySmallAngleMode();
   setS('L',1);setS('m',1);setS('c',0);setS('g',9.81);setS('th0',30);
@@ -385,6 +505,7 @@ function setLanguage(newLang){
  bindLabBtn();
  updateSliderLabels();
  updateSignifierUI();
+ updateMeasureUI();
  renderPresets();
  renderAxes();
  renderLegend();
@@ -409,14 +530,17 @@ function restart(){
  const th=P.th0*Math.PI/180;
  S={t:0,th,w:0,Q:0};
  E0=P.smallAngle?.5*P.m*P.g*P.L*th*th:P.m*P.g*P.L*(1-Math.cos(th));
- hist=[];acc=0;nrec=0;PK={v:0,tv:0,a:0,ta:0};rec();
+ hist=[];acc=0;nrec=0;PK={v:0,tv:0,a:0,ta:0};
+ dragStartT=null;dragEndT=null;
+ if(measureMode)updateMeasureUI();
+ rec();
 }
 
 function setup(c,h){const d=devicePixelRatio||1,w=c.clientWidth;c.style.height=h+'px';if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[x,w,h];}
 function nice(lo,hi,n){lo=Math.min(lo,0);hi=Math.max(hi,0);if(hi-lo<1e-9){hi=lo+1;}const sp=hi-lo,st0=Math.pow(10,Math.floor(Math.log10(sp/n))),e=sp/n/st0,step=(e<1.5?1:e<3?2:e<7?5:10)*st0;return{lo:Math.floor(lo/step+1e-9)*step,hi:Math.ceil(hi/step-1e-9)*step,step};}
 const fmt=(v,s)=>(+v.toFixed(Math.max(0,-Math.floor(Math.log10(s)+1e-9))))+'';
 function tAxis(t){const lo=Math.max(0,t-10);return{lo,hi:lo+10,step:1,first:Math.ceil(lo-1e-9)};}
-function plot(c,h,X,Y,series,xl,yl){
+function plot(c,h,X,Y,series,xl,yl,overlay){
  const[x,w,H]=setup(c,h),m={l:58,r:14,t:12,b:42},pw=w-m.l-m.r,ph=H-m.t-m.b;
  const sx=v=>m.l+(v-X.lo)/(X.hi-X.lo)*pw,sy=v=>m.t+ph-(v-Y.lo)/(Y.hi-Y.lo)*ph;
  x.font='12px system-ui,sans-serif';x.fillStyle=col('--mut');x.strokeStyle=col('--grid');x.lineWidth=1;x.textAlign='center';x.textBaseline='top';
@@ -430,16 +554,42 @@ function plot(c,h,X,Y,series,xl,yl){
  x.save();x.beginPath();x.rect(m.l,m.t,pw,ph);x.clip();
  series.forEach(s=>{x.strokeStyle=s.color;x.lineWidth=2;x.beginPath();s.pts.forEach((p,i)=>i?x.lineTo(sx(p[0]),sy(p[1])):x.moveTo(sx(p[0]),sy(p[1])));x.stroke();
   if(s.dot&&s.pts.length){const p=s.pts[s.pts.length-1];x.fillStyle=s.color;x.beginPath();x.arc(sx(p[0]),sy(p[1]),4,0,7);x.fill();}});
+ if(overlay)overlay(x,sx,sy,m,pw,ph);
  x.restore();
  x.fillStyle=col('--tx');x.textAlign='center';x.textBaseline='bottom';x.fillText(xl,m.l+pw/2,H-3);
  x.save();x.translate(13,m.t+ph/2);x.rotate(-Math.PI/2);x.textBaseline='middle';x.fillText(yl,0,0);x.restore();
+ return{m,pw,ph,X,Y};
 }
 function drawGraph(){
  const kx=$('xv').value,ky=$('yv').value,t=hist[hist.length-1].t,win=kx==='t'||ky==='t';
  const D=win?hist.filter(r=>r.t>=t-10):hist;
  const ax=k=>{if(k==='t')return tAxis(t);const v=D.map(r=>r[k]);return nice(Math.min(...v),Math.max(...v),5);};
  const V=T[lang].vars;
- plot($('gc'),320,ax(kx),ax(ky),[{pts:D.map(r=>[r[kx],r[ky]]),color:col('--c1'),dot:true}],V[kx][0]+' ('+V[kx][1]+')',V[ky][0]+' ('+V[ky][1]+')');
+ const pts=D.map(r=>[r[kx],r[ky]]);
+ const overlay=(measureMode&&kx==='t'&&dragStartT!==null&&dragEndT!==null)?(x,sx,sy,m,pw,ph)=>{
+  const t1=Math.min(dragStartT,dragEndT),t2=Math.max(dragStartT,dragEndT);
+  const x1=sx(t1),x2=sx(t2);
+  x.fillStyle='rgba(217,119,6,0.16)';
+  x.fillRect(x1,m.t,x2-x1,ph);
+  x.strokeStyle=col('--c4');
+  x.lineWidth=2;
+  x.setLineDash([4,3]);
+  [x1,x2].forEach(px=>{x.beginPath();x.moveTo(px,m.t);x.lineTo(px,m.t+ph);x.stroke();});
+  x.setLineDash([]);
+  const midY=m.t+18;
+  x.beginPath();x.moveTo(x1,midY);x.lineTo(x2,midY);x.stroke();
+  const label='Δt = '+(t2-t1).toFixed(3)+' s';
+  x.font='bold 12px system-ui,sans-serif';
+  const tw=x.measureText(label).width+10;
+  const cx=Math.max(m.l+tw/2,Math.min(m.l+pw-tw/2,(x1+x2)/2));
+  x.fillStyle=col('--card');
+  x.fillRect(cx-tw/2,midY-10,tw,20);
+  x.fillStyle=col('--c4');
+  x.textAlign='center';x.textBaseline='middle';
+  x.fillText(label,cx,midY);
+ }:null;
+ const meta=plot($('gc'),320,ax(kx),ax(ky),[{pts,color:col('--c1'),dot:true}],V[kx][0]+' ('+V[kx][1]+')',V[ky][0]+' ('+V[ky][1]+')',overlay);
+ lastPlotMeta={...meta,kx,ky,pts};
 }
 function drawEnergy(){
  const t=hist[hist.length-1].t,D=hist.filter(r=>r.t>=t-10),r=hist[hist.length-1];
@@ -492,9 +642,9 @@ function meters(){
  $('tn_a').textContent=r.as.toFixed(2)+' m/s²';
  $('peaks').innerHTML=T[lang].peaks(PK.v.toFixed(2),where(PK.tv),PK.a.toFixed(2),where(PK.ta));
 }
-function setQ(k){$('xv').value='t';$('yv').value=k;document.querySelectorAll('#quick button').forEach(b=>b.classList.toggle('on',b.dataset.y===k));}
-$('quick').onclick=e=>{const b=e.target.closest('button');if(b)setQ(b.dataset.y);};
-['xv','yv'].forEach(i=>$(i).addEventListener('change',()=>document.querySelectorAll('#quick button').forEach(b=>b.classList.remove('on'))));
+function setQ(k){$('xv').value='t';$('yv').value=k;document.querySelectorAll('#quick button[data-y]').forEach(b=>b.classList.toggle('on',b.dataset.y===k));}
+$('quick').onclick=e=>{const b=e.target.closest('button[data-y]');if(b)setQ(b.dataset.y);};
+['xv','yv'].forEach(i=>$(i).addEventListener('change',()=>document.querySelectorAll('#quick button[data-y]').forEach(b=>b.classList.remove('on'))));
 function setS(id,v){$(id).value=v;$(id).dispatchEvent(new Event('input'));}
 
 setLanguage('en');
@@ -503,7 +653,7 @@ layout();restart();requestAnimationFrame(frame);
 </script></body></html>
 '''
 
-with open("index.html", "w", encoding="utf-8") as f:
+with open("index-v2.html", "w", encoding="utf-8") as f:
     f.write(html_code)
 
-print("Generated index.html successfully")
+print("Generated index-v2.html successfully")
