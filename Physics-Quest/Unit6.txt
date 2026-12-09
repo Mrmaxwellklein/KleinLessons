@@ -1,0 +1,141 @@
+# ==============================================================================
+
+# Physics Quest — Unit6.txt (Work, Energy, Power & Conservation of Energy)
+
+# Primary Focus: High School Physics TEKS P.7A, P.7B, P.7C
+
+# Vertical Support TEKS: IPC.6C, 6.8A, 6.8B, 7.8A
+
+# Format: Topic | Prompt | Correct | Wrong1 | Wrong2 | Wrong3 | Explanation | Vars | Diagram
+
+# ==============================================================================
+
+
+
+# --- 1. WORK & POWER CONCEPTS AND CALCULATIONS (TEKS P.7A) ---
+
+Work Definition & Units | Which SI unit is used to measure mechanical work and energy? | Joules (J) | Watts (W) | Newtons (N) | Horsepower (hp) | Work is energy transferred by a force acting through a displacement ($W = Fd$), measured in Joules ($\text{J} = \text{N}\cdot\text{m}$). | |
+
+Work Definition & Units | Which statement best describes mechanical work in physics? | The energy transferred when a force acts on an object causing displacement in the direction of the force. | The product of an object's mass and its acceleration. | The rate at which energy is consumed per second. | The stored energy of a system due to its height above Earth. | Mechanical work occurs only when a component of force acts parallel to the object's displacement ($W = Fd\cos\theta$). | |
+
+Zero Work Condition | A weightlifter holds a ${m}\text{ kg}$ barbell completely motionless overhead at a height of $2.0\text{ m}$ for ${t}\text{ s}$. How much mechanical work does the weightlifter do on the barbell while holding it still? | 0 J | {=round1(m*9.8*2)} J | {=round1(m*9.8*t)} J | {=round1(m*2)} J | Because the barbell's displacement is zero ($d = 0\text{ m}$) while held stationary, $W = F \cdot 0 = 0\text{ J}$. | m=randInt(60,140,20); t=randInt(3,8,1) |
+
+Zero Work Condition | A student carries a ${m}\text{ kg}$ backpack horizontally across a flat hallway for ${d}\text{ m}$ at constant velocity. How much work does the student's upward lifting force do on the backpack? | 0 J | {=round1(m*9.8*d)} J | {=m*d} J | {=round1(m*9.8)} J | The upward support force is perpendicular ($90^{\circ}$) to the horizontal displacement, so $W = Fd\cos(90^{\circ}) = 0\text{ J}$. | m=randInt(5,15,5); d=randInt(10,40,10) |
+
+Work Formula (W = Fd) | A student pushes a lab cart horizontally with a constant force of ${F}\text{ N}$ over a distance of ${d}\text{ m}$. How much work is done on the cart? | {=round1(F*d)} J | {=round1(F/d)} J | {=round1(d/F)} J | {=F+d} J | Multiply force by parallel displacement: $W = F \cdot d = {F}\text{ N} \times {d}\text{ m} = {=round1(F*d)}\text{ J}$. | F=randInt(20,90,10); d=randInt(3,12,1) |
+
+Force from Work (F = W/d) | A football player does ${W}\text{ J}$ of work to push a tackle sled ${d}\text{ m}$ across the field. What force did the player apply (round to 1 decimal)? | {=round1(W/d)} N | {=round1(W*d)} N | {=round1(d/W)} N | {=round1(W-d)} N | Rearrange $W = Fd$ for force: $F = \frac{W}{d} = \frac{{W}\text{ J}}{{d}\text{ m}} \approx {=round1(W/d)}\text{ N}$. | W=randInt(6000,15000,1500); d=randInt(5,12,1) |
+
+Distance from Work (d = W/F) | A crane motor does ${W}\text{ J}$ of work while exerting an upward force of ${F}\text{ N}$ on a crate. How high was the crate lifted (round to 1 decimal)? | {=round1(W/F)} m | {=round1(W*F)} m | {=round1(F/W)} m | {=round1(W/9.8)} m | Solve $W = Fd$ for displacement: $d = \frac{W}{F} = \frac{{W}\text{ J}}{{F}\text{ N}} \approx {=round1(W/F)}\text{ m}$. | W=randInt(2400,7200,600); F=randInt(300,600,100) |
+
+Work Lifting Against Gravity | Conway lifts a ${m}\text{ kg}$ sack of potatoes vertically upward ${h}\text{ m}$ onto a shelf ($g = 9.8\text{ m/s}^{2}$). How much work did Conway do? | {=round1(m*9.8*h)} J | {=round1(m*h)} J | {=round1(m*9.8/h)} J | {=round1(m*9.8)} J | Minimum lifting force equals weight ($F_g = mg$), so $W = mgh = ({m}\text{ kg})(9.8\text{ m/s}^{2})({h}\text{ m}) = {=round1(m*9.8*h)}\text{ J}$. | m=randInt(15,35,5); h=pickRandom([1.5,2.0,2.5,3.0]) |
+
+Power Definition & Units | In physics, the rate at which work is done or energy is transferred ($P = \frac{W}{t}$) is called ______, and its SI unit is ______. | power; watts (W) | work; joules (J) | power; joules (J) | work; watts (W) | Power measures how fast work is performed ($P = \frac{W}{t}$), measured in Watts ($1\text{ W} = 1\text{ J/s}$). | |
+
+Power Formula (P = W/t) | A hydraulic lift does ${W}\text{ J}$ of work in ${t}\text{ s}$. What is the power output of the lift? | {=round1(W/t)} W | {=round1(W*t)} W | {=round1(t/W)} W | {=W-t} W | Divide work by time: $P = \frac{W}{t} = \frac{{W}\text{ J}}{{t}\text{ s}} = {=round1(W/t)}\text{ W}$. | W=randInt(1200,6000,600); t=randInt(3,12,3) |
+
+Work from Power (W = Pt) | A ${P}\text{ W}$ electric motor runs at full power for ${t}\text{ s}$. How much work does the motor perform? | {=P*t} J | {=round1(P/t)} J | {=round1(t/P)} J | {=P+t} J | Multiply power by time: $W = P \cdot t = {P}\text{ W} \times {t}\text{ s} = {=P*t}\text{ J}$. | P=randInt(200,1000,200); t=randInt(5,20,5) |
+
+Climbing Stairs Power | Wanda walks up a flight of stairs in $12\text{ s}$ and later runs up the exact same stairs in $5\text{ s}$. How do her work and power compare? | She did the exact same work both times, but generated more power running. | She did more work running and had more power running. | She did more work walking and had more power walking. | Both her work and her power were identical. | Work ($W = mgh$) depends only on weight and stair height, whereas power ($P = \frac{W}{t}$) is greater when time $t$ is smaller. | |
+
+Ladder Climbing Power | What is Toby's power output while climbing a ladder ${h}\text{ m}$ high in ${t}\text{ s}$ if his mass is ${m}\text{ kg}$ ($g = 9.8\text{ m/s}^{2}$, round to 1 decimal)? | {=round1((m*9.8*h)/t)} W | {=round1(m*9.8*h)} W | {=round1((m*h)/t)} W | {=round1((m*9.8*t)/h)} W | Calculate $W = mgh = ({m})(9.8)({h}) = {=round1(m*9.8*h)}\text{ J}$, then divide by time: $P = \frac{{=round1(m*9.8*h)}}{{t}} \approx {=round1((m*9.8*h)/t)}\text{ W}$. | m=randInt(60,100,10); h=randInt(6,12,2); t=randInt(10,20,2) |
+
+Instantaneous Power (P = Fv) | Motor A lifts an elevator at speed $v$ with force $F$. Motor B exerts TWICE the force ($2F$) at HALF the speed ($\frac{1}{2}v$). How do their power outputs compare? | Motors A and B produce equal amounts of power. | Motor B produces $4\times$ more power than Motor A. | Motor A produces twice as much power as Motor B. | Motor B produces twice as much power as Motor A. | Using $P = Fv$, Motor B produces $(2F)(\frac{1}{2}v) = Fv$, which equals Motor A's power. | |
+
+Instantaneous Power (P = Fv) | A winch pulls a cable with a constant force of ${F}\text{ N}$ at a steady speed of ${v}\text{ m/s}$. What is the power delivered by the winch? | {=F*v} W | {=round1(F/v)} W | {=round1(v/F)} W | {=F+v} W | When force and velocity are parallel, $P = \frac{Fd}{t} = Fv = {F}\text{ N} \times {v}\text{ m/s} = {=F*v}\text{ W}$. | F=randInt(400,1200,200); v=randInt(2,6,1) |
+
+Slope Steepness & Power | A boulder rolls down a frictionless hill of height $h$. The left slope is steep (shorter descent time) and the right slope is gradual (longer descent time). Which side delivers MORE power to the boulder? | The steeper left side, because the same gravitational work is done in less time. | The gradual right side, because the path is longer. | Both sides deliver the exact same power. | Zero power is delivered on either side because there is no friction. | Both sides convert the same $W = mgh$, so the steeper slope with smaller time $t$ yields greater power ($P = \frac{W}{t}$). | |
+
+Ranking Machine Power | Machine W does $2,000\text{ J}$ in $10\text{ s}$ ($200\text{ W}$), Machine X does $3,000\text{ J}$ in $20\text{ s}$ ($150\text{ W}$), and Machine Y does $5,000\text{ J}$ in $20\text{ s}$ ($250\text{ W}$). Rank them from LOWEST to HIGHEST power. | X ($150\text{ W}$), W ($200\text{ W}$), Y ($250\text{ W}$) | W, X, Y | Y, W, X | X, Y, W | Compute $P = \frac{W}{t}$ for each machine: $X = 150\text{ W} < W = 200\text{ W} < Y = 250\text{ W}$. | |
+
+
+
+# --- 2. KINETIC ENERGY & THE WORK-ENERGY THEOREM (TEKS P.7B, P.7C) ---
+
+Kinetic Energy Formula | What is the kinetic energy of a ${m}\text{ kg}$ sprinter running at ${v}\text{ m/s}$? | {=round1(0.5*m*v*v)} J | {=round1(m*v*v)} J | {=round1(0.5*m*v)} J | {=round1(m*v)} J | Use $KE = \frac{1}{2}mv^{2} = 0.5 \times {m} \times {v}^{2} = {=round1(0.5*m*v*v)}\text{ J}$. | m=randInt(50,80,10); v=randInt(6,12,2) |
+
+Kinetic Energy (Light Rail) | A ${m}\text{ kg}$ light rail train travels at ${v}\text{ m/s}$. What is its kinetic energy in megajoules ($1\text{ MJ} = 10^{6}\text{ J}$, round to 2 decimals)? | {=round2((0.5*m*v*v)/1000000)} MJ | {=round2((m*v*v)/1000000)} MJ | {=round2((0.5*m*v)/1000000)} MJ | {=round2((0.5*m*v*v)/10000)} MJ | $KE = \frac{1}{2}({m})({v}^{2}) = {=round1(0.5*m*v*v)}\text{ J} = {=round2((0.5*m*v*v)/1000000)}\text{ MJ}$. | m=randInt(30000,50000,10000); v=randInt(20,30,5) |
+
+Speed from Kinetic Energy | A ${m}\text{ kg}$ bowling ball has ${ke}\text{ J}$ of kinetic energy. How fast is the ball rolling (round to 1 decimal)? | {=round1(sqrt(2*ke/m))} m/s | {=round1(sqrt(ke/m))} m/s | {=round1(2*ke/m)} m/s | {=round1(ke/(2*m))} m/s | Solve $KE = \frac{1}{2}mv^{2}$ for $v$: $v = \sqrt{\frac{2KE}{m}} = \sqrt{\frac{{=2*ke}}{{m}}} \approx {=round1(sqrt(2*ke/m))}\text{ m/s}$. | m=pickRandom([4,5,8]); ke=pickRandom([32,50,72,98,128]) |
+
+Kinetic Energy Scaling | A baseball is thrown with ${ke0}\text{ J}$ of kinetic energy. If the same baseball is thrown again at ${k}\times$ the original speed ($${k}v$$), what is its new kinetic energy? | {=round1(ke0*k*k)} J | {=round1(ke0*k)} J | {=round1(ke0/k)} J | {=round1(ke0*2*k)} J | Because $KE = \frac{1}{2}mv^{2}$ scales with $v^{2}$, multiplying speed by ${k}$ multiplies kinetic energy by ${k}^{2} = {=k*k}$: ${ke0} \times {=k*k} = {=round1(ke0*k*k)}\text{ J}$. | ke0=randInt(5,15,5); k=randInt(2,4,1) |
+
+Kinetic Energy Scaling | If Car A has TWICE the mass ($2m$) and TWICE the speed ($2v$) of Car B, how does Car A's kinetic energy compare to Car B's? | Car A has $8\times$ as much kinetic energy as Car B. | Car A has $4\times$ as much kinetic energy as Car B. | Car A has $2\times$ as much kinetic energy as Car B. | Car A has $6\times$ as much kinetic energy as Car B. | $KE_A = \frac{1}{2}(2m)(2v)^{2} = 2 \times 4 \left(\frac{1}{2}mv^{2}\right) = 8KE_B$. | |
+
+Work-Energy Theorem | According to the Work–Energy Theorem, what does the net work done on an object equal? | The object's change in kinetic energy ($W_{\text{net}} = \Delta KE = KE_f - KE_i$) | The object's total mass multiplied by gravity | The object's momentum divided by time | Always zero Joules | Net work transfers energy into or out of an object's motion: $W_{\text{net}} = KE_f - KE_i$. | |
+
+Work from Force & Distance (ΔKE) | A golfer strikes a stationary golf ball with an average force of ${F}\text{ N}$ over a contact distance of ${d}\text{ m}$. What is the change in the golf ball's kinetic energy? | {=round1(F*d)} J | {=round1(F/d)} J | {=round1(0.5*F*d)} J | {=F+d} J | By the Work–Energy Theorem, $\Delta KE = W = F \cdot d = {F}\text{ N} \times {d}\text{ m} = {=round1(F*d)}\text{ J}$. | F=randInt(4000,9000,1000); d=pickRandom([0.04,0.05,0.08,0.10]) |
+
+Work from ΔKE | A soccer ball has an initial kinetic energy of ${kei}\text{ J}$ and is kicked in its direction of motion, increasing its kinetic energy to ${kef}\text{ J}$. How much work was done on the ball? | {=kef-kei} J | {=kef+kei} J | {=round1(kef/kei)} J | {=round1((kef+kei)/2)} J | Subtract initial kinetic energy from final kinetic energy: $W = \Delta KE = {kef}\text{ J} - {kei}\text{ J} = {=kef-kei}\text{ J}$. | kei=randInt(5,25,5); kef=randInt(40,90,10) |
+
+Final KE from Work | A toy car has an initial kinetic energy of ${kei}\text{ J}$ when ${W}\text{ J}$ of positive work is done on it to speed it up. What is the car's final kinetic energy? | {=kei+W} J | {=abs(kei-W)} J | {=round1(kei*W/100)} J | {W} J | Add the work done to the initial kinetic energy: $KE_f = KE_i + W = {kei}\text{ J} + {W}\text{ J} = {=kei+W}\text{ J}$. | kei=randInt(800,1600,200); W=randInt(200,600,100) |
+
+Work Changing Velocity | A ${m}\text{ kg}$ cart accelerates from $v_i = {vi}\text{ m/s}$ to $v_f = {vf}\text{ m/s}$. How much net work was done on the cart? | {=round1(0.5*m*(vf*vf - vi*vi))} J | {=round1(0.5*m*(vf - vi)*(vf - vi))} J | {=round1(m*(vf - vi))} J | {=round1(0.5*m*(vf*vf + vi*vi))} J | $W = \frac{1}{2}mv_f^{2} - \frac{1}{2}mv_i^{2} = 0.5({m})({vf}^{2} - {vi}^{2}) = {=round1(0.5*m*(vf*vf - vi*vi))}\text{ J}$. | m=randInt(4,12,2); vi=randInt(2,4,2); vf=randInt(8,14,2) |
+
+Initial KE from Work & Final Speed | A ${m}\text{ kg}$ SUV accelerates to ${vf}\text{ m/s}$ while its engine does ${W}\text{ J}$ of net work. What was the SUV's initial kinetic energy? | {=round1(0.5*m*vf*vf - W)} J | {=round1(0.5*m*vf*vf + W)} J | {=round1(0.5*m*vf*vf)} J | {W} J | Final $KE_f = \frac{1}{2}({m})({vf}^{2}) = {=round1(0.5*m*vf*vf)}\text{ J}$; subtract work done: $KE_i = KE_f - W = {=round1(0.5*m*vf*vf - W)}\text{ J}$. | m=pickRandom([1500,2000,2500]); vf=20; W=randInt(100000,300000,50000) |
+
+Negative Work (Braking) | A ${m}\text{ kg}$ car moving at ${vi}\text{ m/s}$ brakes to a complete stop ($v_f = 0\text{ m/s}$). How much net work did friction do on the car? | {=round1(-0.5*m*vi*vi)} J | {=round1(0.5*m*vi*vi)} J | 0 J | {=round1(-m*vi)} J | Friction opposes motion and removes all kinetic energy: $W = KE_f - KE_i = 0 - \frac{1}{2}({m})({vi}^{2}) = {=round1(-0.5*m*vi*vi)}\text{ J}$. | m=randInt(1000,1600,200); vi=randInt(10,20,5) |
+
+Braking Distance Scaling | Because stopping work equals initial kinetic energy ($F_{\text{friction}} \cdot d = \frac{1}{2}mv^{2}$), if a car's speed is DOUBLED ($2v$), what happens to its minimum braking distance? | It quadruples ($4\times$ farther). | It doubles ($2\times$ farther). | It stays the same ($1\times$). | It increases by $8\times$. | With constant braking friction force, stopping distance $d \propto v^{2}$, so $2v$ requires $2^{2} = 4\times$ the stopping distance. | |
+
+
+
+# --- 3. GRAVITATIONAL & ELASTIC POTENTIAL ENERGY + MECHANICAL ENERGY (TEKS P.7B, P.7C) ---
+
+Gravitational Potential Energy | A ${m}\text{ kg}$ rock sits on a cliff ${h}\text{ m}$ above a valley floor ($g = 9.8\text{ m/s}^{2}$). What is its gravitational potential energy? | {=round1(m*9.8*h)} J | {=round1(m*h)} J | {=round1(0.5*m*9.8*h)} J | {=round1(m*9.8/h)} J | Use $PE_g = mgh = ({m}\text{ kg})(9.8\text{ m/s}^{2})({h}\text{ m}) = {=round1(m*9.8*h)}\text{ J}$. | m=randInt(10,50,10); h=randInt(5,25,5) |
+
+Potential Energy Mass Comparison | Two roller coaster trains cross the exact same hill of height $h$: the blue train has mass ${=2*m}\text{ kg}$ and the red train has mass ${m}\text{ kg}$. How do their potential energies compare? | The blue train has twice ($2\times$) as much gravitational potential energy as the red train. | Both trains have the exact same potential energy. | The blue train has half as much potential energy as the red train. | Potential energy does not depend on mass. | Because $PE_g = mgh$ is directly proportional to mass $m$ at the same height $h$, doubling mass doubles $PE_g$. | m=randInt(200,400,50) |
+
+Elastic Potential Energy | A spring with spring constant $k = {k}\text{ N/m}$ is compressed by $x = {x}\text{ m}$. How much elastic potential energy ($PE_e = \frac{1}{2}kx^{2}$) is stored in the spring (round to 2 decimals)? | {=round2(0.5*k*x*x)} J | {=round2(k*x*x)} J | {=round2(0.5*k*x)} J | {=round2(k*x)} J | Use $PE_e = \frac{1}{2}kx^{2} = 0.5({k})({x}^{2}) = {=round2(0.5*k*x*x)}\text{ J}$. | k=randInt(100,400,100); x=pickRandom([0.1,0.2,0.3,0.4]) |
+
+Total Mechanical Energy | Which two forms of energy must be added together to calculate a system's total mechanical energy ($ME$)? | Kinetic energy ($KE$) and potential energy ($PE$) | Thermal energy and nuclear energy | Work and power | Chemical energy and light energy | Total mechanical energy is the sum of macroscopic motion and stored position/elastic energy: $ME = KE + PE$. | |
+
+Mechanical Energy Calculation | A ${m}\text{ kg}$ car moves at ${v}\text{ m/s}$ while ${h}\text{ m}$ up a hill ($g = 9.8\text{ m/s}^{2}$). What is the car's total mechanical energy ($ME = KE + PE_g$)? | {=round1(0.5*m*v*v + m*9.8*h)} J | {=round1(0.5*m*v*v)} J | {=round1(m*9.8*h)} J | {=round1(abs(0.5*m*v*v - m*9.8*h))} J | Add $KE = \frac{1}{2}({m})({v}^{2}) = {=round1(0.5*m*v*v)}\text{ J}$ and $PE_g = ({m})(9.8)({h}) = {=round1(m*9.8*h)}\text{ J}$ to get ${=round1(0.5*m*v*v + m*9.8*h)}\text{ J}$. | m=pickRandom([200,250,300]); v=pickRandom([10,20]); h=pickRandom([10,20,30]) |
+
+Mechanical Energy (Football) | A ${m}\text{ kg}$ football is thrown at ${v}\text{ m/s}$ at a height of ${h}\text{ m}$ ($g = 9.8\text{ m/s}^{2}$, round to 1 decimal). What is its total mechanical energy? | {=round1(0.5*m*v*v + m*9.8*h)} J | {=round1(0.5*m*v*v)} J | {=round1(m*9.8*h)} J | {=round1(m*v + m*h)} J | $ME = \frac{1}{2}mv^{2} + mgh = {=round1(0.5*m*v*v)}\text{ J} + {=round1(m*9.8*h)}\text{ J} = {=round1(0.5*m*v*v + m*9.8*h)}\text{ J}$. | m=pickRandom([0.40,0.43,0.50]); v=pickRandom([20,25,26]); h=pickRandom([15,20]) |
+
+
+
+# --- 4. CONSERVATION OF MECHANICAL ENERGY (TEKS P.7B, P.7C) ---
+
+Conservation of Mechanical Energy | A ${m}\text{ kg}$ roller coaster starts from rest ($v = 0\text{ m/s}$) at the top of a ${h}\text{ m}$ hill ($g = 9.8\text{ m/s}^{2}$). Neglecting friction, what is its total mechanical energy at ANY point along the track? | {=round1(m*9.8*h)} J | 0 J | {=round1(0.5*m*9.8*h)} J | {=round1(2*m*9.8*h)} J | At the top ($v = 0$), $ME = PE_g + 0 = ({m})(9.8)({h}) = {=round1(m*9.8*h)}\text{ J}$, which stays constant everywhere without friction. | m=randInt(200,400,50); h=randInt(30,60,10) |
+
+Falling Object KE from PE | A squirrel drops a ${m}\text{ kg}$ acorn from a height of ${h1}\text{ m}$. What is the acorn's kinetic energy when it is ${h2}\text{ m}$ above the ground ($g = 9.8\text{ m/s}^{2}$, round to 2 decimals)? | {=round2(m*9.8*(h1-h2))} J | {=round2(m*9.8*h1)} J | {=round2(m*9.8*h2)} J | {=round2(m*9.8*(h1+h2))} J | Lost potential energy becomes kinetic energy: $KE = mg(h_1 - h_2) = ({m})(9.8)({h1} - {h2}) \approx {=round2(m*9.8*(h1-h2))}\text{ J}$. | m=pickRandom([0.05,0.10,0.20]); h1=randInt(15,25,5); h2=randInt(3,8,1) |
+
+Halfway Down Incline | A ${m}\text{ kg}$ ball starts from rest at height $h$ and reaches a speed of ${v}\text{ m/s}$ at the bottom of a frictionless ramp. What is the ball's kinetic energy halfway down at height $\frac{1}{2}h$? | {=round1(0.25*m*v*v)} J | {=round1(0.5*m*v*v)} J | {=round1(m*v*v)} J | 0 J | Total mechanical energy at the bottom is $ME = \frac{1}{2}({m})({v}^{2}) = {=round1(0.5*m*v*v)}\text{ J}$; halfway down, half of $ME$ is $KE$ (${=round1(0.25*m*v*v)}\text{ J}$) and half is $PE_g$. | m=pickRandom([2,4]); v=pickRandom([4,6,8]) |
+
+Diver Platform Height | A ${m}\text{ kg}$ diver enters the water with a speed of ${v}\text{ m/s}$ ($g = 9.8\text{ m/s}^{2}$, round to 1 decimal). How high was the diving platform above the water? | {=round1((v*v)/(2*9.8))} m | {=round1((v*v)/9.8)} m | {=round1(v/(2*9.8))} m | {=round1(2*9.8*v)} m | Setting $mgh = \frac{1}{2}mv^{2}$ gives $h = \frac{v^{2}}{2g} = \frac{{v}^{2}}{19.6} \approx {=round1((v*v)/(2*9.8))}\text{ m}$. | m=randInt(45,75,15); v=randInt(10,18,2) |
+
+Speed at Bottom of Hill | A sled starts from rest at the top of a frictionless ${h}\text{ m}$ hill ($g = 9.8\text{ m/s}^{2}$, round to 1 decimal). How fast is the sled moving at the bottom of the hill? | {=round1(sqrt(2*9.8*h))} m/s | {=round1(sqrt(9.8*h))} m/s | {=round1(2*9.8*h)} m/s | {=round1(9.8*h)} m/s | Since $mgh = \frac{1}{2}mv^{2}$, mass cancels and $v = \sqrt{2gh} = \sqrt{2(9.8)({h})} \approx {=round1(sqrt(2*9.8*h))}\text{ m/s}$. | h=randInt(10,45,5) |
+
+Projectile Speed at Height | A baseball leaves a bat at ${vi}\text{ m/s}$ and is caught in the stands ${h}\text{ m}$ higher ($g = 9.8\text{ m/s}^{2}$, round to 1 decimal). What is the ball's speed when caught? | {=round1(sqrt(vi*vi - 2*9.8*h))} m/s | {=round1(sqrt(vi*vi + 2*9.8*h))} m/s | {=round1(vi - 9.8*h)} m/s | {=round1(sqrt(2*9.8*h))} m/s | From $\frac{1}{2}mv_i^{2} = \frac{1}{2}mv_f^{2} + mgh$, $v_f = \sqrt{v_i^{2} - 2gh} = \sqrt{{vi}^{2} - 2(9.8)({h})} \approx {=round1(sqrt(vi*vi - 2*9.8*h))}\text{ m/s}$. | vi=randInt(30,45,5); h=randInt(5,15,5) |
+
+Equal KE and PE Location | A roller coaster starts nearly at rest at the top of its tallest hill of height $H$. At what height along the track are its gravitational potential energy and kinetic energy EQUAL ($PE_g = KE$)? | At half the maximum hill height ($\frac{1}{2}H$) | At the very top of the tallest hill ($H$) | At the very bottom of the lowest valley ($0\text{ m}$) | Only when the coaster comes to a complete stop | When $PE_g = KE$, each holds $50\%$ of total mechanical energy, which occurs at $h = \frac{1}{2}H$. | |
+
+Pendulum & Roller Coaster Extremes | On a swinging pendulum or frictionless roller coaster, where is gravitational potential energy GREATEST and kinetic energy LEAST? | At the highest point (summit / turnaround peak) | At the lowest point (bottom of the swing or valley) | Halfway down the slope | Nowhere; both stay constant everywhere | At maximum height $h$, $PE_g = mgh$ is maximized and speed is minimum ($KE$ is lowest). | |
+
+Falling Ball Energy Graph | A ball is dropped from rest at Point A and reaches the ground at Point E. At Point E (just before impact), how do its $PE_g$ and $KE$ bars compare? | $PE_g$ is nearly $0\%$ and $KE$ is nearly $100\%$ of the total energy. | $PE_g$ is $100\%$ and $KE$ is $0\%$. | Both $PE_g$ and $KE$ are $50\%$. | Both $PE_g$ and $KE$ are $0\%$. | As the ball falls, gravitational potential energy converts completely into kinetic energy right before hitting the ground. | |
+
+Non-Conservative Friction Loss | A roller coaster starts at the top with ${mei}\text{ J}$ of mechanical energy, and due to track friction has ${mef}\text{ J}$ of mechanical energy at the bottom. How much energy was transformed into thermal/sound energy? | {=mei-mef} J | {=mei+mef} J | 0 J | {mef} J | Total energy is conserved: $E_{\text{thermal}} = ME_i - ME_f = {mei}\text{ J} - {mef}\text{ J} = {=mei-mef}\text{ J}$. | mei=randInt(80000,140000,20000); mef=randInt(50000,70000,10000) |
+
+
+
+# --- 5. VERTICAL SUPPORT: CONSERVATION, FORMS, TRANSFORMATIONS & HEAT TRANSFER (IPC.6C, 6.8A, 6.8B, 7.8A) ---
+
+Law of Conservation of Energy (IPC.6C) | Which statement best expresses the Law of Conservation of Energy? | Energy cannot be created or destroyed; it only changes forms or transfers between objects. | Energy is destroyed whenever friction slows an object down. | Total energy increases every time a machine runs. | Potential energy can never turn into kinetic energy. | In any isolated system, total energy remains constant across all transformations. | |
+
+Closed System Energy Balance (IPC.6C) | In a closed system, initial $PE = {pei}\text{ J}$ and initial $KE = {kei}\text{ J}$. After several transformations, final $PE = {pef}\text{ J}$. What is the final kinetic energy? | {=pei+kei-pef} J | {=pei+kei+pef} J | {=abs(pef-pei)} J | {pei} J | By $PE_i + KE_i = PE_f + KE_f$: $KE_f = ({pei} + {kei}) - {pef} = {=pei+kei-pef}\text{ J}$. | pei=randInt(400,1000,200); kei=randInt(1500,2500,500); pef=randInt(1200,2000,400) |
+
+Thermodynamic Systems (IPC.6C) | Which type of thermodynamic system allows BOTH matter and energy to transfer across its boundary, versus a closed system? | An open system transfers both matter and energy; a closed system transfers only energy. | An open system transfers only matter; a closed system transfers nothing. | Both open and closed systems block all energy transfer. | An isolated system transfers both matter and energy. | Open systems exchange matter and energy with surroundings; closed systems exchange energy only; isolated systems exchange neither. | |
+
+Forms of Potential Energy (6.8A) | Which set correctly matches examples to Gravitational, Elastic, and Chemical potential energy, respectively? | Book on a high shelf (Gravitational); stretched rubber band (Elastic); battery/food (Chemical) | Running dog (Gravitational); book on shelf (Elastic); stretched spring (Chemical) | Battery (Gravitational); falling ball (Elastic); high boulder (Chemical) | Stretched bow (Gravitational); food (Elastic); rolling cart (Chemical) | Gravitational PE depends on height, elastic PE on stretching/compression, and chemical PE on molecular bonds. | |
+
+Energy Transformations (6.8B) | When gasoline burns inside a car engine to make the car move, what energy transformation occurs? | Chemical potential energy transforms into thermal and mechanical (kinetic) energy, conserving total energy. | Kinetic energy in the gas transforms into gravitational energy. | Chemical energy is destroyed to create brand-new kinetic energy. | Electrical energy transforms into nuclear energy. | Fuel stores chemical potential energy that converts to heat and mechanical motion while total energy is conserved. | |
+
+Energy Transformations (6.8B) | What energy transformations occur in a battery-powered flashlight and in a leaf during photosynthesis? | Flashlight: chemical → electrical → light/thermal; Leaf: radiant (light) → chemical | Flashlight: light → chemical; Leaf: mechanical → electrical | Flashlight: thermal → nuclear; Leaf: chemical → light | Both convert kinetic energy directly into nuclear energy | Batteries convert chemical to electrical to light energy; plants convert solar light energy into chemical energy (glucose). | |
+
+Thermal Energy Transfer (7.8A) | Which scenario is an example of thermal energy transfer by RADIATION? | The Sun's energy traveling through empty space to warm Earth (or warmth felt beside a campfire). | Warm air rising and cool air sinking to circulate heat in a room. | A metal spoon getting hot while stirring hot cocoa. | An egg frying in direct contact with a hot skillet. | Radiation transfers thermal energy via electromagnetic waves and does not require matter or direct contact. | |
+
+Thermal Energy Transfer (7.8A) | Why does a metal spoon get hot when left in a mug of hot cocoa, and why does copper melt butter faster than iron? | Conduction transfers heat through direct particle collisions, and copper has higher thermal conductivity. | Convection carries heat through the solid metal handle. | Radiation from the cocoa only heats shiny metals. | Iron destroys thermal energy faster than copper. | Conduction transfers heat via direct contact; better thermal conductors transfer heat in less time. | |
+
+Thermal Energy Transfer (7.8A) | Which process drives atmospheric wind circulation and heats water throughout a boiling pot as warm fluid rises and cooler, denser fluid sinks? | Convection | Conduction | Radiation | Reflection | Convection transfers thermal energy through bulk circular currents in fluids (liquids and gases). | |
