@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpellBook: Elemental & Classroom Grimoire | KleinLessons</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      font-family: 'Crimson Pro', Georgia, serif;
+      background: var(--page-bg, radial-gradient(circle at top, #2c2117 0%, #140e0a 100%));
+      color: var(--ui-text, #f8fafc);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.4s ease;
+    }
+    .font-arcane { font-family: 'Cinzel', serif; }
+    .font-math { font-family: 'JetBrains Mono', monospace; }
+
+    .scroll-roller {
+      height: 18px;
+      background: var(--roller-bg, linear-gradient(180deg, #5c3d24 0%, #9c6f44 35%, #c79a63 55%, #6e492b 90%, #3d2614 100%));
+      border-radius: 999px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75), inset 0 1px 2px rgba(255, 255, 255, 0.3);
+      position: relative;
+      z-index: 20;
+      transition: background 0.4s ease;
+    }
+    .scroll-roller::before,
+    .scroll-roller::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      width: 22px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--cap-bg, linear-gradient(180deg, #3b2413 0%, #8a5d36 50%, #2e1b0d 100%));
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+    }
+    .scroll-roller::before { left: -9px; }
+    .scroll-roller::after { right: -9px; }
+
+    .grimoire-sheet {
+      background-color: var(--sheet-bg, #f3e4c6);
+      background-image: var(--sheet-pattern);
+      box-shadow: var(--sheet-shadow);
+      border-left: 2px solid var(--sheet-border, #c9a777);
+      border-right: 2px solid var(--sheet-border, #c9a777);
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .ui-btn {
+      background: var(--btn-bg, #1e293b);
+      border: 1.5px solid var(--btn-border, #475569);
+      border-bottom-width: 3px;
+      color: var(--btn-text, #e2e8f0);
+      transition: transform 0.1s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .ui-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .ui-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      border-bottom-width: 1.5px;
+    }
+    .ui-btn-active {
+      background: var(--accent-solid, #7e22ce) !important;
+      color: #ffffff !important;
+      border-color: var(--accent-glow, #c084fc) !important;
+      box-shadow: 0 0 12px var(--accent-shadow, rgba(192, 132, 252, 0.45));
+    }
+
+    .glyph-chip {
+      background: var(--btn-bg, #1e293b);
+      border: 1.5px solid var(--btn-border, #475569);
+      border-bottom-width: 2.5px;
+      color: var(--btn-text, #f1f5f9);
+      cursor: grab;
+      transition: transform 0.08s ease, border-color 0.1s ease;
+    }
+    .glyph-chip:hover {
+      border-color: var(--accent-glow, #c084fc);
+      transform: translateY(-1px);
+    }
+    .glyph-chip:active {
+      cursor: grabbing;
+      opacity: 0.45;
+    }
+
+    .swatch-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .swatch-dot:hover { transform: scale(1.15); }
+    .swatch-active {
+      outline: 2.5px solid #facc15;
+      transform: scale(1.15);
+    }
+
+    @keyframes floatScrollToast {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.96); }
+      15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -12px) scale(0.98); }
+    }
+    .scroll-toast {
+      position: fixed;
+      left: 50%;
+      top: 72px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: floatScrollToast 2.4s ease forwards;
+    }
+  </style>
+</head>
+<body class="px-3 sm:px-6 py-2 sm:py-3.5">
+
+  <!-- ==================== TOP TOOLBAR ==================== -->
+  <header class="max-w-7xl w-full mx-auto mb-2 flex flex-wrap items-center justify-between gap-2 text-slate-100">
+    <div class="flex items-center gap-1.5">
+      <a href="../" class="ui-btn px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1">
+        <span>🏠</span><span data-i18n="home">Home</span>
+      </a>
+      <span id="brand-title" class="font-arcane text-base sm:text-lg font-extrabold text-amber-200 tracking-wider ml-1 drop-shadow">📜 SpellBook</span>
+      <button id="lang-toggle-btn" onclick="toggleLanguage()" class="ui-btn px-2.5 py-1 rounded-lg text-xs font-extrabold text-sky-300 border-sky-500/50 ml-1" title="Switch English / Español">
+        🌐 EN / ES
+      </button>
+    </div>
+
+    <!-- Core Modes: Drag, Inspect, Lasso, Unselect, Wand, Sketch Draw, Type, Physics Equations -->
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button id="tool-drag" onclick="setTool('drag')" class="ui-btn ui-btn-active px-2.5 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1">
+        <span>🧤</span><span data-i18n="drag">Drag</span>
+      </button>
+      <button id="tool-inspect" onclick="setTool('inspect')" class="ui-btn px-2.5 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1">
+        <span>🔍</span><span data-i18n="inspect">Inspect</span>
+      </button>
+      <button id="tool-lasso" onclick="setTool('lasso')" class="ui-btn px-2.5 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1">
+        <span>⭕</span><span data-i18n="lasso">Lasso</span>
+      </button>
+      <button id="unselect-lasso-btn" onclick="unselectAllLasso()"
+        class="hidden ui-btn px-2.5 py-1.5 rounded-lg font-bold text-xs text-fuchsia-200 border-fuchsia-400/70 flex items-center gap-1">
+        <span>🔓</span><span data-i18n="unselect">Unselect</span>
+      </button>
+      <button id="tool-draw" onclick="setTool('draw')" class="ui-btn px-2.5 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1">
+        <span>🪄</span><span data-i18n="wand">Wand</span>
+      </button>
+      <button id="tool-sketch" onclick="setTool('sketch')" class="ui-btn px-2.5 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1">
+        <span>✏️</span><span data-i18n="draw">Draw</span>
+      </button>
+      <button onclick="openTypeModal()" class="ui-btn px-2.5 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1">
+        <span>⌨️</span><span data-i18n="type">Type</span>
+      </button>
+      <button onclick="openFormulaGrimoire()" class="ui-btn px-2.5 py-1.5 rounded-lg font-bold text-xs text-amber-300 border-amber-500/50 flex items-center gap-1">
+        <span>📚</span><span data-i18n="physicsEqs">Physics Equations</span>
+      </button>
+    </div>
+
+    <!-- Theme Selector, Graph Paper Toggle, Simplify & Auto-Wand -->
+    <div class="flex flex-wrap items-center gap-2 bg-slate-950/85 border border-slate-700/80 rounded-xl px-2.5 py-1">
+      <select id="theme-select" onchange="setTheme(this.value)"
+        class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-0.5 text-xs font-bold text-amber-200 focus:outline-none cursor-pointer">
+        <option value="parchment">📜 Parchment (Arcane Purple)</option>
+        <option value="whiteboard">⬜ Whiteboard (Markers)</option>
+        <option value="chalkboard">🟩 Chalkboard</option>
+        <option value="stone">🪨 Stone Engraving</option>
+        <option value="barkblood">🩸 Bark &amp; Blood (Old Magic)</option>
+        <option value="sand">⏳ Sand Magic</option>
+        <option value="fairy">🧚 Fairy Magic</option>
+        <option value="poison">☠️ Poison Magic</option>
+        <option value="necromancy">💀 Necromancy (Soulfire)</option>
+        <option value="ice">❄️ Ice Mage (Frost)</option>
+        <option value="fire">🔥 Fire Mage (Pyromancy)</option>
+        <option value="light">✨ Light Mage (Solar)</option>
+        <option value="storm">⛈️ Storm Mage (Lightning)</option>
+      </select>
+
+      <button id="graph-paper-btn" onclick="toggleGraphPaper()" class="ui-btn px-2 py-0.5 rounded-md text-xs font-bold flex items-center gap-1" title="Toggle Graph Paper Grid">
+        <span>📐</span><span data-i18n="grid">Grid</span>
+      </button>
+
+      <label class="flex items-center gap-1 cursor-pointer text-xs font-bold text-emerald-300 pl-1.5 border-l border-slate-700" title="Simplify fractions up to 5 sig figs">
+        <input id="auto-simplify-toggle" type="checkbox" onchange="toggleAutoSimplify()" class="accent-emerald-400 w-3.5 h-3.5 cursor-pointer" />
+        <span data-i18n="simplify">Simplify</span>
+      </label>
+
+      <button onclick="simplifyRationalNow()" class="ui-btn px-1.5 py-0.5 rounded-md text-[11px] font-extrabold text-emerald-200" title="Simplify now">
+        ✨
+      </button>
+
+      <label class="flex items-center gap-1 cursor-pointer text-xs font-bold text-slate-200 pl-1.5 border-l border-slate-700">
+        <input id="auto-transmute-toggle" type="checkbox" checked onchange="toggleAutoTransmute()" class="accent-purple-400 w-3.5 h-3.5 cursor-pointer" />
+        <span>Auto-Wand</span>
+      </label>
+
+      <div id="transmute-delay-wrap" class="flex items-center gap-1 pl-1 border-l border-slate-700">
+        <input id="transmute-delay-slider" type="range" min="0.2" max="2.5" step="0.1" value="0.9"
+          oninput="updateTransmuteDelay()" class="w-12 accent-purple-400 cursor-pointer" />
+        <span id="transmute-delay-val" class="font-math text-[11px] text-purple-200 w-7">0.9s</span>
+      </div>
+
+      <button id="manual-transmute-btn" onclick="commitWandStrokes()"
+        class="hidden ui-btn px-2 py-0.5 rounded-md text-[11px] font-extrabold">
+        ⚡ Cast
+      </button>
+    </div>
+
+    <!-- Undo, Redo, Export PNG/PDF, Clear & History Drawer -->
+    <div class="flex items-center gap-1.5">
+      <button id="undo-btn" onclick="undoStep()" disabled class="ui-btn px-2 py-1.5 rounded-lg font-bold text-xs disabled:opacity-40" title="Undo">
+        ↩️ <span id="undo-count">0</span>
+      </button>
+      <button id="redo-btn" onclick="redoStep()" disabled class="ui-btn px-2 py-1.5 rounded-lg font-bold text-xs disabled:opacity-40" title="Redo">
+        ↪️ <span id="redo-count">0</span>
+      </button>
+      <button onclick="exportBoardPNG()" class="ui-btn px-2 py-1.5 rounded-lg font-bold text-xs text-cyan-200" title="Save as .png">
+        🖼️ .PNG
+      </button>
+      <button onclick="exportBoardPDF()" class="ui-btn px-2 py-1.5 rounded-lg font-bold text-xs text-rose-200" title="Save as .pdf">
+        📄 .PDF
+      </button>
+      <button onclick="clearBoard()" class="ui-btn px-2 py-1.5 rounded-lg font-bold text-xs">
+        🧹 <span data-i18n="clear">Clear</span>
+      </button>
+      <button onclick="toggleStepsDrawer()" class="ui-btn px-2 py-1.5 rounded-lg font-bold text-xs" title="Balance Log">
+        📜 <span id="step-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== CONDITIONAL MARKER & DRAWING TOOLS SUB-BAR ==================== -->
+  <div id="drawing-subbar" class="hidden max-w-7xl w-full mx-auto mb-2 bg-slate-950/90 border border-slate-700 rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="font-bold text-amber-300" data-i18n="markerColors">Marker Colors:</span>
+      <div id="marker-swatches" class="flex items-center gap-1.5"></div>
+      <div class="h-4 w-px bg-slate-700 mx-1"></div>
+      <span class="font-bold text-slate-300" data-i18n="brushShape">Tool:</span>
+      <button id="shape-free" onclick="setSketchShape('free')" class="ui-btn ui-btn-active px-2 py-0.5 rounded-md font-bold text-[11px]">✒️ Freehand</button>
+      <button id="shape-line" onclick="setSketchShape('line')" class="ui-btn px-2 py-0.5 rounded-md font-bold text-[11px]">📏 Line</button>
+      <button id="shape-arrow" onclick="setSketchShape('arrow')" class="ui-btn px-2 py-0.5 rounded-md font-bold text-[11px]">➡️ Vector</button>
+      <button id="shape-rect" onclick="setSketchShape('rect')" class="ui-btn px-2 py-0.5 rounded-md font-bold text-[11px]">⬜ Box</button>
+      <button id="shape-circle" onclick="setSketchShape('circle')" class="ui-btn px-2 py-0.5 rounded-md font-bold text-[11px]">⭕ Circle</button>
+      <button id="shape-highlight" onclick="setSketchShape('highlight')" class="ui-btn px-2 py-0.5 rounded-md font-bold text-[11px]">🖍️ Highlighter</button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <label class="flex items-center gap-1 text-slate-300 font-bold">
+        <span data-i18n="size">Size:</span>
+        <input id="brush-size-slider" type="range" min="2" max="14" value="4" oninput="sketchSize = parseInt(this.value, 10)" class="w-16 accent-sky-400" />
+      </label>
+      <button onclick="undoSketchStroke()" class="ui-btn px-2 py-0.5 rounded-md font-bold text-[11px]">↩️ <span data-i18n="undoStroke">Undo Stroke</span></button>
+      <button onclick="clearSketchLayer()" class="ui-btn px-2 py-0.5 rounded-md font-bold text-[11px] text-rose-300">🗑️ <span data-i18n="clearDrawings">Clear Drawings</span></button>
+    </div>
+  </div>
+
+  <!-- ==================== ROLLED GRIMOIRE WHITEBOARD ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto flex flex-col justify-center">
+    <div class="scroll-roller"></div>
+
+    <div class="grimoire-sheet relative w-full h-[450px] sm:h-[495px] mx-auto overflow-hidden">
+      <canvas id="spellCanvas" class="w-full h-full block cursor-grab"></canvas>
+
+      <!-- Magnifying Glass Variable Inspector Tooltip -->
+      <div id="var-inspector-tooltip"
+        class="hidden absolute z-40 w-72 sm:w-80 bg-slate-950/95 border-2 border-amber-400/80 rounded-2xl p-3.5 shadow-2xl text-slate-100 pointer-events-auto transition-opacity duration-150">
+        <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-amber-400/20 border border-amber-400/50 flex items-center justify-center text-sm shrink-0">🔍</span>
+            <div>
+              <div id="insp-var-symbol" class="font-math text-sm font-extrabold text-amber-300 leading-tight">v_f</div>
+              <div id="insp-var-name" class="text-xs font-bold text-white">Final Velocity</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="insp-var-unit" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 font-math text-[11px] font-extrabold text-sky-300">m/s</span>
+            <button id="insp-close-btn" onclick="unpinInspector()" class="hidden text-xs font-bold text-slate-400 hover:text-white px-1">✕</button>
+          </div>
+        </div>
+
+        <div class="mt-2 space-y-2 text-xs">
+          <div>
+            <span id="insp-def-label" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Definition</span>
+            <p id="insp-var-def" class="text-slate-200 leading-snug mt-0.5"></p>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2">
+            <span id="insp-ex-label" class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 block">⚡ Physical Example</span>
+            <p id="insp-var-example" class="text-slate-300 leading-snug mt-0.5"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blank-Canvas Empty State Prompt -->
+      <div id="blank-overlay" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+        <div class="text-center space-y-2.5 bg-slate-950/90 border border-purple-400/40 rounded-2xl px-6 py-4 shadow-2xl pointer-events-auto text-slate-100">
+          <div id="empty-state-heading" class="font-arcane text-lg font-bold text-amber-300">SpellBook Interactive Board</div>
+          <p id="empty-state-desc" class="text-sm text-slate-300 max-w-md">
+            Choose any High School Pre-Calculus Physics formula from <strong>📚 Physics Equations</strong>, hover/inspect any variable with <strong>🔍</strong>, or sketch with your wand.
+          </p>
+          <div class="flex flex-wrap justify-center gap-2 pt-1">
+            <button onclick="openFormulaGrimoire()" class="ui-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-amber-300 border-amber-500/50">
+              📚 <span data-i18n="physicsEqs">Physics Equations</span>
+            </button>
+            <button onclick="SpellBook.loadEquation('v_f^2 = v_i^2 + 2 * a * Δx')" class="ui-btn px-3.5 py-1.5 rounded-lg font-math text-xs font-bold text-purple-200">
+              v<sub>f</sub>² = v<sub>i</sub>² + 2aΔx
+            </button>
+            <button onclick="openTypeModal()" class="ui-btn px-3.5 py-1.5 rounded-lg text-xs font-bold">
+              ⌨️ <span data-i18n="typeEq">Type Equation</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Floating Balance Steps Drawer -->
+      <div id="steps-drawer" class="hidden absolute top-3 right-3 w-72 max-h-[75%] overflow-y-auto bg-slate-950/95 border-2 border-slate-700 rounded-xl p-3 shadow-2xl text-xs space-y-2 z-30 text-slate-100">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+          <span class="font-arcane font-bold text-amber-300">⚖️ <span data-i18n="balanceLog">Balance Log</span></span>
+          <button onclick="toggleStepsDrawer()" class="font-bold text-slate-400 hover:text-white">✕</button>
+        </div>
+        <div id="history-log" class="space-y-1.5 text-slate-200">
+          <div class="italic text-slate-400" data-i18n="noSpellsYet">No algebraic spells cast yet.</div>
+        </div>
+      </div>
+
+      <!-- Minimal Bottom Hint Strip -->
+      <div id="bottom-hint-bar" class="absolute bottom-2 left-4 right-4 flex items-center justify-between text-xs pointer-events-none">
+        <span id="mode-hint-text" class="font-semibold"></span>
+        <span id="wand-live-status" class="font-math font-bold"></span>
+      </div>
+    </div>
+
+    <div class="scroll-roller"></div>
+
+    <!-- ==================== DRAGGABLE GLYPH BANK ==================== -->
+    <section class="mt-2 bg-slate-950/90 border-2 border-slate-700/80 rounded-2xl px-3 py-2 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-arcane text-xs font-extrabold text-amber-300 uppercase tracking-wider shrink-0">
+          ✨ <span data-i18n="glyphBank">Glyph Bank</span> <span class="font-sans font-normal normal-case text-slate-400" data-i18n="dragOntoScroll">(Drag onto scroll)</span>:
+        </span>
+        <div id="glyph-bank-list" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== TYPE EQUATION MODAL ==================== -->
+  <div id="type-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-purple-400/50 rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl text-slate-100">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+        <h2 class="font-arcane text-base font-extrabold text-amber-300">⌨️ <span data-i18n="inscribeEq">Inscribe Equation</span></h2>
+        <button onclick="closeTypeModal()" class="text-xs font-bold text-slate-400 hover:text-white">✕</button>
+ 
