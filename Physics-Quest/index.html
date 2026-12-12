@@ -1585,7 +1585,7 @@ function markBossDefeated(unitNum) {
     async function loadEncounter(idx) {
       state.encounterIdx = idx;
       const enemy = getEnemyForWave(state.activeRealm, idx);
-      state.enemyMaxHp = enemy.maxHp; state.enemyHp = enemy.maxHp;
+      state.enemyMaxHp = enemy.maxHp; state.enemyHp = enemy.maxHp; state.enemyDeathStart = null;
       state.skillCharges = 1; state.critPrimed = false;
       await loadNextQuestion();
       refreshUI();
@@ -1784,6 +1784,7 @@ function markBossDefeated(unitNum) {
             setTimeout(() => toast(`-${chipDmg} ${'HP (Counter)'}`, heroScreenX, rect.top + H * 0.52, '#fda4af'), 220);
             document.getElementById('explanation-title').textContent = `✅ Hit for ${dmg} DMG! (Took ${chipDmg} counter DMG • Defeat XP Bonus +${state.correctXpStacks * 5}%)`;
           } else {
+            state.enemyDeathStart = performance.now();
             state.enemyBleedStacks = 0;
             if (enemy.isBoss) markBossDefeated(state.activeRealm);
             const gold = Math.max(5, Math.round(enemy.reward * 0.45));
@@ -2895,6 +2896,20 @@ function markBossDefeated(unitNum) {
       titleCardState.dismissed = true;
       if (typeof soundtrackEngine !== 'undefined' && soundtrackEngine.enabled) {
         soundtrackEngine.syncTrack(true);
+      }
+    });
+  </script>
+  <script>
+    // Press Enter to click the Continue / Next Question button
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+      const expBox = document.getElementById('explanation-box');
+      const nextBtn = document.getElementById('next-turn-btn');
+      if (expBox && !expBox.classList.contains('hidden') && nextBtn && !nextBtn.disabled) {
+        e.preventDefault();
+        nextBtn.click();
       }
     });
   </script>
