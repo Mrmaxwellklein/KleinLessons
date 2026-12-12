@@ -1,23 +1,64 @@
-// js/music.js — Modular Soundtrack & Realm Music Engine
-// Drop your own .mp3/.ogg files into Physics-Quest/audio/ (e.g. realm1.mp3, boss.mp3, lobby.mp3)
-// OR enjoy the built-in procedural fantasy/chiptune synthesizer tracks automatically!
+// js/music.js — Modular Soundtrack Engine with Intro -> Seamless Loop & Hover Title Bar
 
 const SOUNDTRACK_PLAYLIST = [
-  { id: 'auto',    name: '🎵 Auto (Realm & Boss Dynamic)', file: null },
-  { id: 'realm1',  name: '🌲 Whispering Forest Theme',      file: './audio/realm1.mp3',  tempo: 132, scale: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25] },
-  { id: 'realm2',  name: '🐸 Toxic Swamp Groove',           file: './audio/realm2.mp3',  tempo: 112, scale: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00] },
-  { id: 'realm3',  name: '🏔️ Parabolic Peaks March',        file: './audio/realm3.mp3',  tempo: 140, scale: [293.66, 329.63, 392.00, 440.00, 523.25, 587.33] },
-  { id: 'realm4',  name: '❄️ Frostbite Summit Crystal',     file: './audio/realm4.mp3',  tempo: 118, scale: [329.63, 392.00, 440.00, 493.88, 587.33, 659.25] },
-  { id: 'realm5',  name: '🏰 Eyrie Royal Fanfare',          file: './audio/realm5.mp3',  tempo: 136, scale: [261.63, 329.63, 392.00, 493.88, 523.25, 659.25] },
-  { id: 'realm6',  name: '🏴‍☠️ Corsair Sea Shanty',           file: './audio/realm6.mp3',  tempo: 148, scale: [220.00, 246.94, 261.63, 329.63, 349.23, 440.00] },
-  { id: 'realm7',  name: '🌋 Magma Foundry Heavy',          file: './audio/realm7.mp3',  tempo: 150, scale: [196.00, 233.08, 261.63, 293.66, 349.23, 392.00] },
-  { id: 'realm8',  name: '💎 Gemstone Cavern Echoes',       file: './audio/realm8.mp3',  tempo: 110, scale: [246.94, 293.66, 369.99, 440.00, 493.88, 587.33] },
-  { id: 'realm9',  name: '🧚 Twilight Fae Waltz',           file: './audio/realm9.mp3',  tempo: 126, scale: [349.23, 440.00, 523.25, 659.25, 698.46, 880.00] },
-  { id: 'realm10', name: '🪦 Haunted Barrow Nocturne',      file: './audio/realm10.mp3', tempo: 108, scale: [220.00, 233.08, 277.18, 329.63, 349.23, 440.00] },
-  { id: 'realm11', name: '🕷️ Optic Jungle Drums',           file: './audio/realm11.mp3', tempo: 144, scale: [261.63, 311.13, 349.23, 392.00, 466.16, 523.25] },
-  { id: 'realm12', name: '🐱 Balerion Final Showdown',      file: './audio/realm12.mp3', tempo: 164, scale: [220.00, 261.63, 329.63, 415.30, 440.00, 523.25] },
-  { id: 'boss',    name: '👑 Boss Battle Theme',            file: './audio/boss.mp3',    tempo: 160, scale: [196.00, 233.08, 261.63, 311.13, 392.00, 466.16] },
-  { id: 'petroom', name: '🐾 Pet Sanctuary Lullaby',        file: './audio/petroom.mp3', tempo: 96,  scale: [392.00, 440.00, 493.88, 587.33, 659.25, 783.99] }
+  { id: 'auto',    name: '🎵 Auto (Realm Dynamic)',                     title: 'Auto Realm Soundtrack',                  intro: null, loop: null },
+  {
+    id: 'realm1',
+    name: '🌲 Realm 1: And The Journey Begins',
+    title: 'xDeviruchi - And The Journey Begins',
+    intro: './audio/xDeviruchi - And The Journey Begins (Intro).wav',
+    loop:  './audio/xDeviruchi - And The Journey Begins (Loop).wav',
+    tempo: 132, scale: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25]
+  },
+  {
+    id: 'realm3',
+    name: '🏔️ Realm 3: Prepare for Battle!',
+    title: 'xDeviruchi - Prepare for Battle!',
+    intro: './audio/xDeviruchi - Prepare for Battle! (Intro).wav',
+    loop:  './audio/xDeviruchi - Prepare for Battle! (Loop).wav',
+    tempo: 144, scale: [293.66, 329.63, 392.00, 440.00, 523.25, 587.33]
+  },
+  {
+    id: 'realm4',
+    name: '❄️ Realm 4 (Icy): Exploring The Unknown / The Icy Cave',
+    title: 'xDeviruchi - Exploring The Unknown',
+    intro: './audio/xDeviruchi - Exploring The Unknown (Intro).wav',
+    loop:  './audio/xDeviruchi - Exploring The Unknown (Loop).wav',
+    tempo: 122, scale: [329.63, 392.00, 440.00, 493.88, 587.33, 659.25]
+  },
+  {
+    id: 'icy_cave',
+    name: '🧊 Icy Cave: The Icy Cave',
+    title: 'xDeviruchi - The Icy Cave',
+    intro: null,
+    loop:  './audio/xDeviruchi - The Icy Cave (Loop).wav',
+    tempo: 118, scale: [329.63, 392.00, 440.00, 493.88, 587.33, 659.25]
+  },
+  {
+    id: 'realm12',
+    name: '🐱 Realm 12: Decisive Battle',
+    title: 'xDeviruchi - Decisive Battle',
+    intro: null,
+    loop:  './audio/xDeviruchi - Decisive Battle (Loop).wav',
+    tempo: 164, scale: [220.00, 261.63, 329.63, 415.30, 440.00, 523.25]
+  },
+  {
+    id: 'petroom',
+    name: '🐾 Pet Sanctuary: Take some rest and eat some food!',
+    title: 'xDeviruchi - Take some rest and eat some food!',
+    intro: './audio/xDeviruchi - Take some rest and eat some food! (Intro).wav',
+    loop:  './audio/xDeviruchi - Take some rest and eat some food! (Loop).wav',
+    tempo: 96, scale: [392.00, 440.00, 493.88, 587.33, 659.25, 783.99]
+  },
+  // Remaining realms keep existing procedural synth until assigned custom tracks
+  { id: 'realm2',  name: '🐸 Realm 2: Toxic Swamp (Synth)',        title: 'Toxic Dusk Swamp (Synth)',    intro: null, loop: null, tempo: 112, scale: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00] },
+  { id: 'realm5',  name: '🏰 Realm 5: Eyrie Fanfare (Synth)',      title: 'Vale of the Arryns (Synth)',  intro: null, loop: null, tempo: 136, scale: [261.63, 329.63, 392.00, 493.88, 523.25, 659.25] },
+  { id: 'realm6',  name: '🏴‍☠️ Realm 6: Corsair Deck (Synth)',      title: 'Portside Corsair (Synth)',    intro: null, loop: null, tempo: 148, scale: [220.00, 246.94, 261.63, 329.63, 349.23, 440.00] },
+  { id: 'realm7',  name: '🌋 Realm 7: Magma Foundry (Synth)',      title: 'Magma Joule Foundry (Synth)', intro: null, loop: null, tempo: 150, scale: [196.00, 233.08, 261.63, 293.66, 349.23, 392.00] },
+  { id: 'realm8',  name: '💎 Realm 8: Gemstone Cavern (Synth)',    title: 'Gemstone Cavern (Synth)',     intro: null, loop: null, tempo: 110, scale: [246.94, 293.66, 369.99, 440.00, 493.88, 587.33] },
+  { id: 'realm9',  name: '🧚 Realm 9: Twilight Fae (Synth)',       title: 'Twilight Fae Forest (Synth)', intro: null, loop: null, tempo: 126, scale: [349.23, 440.00, 523.25, 659.25, 698.46, 880.00] },
+  { id: 'realm10', name: '🪦 Realm 10: Haunted Barrow (Synth)',    title: 'Haunted Barrow (Synth)',      intro: null, loop: null, tempo: 108, scale: [220.00, 233.08, 277.18, 329.63, 349.23, 440.00] },
+  { id: 'realm11', name: '🕷️ Realm 11: Optic Jungle (Synth)',      title: 'Overgrown Jungle (Synth)',    intro: null, loop: null, tempo: 144, scale: [261.63, 311.13, 349.23, 392.00, 466.16, 523.25] }
 ];
 
 const soundtrackEngine = {
@@ -25,6 +66,8 @@ const soundtrackEngine = {
   volume: 0.35,
   selectedTrack: 'auto',
   activeTrackId: null,
+  currentTitle: 'xDeviruchi - And The Journey Begins',
+  currentPhase: 'Idle',
   htmlAudio: null,
   usingFile: false,
   synthTimer: null,
@@ -41,7 +84,6 @@ const soundtrackEngine = {
       }
     } catch (_) {}
 
-    // Resume/start audio on first user gesture
     const unlock = () => {
       if (this.enabled && !this.synthTimer && (!this.htmlAudio || this.htmlAudio.paused)) {
         this.syncTrack();
@@ -49,6 +91,7 @@ const soundtrackEngine = {
     };
     window.addEventListener('pointerdown', unlock, { once: false });
     window.addEventListener('keydown', unlock, { once: false });
+    this.updateUI();
   },
 
   savePrefs() {
@@ -86,11 +129,14 @@ const soundtrackEngine = {
   addUploadedFile(file) {
     if (!file) return;
     const url = URL.createObjectURL(file);
+    const cleanName = file.name.replace(/\.[^/.]+$/, '');
     const id = 'custom_' + Date.now();
     this.customTracks.push({
       id,
-      name: `🎧 ${file.name.replace(/\.[^/.]+$/, '')}`,
-      file: url,
+      name: `🎧 ${cleanName}`,
+      title: cleanName,
+      intro: null,
+      loop: url,
       tempo: 130,
       scale: [261.63, 329.63, 392.00, 523.25]
     });
@@ -104,15 +150,21 @@ const soundtrackEngine = {
     const petModal = document.getElementById('pet-room-modal');
     if (petModal && !petModal.classList.contains('hidden')) return 'petroom';
     if (typeof state !== 'undefined') {
-      const en = typeof getEnemyForWave === 'function' ? getEnemyForWave(state.activeRealm, state.encounterIdx) : null;
-      if (en && en.isBoss && state.activeRealm !== 12) return 'boss';
-      return `realm${state.activeRealm || 1}`;
+      const unit = state.activeRealm || 1;
+      if (unit === 4) {
+        // Realm 4 is the icy region: plays Exploring The Unknown on waves 1-4 and The Icy Cave on Boss wave
+        const en = typeof getEnemyForWave === 'function' ? getEnemyForWave(unit, state.encounterIdx) : null;
+        if (en && en.isBoss) return 'icy_cave';
+        return 'realm4';
+      }
+      return `realm${unit}`;
     }
     return 'realm1';
   },
 
   stopAll() {
     if (this.htmlAudio) {
+      this.htmlAudio.onended = null;
       this.htmlAudio.pause();
       this.htmlAudio = null;
     }
@@ -123,9 +175,28 @@ const soundtrackEngine = {
     this.activeTrackId = null;
   },
 
+  playLoopAudio(track) {
+    if (!track.loop || !this.enabled || (typeof audio !== 'undefined' && audio.muted)) return;
+    const loopEl = new Audio(encodeURI(track.loop));
+    loopEl.loop = true;
+    loopEl.volume = this.volume;
+    this.htmlAudio = loopEl;
+    this.currentPhase = 'Loop';
+    this.updateUI();
+    loopEl.play().then(() => {
+      this.usingFile = true;
+      this.updateUI();
+    }).catch(() => {
+      this.htmlAudio = null;
+      this.usingFile = false;
+      this.startSynthLoop(track);
+    });
+  },
+
   syncTrack(forceRestart = false) {
     if (!this.enabled || (typeof audio !== 'undefined' && audio.muted)) {
       this.stopAll();
+      this.updateUI();
       return;
     }
     const targetId = this.resolveTargetTrackId();
@@ -136,22 +207,31 @@ const soundtrackEngine = {
 
     const allTracks = [...SOUNDTRACK_PLAYLIST, ...this.customTracks];
     const track = allTracks.find(t => t.id === targetId) || SOUNDTRACK_PLAYLIST[1];
+    this.currentTitle = track.title || track.name;
 
-    if (track.file) {
-      const el = new Audio(track.file);
-      el.loop = true;
-      el.volume = this.volume;
-      this.htmlAudio = el;
-      el.play().then(() => {
+    if (track.intro) {
+      const introEl = new Audio(encodeURI(track.intro));
+      introEl.loop = false;
+      introEl.volume = this.volume;
+      this.htmlAudio = introEl;
+      this.currentPhase = 'Intro → Loop';
+      introEl.onended = () => {
+        if (this.activeTrackId === targetId && this.enabled) {
+          this.playLoopAudio(track);
+        }
+      };
+      introEl.play().then(() => {
         this.usingFile = true;
         this.updateUI();
       }).catch(() => {
-        // File not present yet or autoplay blocked — gracefully fall back to built-in WebAudio synth soundtrack!
         this.htmlAudio = null;
         this.usingFile = false;
         this.startSynthLoop(track);
       });
+    } else if (track.loop) {
+      this.playLoopAudio(track);
     } else {
+      this.currentPhase = 'Synth';
       this.startSynthLoop(track);
     }
     this.updateUI();
@@ -190,6 +270,16 @@ const soundtrackEngine = {
       btn.className = this.enabled
         ? 'rpg-btn px-3 py-1.5 rounded-2xl bg-violet-600 border-violet-900 text-white font-extrabold text-xs'
         : 'rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-slate-400 font-bold text-xs';
+    }
+    const hoverBar = document.getElementById('music-hover-title');
+    if (hoverBar) {
+      hoverBar.textContent = this.enabled
+        ? `🎶 Now Playing: ${this.currentTitle} (${this.currentPhase})`
+        : '🔇 Soundtrack Muted';
+    }
+    const modalNow = document.getElementById('music-modal-now-playing');
+    if (modalNow) {
+      modalNow.textContent = `${this.currentTitle} [${this.currentPhase}]`;
     }
     const sel = document.getElementById('music-track-select');
     if (sel) {
