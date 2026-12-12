@@ -106,6 +106,487 @@
         btn.textContent = this.isSignedIn()
           ? `🟢 ${this.user.displayName || 'Signed In'}`
           : '🔑 Sign In';
+      }
+    };
+
+    onAuthStateChanged(auth, async (u) => {
+      if (u) {
+        window.__questCloud.user = u;
+        window.__questCloud.updateAuthUI();
+        if (!u.isAnonymous) await window.__questCloud.loadCloudQuest();
+        if (typeof state !== 'undefined' && window.__questCloud.syncCloudQuest) {
+          await window.__questCloud.syncCloudQuest(state);
+        }
+      } else { try { await signInAnonymously(auth); } catch (_) {} }
+    });
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Fredoka', sans-serif; background: radial-gradient(circle at top, #132a24 0%, #090d16 75%); color: #f8fafc; min-height: 100vh; margin: 0; user-select: none; }
+    input { user-select: text; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    .rpg-card { background: linear-gradient(180deg, rgba(22,33,56,0.96), rgba(12,19,34,0.98)); border: 3px solid rgba(148,163,184,0.25); border-radius: 1.3rem; box-shadow: 0 12px 28px rgba(0,0,0,0.45); }
+    .rpg-btn { border-bottom-width: 4px; transition: transform 0.1s ease, filter 0.1s ease; }
+    .rpg-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .rpg-btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 1px; }
+    .katex { font-size: 1.06em !important; color: inherit; }
+    @keyframes floatDmg { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -44px) scale(1.15); } }
+    .float-toast { position: fixed; pointer-events: none; font-weight: 800; z-index: 9999; text-shadow: 0 3px 10px #000; animation: floatDmg 1s ease-out forwards; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- TOP HUD -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b-2 border-slate-800 px-3 sm:px-5 py-2">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <a id="hud-home-btn" href="../" class="rpg-btn px-3 py-1.5 rounded-xl bg-slate-800 border-slate-950 text-slate-200 text-xs font-bold">🏠 Home</a>
+        <div class="bg-emerald-500/15 border-2 border-emerald-400/40 px-3 py-1 rounded-2xl">
+          <div class="text-sm font-bold text-white leading-none">⚔️ Physics Quest</div>
+          <div id="hud-subtitle" class="text-[10px] text-emerald-300">12-Realm Modular Roguelite</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openModal('realms-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-emerald-900/60 border-emerald-950 text-emerald-200 font-bold text-xs flex items-center gap-1.5">
+          <span id="hud-realm-icon">🌲</span>
+          <span id="hud-realm-label">Realm 1: Whispering Forest</span>
+          <span id="hud-realms-pill" class="text-[10px] bg-emerald-500/30 px-1.5 py-0.5 rounded">12 Realms</span>
+        </button>
+        <button onclick="openModal('armory-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-indigo-600/40 border-indigo-950 text-white font-bold text-xs flex items-center gap-1.5">
+          <span id="hud-class-name">Vector Mage</span>
+          <span id="hud-level-pill" class="text-[10px] bg-amber-400 text-slate-950 font-mono-tech font-extrabold px-1.5 py-0.5 rounded">Lv. 1</span>
+          <span id="hud-skin-badge" class="text-[10px] bg-slate-900 px-1.5 py-0.5 rounded text-pink-300">Default Skin</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="hud-quickview-btn" onclick="openModal('quickview-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">👁️ Quick View</button>
+        <button id="hud-cheats-btn" onclick="openModal('cheat-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-amber-300 font-extrabold text-xs">🎟️ Cheats</button>
+        <button id="hud-leaderboard-btn" onclick="openModal('leaderboard-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-500/20 border-amber-700 text-amber-200 font-extrabold text-xs">🏆 Leaderboard</button>
+        <button id="desmos-toggle-btn" onclick="toggleDesmos()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-teal-500 border-teal-800 text-slate-950 font-extrabold text-xs">🧮 Desmos</button>
+        <button id="quest-auth-btn" onclick="window.__questCloud.isSignedIn() ? window.__questCloud.signOutUser() : window.__questCloud.signInWithGoogle()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-slate-100 font-bold text-xs">🔑 Sign In</button>
+        <div class="bg-slate-900 border-2 border-amber-400/60 rounded-2xl px-3 py-1 font-mono-tech font-extrabold text-sm text-amber-300">🪙 <span id="hud-coins">0</span></div>
+        <button id="hud-loot-btn" onclick="openModal('loot-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-purple-600 border-purple-900 text-white font-bold text-xs">🧰 Loot (<span id="hud-chest-count">1</span>)</button>
+        <button id="pet-room-btn" onclick="openPetRoom()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-pink-600 border-pink-900 text-white font-bold text-xs flex items-center gap-1.5">
+          <span>🐾 Pet Room</span>
+          <span id="hud-strawberries" class="bg-pink-950/80 px-1.5 py-0.5 rounded text-pink-200 font-mono-tech">🍓 0</span>
+        </button>
+        <button id="hud-shop-btn" onclick="openModal('shop-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-400 border-amber-600 text-slate-950 font-bold text-xs">🏪 Shop</button>
+        <button onclick="audio.muted=!audio.muted; this.textContent=audio.muted?'🔇':'🔊'" class="rpg-btn w-8 h-8 rounded-xl bg-slate-800 border-slate-950 text-xs">🔊</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- GLOBAL LEADERBOARD MODAL -->
+  <div id="leaderboard-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-2xl w-full p-5 space-y-4 max-h-[88vh] overflow-y-auto border-amber-400/60">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <div>
+          <h2 id="lb-modal-title" class="text-lg font-extrabold text-amber-300">🏆 Global Physics Quest Leaderboard</h2>
+          <p id="lb-modal-sub" class="text-xs text-slate-400">Synced live via Firebase Firestore (Top 25 players)</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="loadLeaderboard()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold">↻ Refresh</button>
+          <button type="button" onclick="closeModal('leaderboard-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <span class="text-slate-400">Your Quest Score:</span>
+          <strong id="lb-my-score" class="font-mono-tech text-amber-300 text-sm ml-1">0 PTS</strong>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="lb-post-status" class="text-[11px] text-slate-400"></span>
+          <button type="button" onclick="postScoreNow()" class="rpg-btn px-3.5 py-1.5 rounded-xl bg-cyan-400 border-cyan-700 text-slate-950 font-extrabold text-xs">Post to Leaderboard</button>
+        </div>
+      </div>
+
+      <div id="leaderboard-rows" class="space-y-2 text-xs">
+        <div class="text-center text-slate-400 py-6">Loading global rankings...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKSPACE: ARENA + DESMOS SCIENTIFIC SIDEBAR -->
+  <div class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 flex flex-col xl:flex-row gap-4 items-start">
+    <main class="flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT (7 cols): CANVAS STAGE -->
+      <section class="lg:col-span-7 rpg-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="stage-badge" class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold">UNIT 1 • ENCOUNTER 1/5</span>
+            <span id="streak-badge" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono-tech text-xs font-bold">🔥 0x</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="skins-module-status" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono-tech text-[10px] text-emerald-300">Default Renderer</span>
+            <span id="source-file-badge" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono-tech text-[10px] text-cyan-300">Unit1.txt</span>
+            <button id="restart-run-btn" onclick="startNewRun()" class="rpg-btn px-3 py-1 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">🔄 Restart</button>
+          </div>
+        </div>
+
+        <!-- Stage Canvas Container -->
+        <div id="stage-container" class="relative w-full h-[310px] sm:h-[345px] rounded-2xl overflow-hidden border-2 border-slate-700 bg-slate-950">
+          <canvas id="dungeonCanvas" class="block w-full h-full"></canvas>
+
+          <!-- Hero HUD -->
+          <div class="absolute top-2.5 left-2.5 bg-slate-950/85 border border-emerald-400/50 rounded-xl p-2 w-44 sm:w-52 pointer-events-none">
+            <div class="flex justify-between items-center text-[11px] font-bold">
+              <span id="canvas-hero-name" class="text-emerald-300 truncate">Vector Mage</span>
+              <span id="canvas-hero-lvl" class="font-mono-tech text-[10px] bg-amber-400/20 text-amber-300 px-1.5 rounded">LV 1/5</span>
+            </div>
+            <div class="flex justify-between text-[10px] font-mono-tech text-white mt-1"><span id="hero-hp-label">HP</span><span id="canvas-hero-hp-text">100/100</span></div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-0.5"><div id="canvas-hero-hp-bar" class="h-full bg-emerald-400 transition-all" style="width:100%"></div></div>
+            <div class="flex justify-between text-[9px] font-mono-tech text-amber-300 mt-1">
+              <span>XP (<span id="xp-bonus-tag">+0%</span>)</span>
+              <span id="canvas-hero-xp-text">0/125</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-0.5"><div id="canvas-hero-xp-bar" class="h-full bg-amber-400 transition-all" style="width:0%"></div></div>
+            <div class="flex justify-between text-[10px] text-slate-300 font-mono-tech mt-1">
+              <span>⚔️ <strong id="stat-atk" class="text-amber-300">28</strong></span>
+              <span>🛡️ <strong id="stat-def" class="text-cyan-300">0%</strong></span>
+            </div>
+          </div>
+
+          <!-- Enemy HUD -->
+          <div class="absolute top-2.5 right-2.5 bg-slate-950/85 border border-rose-400/50 rounded-xl p-2 w-40 sm:w-52 pointer-events-none">
+            <div class="flex justify-between text-[11px] font-bold">
+              <span id="canvas-enemy-name" class="text-rose-300 truncate">Forest Slime</span>
+              <span id="canvas-enemy-hp-text" class="font-mono-tech text-white">55/55</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-1"><div id="canvas-enemy-hp-bar" class="h-full bg-rose-500 transition-all" style="width:100%"></div></div>
+            <div class="flex justify-between text-[10px] text-slate-300 font-mono-tech mt-1">
+              <span>💥 <strong id="enemy-dmg-stat" class="text-rose-300">22</strong></span>
+              <span id="enemy-tier-tag" class="text-amber-300">MINION</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+          <button id="class-skill-btn" onclick="useClassSkill()" class="sm:col-span-4 rpg-btn px-3 py-2.5 rounded-2xl bg-cyan-500 border-cyan-700 text-slate-950 font-extrabold text-xs flex justify-between">
+            <span id="skill-btn-label">⚡ Eliminate 2 Choices</span>
+            <span id="skill-charges" class="px-1.5 rounded bg-slate-950 text-cyan-300 font-mono-tech">1/1</span>
+          </button>
+          <div class="sm:col-span-4 grid grid-cols-2 gap-1.5">
+            <button id="mode-strike-btn" onclick="setCombatStance('strike')" class="rpg-btn px-2.5 py-2.5 rounded-2xl bg-amber-400 border-amber-700 text-slate-950 font-extrabold text-xs">
+              ⚔️ Strike
+            </button>
+            <button id="mode-defend-btn" onclick="setCombatStance('defend')" class="rpg-btn px-2.5 py-2.5 rounded-2xl bg-slate-800 border-slate-950 text-emerald-300 font-extrabold text-xs">
+              🛡️ Defend (+5%)
+            </button>
+          </div>
+          <div id="combat-log" class="sm:col-span-4 bg-slate-950/85 border border-slate-800 rounded-2xl px-3 py-2.5 text-xs text-slate-200 font-semibold truncate">
+            Ready for battle! Questions load dynamically from Unit1.txt.
+          </div>
+        </div>
+
+        <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-2.5">
+          <div class="flex justify-between text-[11px] font-bold text-slate-400 mb-1.5">
+            <span id="dungeon-path-label">REALM PATH</span>
+            <span id="run-accuracy-label" class="font-mono-tech text-cyan-300">Accuracy: 100% (0/0)</span>
+          </div>
+          <div id="dungeon-nodes" class="grid grid-cols-5 gap-1.5 text-center text-xs font-bold"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT (5 cols): MODULAR QUESTION CARD + PROCEDURAL DIAGRAM CANVAS -->
+      <section class="lg:col-span-5 rpg-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span id="q-topic-badge" class="px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/50 text-indigo-200 text-xs font-bold">Unit1.txt</span>
+          <div class="flex items-center gap-1.5">
+            <button id="q-calc-btn" onclick="toggleDesmos()" class="px-2.5 py-1 rounded-full bg-teal-500/20 border border-teal-400/50 text-teal-200 text-xs font-bold">🧮 Sci Calc</button>
+            <span id="q-difficulty-badge" class="px-2.5 py-1 rounded-full bg-slate-800 text-amber-300 font-mono-tech text-xs font-bold">WAVE 1</span>
+          </div>
+        </div>
+
+        <!-- Procedural Graph / Vector Diagram Box -->
+        <div id="question-diagram-box" class="hidden bg-white rounded-2xl p-2 border-2 border-slate-600 shadow-inner">
+          <canvas id="questionCanvas" width="420" height="215" class="w-full h-auto block rounded-xl"></canvas>
+        </div>
+
+        <div class="bg-slate-950/85 border-2 border-slate-800 rounded-2xl p-3.5">
+          <div id="question-prompt" class="text-sm sm:text-base font-bold text-white leading-snug">Loading Unit1.txt...</div>
+        </div>
+
+        <div id="answer-options" class="space-y-2"></div>
+
+        <div id="explanation-box" class="hidden rounded-2xl p-3 text-xs space-y-2 border-2">
+          <div id="explanation-title" class="font-extrabold text-sm"></div>
+          <div id="explanation-text" class="leading-relaxed"></div>
+          <button id="next-turn-btn" onclick="advanceTurn()" class="rpg-btn w-full py-2 rounded-xl bg-emerald-400 border-emerald-600 text-slate-950 font-extrabold text-xs">Continue →</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- OPENABLE DESMOS SCIENTIFIC SIDEBAR -->
+    <aside id="desmos-sidebar" class="hidden w-full xl:w-[430px] shrink-0 rpg-card p-3 flex flex-col border-teal-400/50">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-2">
+        <span id="desmos-title" class="text-sm font-extrabold text-teal-300">🧮 Desmos Scientific Calculator</span>
+        <div class="flex gap-1.5">
+          <a id="desmos-full-link" href="https://www.desmos.com/calculator" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-slate-800 text-teal-200 text-[11px] font-bold hover:bg-slate-700">Full Graph ↗</a>
+          <button onclick="toggleDesmos()" class="px-2 py-1 rounded bg-rose-500/20 text-rose-200 text-xs font-bold">✕</button>
+        </div>
+      </div>
+      <div class="w-full h-[500px] rounded-xl overflow-hidden border-2 border-slate-700 bg-white">
+        <iframe id="desmos-iframe" src="https://www.desmos.com/scientific" class="w-full h-full border-0" title="Desmos Scientific Calculator"></iframe>
+      </div>
+    </aside>
+  </div>
+<!-- Petting Room Modal -->
+<div id="pet-room-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full p-5 shadow-2xl flex flex-col gap-4 text-slate-100">
+    
+    <!-- Header & Room Selector -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+      <div>
+        <h2 class="text-xl font-extrabold text-pink-300 flex items-center gap-2">
+          🐾 Pet Sanctuary
+          <span id="room-strawberry-count" class="text-sm bg-rose-950 border border-rose-700 text-rose-200 px-2.5 py-0.5 rounded-full">🍓 0</span>
+        </h2>
+        <p class="text-xs text-slate-400">Click pets to pet them (up to 5 times per realm run) or feed them strawberries!</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="room-theme-select" onchange="changePetRoom(this.value)" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-slate-200 font-semibold"></select>
+        <button onclick="closePetRoom()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕ Close</button>
+      </div>
+    </div>
+
+    <!-- Interactive Pet Canvas -->
+    <div class="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
+      <canvas id="pet-room-canvas" width="720" height="290" class="w-full h-64 block cursor-pointer"></canvas>
+      <div id="pet-room-toast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-slate-900/90 border border-pink-500/40 text-pink-200 text-xs font-bold px-3 py-1 rounded-full opacity-0 transition-opacity"></div>
+    </div>
+
+    <!-- Selected Pet Controls & Strawberry Quiz -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <!-- Selected Pet Status -->
+      <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-3 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between">
+          <div>
+            <div id="selected-pet-name" class="font-bold text-base text-white">Select a pet in the room</div>
+            <div id="selected-pet-pets-left" class="text-xs text-slate-400">Pets left before next realm: 5 / 5</div>
+          </div>
+          <span id="selected-pet-mood" class="text-xs font-bold px-2 py-1 rounded bg-slate-900 text-pink-300">Happiness: 0%</span>
+        </div>
+        <div class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-700">
+          <div id="selected-pet-bar" class="bg-gradient-to-r from-pink-500 to-rose-400 h-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button onclick="petSelectedCompanion()" class="flex-1 py-1.5 px-3 rounded-lg bg-pink-600 hover:bg-pink-500 text-xs font-bold transition">✋ Pet (+10 ❤️)</button>
+          <button onclick="feedSelectedCompanion()" class="flex-1 py-1.5 px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold transition">🍓 Feed (+25 ❤️)</button>
+        </div>
+      </div>
+
+      <!-- Review Question Mini-Game for Strawberries -->
+      <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-3 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-300">📚 Review for Strawberries (+2 🍓)</span>
+          <button onclick="loadNextReviewQuestion()" class="text-[11px] text-slate-400 hover:text-white underline">Skip</button>
+        </div>
+        <div id="quiz-question-text" class="text-xs font-semibold text-slate-100 leading-snug">Loading question...</div>
+        <div id="quiz-options" class="grid grid-cols-2 gap-1.5"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+  <!-- CHEAT CODE MODAL -->
+  <div id="cheat-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-md w-full p-5 space-y-4 border-amber-400/60">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <h2 id="cheat-modal-title" class="text-lg font-extrabold text-amber-300">🎟️ Enter Secret Cheat Code</h2>
+        <button onclick="closeModal('cheat-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <p id="cheat-modal-desc" class="text-xs text-slate-300">Type a secret code below and press <strong>Redeem</strong>:</p>
+      <div class="flex gap-2">
+        <input id="cheat-code-input" type="text" placeholder="Enter code..." autocomplete="off"
+          onkeydown="if(event.key==='Enter') submitCheatCode()"
+          class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border-2 border-slate-700 focus:border-amber-400 focus:outline-none text-sm font-mono-tech font-bold text-white" />
+        <button id="cheat-redeem-btn" onclick="submitCheatCode()" class="rpg-btn px-4 py-2.5 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">Redeem</button>
+      </div>
+      <div id="cheat-feedback" class="hidden rounded-xl px-3 py-2 text-xs font-bold border"></div>
+    </div>
+  </div>
+
+  <!-- QUICK VIEW CATALOG & RARITY INSPECTOR MODAL -->
+  <div id="quickview-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-5xl w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto border-pink-400/60">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700 pb-3">
+        <div>
+          <h2 id="qv-modal-title" class="text-lg sm:text-xl font-extrabold text-pink-300">👁️ Quick View: All Loot Items &amp; Rarities</h2>
+          <p id="qv-modal-sub" class="text-xs text-slate-300">Click any item below to preview it live on your character.</p>
+        </div>
+        <button onclick="closeModal('quickview-modal')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-4 bg-slate-950 border-2 border-pink-500/40 rounded-2xl p-4 flex flex-col items-center text-center sticky top-2">
+          <div class="flex items-center justify-between w-full mb-2">
+            <span id="qv-category-tag" class="text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-300">FULL SKIN</span>
+            <span id="qv-rarity-badge" class="text-[10px] font-mono-tech font-extrabold px-2 py-0.5 rounded border">COMMON</span>
+          </div>
+          <canvas id="quickViewCanvas" width="210" height="190" class="rounded-xl bg-slate-900 border border-slate-800"></canvas>
+          <div id="qv-item-title" class="text-base font-extrabold text-white mt-2">Classic Adventurer</div>
+          <div id="qv-item-desc" class="text-xs text-slate-400 mt-0.5">Standard starting look.</div>
+          <div id="qv-item-status" class="text-[11px] font-bold text-emerald-300 mt-1.5">✓ Unlocked</div>
+
+          <div class="flex gap-2 w-full mt-3">
+            <button id="qv-action-btn" onclick="applyQuickViewItem()" class="rpg-btn flex-1 py-2 rounded-xl bg-pink-500 border-pink-800 text-white font-extrabold text-xs">Equip Look</button>
+            <button onclick="resetQuickViewPreview()" class="rpg-btn px-3 py-2 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">Reset</button>
+          </div>
+        </div>
+
+        <div id="quickview-catalog-list" class="lg:col-span-8 space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOP MODAL -->
+  <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-2xl w-full p-5 space-y-4 border-amber-400/50">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <h2 id="shop-modal-title" class="text-lg font-extrabold text-amber-300">🏪 Roguelite Upgrade Shop</h2>
+        <button onclick="closeModal('shop-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- LOOT CHEST MODAL -->
+  <div id="loot-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-md w-full p-5 space-y-4 text-center border-purple-500/60">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <h2 id="loot-modal-title" class="text-lg font-extrabold text-purple-300">🧰 Relic &amp; Cosmetic Chests</h2>
+        <button onclick="closeModal('loot-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <div class="py-3 px-3 bg-slate-950/90 rounded-2xl border border-slate-800 flex flex-col items-center">
+        <canvas id="chestCanvas" width="260" height="175" class="rounded-xl"></canvas>
+        <div class="text-sm font-bold mt-1"><span id="loot-avail-label">Chests Available:</span> <span id="modal-chest-num" class="text-amber-300">1</span></div>
+        <div id="chest-reward-banner" class="hidden mt-2.5 w-full px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold text-xs"></div>
+      </div>
+      <div class="flex flex-wrap gap-2 justify-center">
+        <button id="open-chest-btn" onclick="openTreasureChest()" class="rpg-btn px-5 py-2.5 rounded-xl bg-purple-500 border-purple-800 text-white font-extrabold text-xs">✨ Open Chest</button>
+        <button id="buy-chest-btn" onclick="buyChestFromLootModal()" class="rpg-btn px-4 py-2.5 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">Buy (120 🪙)</button>
+        <button onclick="closeModal('loot-modal'); openModal('quickview-modal');" class="rpg-btn px-4 py-2.5 rounded-xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">👁️ Quick View</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARMORY & WARDROBE MODAL -->
+  <div id="armory-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-4xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto border-indigo-400/50">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <div>
+          <h2 id="armory-modal-title" class="text-lg font-extrabold text-indigo-300">⚔️ Classes, Armor &amp; Custom Wardrobe</h2>
+          <p id="armory-modal-sub" class="text-[11px] text-slate-400">Custom skins, faces, mouths, outfits &amp; weapons load dynamically from <code>Skins.html</code>.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="closeModal('armory-modal'); openModal('quickview-modal');" class="px-3 py-1 rounded-lg bg-pink-600 text-white text-xs font-bold">👁️ Quick View</button>
+          <button onclick="closeModal('armory-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+        <div class="md:col-span-4 bg-slate-950 border-2 border-indigo-500/40 rounded-2xl p-3 flex flex-col items-center">
+          <div id="armory-preview-label" class="text-xs font-bold text-indigo-300 mb-1">LIVE CHARACTER PREVIEW</div>
+          <canvas id="wardrobePreviewCanvas" width="180" height="170" class="rounded-xl bg-slate-900/90 border border-slate-800"></canvas>
+          <button id="armory-reset-btn" onclick="resetToDefaultSkin()" class="mt-2.5 rpg-btn w-full py-1.5 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">♻️ Reset to Default Skin</button>
+        </div>
+
+        <div class="md:col-span-8 space-y-3">
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setArmoryTab('gear')" id="tab-btn-gear" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">⚔️ Class &amp; Armor</button>
+            <button onclick="setArmoryTab('skins')" id="tab-btn-skins" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🌟 Full Skins</button>
+            <button onclick="setArmoryTab('faces')" id="tab-btn-faces" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">😎 Faces</button>
+            <button onclick="setArmoryTab('mouths')" id="tab-btn-mouths" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">😁 Mouths</button>
+            <button onclick="setArmoryTab('clothes')" id="tab-btn-clothes" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🧥 Outfits</button>
+            <button onclick="setArmoryTab('weapons')" id="tab-btn-weapons" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🗡️ Weapons</button>
+            <button onclick="setArmoryTab('pets')" id="tab-btn-pets" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🐾 Pets</button>
+          </div>
+
+          <div id="armory-tab-gear" class="space-y-3">
+            <div id="classes-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+            <div id="armors-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+          <div id="armory-tab-skins" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          <div id="armory-tab-faces" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          <div id="armory-tab-mouths" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          <div id="armory-tab-clothes" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          <div id="armory-tab-weapons" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          <div id="armory-tab-pets" class="hidden space-y-3">
+            <div class="bg-slate-950/90 border border-emerald-400/40 rounded-xl p-2.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold text-emerald-300">📦 Boss-Unlocked Pet Chests</span>
+                <span id="pet-boss-progress-label" class="text-[10px] font-mono text-slate-400">Defeat Unit 1 Boss to unlock</span>
+              </div>
+              <div id="pet-chests-bar" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5"></div>
+              <div id="pet-chest-result" class="text-[11px] font-bold text-amber-300 min-h-[16px]"></div>
+            </div>
+            <div class="bg-slate-950/90 border border-amber-400/40 rounded-xl p-2.5 space-y-2">
+              <div class="text-[11px] font-extrabold text-amber-300">🎨 Pet Coat Color & Fur Pattern Customizer</div>
+              <div id="pet-variants-grid" class="flex flex-wrap gap-1.5"></div>
+              <div class="text-[10px] font-bold text-sky-300 pt-1">🐾 Cat & Dog Coat Textures (Spots, Stripes & Patterns)</div>
+              <div id="pet-patterns-grid" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div id="pets-species-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12 REALMS MODAL -->
+  <div id="realms-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-4xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto border-emerald-400/50">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <div>
+          <h2 id="realms-modal-title" class="text-lg font-extrabold text-emerald-300">🗺️ All 12 Physics Realms (Modular Unit1.txt – Unit12.txt)</h2>
+          <p id="realms-modal-sub" class="text-xs text-slate-400">Unlock Realm N at Level (N - 1) × 5. Max Level: 60.</p>
+        </div>
+        <button onclick="closeModal('realms-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <div id="realms-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- RUN END / BOSS VICTORY CHEST MODAL -->
+  <div id="run-end-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-md w-full p-6 space-y-4 text-center border-amber-400/60">
+      <div id="run-end-icon" class="text-5xl">🏆</div>
+      <h2 id="run-end-title" class="text-xl font-extrabold text-white">Run Complete!</h2>
+      <p id="run-end-desc" class="text-xs text-slate-300"></p>
+
+      <!-- Boss Chest Opening Animation Box -->
+      <div id="boss-chest-box" class="hidden py-3 px-3 bg-slate-950/90 rounded-2xl border-2 border-amber-400/50 flex flex-col items-center space-y-2">
+        <canvas id="bossChestCanvas" width="260" height="175" class="rounded-xl"></canvas>
+        <div id="boss-chest-reward-text" class="hidden w-full px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold text-xs"></div>
+        <button id="boss-open-chest-btn" onclick="openBossVictoryChest()" class="rpg-btn px-5 py-2.5 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs animate-pulse">✨ Open Boss Reward Chest!</button>
+      </div>
+
+      <div class="flex gap-2 justify-center">
+        <button id="run-end-shop-btn" onclick="closeModal('run-end-modal'); openModal('shop-modal');" class="rpg-btn px-4 py-2 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">🏪 Shop</button>
+        <button id="run-end-again-btn" onclick="closeModal('run-end-modal'); startNewRun();" class="rpg-btn px-4 py-2 rounded-xl bg-emerald-400 border-emerald-600 text-slate-950 font-extrabold text-xs">⚔️ Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script>
+    /* ==================== 1. AUDIO SYNTHESIZER & DESMOS ==================== */
+    const audio = {
+      ctx: null, muted: false,
+      tone(f, type = 'triangle', dur = 0.14, delay = 0, vol = 0.14) {
+        if (this.muted) return;
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur + 0.01);
       },
       playLevelUp() {
         const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
