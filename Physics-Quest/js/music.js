@@ -162,11 +162,29 @@ const soundtrackEngine = {
     return 'realm1';
   },
 
+_preloadedLoop: null,
+
+  setMutedState(isMuted) {
+    if (this.htmlAudio) {
+      this.htmlAudio.muted = Boolean(isMuted);
+      this.htmlAudio.volume = this.volume;
+    }
+    if (this._preloadedLoop) {
+      this._preloadedLoop.muted = Boolean(isMuted);
+      this._preloadedLoop.volume = this.volume;
+    }
+  },
+
   stopAll() {
     if (this.htmlAudio) {
+      this.htmlAudio.ontimeupdate = null;
       this.htmlAudio.onended = null;
       this.htmlAudio.pause();
       this.htmlAudio = null;
+    }
+    if (this._preloadedLoop) {
+      this._preloadedLoop.pause();
+      this._preloadedLoop = null;
     }
     if (this.synthTimer) {
       clearInterval(this.synthTimer);
@@ -175,32 +193,33 @@ const soundtrackEngine = {
     this.activeTrackId = null;
   },
 
-  playLoopAudio(track) {
-    if (!track.loop || !this.enabled || (typeof audio !== 'undefined' && audio.muted)) return;
-    const loopEl = new Audio(encodeURI(track.loop));
+  playLoopAudio(track, existingEl = null) {
+    if (!track.loop || !this.enabled) return;
+    const muted = typeof audio !== 'undefined' && audio.muted;
+    const loopEl = existingEl || new Audio(encodeURI(track.loop));
     loopEl.loop = true;
+    loopEl.muted = muted;
     loopEl.volume = this.volume;
     this.htmlAudio = loopEl;
+    this._preloadedLoop = null;
     this.currentPhase = 'Loop';
     this.updateUI();
-    loopEl.play().then(() => {
-      this.usingFile = true;
-      this.updateUI();
-    }).catch(() => {
-      this.htmlAudio = null;
-      this.usingFile = false;
-      this.startSynthLoop(track);
-    });
+    loopEl.play().catch(() => {});
   },
 
   syncTrack(forceRestart = false) {
-    if (!this.enabled || (typeof audio !== 'undefined' && audio.muted)) {
+    if (!this.enabled) {
       this.stopAll();
       this.updateUI();
       return;
     }
+    const muted = typeof audio !== 'undefined' && audio.muted;
     const targetId = this.resolveTargetTrackId();
-    if (!forceRestart && this.activeTrackId === targetId) return;
+
+    if (!forceRestart && this.activeTrackId === targetId) {
+      this.setMutedState(muted);
+      return;
+    }
 
     this.stopAll();
     this.activeTrackId = targetId;
@@ -209,23 +228,41 @@ const soundtrackEngine = {
     const track = allTracks.find(t => t.id === targetId) || SOUNDTRACK_PLAYLIST[1];
     this.currentTitle = track.title || track.name;
 
-    if (track.intro) {
+    if (track.intro && track.loop) {
       const introEl = new Audio(encodeURI(track.intro));
+      const loopEl = new Audio(encodeURI(track.loop));
+      loopEl.preload = 'auto';
+      loopEl.loop = true;
+      loopEl.volume = this.volume;
+      loopEl.muted = muted;
+      this._preloadedLoop = loopEl;
+
       introEl.loop = false;
       introEl.volume = this.volume;
+      introEl.muted = muted;
       this.htmlAudio = introEl;
       this.currentPhase = 'Intro → Loop';
-      introEl.onended = () => {
-        if (this.activeTrackId === targetId && this.enabled) {
-          this.playLoopAudio(track);
+
+      let handedOff = false;
+      const handoff = () => {
+        if (handedOff || this.activeTrackId !== targetId || !this.enabled) return;
+        handedOff = true;
+        introEl.ontimeupdate = null;
+        introEl.onended = null;
+        this.playLoopAudio(track, loopEl);
+        setTimeout(() => { try { introEl.pause(); } catch (_) {} }, 60);
+      };
+
+      introEl.ontimeupdate = () => {
+        if (introEl.duration > 0 && introEl.duration - introEl.currentTime <= 0.035) {
+          handoff();
         }
       };
-      introEl.play().then(() => {
-        this.usingFile = true;
-        this.updateUI();
-      }).catch(() => {
+      introEl.onended = handoff;
+
+      introEl.play().catch(() => {
         this.htmlAudio = null;
-        this.usingFile = false;
+        this._preloadedLoop = null;
         this.startSynthLoop(track);
       });
     } else if (track.loop) {
@@ -236,7 +273,6 @@ const soundtrackEngine = {
     }
     this.updateUI();
   },
-
   startSynthLoop(track) {
     if (this.synthTimer) clearInterval(this.synthTimer);
     this.stepIdx = 0;
