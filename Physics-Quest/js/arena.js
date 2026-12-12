@@ -804,10 +804,9 @@ function drawBackgroundLayers(r) {
       ch.peaks.forEach((pk, pIdx) => {
         const mx = baseX + pk.dx;
         drawDetailedMountain(mx, groundY, pk.w, pk.h, 0.65, true);
-	  }
-					   
+
         // Rare, small cave in the snowy upper slope with icicles clipped cleanly to the arch roof
-        if (pIdx === ch.cavePeakIdx {
+        if (pIdx === ch.cavePeakIdx) {
           const rad = 6.5;
           const caveX = mx - 4;
           const caveY = groundY - pk.h * 0.44;
@@ -3421,6 +3420,7 @@ function drawEnemy(x, y, r, en) {
     ctx.closePath();
     ctx.fill(); ctx.stroke();
   } else if (type === 'owlbear') {
+    // Baldur's Gate style brown & whitish owlbear
     ctx.fillStyle = '#5c3a21';
     ctx.beginPath(); ctx.roundRect(-24, -16, 48, 42, 16); ctx.fill();
     ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke();
@@ -3457,6 +3457,7 @@ function drawEnemy(x, y, r, en) {
     ctx.beginPath(); ctx.arc(0, -4, 11, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#f43f5e'; ctx.fillRect(-4, -6, 3, 3); ctx.fillRect(2, -6, 3, 3);
   } else if (type === 'cavedweller') {
+    // Cave dweller on all fours
     ctx.fillStyle = '#57534e';
     ctx.fillRect(-15, 12, 5, 16); ctx.fillRect(-7, 12, 5, 16);
     ctx.fillRect(6, 12, 5, 16); ctx.fillRect(14, 12, 5, 16);
@@ -3478,21 +3479,25 @@ function drawEnemy(x, y, r, en) {
     ctx.fillStyle = '#0f172a';
     ctx.beginPath(); ctx.arc(-5, -6, 3, 0, Math.PI * 2); ctx.arc(5, -6, 3, 0, Math.PI * 2); ctx.fill();
   } else if (type === 'balerion_kitty') {
+    // Final Boss: Balerion, a little black kitty with pointy ears, green eyes, pink nose & twitching tail
     const tailSwish = Math.sin(tick * 0.16) * 7;
     ctx.strokeStyle = '#090d16'; ctx.lineWidth = 4; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(14, 10); ctx.quadraticCurveTo(26, 2, 22 + tailSwish, -10); ctx.stroke();
 
+    // Little black body & paws
     ctx.fillStyle = '#090d16';
     ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.ellipse(0, 8, 15, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillRect(-10, 16, 6, 12); ctx.fillRect(4, 16, 6, 12);
 
+    // Little black head & pointy cat ears
     ctx.beginPath(); ctx.arc(0, -10, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(-11, -16); ctx.lineTo(-13, -29); ctx.lineTo(-3, -21);
     ctx.moveTo(11, -16); ctx.lineTo(13, -29); ctx.lineTo(3, -21);
     ctx.fill(); ctx.stroke();
 
+    // Bright green eyes, pink nose & whiskers
     ctx.fillStyle = '#4ade80';
     ctx.beginPath(); ctx.arc(-5, -11, 3.2, 0, Math.PI * 2); ctx.arc(5, -11, 3.2, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#090d16';
@@ -3539,12 +3544,14 @@ function drawEnemy(x, y, r, en) {
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#090d16';
 
+    // Tattered necromancer robe
     ctx.fillStyle = '#2e1065';
     ctx.beginPath();
     ctx.moveTo(-12, -16); ctx.lineTo(12, -16);
     ctx.lineTo(22, 24); ctx.lineTo(-22, 24);
     ctx.closePath(); ctx.fill(); ctx.stroke();
 
+    // Hooded skull head & glowing eyes
     ctx.fillStyle = '#1e1b4b';
     ctx.beginPath(); ctx.arc(0, -24, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#e2e8f0';
@@ -3553,6 +3560,7 @@ function drawEnemy(x, y, r, en) {
     ctx.fillRect(-4.5, -25, 3, 3);
     ctx.fillRect(1.5, -25, 3, 3);
 
+    // Necromancer soul staff with orb
     ctx.strokeStyle = '#57534e';
     ctx.lineWidth = 3.5;
     ctx.beginPath(); ctx.moveTo(-18, 22); ctx.lineTo(-18, -32 + staffPulse); ctx.stroke();
@@ -3604,8 +3612,8 @@ function animate() {
   state.heroDash *= 0.84; state.enemyShake *= 0.82; state.heroShake *= 0.82;
   if (state.levelUpAnim > 0) state.levelUpAnim = Math.max(0, state.levelUpAnim - 0.016);
 
-  const baseHeroX = Math.max(110, Math.min(W * 0.25, W - 360));
-  const baseEnemyX = Math.max(baseHeroX + 120, Math.min(W * 0.44, W - 240));
+  const baseHeroX = Math.max(90, W * 0.22);
+  const baseEnemyX = Math.min(W - 95, W * 0.78);
   const hx = baseHeroX + state.heroDash + Math.sin(tick * 0.3) * state.heroShake;
   const ex = baseEnemyX + Math.sin(tick * 0.3) * state.enemyShake;
 
