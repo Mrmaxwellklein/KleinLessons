@@ -13,9 +13,9 @@ const SOUNDTRACK_PLAYLIST = [
   {
     id: 'realm2',
     name: '🐸 Realm 2: Battle 1',
-    title: 'xDeviruchi - Battle 1',
-    intro: './audio/xDeviruchi - Battle 1 (Intro).wav',
-    loop:  './audio/xDeviruchi - Battle 1 (Loop).wav',
+    title: '05 - Battle 1',
+    intro: null,
+    loop:  './audio/05 - Battle 1.wav',
     tempo: 138, scale: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00]
   },
   {
@@ -37,25 +37,25 @@ const SOUNDTRACK_PLAYLIST = [
   {
     id: 'realm5',
     name: '🏰 Realm 5: Battle 2',
-    title: 'xDeviruchi - Battle 2',
-    intro: './audio/xDeviruchi - Battle 2 (Intro).wav',
-    loop:  './audio/xDeviruchi - Battle 2 (Loop).wav',
+    title: '09 - Battle 2',
+    intro: null,
+    loop:  './audio/09 - Battle 2.wav',
     tempo: 146, scale: [261.63, 329.63, 392.00, 493.88, 523.25, 659.25]
   },
   {
     id: 'realm6',
-    name: '🏴‍☠️ Realm 6: Tales of...',
-    title: 'xDeviruchi - Tales of...',
-    intro: './audio/xDeviruchi - Tales of... (Intro).wav',
-    loop:  './audio/xDeviruchi - Tales of... (Loop).wav',
+    name: '🏴‍☠️ Realm 6: Tales of Firelight Town',
+    title: '14 - Tales of Firelight Town',
+    intro: null,
+    loop:  './audio/14 - Tales of Firelight Town.wav',
     tempo: 148, scale: [220.00, 246.94, 261.63, 329.63, 349.23, 440.00]
   },
   {
     id: 'realm7',
-    name: '🌋 Realm 7: Decisive Battle 2',
-    title: 'xDeviruchi - Decisive Battle 2',
-    intro: './audio/xDeviruchi - Decisive Battle 2 (Intro).wav',
-    loop:  './audio/xDeviruchi - Decisive Battle 2 (Loop).wav',
+    name: '🌋 Realm 7: Decisive Battle 2 - The Calamity',
+    title: '17 - Decisive Battle 2 - The Calamity',
+    intro: null,
+    loop:  './audio/17 - Decisive Battle 2 - The Calamity.wav',
     tempo: 156, scale: [196.00, 233.08, 261.63, 293.66, 349.23, 392.00]
   },
   {
@@ -77,17 +77,17 @@ const SOUNDTRACK_PLAYLIST = [
   {
     id: 'realm10',
     name: '🪦 Realm 10: Lost Shrine',
-    title: 'xDeviruchi - Lost Shrine',
-    intro: './audio/xDeviruchi - Lost Shrine (Intro).wav',
-    loop:  './audio/xDeviruchi - Lost Shrine (Loop).wav',
+    title: '10 - Lost Shrine',
+    intro: null,
+    loop:  './audio/10 - Lost Shrine.wav',
     tempo: 108, scale: [220.00, 233.08, 277.18, 329.63, 349.23, 440.00]
   },
   {
     id: 'realm11',
-    name: '🕷️ Realm 11: Decisive Battle 1',
-    title: 'xDeviruchi - Decisive Battle 1',
-    intro: './audio/xDeviruchi - Decisive Battle 1 (Intro).wav',
-    loop:  './audio/xDeviruchi - Decisive Battle 1 (Loop).wav',
+    name: "🕷️ Realm 11: Decisive Battle 1 - Don't Be Afraid",
+    title: "13 - Decisive Battle 1 - Don't Be Afraid",
+    intro: null,
+    loop:  "./audio/13 - Decisive Battle 1 - Don't Be Afraid.wav",
     tempo: 152, scale: [261.63, 311.13, 349.23, 392.00, 466.16, 523.25]
   },
   {
@@ -105,6 +105,22 @@ const SOUNDTRACK_PLAYLIST = [
     intro: './audio/xDeviruchi - Take some rest and eat some food! (Intro).wav',
     loop:  './audio/xDeviruchi - Take some rest and eat some food! (Loop).wav',
     tempo: 96, scale: [392.00, 440.00, 493.88, 587.33, 659.25, 783.99]
+  },
+  {
+    id: 'bonus_kingdom',
+    name: '👑 Bonus: The Mighty Kingdom',
+    title: '11 - The Mighty Kingdom',
+    intro: null,
+    loop:  './audio/11 - The Mighty Kingdom.wav',
+    tempo: 134, scale: [261.63, 329.63, 392.00, 493.88, 523.25, 659.25]
+  },
+  {
+    id: 'bonus_abyss',
+    name: '🧊 Bonus: Frozen Abyss',
+    title: '12 - Frozen Abyss',
+    intro: null,
+    loop:  './audio/12 - Frozen Abyss.wav',
+    tempo: 116, scale: [220.00, 261.63, 311.13, 349.23, 415.30, 466.16]
   }
 ];
 
@@ -263,7 +279,6 @@ const soundtrackEngine = {
       this.pendingAutoplay = false;
       this.updateUI();
     }).catch(() => {
-      // Browser blocked autoplay before user click — wait for first gesture instead of overwriting with synth!
       this.pendingAutoplay = true;
       this.updateUI();
     });
@@ -315,7 +330,6 @@ const soundtrackEngine = {
         setTimeout(() => { try { introEl.pause(); } catch (_) {} }, 60);
       };
 
-      // If Intro file isn't present (e.g. a track that only has a Loop file), jump straight to Loop!
       introEl.onerror = () => {
         if (this.activeTrackId === targetId && this.enabled) {
           this.playLoopAudio(track, loopEl);
@@ -334,7 +348,6 @@ const soundtrackEngine = {
         this.pendingAutoplay = false;
         this.updateUI();
       }).catch(() => {
-        // Autoplay blocked until first click — keep real audio queued instead of falling back to synth!
         this.pendingAutoplay = true;
         this.updateUI();
       });
