@@ -1779,7 +1779,7 @@ function markBossDefeated(unitNum) {
           if (state.enemyHp > 0) {
             const chipDmg = Math.max(2, Math.round(enemy.dmg * 0.18 * (1 - st.def / 100)));
             state.heroHp = Math.max(0, state.heroHp - chipDmg);
-            state.effects.push({ fromHero: false, p: -0.35, small: true });
+            state.enemyAttackStart = performance.now(); state.effects.push({ fromHero: false, p: -0.35, small: true });
             audio.tone(185, 'triangle', 0.11, 0.22, 0.09);
             setTimeout(() => toast(`-${chipDmg} ${'HP (Counter)'}`, heroScreenX, rect.top + H * 0.52, '#fda4af'), 220);
             document.getElementById('explanation-title').textContent = `✅ Hit for ${dmg} DMG! (Took ${chipDmg} counter DMG • Defeat XP Bonus +${state.correctXpStacks * 5}%)`;
@@ -1818,7 +1818,7 @@ function markBossDefeated(unitNum) {
         const taken = Math.max(4, Math.round(enemy.dmg * (1 - st.def / 100)));
         state.heroHp = Math.max(0, state.heroHp - taken);
         state.heroShake = 14;
-        state.effects.push({ fromHero: false, p: 0, small: false });
+        state.enemyAttackStart = performance.now(); state.effects.push({ fromHero: false, p: 0, small: false });
         audio.tone(140, 'sawtooth', 0.22, 0, 0.18);
         toast(`-${taken} ${'HP'}`, heroScreenX, rect.top + H * 0.48, '#fb7185');
         document.getElementById('explanation-title').textContent = `❌ Took ${taken} DMG!`;
