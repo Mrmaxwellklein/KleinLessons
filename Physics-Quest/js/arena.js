@@ -3612,8 +3612,8 @@ function animate() {
   state.heroDash *= 0.84; state.enemyShake *= 0.82; state.heroShake *= 0.82;
   if (state.levelUpAnim > 0) state.levelUpAnim = Math.max(0, state.levelUpAnim - 0.016);
 
-  const baseHeroX = Math.max(90, W * 0.22);
-  const baseEnemyX = Math.min(W - 95, W * 0.78);
+  const baseHeroX = Math.max(110, Math.min(W * 0.25, W - 360));
+  const baseEnemyX = Math.max(baseHeroX + 120, Math.min(W * 0.44, W - 240));
   const hx = baseHeroX + state.heroDash + Math.sin(tick * 0.3) * state.heroShake;
   const ex = baseEnemyX + Math.sin(tick * 0.3) * state.enemyShake;
 
