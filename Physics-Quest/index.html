@@ -1192,7 +1192,9 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
       strawberries: 2,
       activePetRoom: 'meadow',
       unlockedRooms: ['meadow'],
-      petStats: {}, // { [petId]: { happiness: 0, petsThisRealm: 0 } }
+      petStats: {}, // { [petId]: { happiness: 0, heartsRemainingRealms: 0 } }
+      petRoomRoster: ['robson'],
+      petsUsedThisRealm: 0,
       selectedClass: 'mage', equippedArmor: 'cloth',
       unlockedClasses: ['mage'], unlockedArmors: ['cloth'],
       upgrades: { atkLvl: 0, hpLvl: 0, coinLvl: 0, xpLvl: 0 },
@@ -1431,6 +1433,8 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     activePetRoom: state.activePetRoom,
     unlockedRooms: state.unlockedRooms,
     petStats: state.petStats,
+    petRoomRoster: state.petRoomRoster,
+    petsUsedThisRealm: state.petsUsedThisRealm,
     selectedClass: state.selectedClass,
     equippedArmor: state.equippedArmor,
     unlockedClasses: state.unlockedClasses,
@@ -1562,6 +1566,7 @@ function markBossDefeated(unitNum) {
         toast(`🔒 Requires Level ${req}`, window.innerWidth * 0.5, 110, '#fb7185');
         return;
       }
+      if (state.activeRealm !== unitNum) advancePetHeartsRegion();
       state.activeRealm = unitNum;
       recentTemplateKeys.length = 0;
       saveQuest();
@@ -1569,8 +1574,18 @@ function markBossDefeated(unitNum) {
     }
 
     function resetRealmPettingCounts() {
+      state.petsUsedThisRealm = 0;
+    }
+
+    function advancePetHeartsRegion() {
       Object.values(state.petStats || {}).forEach(ps => {
-        if (ps) ps.petsThisRealm = 0;
+        if (!ps) return;
+        if ((ps.heartsRemainingRealms || 0) > 0) {
+          ps.heartsRemainingRealms = Math.max(0, ps.heartsRemainingRealms - 1);
+          if (ps.heartsRemainingRealms === 0 && ps.happiness >= 70) {
+            ps.happiness = 65;
+          }
+        }
       });
     }
 
@@ -2066,6 +2081,7 @@ function markBossDefeated(unitNum) {
     function goToNextUnlockedRegion() {
       const nextUnit = Math.min(REALMS.length, state.activeRealm + 1);
       if (nextUnit > state.activeRealm && canAdvanceToRealm(nextUnit)) {
+        advancePetHeartsRegion();
         state.activeRealm = nextUnit;
         recentTemplateKeys.length = 0;
         saveQuest();
