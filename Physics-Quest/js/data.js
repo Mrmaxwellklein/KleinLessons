@@ -115,6 +115,13 @@ const CLASSES = {
   rogue:  { id: 'rogue',  name: 'Quantum Striker', rarity: 'Epic',   icon: '🗡️', cost: 350, atk: 12, hp: 15, skill: '💥 2.5x Crit Strike' },
 };
 
+const ARMORS = {
+  cloth:    { id: 'cloth',    name: 'Lab Coat',           rarity: 'Common',    icon: '🥼', cost: 0,   def: 0,  hp: 0,  desc: '0% DEF.' },
+  leather:  { id: 'leather',  name: 'Vernier Leather',    rarity: 'Rare',      icon: '🦺', cost: 140, def: 18, hp: 20, desc: '18% DEF, +20 HP' },
+  titanium: { id: 'titanium', name: 'SI-Alloy Plate',     rarity: 'Epic',      icon: '🛡️', cost: 320, def: 34, hp: 45, desc: '34% DEF, +45 HP' },
+  aegis:    { id: 'aegis',    name: 'Summit Aegis Armor', rarity: 'Legendary', icon: '👑', cost: 600, def: 48, hp: 80, desc: '48% DEF, +80 HP' },
+};
+
 const RARITY_STYLES = {
   Common:    { badge: 'bg-slate-800 text-slate-300 border-slate-600',       border: 'border-slate-700' },
   Rare:      { badge: 'bg-sky-950 text-sky-300 border-sky-500/60',           border: 'border-sky-500/70' },
@@ -122,3 +129,160 @@ const RARITY_STYLES = {
   Legendary: { badge: 'bg-amber-950 text-amber-300 border-amber-400/70',     border: 'border-amber-400/80' },
   Mythic:    { badge: 'bg-rose-950 text-rose-300 border-rose-400/80',        border: 'border-rose-400/80' }
 };
+
+const COSMETIC_CATALOG = {
+  skins: [
+    { id: 'default',     name: 'Classic Adventurer',    rarity: 'Common',    icon: '🧑', desc: 'Standard starting look.' },
+    { id: 'celestial',   name: 'Celestial Archon',      rarity: 'Mythic',    icon: '🌌', desc: 'Golden orbital halo, starfield cloak & spinning star staff.' },
+    { id: 'voidninja',   name: 'Void Shadow Ninja',     rarity: 'Legendary', icon: '🥷', desc: 'Carbon weave armor, violet scarf & void energy kunai.' },
+    { id: 'mecha',       name: 'Mecha Scientist',       rarity: 'Epic',      icon: '🤖', desc: 'Circuit-board chassis, vocoder LED mouth & Tesla coil.' },
+    { id: 'solarknight', name: 'Solar Phoenix',         rarity: 'Legendary', icon: '🔥', desc: 'Blazing phoenix wings, dragon-scale texture & solar blade.' },
+    { id: 'cyberpunk',   name: 'Neon Netrunner',        rarity: 'Epic',      icon: '👾', desc: 'Magenta circuit armor, cyan laser visor & laser katana.' },
+    { id: 'biopunk',     name: 'Mutagen Alchemist',     rarity: 'Rare',      icon: '🧪', desc: 'Reactor hazard stripes, brass goggles & mutagen staff.' },
+    { id: 'frostlich',   name: 'Absolute Zero',         rarity: 'Legendary', icon: '❄️', desc: 'Arcane cryo runes, ice crown & frost scythe.' },
+    { id: 'magmacore',   name: 'Thermite Titan',        rarity: 'Epic',      icon: '🌋', desc: 'Molten magma armor, obsidian horns & volcanic hammer.' },
+    { id: 'quantum',     name: 'Schrödinger Cat',       rarity: 'Mythic',    icon: '🐱', desc: 'Cosmic cat ears, whiskers :3 & wave-function blade.' },
+    { id: 'steampunk',   name: 'Tesla Clockwork',       rarity: 'Rare',      icon: '⚙️', desc: 'Brass goggles, handlebar mustache & heavy wrench-axe.' },
+    { id: 'synthwave',   name: "'80s Vector Outrun",    rarity: 'Epic',      icon: '🕶️', desc: 'Retro neon grid, synthwave shades & keytar.' },
+    { id: 'samurai',     name: 'Ronin of Momentum',     rarity: 'Legendary', icon: '👹', desc: 'Crimson samurai scales, golden oni horns & katana.' },
+    { id: 'astronaut',   name: 'Orbital Cosmonaut',     rarity: 'Rare',      icon: '👨‍🚀', desc: 'Glass space dome, thruster jetpack & atom blaster.' },
+    { id: 'druid',       name: 'Entropy Forest Sage',   rarity: 'Rare',      icon: '🌿', desc: 'Verdant antlers, white mustache & living oak staff.' },
+    { id: 'supernova',   name: 'Supernova Singularity', rarity: 'Mythic',    icon: '💫', desc: 'Stellar plasma halo & orbiting black hole singularity.' }
+  ],
+  faces: [
+    { id: 'default',     name: 'Skin Default Face',   rarity: 'Common',    icon: '😳', desc: 'Uses the selected skin default face.' },
+    { id: 'visor',       name: 'Neon Laser Visor',    rarity: 'Rare',      icon: '🥽', desc: 'Cyan optical HUD visor.' },
+    { id: 'shades',      name: 'Synthwave Shades',    rarity: 'Rare',      icon: '🕶️', desc: '80s neon-rimmed sunglasses.' },
+    { id: 'goggles',     name: 'Lab Brass Goggles',   rarity: 'Rare',      icon: '🥼', desc: 'Steampunk inventor goggles.' },
+    { id: 'catears',     name: 'Balerion Cat Ears',   rarity: 'Epic',      icon: '🐱', desc: 'Sleek black feline ears with pink inner trim.' },
+    { id: 'cyber',       name: 'Bionic Scanner Eye',  rarity: 'Rare',      icon: '👁️', desc: 'Red tactical targeting lens.' },
+    { id: 'horns',       name: 'Obsidian Horns',      rarity: 'Epic',      icon: '😈', desc: 'Curved crimson horns.' },
+    { id: 'halo',        name: 'Quantum Halo',        rarity: 'Legendary', icon: '😇', desc: 'Floating golden energy ring.' },
+    { id: 'crown',       name: 'Cryo Ice Crown',      rarity: 'Legendary', icon: '👑', desc: 'Crystalline glacial crown.' },
+    { id: 'antlers',     name: 'Verdant Antlers',     rarity: 'Epic',      icon: '🦌', desc: 'Glowing forest antlers.' },
+    { id: 'helmet',      name: 'Glass Space Dome',    rarity: 'Epic',      icon: '🪐', desc: 'Pressurized orbital helmet.' },
+    { id: 'emoji_cool',  name: 'Cool Shades Emoji',   rarity: 'Rare',      icon: '😎', desc: 'Full emoji head replacement.' },
+    { id: 'emoji_fox',   name: 'Kitsune Fox Emoji',   rarity: 'Epic',      icon: '🦊', desc: 'Sly fox mask emoji head.' },
+    { id: 'emoji_alien', name: 'Cosmic Alien Emoji',  rarity: 'Epic',      icon: '👾', desc: 'Retro arcade invader head.' },
+    { id: 'emoji_bolt',  name: 'High-Voltage Emoji',  rarity: 'Legendary', icon: '⚡', desc: 'Pure electric bolt head.' },
+    { id: 'emoji_robot', name: 'Mecha Bot Emoji',     rarity: 'Rare',      icon: '🤖', desc: 'Classic robot head.' },
+    { id: 'emoji_skull', name: 'Spectral Skull Emoji',rarity: 'Legendary', icon: '💀', desc: 'Fearsome skull mask.' }
+  ],
+  mouths: [
+    { id: 'default',  name: 'Skin Default Mouth', rarity: 'Common',    icon: '😳', desc: 'Uses the selected skin default expression.' },
+    { id: 'smile',    name: 'Heroic Smile',       rarity: 'Common',    icon: '😊', desc: 'Friendly confident grin.' },
+    { id: 'smirk',    name: 'Confident Smirk',    rarity: 'Common',    icon: '😏', desc: 'Sly half-smile.' },
+    { id: 'grin',     name: 'Toothy Battle Grin', rarity: 'Rare',      icon: '😁', desc: 'Ready for physics combat.' },
+    { id: 'cat',      name: 'Cat Whiskers :3',    rarity: 'Epic',      icon: '🐱', desc: 'Feline :3 mouth with whiskers.' },
+    { id: 'fangs',    name: 'Vampire Fangs',      rarity: 'Rare',      icon: '🧛', desc: 'Sharp nocturnal fangs.' },
+    { id: 'mask',     name: 'Stealth Ninja Mask', rarity: 'Rare',      icon: '🥷', desc: 'Violet cloth shinobi wrap.' },
+    { id: 'beard',    name: 'Einstein Mustache',  rarity: 'Epic',      icon: '👴', desc: 'Iconic physicist white mustache.' },
+    { id: 'mustache', name: 'Dapper Handlebar',   rarity: 'Rare',      icon: '🥸', desc: 'Curled Victorian mustache.' },
+    { id: 'grid',     name: 'Vocoder LED Grill',  rarity: 'Epic',      icon: '📟', desc: 'Animated cyan equalizer bars.' },
+    { id: 'roar',     name: 'Magma Battle Roar',  rarity: 'Legendary', icon: '😡', desc: 'Fierce roaring expression.' },
+    { id: 'oni',      name: 'Samurai Oni Tusks',  rarity: 'Legendary', icon: '👹', desc: 'Golden warrior tusks.' },
+    { id: 'shock',    name: 'Eureka :O',          rarity: 'Common',    icon: '😮', desc: 'Surprised discovery face.' }
+  ],
+  clothes: [
+    { id: 'default',     name: 'Skin Default Outfit', rarity: 'Common',    icon: '👕', desc: 'Uses your equipped skin or armor texture.' },
+    { id: 'tux',         name: 'Quantum Tuxedo',      rarity: 'Rare',      icon: '🤵', desc: 'Carbon-weave formal suit with cyan bowtie.' },
+    { id: 'astral',      name: 'Astral Star Cloak',   rarity: 'Epic',      icon: '🧥', desc: 'Deep indigo cape with starfield texture.' },
+    { id: 'dragon',      name: 'Dragon Scale Mail',   rarity: 'Legendary', icon: '🐉', desc: 'Crimson overlapping scales with gold trim.' },
+    { id: 'golden',      name: 'Royal Gold Plate',    rarity: 'Legendary', icon: '👑', desc: 'Mirror-polished 24-karat battle cuirass.' },
+    { id: 'circuitcoat', name: 'Cyber Circuit Coat',  rarity: 'Epic',      icon: '🔌', desc: 'Neon PCB circuit-trace jacket.' },
+    { id: 'hazmat',      name: 'Biopunk Hazard Suit', rarity: 'Rare',      icon: '☣️', desc: 'Black & neon-green lab hazard armor.' },
+    { id: 'obsidian',    name: 'Obsidian Plate',      rarity: 'Epic',      icon: '🖤', desc: 'Volcanic dark-stone breastplate with magma cracks.' }
+  ],
+  weapons: [
+    { id: 'default',     name: 'Skin Default Weapon', rarity: 'Common',    icon: '⚔️', desc: 'Uses your equipped skin default weapon.' },
+    { id: 'starstaff',   name: 'Orbiting Star Staff', rarity: 'Mythic',    icon: '🌟', desc: 'Rotating dual-star celestial staff.' },
+    { id: 'laserkatana', name: 'Neon Laser Katana',   rarity: 'Epic',      icon: '🗡️', desc: 'High-energy cyan plasma blade.' },
+    { id: 'plasmacoil',  name: 'Tesla Plasma Coil',   rarity: 'Epic',      icon: '⚡', desc: 'Crackling electromagnetic spire.' },
+    { id: 'icescythe',   name: 'Cryo Frost Scythe',   rarity: 'Legendary', icon: '❄️', desc: 'Sub-zero crystalline reaper blade.' },
+    { id: 'magmahammer', name: 'Volcanic Warhammer',  rarity: 'Legendary', icon: '🔨', desc: 'Heavy molten-core greathammer.' },
+    { id: 'blackhole',   name: 'Singularity Orb',     rarity: 'Mythic',    icon: '🕳️', desc: 'Miniature event horizon with accretion disk.' },
+    { id: 'raygun',      name: 'Retro Atom Blaster',  rarity: 'Rare',      icon: '🔫', desc: 'Classic sci-fi particle pistol.' },
+    { id: 'kunai',       name: 'Void Energy Kunai',   rarity: 'Rare',      icon: '🗡️', desc: 'Violet shadow-forged throwing blade.' },
+    { id: 'sunblade',    name: 'Solar Flare Blade',   rarity: 'Legendary', icon: '🔥', desc: 'Radiant golden broadsword.' },
+    { id: 'keytar',      name: 'Synthwave Keytar',    rarity: 'Epic',      icon: '🎹', desc: '80s harmonic wave synthesizer.' }
+  ],
+  pets: [
+    { id: 'none',            name: 'No Companion',            rarity: 'Common',    icon: '🚫', desc: 'Adventure solo without a pet.' },
+    { id: 'robson',          name: 'Robson',                  rarity: 'Rare',      icon: '🐕', desc: 'Fluffy cream pup with floppy brown-tipped ears and a pink collar!' },
+    { id: 'puppy',           name: 'Hopping Puppy',           rarity: 'Common',    icon: '🐶', desc: 'Playful pup with customizable fur & coat textures.' },
+    { id: 'house_cat',       name: 'Cozy Kitten',             rarity: 'Common',    icon: '🐱', desc: 'Purring kitty with customizable stripes & spots.' },
+    { id: 'weiner_dog',      name: 'Stretchy Weiner Dog',     rarity: 'Common',    icon: '🌭', desc: 'Long low-rider dachshund with coat patterns.' },
+    { id: 'duckling',        name: 'Waddle Duckling',         rarity: 'Common',    icon: '🦆', desc: 'Chubby little pond duckling.' },
+    { id: 'bunny',           name: 'Flop-Ear Bunny',          rarity: 'Common',    icon: '🐰', desc: 'Cottontail rabbit with twitching ears.' },
+    { id: 'frog',            name: 'Lilypad Frog',            rarity: 'Common',    icon: '🐸', desc: 'Happy green hopper with big eyes.' },
+    { id: 'baby_slime',      name: 'Little Baby Slime',       rarity: 'Common',    icon: '🟢', desc: 'Bouncy gelatin droplet companion.' },
+    { id: 'turtle',          name: 'Little Shell Turtle',     rarity: 'Rare',      icon: '🐢', desc: 'Sturdy mini tortoise with patterned shell.' },
+    { id: 'penguin',         name: 'Waddling Penguin',        rarity: 'Rare',      icon: '🐧', desc: 'Tuxedo arctic chick with flapping flippers.' },
+    { id: 'crab',            name: 'Snappy Beach Crab',       rarity: 'Rare',      icon: '🦀', desc: 'Side-scuttling red crab with clicking claws.' },
+    { id: 'cute_cow',        name: 'Strawberry-Milk Cow',     rarity: 'Rare',      icon: '🐮', desc: 'Chubby spotted calf with tiny horns & bell.' },
+    { id: 'cute_fawn',       name: 'Woodland Spotted Fawn',   rarity: 'Rare',      icon: '🦌', desc: 'Gentle forest baby deer with white back spots.' },
+    { id: 'cute_bee',        name: 'Fuzzy Honey Bee',         rarity: 'Rare',      icon: '🐝', desc: 'Striped bumblebee with fluttering wings.' },
+    { id: 'cute_ladybug',    name: 'Lucky Spot Ladybug',      rarity: 'Rare',      icon: '🐞', desc: 'Polka-dotted crimson garden beetle.' },
+    { id: 'otter',           name: 'Pebble River Otter',      rarity: 'Rare',      icon: '🦦', desc: 'Playful otter holding its favorite shell.' },
+    { id: 'red_panda',       name: 'Cinnamon Red Panda',      rarity: 'Rare',      icon: '🦊', desc: 'Fluffy-tailed bamboo forest buddy.' },
+    { id: 'raccoon',         name: 'Bandit Raccoon',          rarity: 'Rare',      icon: '🦝', desc: 'Masked critter with a ringed tail.' },
+    { id: 'squirrel',        name: 'Acorn Squirrel',          rarity: 'Rare',      icon: '🐿️', desc: 'Bushy-tailed forest squirrel.' },
+    { id: 'skunk',           name: 'Striped Skunk',           rarity: 'Rare',      icon: '🦨', desc: 'Fluffy striped tail-plume buddy.' },
+    { id: 'puffle',          name: 'Bouncy Fuzz-Ball',        rarity: 'Rare',      icon: '🔵', desc: 'Spiky-tufted pom-pom pet with big goofy eyes.' },
+    { id: 'blue_hedgehog',   name: 'Cobalt Spiny Hedgehog',   rarity: 'Rare',      icon: '🦔', desc: 'Four-legged cobalt hedgehog with scalloped spines.' },
+    { id: 'pastel_pony',     name: 'Pastel Party Pony',       rarity: 'Rare',      icon: '🐴', desc: 'Cheerful pony with flowing curly long hair.' },
+    { id: 'axolotl',         name: 'Frilly Pink Axolotl',     rarity: 'Epic',      icon: '🦎', desc: 'Smiling water salamander with feathery gills.' },
+    { id: 'koala',           name: 'Sleepy Eucalyptus Koala', rarity: 'Epic',      icon: '🐨', desc: 'Fuzzy gray tree-hugger with big round ears.' },
+    { id: 'sloth',           name: 'Chill Three-Toe Sloth',   rarity: 'Epic',      icon: '🦥', desc: 'Slow-blinking cozy jungle buddy.' },
+    { id: 'barn_owl',        name: 'Snowy Feather Owl',       rarity: 'Epic',      icon: '🦉', desc: 'Round tufted owl with golden eyes.' },
+    { id: 'shark_pup',       name: 'Chompy Fin Shark',        rarity: 'Epic',      icon: '🦈', desc: 'Hovering mini great-white with cute toothy grin.' },
+    { id: 'octopus',         name: 'Squishy Mini Octopus',    rarity: 'Epic',      icon: '🐙', desc: 'Eight-tentacled bouncy ocean pal.' },
+    { id: 'spork_buddy',     name: 'Crafty Spork Pal',        rarity: 'Epic',      icon: '🥄', desc: 'Googly-eyed pipe-cleaner & clay utensil buddy.' },
+    { id: 'rubber_chicken',  name: 'Screaming Yellow Chicken',rarity: 'Epic',      icon: '🐔', desc: 'Wide-eyed squeaky yellow rubber chicken.' },
+    { id: 'baby_golem',      name: 'Pebble Baby Golem',       rarity: 'Epic',      icon: '🪨', desc: 'Mini stone guardian with glowing rune eyes.' },
+    { id: 'yellow_guy',      name: 'Little Yellow Guy',       rarity: 'Epic',      icon: '🟡', desc: 'Goggled overall-wearing yellow capsule helper.' },
+    { id: 'baby_unicorn',    name: 'Sparkle Long-Mane Unicorn',rarity: 'Epic',     icon: '🦄', desc: 'Spiral-horned unicorn with flowing rainbow-pastel hair.' },
+    { id: 'pegasus_pony',    name: 'Cloud-Dash Pegasus Pony', rarity: 'Epic',      icon: '🪽', desc: 'Winged sky pony with long windswept hair.' },
+    { id: 'royal_pony',      name: 'Starlight Alicorn Pony',  rarity: 'Epic',      icon: '👑', desc: 'Winged & horned royal pony with long starry mane.' },
+    { id: 'skull',           name: 'Chattering Skull',        rarity: 'Epic',      icon: '💀', desc: 'Floating spectral skull with glowing cyan eyes.' },
+    { id: 'dark_hedgehog',   name: 'Crimson-Spine Hedgehog',  rarity: 'Epic',      icon: '🖤', desc: 'Four-legged jet-black hedgehog with red spine streaks.' },
+    { id: 'silver_hedgehog', name: 'Psychic Silver Hedgehog', rarity: 'Epic',      icon: '🤍', desc: 'Four-legged silver-white hedgehog with cyan aura.' },
+    { id: 'spark_mouse',     name: 'Static Cheek Mouse',      rarity: 'Epic',      icon: '⚡', desc: 'Chubby yellow mouse with black-tipped ears & bolt tail.' },
+    { id: 'strawberry_ele',  name: 'Strawberry Mini-Elephant',rarity: 'Legendary', icon: '🍓', desc: 'Legendary! Pink berry-seeded elephant with leaf cap.' },
+    { id: 'mini_dragon',     name: 'Ember Winged Dragon',     rarity: 'Legendary', icon: '🐉', desc: 'Legendary! Horned fire-breathing hatchling.' },
+    { id: 'volt_hedgehog',   name: 'Golden Volt Hedgehog',    rarity: 'Legendary', icon: '⚡', desc: 'Legendary! Electric-gold four-legged spiny hedgehog.' },
+    { id: 'balerion',        name: 'Little Balerion',         rarity: 'Legendary', icon: '🐈‍⬛', desc: 'Legendary! Miniature Black Dread kitty.' }
+  ]
+};
+
+const PET_PATTERNS = [
+  { id: 'solid',   name: 'Solid Coat' },
+  { id: 'spots',   name: 'Dalmatian Spots' },
+  { id: 'stripes', name: 'Tabby / Tiger Stripes' },
+  { id: 'tuxedo',  name: 'Tuxedo Chest & Paws' },
+  { id: 'calico',  name: 'Calico Patches' },
+  { id: 'siamese', name: 'Siamese Dark Points' }
+];
+
+const PET_CHEST_TIERS = [
+  { id: 'basic',     name: 'Basic Chest',     icon: '📦', bossReq: 1,  cost: 40,  border: 'border-slate-500',  desc: 'Commons only' },
+  { id: 'rare',      name: 'Rare Chest',      icon: '📘', bossReq: 3,  cost: 90,  border: 'border-sky-400',    desc: 'Commons & Rares' },
+  { id: 'epic',      name: 'Epic Chest',      icon: '🔮', bossReq: 5,  cost: 180, border: 'border-purple-400', desc: 'C/R/E + 0.1% Leg' },
+  { id: 'ultra',     name: 'Ultra Chest',     icon: '🔹', bossReq: 8,  cost: 320, border: 'border-rose-400',   desc: 'R/E + 1% Leg' },
+  { id: 'legendary', name: 'Legendary Chest', icon: '👑', bossReq: 10, cost: 600, border: 'border-amber-400',  desc: '10% Leg + E/R' }
+];
+
+const PET_VARIANTS = [
+  { id: 'classic',    name: 'Classic Coat',    primary: null,      secondary: null,      eye: null,      rarity: 'Common' },
+  { id: 'golden',     name: 'Golden Fur',      primary: '#facc15', secondary: '#fef08a', eye: '#0f172a', rarity: 'Rare' },
+  { id: 'chocolate',  name: 'Chocolate Coat',  primary: '#5c2d16', secondary: '#92400e', eye: '#fde047', rarity: 'Common' },
+  { id: 'snow_frost', name: 'Arctic Frost',    primary: '#f1f5f9', secondary: '#bae6fd', eye: '#0284c7', rarity: 'Rare' },
+  { id: 'midnight',   name: 'Midnight Shadow', primary: '#1e1b4b', secondary: '#4c1d95', eye: '#f43f5e', rarity: 'Epic' },
+  { id: 'dalmatian',  name: 'Dalmatian Coat',  primary: '#f8fafc', secondary: '#1e293b', eye: '#0f172a', rarity: 'Rare' },
+  { id: 'strawberry', name: 'Strawberry Cream',primary: '#fb7185', secondary: '#fecdd3', eye: '#881337', rarity: 'Epic' },
+  { id: 'mint_slime', name: 'Mint Gel',        primary: '#2dd4bf', secondary: '#99f6e4', eye: '#042f2e', rarity: 'Rare' },
+  { id: 'lava_ember', name: 'Molten Ember',    primary: '#ea580c', secondary: '#fde047', eye: '#fef08a', rarity: 'Epic' },
+  { id: 'amethyst',   name: 'Amethyst Glow',   primary: '#a855f7', secondary: '#e9d5ff', eye: '#fde047', rarity: 'Epic' },
+  { id: 'calico',     name: 'Calico Tri-Tone', primary: '#ea580c', secondary: '#451a03', eye: '#16a34a', rarity: 'Rare' },
+  { id: 'rainbow',    name: 'Prism Rainbow',   primary: '#ec4899', secondary: '#ffffff', eye: '#fde047', rarity: 'Mythic' }
+];
