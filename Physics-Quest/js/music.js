@@ -59,6 +59,8 @@ const SOUNDTRACK_PLAYLIST = [
   { id: 'realm10', name: '🪦 Realm 10: Haunted Barrow (Synth)',    title: 'Haunted Barrow (Synth)',      intro: null, loop: null, tempo: 108, scale: [220.00, 233.08, 277.18, 329.63, 349.23, 440.00] },
   { id: 'realm11', name: '🕷️ Realm 11: Optic Jungle (Synth)',      title: 'Overgrown Jungle (Synth)',    intro: null, loop: null, tempo: 144, scale: [261.63, 311.13, 349.23, 392.00, 466.16, 523.25] }
 ];
+
+const soundtrackEngine = {
   enabled: true,
   volume: 0.35,
   selectedTrack: 'auto',
