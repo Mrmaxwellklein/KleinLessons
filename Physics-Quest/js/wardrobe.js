@@ -58,68 +58,92 @@ const WARDROBE_PARTS = {
     { id: 12, name: 'Royal Sovereign',     topW: 17,   waistW: 9.5, hipW: 13,   sx: 1.02, sy: 1.05, cost: 500 }
   ],
   shirt: [
-    { id: 1,  name: 'Sailor Striped Tee',   cost: 0 },
-    { id: 2,  name: 'Captain Coat-Tails',   cost: 400 },
-    { id: 3,  name: 'Ruffle Frill Blouse',  cost: 180 },
-    { id: 4,  name: 'Sweetheart Crop Top',  cost: 220 },
-    { id: 5,  name: 'Laced Corset Top',     cost: 300 },
-    { id: 6,  name: 'Open Vest & Shirt',    cost: 120 },
-    { id: 7,  name: 'Cross-Strap Brigand',  cost: 180 },
-    { id: 8,  name: 'Physics Lab Coat',     cost: 150 },
-    { id: 9,  name: 'Plate Cuirass',        cost: 500 },
-    { id: 10, name: 'Puff-Sleeve Cardig.',  cost: 260 },
-    { id: 11, name: 'Arcane Tunic',         cost: 300 },
-    { id: 12, name: 'Shinobi Wrap',         cost: 450 },
-    { id: 13, name: 'Royal Doublet',        cost: 600 },
-    { id: 14, name: 'Cozy Star Hoodie',     cost: 240 }
+    { id: 1,  name: 'Sailor Striped Tee',     cost: 0 },
+    { id: 2,  name: 'Captain Coat-Tails',     cost: 400 },
+    { id: 3,  name: 'Ruffle Frill Blouse',    cost: 180 },
+    { id: 4,  name: 'Sweetheart Crop Top',    cost: 220 },
+    { id: 5,  name: 'Laced Corset Top',       cost: 300 },
+    { id: 6,  name: 'Open Vest & Shirt',      cost: 120 },
+    { id: 7,  name: 'Cross-Strap Brigand',    cost: 180 },
+    { id: 8,  name: 'Physics Lab Coat',       cost: 150 },
+    { id: 9,  name: 'Plate Cuirass',          cost: 500 },
+    { id: 10, name: 'Puff-Sleeve Cardig.',    cost: 260 },
+    { id: 11, name: 'Arcane Tunic',           cost: 300 },
+    { id: 12, name: 'Shinobi Wrap',           cost: 450 },
+    { id: 13, name: 'Royal Doublet',          cost: 600 },
+    { id: 14, name: 'Cozy Star Hoodie',       cost: 240 },
+    { id: 15, name: 'Templar Cross Surcoat',  cost: 540 },
+    { id: 16, name: 'Crusader Chain-Tabard',  cost: 580 },
+    { id: 17, name: 'Gilded Paladin Hauberk', cost: 680 },
+    { id: 18, name: 'Dragonscale Brigandine', cost: 720 },
+    { id: 19, name: 'Shadow Jonin Vest',      cost: 520 },
+    { id: 20, name: 'Kunoichi Mesh & Gi',     cost: 560 },
+    { id: 21, name: 'Crimson Shinobi Robe',   cost: 640 }
   ],
   dress: [
-    { id: 1, name: 'None (Use Shirt/Pants)',cost: 0 },
-    { id: 2, name: 'Ruffled Tea Dress',     cost: 260 },
-    { id: 3, name: 'A-Line Ribbon Dress',   cost: 320 },
-    { id: 4, name: 'Tiered Princess Gown',  cost: 650 },
-    { id: 5, name: 'Belted Wrap Dress',     cost: 380 },
-    { id: 6, name: 'Off-Shoulder Sundress', cost: 280 },
-    { id: 7, name: 'Corset Gothic Dress',   cost: 550 },
-    { id: 8, name: 'Celestial Star Dress',  cost: 750 }
+    { id: 1,  name: 'None (Use Shirt/Pants)', cost: 0 },
+    { id: 2,  name: 'Ruffled Tea Dress',      cost: 260 },
+    { id: 3,  name: 'A-Line Ribbon Dress',    cost: 320 },
+    { id: 4,  name: 'Tiered Princess Gown',   cost: 650 },
+    { id: 5,  name: 'Belted Wrap Dress',      cost: 380 },
+    { id: 6,  name: 'Off-Shoulder Sundress',  cost: 280 },
+    { id: 7,  name: 'Corset Gothic Dress',    cost: 550 },
+    { id: 8,  name: 'Celestial Star Dress',   cost: 750 },
+    { id: 9,  name: 'Royal Hoop Ballgown',    cost: 820 },
+    { id: 10, name: 'Victorian Lace Bustle',  cost: 680 },
+    { id: 11, name: 'Velvet Empress Gown',    cost: 780 },
+    { id: 12, name: 'Valkyrie Battle-Gown',   cost: 740 },
+    { id: 13, name: 'Moonlit Silk Slip',      cost: 490 },
+    { id: 14, name: 'Sakura Kimono Dress',    cost: 710 },
+    { id: 15, name: 'Tattered Necro Robes',   cost: 880 }
   ],
   pants: [
-    { id: 1,  name: 'Cuffed Pirate Boots',   cost: 0 },
-    { id: 2,  name: 'Pleated School Skirt',  cost: 160 },
-    { id: 3,  name: 'Ruffled Tier Skirt',    cost: 240 },
-    { id: 4,  name: 'Baggy Pantaloons',      cost: 140 },
-    { id: 5,  name: 'Armored Greaves',       cost: 380 },
-    { id: 6,  name: 'Tailored Slacks',       cost: 120 },
-    { id: 7,  name: 'High-Slit Maxi Skirt',  cost: 340 },
-    { id: 8,  name: 'Shinobi Leg-Wraps',     cost: 320 },
-    { id: 9,  name: 'Pastel Bloomers',       cost: 210 },
-    { id: 10, name: 'Ragged Deck Shorts',    cost: 80 }
+    { id: 1,  name: 'Cuffed Pirate Boots',    cost: 0 },
+    { id: 2,  name: 'Pleated School Skirt',   cost: 160 },
+    { id: 3,  name: 'Ruffled Tier Skirt',     cost: 240 },
+    { id: 4,  name: 'Baggy Pantaloons',       cost: 140 },
+    { id: 5,  name: 'Armored Greaves',        cost: 380 },
+    { id: 6,  name: 'Tailored Slacks',        cost: 120 },
+    { id: 7,  name: 'High-Slit Maxi Skirt',   cost: 340 },
+    { id: 8,  name: 'Shinobi Leg-Wraps',      cost: 320 },
+    { id: 9,  name: 'Pastel Bloomers',        cost: 210 },
+    { id: 10, name: 'Ragged Deck Shorts',     cost: 80 },
+    { id: 11, name: 'Chivalric Plate Tassets',cost: 440 },
+    { id: 12, name: 'Flowing Ninja Hakama',   cost: 420 }
   ],
   shoes: [
-    { id: 1,  name: 'Leather Boots',         cost: 0 },
-    { id: 2,  name: 'Ribbon Mary Janes',     cost: 180 },
-    { id: 3,  name: 'Sparkle Platform Heels',cost: 360 },
-    { id: 4,  name: 'Thigh-High Boots',      cost: 450 },
-    { id: 5,  name: 'Winged Boots',          cost: 520 },
-    { id: 6,  name: 'Steel Greave Boots',    cost: 400 },
-    { id: 7,  name: 'Strap Sandals',         cost: 140 },
-    { id: 8,  name: 'Velvet Slippers',       cost: 220 },
-    { id: 9,  name: 'Roller Skates',         cost: 480 },
-    { id: 10, name: 'Barefoot / Anklets',    cost: 90 }
+    { id: 1,  name: 'Leather Boots',          cost: 0 },
+    { id: 2,  name: 'Ribbon Mary Janes',      cost: 180 },
+    { id: 3,  name: 'Sparkle Platform Heels', cost: 360 },
+    { id: 4,  name: 'Thigh-High Boots',       cost: 450 },
+    { id: 5,  name: 'Winged Boots',           cost: 520 },
+    { id: 6,  name: 'Steel Greave Boots',     cost: 400 },
+    { id: 7,  name: 'Strap Sandals',          cost: 140 },
+    { id: 8,  name: 'Velvet Slippers',        cost: 220 },
+    { id: 9,  name: 'Roller Skates',          cost: 480 },
+    { id: 10, name: 'Barefoot / Anklets',     cost: 90 },
+    { id: 11, name: 'Gilded Knight Sabatons', cost: 490 },
+    { id: 12, name: 'Split-Toe Ninja Tabi',   cost: 360 }
   ],
   hat: [
-    { id: 1,  name: 'Pirate Bandana',        cost: 0 },
-    { id: 2,  name: 'Captain Tricorn',       cost: 450 },
-    { id: 3,  name: 'Giant Bow & Headband',  cost: 220 },
-    { id: 4,  name: 'French Beret',          cost: 200 },
-    { id: 5,  name: 'Wizard Pointed Hat',    cost: 250 },
-    { id: 6,  name: 'Knight Plumed Helm',    cost: 500 },
-    { id: 7,  name: 'Royal Tiara / Crown',   cost: 850 },
-    { id: 8,  name: 'Inventor Goggles',      cost: 220 },
-    { id: 9,  name: 'Balerion Cat Ears',     cost: 750 },
-    { id: 10, name: 'Long Pigtails',         cost: 240 },
-    { id: 11, name: 'Viking Horned Helm',    cost: 480 },
-    { id: 12, name: 'Spiky Hero Hair',       cost: 100 }
+    { id: 1,  name: 'Pirate Bandana',         cost: 0 },
+    { id: 2,  name: 'Captain Tricorn',        cost: 450 },
+    { id: 3,  name: 'Giant Bow & Headband',   cost: 220 },
+    { id: 4,  name: 'French Beret',           cost: 200 },
+    { id: 5,  name: 'Wizard Pointed Hat',     cost: 250 },
+    { id: 6,  name: 'Knight Plumed Helm',     cost: 500 },
+    { id: 7,  name: 'Royal Tiara / Crown',    cost: 850 },
+    { id: 8,  name: 'Inventor Goggles',       cost: 220 },
+    { id: 9,  name: 'Balerion Cat Ears',      cost: 750 },
+    { id: 10, name: 'Long Pigtails',          cost: 240 },
+    { id: 11, name: 'Viking Horned Helm',     cost: 480 },
+    { id: 12, name: 'Spiky Hero Hair',        cost: 100 },
+    { id: 13, name: 'Crusader Great-Helm',    cost: 580 },
+    { id: 14, name: 'Winged Paladin Visor',   cost: 690 },
+    { id: 15, name: 'Shinobi Cowl & Crest',   cost: 520 },
+    { id: 16, name: 'Kitsune ANBU Mask',      cost: 660 },
+    { id: 17, name: 'Woven Ronin Kasa',       cost: 480 },
+    { id: 18, name: 'Spiked Iron Necro-Hood', cost: 890 }
   ],
   face: [
     { id: 1,  name: 'Classic Determined',    cost: 0 },
@@ -174,28 +198,39 @@ const WARDROBE_PARTS = {
     { id: 10, name: 'Diamond Solitaires',    cost: 680 }
   ],
   weapon: [
-    { id: 1,  name: 'Curved Cutlass',        cost: 0 },
-    { id: 2,  name: 'Starlight Wand',        cost: 220 },
-    { id: 3,  name: 'Vector Orb Staff',      cost: 150 },
-    { id: 4,  name: 'Broad Greatsword',      cost: 300 },
-    { id: 5,  name: 'Neon Laser Katana',     cost: 650 },
-    { id: 6,  name: 'Heart Ribbon Scythe',   cost: 580 },
-    { id: 7,  name: 'Viking Battle Axe',     cost: 400 },
-    { id: 8,  name: 'Volcanic Warhammer',    cost: 550 },
-    { id: 9,  name: 'Void Energy Kunai',     cost: 350 },
-    { id: 10, name: 'Noble Rapier',          cost: 280 },
-    { id: 11, name: 'Tesla Plasma Coil',     cost: 600 },
-    { id: 12, name: 'Singularity Mace',      cost: 850 }
+    { id: 1,  name: 'Curved Cutlass',         cost: 0 },
+    { id: 2,  name: 'Starlight Wand',         cost: 220 },
+    { id: 3,  name: 'Vector Orb Staff',       cost: 150 },
+    { id: 4,  name: 'Broad Greatsword',       cost: 300 },
+    { id: 5,  name: 'Neon Laser Katana',      cost: 650 },
+    { id: 6,  name: 'Heart Ribbon Scythe',    cost: 580 },
+    { id: 7,  name: 'Viking Battle Axe',      cost: 400 },
+    { id: 8,  name: 'Volcanic Warhammer',     cost: 550 },
+    { id: 9,  name: 'Void Energy Kunai',      cost: 350 },
+    { id: 10, name: 'Noble Rapier',           cost: 280 },
+    { id: 11, name: 'Tesla Plasma Coil',      cost: 600 },
+    { id: 12, name: 'Singularity Mace',       cost: 850 },
+    { id: 13, name: 'Holy Templar Claymore',  cost: 620 },
+    { id: 14, name: 'Spiked Morning Star',    cost: 590 },
+    { id: 15, name: 'Kusarigama Chain-Sickle',cost: 670 },
+    { id: 16, name: 'Twin Shinobi Sai',       cost: 540 },
+    { id: 17, name: 'Flowing Necro Scroll',   cost: 780 }
   ],
   accessory: [
-    { id: 1, name: 'Gold Buckle Sash',       cost: 0 },
-    { id: 2, name: 'Flowing Hero Cape',      cost: 350 },
-    { id: 3, name: 'Crossbody Bandolier',    cost: 240 },
-    { id: 4, name: 'Shoulder Parrot',        cost: 700 },
-    { id: 5, name: 'Armored Pauldrons',      cost: 420 },
-    { id: 6, name: 'Floating Quantum Halo',  cost: 950 },
-    { id: 7, name: 'Heroic Neck Scarf',      cost: 180 },
-    { id: 8, name: 'Butterfly Wing Back',    cost: 640 }
+    { id: 1,  name: 'Gold Buckle Sash',         cost: 0 },
+    { id: 2,  name: 'Flowing Hero Cape',        cost: 350 },
+    { id: 3,  name: 'Crossbody Bandolier',      cost: 240 },
+    { id: 4,  name: 'Shoulder Parrot',          cost: 700 },
+    { id: 5,  name: 'Armored Pauldrons',        cost: 420 },
+    { id: 6,  name: 'Floating Quantum Halo',    cost: 950 },
+    { id: 7,  name: 'Heroic Neck Scarf',        cost: 180 },
+    { id: 8,  name: 'Butterfly Wing Back',      cost: 640 },
+    { id: 9,  name: 'Brass Ritual Censer',      cost: 460 },
+    { id: 10, name: 'Skull Reliquary Censer',   cost: 680 },
+    { id: 11, name: 'Golden Sanctuary Bell',    cost: 520 },
+    { id: 12, name: 'Twin Hanging Censers',     cost: 760 },
+    { id: 13, name: 'Spiked Iron Collar & Bells',cost: 720 },
+    { id: 14, name: 'Flowing Grimoire & Censer',cost: 840 }
   ]
 };
 
@@ -394,6 +429,67 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
     ctx.fillRect(-3, 0.5, 6, 5);
   }
 
+
+  // Extended Dress Details (#9-#15)
+  if (cfg.dress >= 9) {
+    if (cfg.dress === 9 || cfg.dress === 10 || cfg.dress === 11) {
+      // Tiered ruffles & corset lacing on Royal Hoop / Victorian Bustle / Velvet Empress
+      ctx.strokeStyle = dressTrim; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-14, 9); ctx.quadraticCurveTo(0, 13, 14, 9);
+      ctx.moveTo(-18, 14); ctx.quadraticCurveTo(0, 18, 18, 14);
+      ctx.stroke();
+      ctx.fillStyle = dressTrim;
+      ctx.beginPath(); ctx.arc(0, 2, 2.3, 0, Math.PI * 2); ctx.fill();
+    } else if (cfg.dress === 12) {
+      // Valkyrie Battle-Gown breastplate & gold trim
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.moveTo(-topW + 2, -13); ctx.lineTo(topW - 2, -13); ctx.lineTo(waistW, 0); ctx.lineTo(-waistW, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (cfg.dress === 14) {
+      // Sakura Kimono Obi sash & floral dots
+      ctx.fillStyle = dressTrim;
+      ctx.fillRect(-waistW - 1, -2, (waistW + 1) * 2, 5.5);
+      ctx.fillStyle = '#fbcfe8';
+      ctx.beginPath(); ctx.arc(-6, 11, 1.8, 0, Math.PI * 2); ctx.arc(7, 13, 1.8, 0, Math.PI * 2); ctx.fill();
+    } else if (cfg.dress === 15) {
+      // Tattered Necro Robes with stitched seams & jagged hem
+      ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.4;
+      for (let st = -10; st <= 12; st += 5) {
+        ctx.beginPath(); ctx.moveTo(-6, st); ctx.lineTo(-2, st + 1); ctx.stroke();
+      }
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.moveTo(-16, 19); ctx.lineTo(-12, 14); ctx.lineTo(-7, 19); ctx.lineTo(-1, 13); ctx.lineTo(5, 19); ctx.lineTo(11, 14); ctx.lineTo(16, 19);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
+  }
+
+  // Extended Shirt Details (#15-#21: Knighthood & Ninja)
+  if (cfg.dress === 1 && cfg.shirt >= 15) {
+    if (cfg.shirt === 15 || cfg.shirt === 16) {
+      // Templar Cross / Crusader Tabard
+      ctx.fillStyle = trimCol;
+      ctx.fillRect(-2, -13, 4, 17);
+      ctx.fillRect(-8, -7, 16, 3.5);
+    } else if (cfg.shirt === 17 || cfg.shirt === 18) {
+      // Gilded Paladin Hauberk / Dragonscale Brigandine
+      ctx.strokeStyle = trimCol; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-topW + 2, -12); ctx.lineTo(0, -3); ctx.lineTo(topW - 2, -12);
+      ctx.moveTo(-waistW, 0); ctx.lineTo(waistW, 0);
+      ctx.stroke();
+    } else if (cfg.shirt >= 19) {
+      // Shadow Jonin / Kunoichi / Crimson Shinobi cross-wrap & scarf
+      ctx.strokeStyle = trimCol; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-topW + 2, -13); ctx.lineTo(waistW, 3);
+      ctx.moveTo(topW - 2, -13); ctx.lineTo(-waistW, 3);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
+  }
+
   // Necklace / Chain (#2-#10)
   if (cfg.necklace > 1) {
     ctx.strokeStyle = chainCol; ctx.lineWidth = cfg.necklace === 7 ? 2.6 : 1.7;
@@ -536,6 +632,64 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
   } else if (cfg.hat === 11) {
     ctx.fillStyle = hatCol; ctx.beginPath(); ctx.arc(0, -24, 10.2, Math.PI, 0); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(-9, -26); ctx.quadraticCurveTo(-18, -32, -15, -40); ctx.lineTo(-8, -30); ctx.moveTo(9, -26); ctx.quadraticCurveTo(18, -32, 15, -40); ctx.lineTo(8, -30); ctx.fill(); ctx.stroke();
+  } else if (cfg.hat === 13) {
+    // Crusader Great-Helm with brass cross visor
+    ctx.fillStyle = '#94a3b8';
+    ctx.beginPath(); ctx.roundRect(-10.5, -33, 21, 19, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(-1.8, -32, 3.6, 17);
+    ctx.fillRect(-9, -24, 18, 3);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-7, -23.5, 5, 1.8); ctx.fillRect(2, -23.5, 5, 1.8);
+  } else if (cfg.hat === 14) {
+    // Winged Paladin Visor
+    ctx.fillStyle = hatCol;
+    ctx.beginPath(); ctx.arc(0, -24, 10.5, Math.PI, 0); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.moveTo(-10, -25); ctx.lineTo(-19, -35); ctx.lineTo(-11, -31);
+    ctx.moveTo(10, -25); ctx.lineTo(19, -35); ctx.lineTo(11, -31);
+    ctx.fill(); ctx.stroke();
+  } else if (cfg.hat === 15) {
+    // Shinobi Cowl & Metal Forehead Plate
+    ctx.fillStyle = hatCol;
+    ctx.beginPath(); ctx.arc(0, -22, 10.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = skinCol;
+    ctx.fillRect(-6.5, -25, 13, 4.5);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-4.5, -23.8, 2.5, 2.2); ctx.fillRect(2, -23.8, 2.5, 2.2);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(-7, -29, 14, 3.5);
+  } else if (cfg.hat === 16) {
+    // Kitsune ANBU Fox Mask
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.moveTo(-9, -29); ctx.lineTo(-10, -37); ctx.lineTo(-3, -31);
+    ctx.moveTo(9, -29); ctx.lineTo(10, -37); ctx.lineTo(3, -31);
+    ctx.arc(0, -22, 9.8, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-6, -24); ctx.lineTo(-2, -22); ctx.moveTo(6, -24); ctx.lineTo(2, -22); ctx.stroke();
+    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
+  } else if (cfg.hat === 17) {
+    // Woven Ronin Kasa Hat
+    ctx.fillStyle = hatCol;
+    ctx.beginPath();
+    ctx.moveTo(-21, -26); ctx.lineTo(0, -38); ctx.lineTo(21, -26); ctx.quadraticCurveTo(0, -22, -21, -26);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (cfg.hat === 18) {
+    // Spiked Iron Collar & Crimson Necro Hood
+    ctx.fillStyle = '#991b1b';
+    ctx.beginPath(); ctx.arc(0, -22, 11, Math.PI * 0.85, Math.PI * 2.15); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#090d16';
+    ctx.beginPath(); ctx.arc(0, -21, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(0, -21, 12.5, Math.PI * 0.85, Math.PI * 2.15); ctx.stroke();
+    ctx.fillStyle = '#cbd5e1';
+    [-13, -8, 0, 8, 13].forEach(sx => {
+      ctx.beginPath(); ctx.arc(sx, -28 + Math.abs(sx) * 0.45, 2.2, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
   } else {
     ctx.fillStyle = hatCol;
     ctx.beginPath(); ctx.moveTo(-10, -26); ctx.lineTo(-12, -36); ctx.lineTo(-5, -32); ctx.lineTo(0, -39); ctx.lineTo(5, -32); ctx.lineTo(12, -36); ctx.lineTo(10, -26); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -545,6 +699,44 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
   if (cfg.accessory === 6) {
     ctx.strokeStyle = accCol; ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.ellipse(0, -43, 11, 3, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
+  }
+
+
+  // Hanging Censers, Skulls, Bells & Flowing Tome Accessories (#9-#14)
+  if (cfg.accessory >= 9 && cfg.accessory <= 14) {
+    const swingC = Math.sin(t * 0.11) * 4;
+    const cx = topW + 5 + swingC;
+    const cy = 6;
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(topW - 1, -2); ctx.lineTo(cx, cy - 5); ctx.stroke();
+
+    if (cfg.accessory === 10) {
+      // Skull Reliquary Censer
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(cx - 2.2, cy - 1, 1.5, 1.5); ctx.fillRect(cx + 0.8, cy - 1, 1.5, 1.5);
+    } else if (cfg.accessory === 11 || cfg.accessory === 13) {
+      // Golden Sanctuary Bell / Spiked Collar & Bells
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.moveTo(cx - 4, cy + 4); ctx.quadraticCurveTo(cx - 4, cy - 4, cx, cy - 4); ctx.quadraticCurveTo(cx + 4, cy - 4, cx + 4, cy + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+      // Brass / Twin / Flowing Grimoire Censer with rising incense smoke
+      ctx.fillStyle = accCol;
+      ctx.beginPath(); ctx.roundRect(cx - 4, cy - 4, 8, 9, 2); ctx.fill(); ctx.stroke();
+      if (cfg.accessory === 12) {
+        ctx.beginPath(); ctx.roundRect(cx - 10, cy - 2, 6, 8, 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
+      ctx.beginPath(); ctx.arc(cx + Math.sin(t * 0.15) * 2, cy - 9, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    if (cfg.accessory === 14) {
+      // Flowing Grimoire Scroll trailing down
+      const waveS = Math.sin(t * 0.12) * 3;
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath(); ctx.moveTo(-4, -2); ctx.quadraticCurveTo(8, 8, 16 + waveS, 20); ctx.lineTo(10 + waveS, 22); ctx.quadraticCurveTo(3, 10, -7, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
     ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
   }
 
