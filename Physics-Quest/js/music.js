@@ -1,4 +1,4 @@
-// js/music.js — Modular Soundtrack Engine with Intro -> Seamless Loop & Hover Title Bar
+// js/music.js — Modular Soundtrack Engine with Seamless Intro -> Loop, Autoplay Unlock & Hover Title Bar
 
 const SOUNDTRACK_PLAYLIST = [
   { id: 'auto',    name: '🎵 Auto (Realm Dynamic)',                     title: 'Auto Realm Soundtrack',                  intro: null, loop: null },
@@ -9,6 +9,14 @@ const SOUNDTRACK_PLAYLIST = [
     intro: './audio/xDeviruchi - And The Journey Begins (Intro).wav',
     loop:  './audio/xDeviruchi - And The Journey Begins (Loop).wav',
     tempo: 132, scale: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25]
+  },
+  {
+    id: 'realm2',
+    name: '🐸 Realm 2: Battle 1',
+    title: 'xDeviruchi - Battle 1',
+    intro: './audio/xDeviruchi - Battle 1 (Intro).wav',
+    loop:  './audio/xDeviruchi - Battle 1 (Loop).wav',
+    tempo: 138, scale: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00]
   },
   {
     id: 'realm3',
@@ -27,12 +35,60 @@ const SOUNDTRACK_PLAYLIST = [
     tempo: 122, scale: [329.63, 392.00, 440.00, 493.88, 587.33, 659.25]
   },
   {
+    id: 'realm5',
+    name: '🏰 Realm 5: Battle 2',
+    title: 'xDeviruchi - Battle 2',
+    intro: './audio/xDeviruchi - Battle 2 (Intro).wav',
+    loop:  './audio/xDeviruchi - Battle 2 (Loop).wav',
+    tempo: 146, scale: [261.63, 329.63, 392.00, 493.88, 523.25, 659.25]
+  },
+  {
+    id: 'realm6',
+    name: '🏴‍☠️ Realm 6: Tales of...',
+    title: 'xDeviruchi - Tales of...',
+    intro: './audio/xDeviruchi - Tales of... (Intro).wav',
+    loop:  './audio/xDeviruchi - Tales of... (Loop).wav',
+    tempo: 148, scale: [220.00, 246.94, 261.63, 329.63, 349.23, 440.00]
+  },
+  {
+    id: 'realm7',
+    name: '🌋 Realm 7: Decisive Battle 2',
+    title: 'xDeviruchi - Decisive Battle 2',
+    intro: './audio/xDeviruchi - Decisive Battle 2 (Intro).wav',
+    loop:  './audio/xDeviruchi - Decisive Battle 2 (Loop).wav',
+    tempo: 156, scale: [196.00, 233.08, 261.63, 293.66, 349.23, 392.00]
+  },
+  {
     id: 'realm8',
     name: '💎 Realm 8: The Icy Cave',
     title: 'xDeviruchi - The Icy Cave',
     intro: null,
     loop:  './audio/xDeviruchi - The Icy Cave (Loop).wav',
     tempo: 118, scale: [329.63, 392.00, 440.00, 493.88, 587.33, 659.25]
+  },
+  {
+    id: 'realm9',
+    name: '🧚 Realm 9: Twilight Fae (Synth)',
+    title: 'Twilight Fae Forest (Synth)',
+    intro: null,
+    loop:  null,
+    tempo: 126, scale: [349.23, 440.00, 523.25, 659.25, 698.46, 880.00]
+  },
+  {
+    id: 'realm10',
+    name: '🪦 Realm 10: Lost Shrine',
+    title: 'xDeviruchi - Lost Shrine',
+    intro: './audio/xDeviruchi - Lost Shrine (Intro).wav',
+    loop:  './audio/xDeviruchi - Lost Shrine (Loop).wav',
+    tempo: 108, scale: [220.00, 233.08, 277.18, 329.63, 349.23, 440.00]
+  },
+  {
+    id: 'realm11',
+    name: '🕷️ Realm 11: Decisive Battle 1',
+    title: 'xDeviruchi - Decisive Battle 1',
+    intro: './audio/xDeviruchi - Decisive Battle 1 (Intro).wav',
+    loop:  './audio/xDeviruchi - Decisive Battle 1 (Loop).wav',
+    tempo: 152, scale: [261.63, 311.13, 349.23, 392.00, 466.16, 523.25]
   },
   {
     id: 'realm12',
@@ -49,15 +105,7 @@ const SOUNDTRACK_PLAYLIST = [
     intro: './audio/xDeviruchi - Take some rest and eat some food! (Intro).wav',
     loop:  './audio/xDeviruchi - Take some rest and eat some food! (Loop).wav',
     tempo: 96, scale: [392.00, 440.00, 493.88, 587.33, 659.25, 783.99]
-  },
-  // Remaining realms keep existing procedural synth until assigned custom tracks
-  { id: 'realm2',  name: '🐸 Realm 2: Toxic Swamp (Synth)',        title: 'Toxic Dusk Swamp (Synth)',    intro: null, loop: null, tempo: 112, scale: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00] },
-  { id: 'realm5',  name: '🏰 Realm 5: Eyrie Fanfare (Synth)',      title: 'Vale of the Arryns (Synth)',  intro: null, loop: null, tempo: 136, scale: [261.63, 329.63, 392.00, 493.88, 523.25, 659.25] },
-  { id: 'realm6',  name: '🏴‍☠️ Realm 6: Corsair Deck (Synth)',      title: 'Portside Corsair (Synth)',    intro: null, loop: null, tempo: 148, scale: [220.00, 246.94, 261.63, 329.63, 349.23, 440.00] },
-  { id: 'realm7',  name: '🌋 Realm 7: Magma Foundry (Synth)',      title: 'Magma Joule Foundry (Synth)', intro: null, loop: null, tempo: 150, scale: [196.00, 233.08, 261.63, 293.66, 349.23, 392.00] },
-  { id: 'realm9',  name: '🧚 Realm 9: Twilight Fae (Synth)',       title: 'Twilight Fae Forest (Synth)', intro: null, loop: null, tempo: 126, scale: [349.23, 440.00, 523.25, 659.25, 698.46, 880.00] },
-  { id: 'realm10', name: '🪦 Realm 10: Haunted Barrow (Synth)',    title: 'Haunted Barrow (Synth)',      intro: null, loop: null, tempo: 108, scale: [220.00, 233.08, 277.18, 329.63, 349.23, 440.00] },
-  { id: 'realm11', name: '🕷️ Realm 11: Optic Jungle (Synth)',      title: 'Overgrown Jungle (Synth)',    intro: null, loop: null, tempo: 144, scale: [261.63, 311.13, 349.23, 392.00, 466.16, 523.25] }
+  }
 ];
 
 const soundtrackEngine = {
@@ -66,9 +114,11 @@ const soundtrackEngine = {
   selectedTrack: 'auto',
   activeTrackId: null,
   currentTitle: 'xDeviruchi - And The Journey Begins',
-  currentPhase: 'Idle',
+  currentPhase: 'Intro → Loop',
   htmlAudio: null,
+  _preloadedLoop: null,
   usingFile: false,
+  pendingAutoplay: false,
   synthTimer: null,
   stepIdx: 0,
   customTracks: [],
@@ -84,8 +134,13 @@ const soundtrackEngine = {
     } catch (_) {}
 
     const unlock = () => {
-      if (this.enabled && !this.synthTimer && (!this.htmlAudio || this.htmlAudio.paused)) {
-        this.syncTrack();
+      if (typeof titleCardState !== 'undefined' && !titleCardState.dismissed) {
+        titleCardState.dismissed = true;
+      }
+      if (!this.enabled) return;
+      if (this.pendingAutoplay || (!this.synthTimer && (!this.htmlAudio || this.htmlAudio.paused))) {
+        this.pendingAutoplay = false;
+        this.syncTrack(true);
       }
     };
     window.addEventListener('pointerdown', unlock, { once: false });
@@ -104,7 +159,19 @@ const soundtrackEngine = {
   setVolume(v) {
     this.volume = Math.max(0, Math.min(1, Number(v)));
     if (this.htmlAudio) this.htmlAudio.volume = this.volume;
+    if (this._preloadedLoop) this._preloadedLoop.volume = this.volume;
     this.savePrefs();
+  },
+
+  setMutedState(isMuted) {
+    if (this.htmlAudio) {
+      this.htmlAudio.muted = Boolean(isMuted);
+      this.htmlAudio.volume = this.volume;
+    }
+    if (this._preloadedLoop) {
+      this._preloadedLoop.muted = Boolean(isMuted);
+      this._preloadedLoop.volume = this.volume;
+    }
   },
 
   toggleEnabled() {
@@ -154,23 +221,11 @@ const soundtrackEngine = {
     return 'realm1';
   },
 
-_preloadedLoop: null,
-
-  setMutedState(isMuted) {
-    if (this.htmlAudio) {
-      this.htmlAudio.muted = Boolean(isMuted);
-      this.htmlAudio.volume = this.volume;
-    }
-    if (this._preloadedLoop) {
-      this._preloadedLoop.muted = Boolean(isMuted);
-      this._preloadedLoop.volume = this.volume;
-    }
-  },
-
   stopAll() {
     if (this.htmlAudio) {
       this.htmlAudio.ontimeupdate = null;
       this.htmlAudio.onended = null;
+      this.htmlAudio.onerror = null;
       this.htmlAudio.pause();
       this.htmlAudio = null;
     }
@@ -196,7 +251,22 @@ _preloadedLoop: null,
     this._preloadedLoop = null;
     this.currentPhase = 'Loop';
     this.updateUI();
-    loopEl.play().catch(() => {});
+    loopEl.onerror = () => {
+      if (this.htmlAudio === loopEl) {
+        this.htmlAudio = null;
+        this.usingFile = false;
+        this.startSynthLoop(track);
+      }
+    };
+    loopEl.play().then(() => {
+      this.usingFile = true;
+      this.pendingAutoplay = false;
+      this.updateUI();
+    }).catch(() => {
+      // Browser blocked autoplay before user click — wait for first gesture instead of overwriting with synth!
+      this.pendingAutoplay = true;
+      this.updateUI();
+    });
   },
 
   syncTrack(forceRestart = false) {
@@ -245,6 +315,13 @@ _preloadedLoop: null,
         setTimeout(() => { try { introEl.pause(); } catch (_) {} }, 60);
       };
 
+      // If Intro file isn't present (e.g. a track that only has a Loop file), jump straight to Loop!
+      introEl.onerror = () => {
+        if (this.activeTrackId === targetId && this.enabled) {
+          this.playLoopAudio(track, loopEl);
+        }
+      };
+
       introEl.ontimeupdate = () => {
         if (introEl.duration > 0 && introEl.duration - introEl.currentTime <= 0.035) {
           handoff();
@@ -252,10 +329,14 @@ _preloadedLoop: null,
       };
       introEl.onended = handoff;
 
-      introEl.play().catch(() => {
-        this.htmlAudio = null;
-        this._preloadedLoop = null;
-        this.startSynthLoop(track);
+      introEl.play().then(() => {
+        this.usingFile = true;
+        this.pendingAutoplay = false;
+        this.updateUI();
+      }).catch(() => {
+        // Autoplay blocked until first click — keep real audio queued instead of falling back to synth!
+        this.pendingAutoplay = true;
+        this.updateUI();
       });
     } else if (track.loop) {
       this.playLoopAudio(track);
@@ -265,6 +346,7 @@ _preloadedLoop: null,
     }
     this.updateUI();
   },
+
   startSynthLoop(track) {
     if (this.synthTimer) clearInterval(this.synthTimer);
     this.stepIdx = 0;
