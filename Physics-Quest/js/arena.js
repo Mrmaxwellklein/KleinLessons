@@ -597,11 +597,7 @@ function drawMegacityCastle(ctx, x, groundY, scale = 0.88) {
   ctx.translate(x, groundY);
   ctx.scale(scale, scale);
 
-  const haze = ctx.createRadialGradient(0, -110, 20, 0, -110, 240);
-  haze.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
-  haze.addColorStop(1, 'rgba(255, 255, 255, 0)');
-  ctx.fillStyle = haze;
-  ctx.fillRect(-250, -270, 500, 270);
+  // Soft circular atmospheric glow behind spires (no rectangular bounding box)
 
   const p = {
     skyTint: 0.22,
@@ -728,8 +724,6 @@ function drawMegacityCastle(ctx, x, groundY, scale = 0.88) {
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = `rgba(186, 230, 253, ${p.skyTint})`;
-  ctx.fillRect(-215, -285, 445, 285);
   ctx.restore();
 }
 
@@ -4024,6 +4018,55 @@ function animate() {
     qvCtx.clearRect(0, 0, 210, 190);
     qvCtx.fillStyle = '#1e293b'; qvCtx.fillRect(0, 155, 210, 35);
     renderHeroEntity(qvCtx, 105, 122, 1.5, quickViewState.previewOpts);
+  }
+
+  if (typeof titleCardState !== 'undefined' && titleCardState.alpha > 0.01) {
+    if (titleCardState.dismissed) {
+      titleCardState.alpha = Math.max(0, titleCardState.alpha - 0.045);
+    }
+    ctx.save();
+    ctx.globalAlpha = titleCardState.alpha;
+
+    // Rich dark-navy vignette card centered in the stage
+    const cardW = Math.min(W - 40, 440);
+    const cardH = 132;
+    const cx = W * 0.5;
+    const cy = H * 0.46;
+
+    ctx.fillStyle = 'rgba(9, 13, 22, 0.86)';
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 18);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner cyan accent border
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(cx - cardW / 2 + 6, cy - cardH / 2 + 6, cardW - 12, cardH - 12, 13);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 11px "JetBrains Mono", monospace';
+    ctx.fillText('KLEINLESSONS • 12-REALM MODULAR ROGUELITE', cx, cy - 34);
+
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 26px "Fredoka", sans-serif';
+    ctx.fillText('⚔️ PHYSICS QUEST ⚔️', cx, cy - 2);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 13px "Fredoka", sans-serif';
+    ctx.fillText('Summit Roguelite • Click or Answer to Begin!', cx, cy + 24);
+
+    const pulse = 0.65 + 0.35 * Math.sin(tick * 0.1);
+    ctx.fillStyle = `rgba(74, 222, 128, ${pulse.toFixed(2)})`;
+    ctx.font = 'bold 11px "JetBrains Mono", monospace';
+    ctx.fillText('▶ CLICK ANYWHERE TO START SOUNDTRACK & ADVENTURE', cx, cy + 46);
+
+    ctx.restore();
   }
 
   requestAnimationFrame(animate);
