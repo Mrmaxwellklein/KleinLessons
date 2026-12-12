@@ -1541,19 +1541,28 @@ function renderHeroEntity(targetCtx, x, y, scale = 1, customOpts = null) {
     clothes: state.cosmetics.clothes,
     weapon: state.cosmetics.weapon,
     pet: state.cosmetics.pet,
-    petVariant: state.cosmetics.petVariant
+    petVariant: state.cosmetics.petVariant,
+    petPattern: state.cosmetics.petPattern || 'solid',
+    wardrobe: state.wardrobe
   };
 
-  const hasCustom = opts.skin !== 'default' || opts.face !== 'default' || opts.mouth !== 'default' || opts.clothes !== 'default' || opts.weapon !== 'default';
-  if (hasCustom) {
+  const hasLegacyCustom = opts.skin !== 'default' || opts.face !== 'default' || opts.mouth !== 'default' || opts.clothes !== 'default' || opts.weapon !== 'default';
+  if (hasLegacyCustom) {
     if (externalSkinsEngine) externalSkinsEngine.drawCustomHero(targetCtx, 0, 0, tick, opts);
     else drawFallbackCustomHero(targetCtx, 0, 0, tick, opts);
+  } else if (typeof drawWardrobeHero === 'function' && opts.wardrobe && opts.wardrobe.enabled !== false) {
+    const isAttacking = targetCtx === ctx && state.heroDash > 4;
+    drawWardrobeHero(targetCtx, 0, 0, tick, opts.wardrobe, isAttacking);
   } else {
     drawDefaultHero(targetCtx, 0, 0, tick, opts);
   }
 
   if (opts.pet && opts.pet !== 'none') {
-    drawPetCompanion(targetCtx, -36, 20, opts.pet, opts.petVariant || 'classic', tick);
+    drawPetCompanion(targetCtx, -36, 20, opts.pet, opts.petVariant || 'classic', opts.petPattern || 'solid', tick);
+    const pStat = (state.petStats && state.petStats[opts.pet]) || { happiness: 0 };
+    if (targetCtx === ctx && pStat.happiness >= 70) {
+      drawCompanionRealmHearts(targetCtx, -36, 2, tick);
+    }
   }
 
   const lvlPrefix = 'Lv.';
@@ -1571,90 +1580,285 @@ function resolvePetPalette(variantId, defPrimary, defSecondary, defEye, t) {
   return { p, s: v.secondary || defSecondary, e: v.eye || defEye, id: v.id };
 }
 
-function drawHedgehogPet(targetCtx, pal, style, t) {
-  const curl = Math.sin(t * 0.22);
-  const step = Math.sin(t * 0.28) * 2.5;
-  targetCtx.translate(0, Math.abs(curl) * -3);
+function applyCoatPattern(targetCtx, patternId, bx, by, bw, bh, pal) {
+  if (!patternId || patternId === 'solid') return;
+  targetCtx.save();
+  if (patternId === 'spots') {
+    targetCtx.fillStyle = '#0f172a';
+    targetCtx.beginPath();
+    targetCtx.arc(bx + bw * 0.28, by + bh * 0.4, 1.9, 0, Math.PI * 2);
+    targetCtx.arc(bx + bw * 0.62, by + bh * 0.35, 2.2, 0, Math.PI * 2);
+    targetCtx.arc(bx + bw * 0.48, by + bh * 0.72, 1.7, 0, Math.PI * 2);
+    targetCtx.fill();
+  } else if (patternId === 'stripes') {
+    targetCtx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+    targetCtx.fillRect(bx + bw * 0.22, by + 1, 2.2, bh * 0.65);
+    targetCtx.fillRect(bx + bw * 0.48, by + 1, 2.2, bh * 0.7);
+    targetCtx.fillRect(bx + bw * 0.72, by + 1, 2.2, bh * 0.6);
+  } else if (patternId === 'tuxedo') {
+    targetCtx.fillStyle = '#f8fafc';
+    targetCtx.beginPath();
+    targetCtx.ellipse(bx + bw * 0.78, by + bh * 0.6, 3.2, 3.8, 0, 0, Math.PI * 2);
+    targetCtx.fill();
+  } else if (patternId === 'calico') {
+    targetCtx.fillStyle = '#ea580c';
+    targetCtx.beginPath(); targetCtx.arc(bx + bw * 0.3, by + bh * 0.45, 3, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#0f172a';
+    targetCtx.beginPath(); targetCtx.arc(bx + bw * 0.68, by + bh * 0.5, 2.8, 0, Math.PI * 2); targetCtx.fill();
+  } else if (patternId === 'siamese') {
+    targetCtx.fillStyle = '#3b1d0e';
+    targetCtx.fillRect(bx + bw - 3, by + 2, 4, bh - 3);
+  }
+  targetCtx.restore();
+}
 
-  // Electric sparks for Golden Volt Hedgehog
+function drawHedgehogPet(targetCtx, spineCol, faceCol, style, t) {
+  const trot = Math.sin(t * 0.24) * 1.8;
+  targetCtx.translate(0, Math.abs(trot) * -1.2);
+
   if (style === 'volt') {
-    targetCtx.strokeStyle = '#fef08a';
-    targetCtx.lineWidth = 1.5;
+    targetCtx.strokeStyle = '#fef08a'; targetCtx.lineWidth = 1.4;
     for (let sp = 0; sp < 4; sp++) {
-      const ang = t * 0.15 + sp * 1.57;
+      const ang = t * 0.16 + sp * 1.57;
       targetCtx.beginPath();
-      targetCtx.moveTo(Math.cos(ang) * 11, -2 + Math.sin(ang) * 9);
-      targetCtx.lineTo(Math.cos(ang + 0.3) * 16, -2 + Math.sin(ang + 0.3) * 13);
+      targetCtx.moveTo(Math.cos(ang) * 10, -2 + Math.sin(ang) * 8);
+      targetCtx.lineTo(Math.cos(ang + 0.3) * 15, -2 + Math.sin(ang + 0.3) * 12);
       targetCtx.stroke();
     }
   } else if (style === 'silver') {
-    targetCtx.strokeStyle = 'rgba(34, 211, 238, 0.7)';
-    targetCtx.lineWidth = 1.6;
-    targetCtx.beginPath();
-    targetCtx.arc(0, -1, 14 + Math.sin(t * 0.15) * 2, 0, Math.PI * 2);
-    targetCtx.stroke();
+    targetCtx.strokeStyle = 'rgba(34, 211, 238, 0.7)'; targetCtx.lineWidth = 1.5;
+    targetCtx.beginPath(); targetCtx.arc(0, -1, 14 + Math.sin(t * 0.15) * 1.8, 0, Math.PI * 2); targetCtx.stroke();
   }
 
-  // Little running sneakers / paws
-  targetCtx.fillStyle = style === 'dark' ? '#1e293b' : '#ef4444';
-  targetCtx.fillRect(-7 + step, 7, 5, 3.5);
-  targetCtx.fillRect(2 - step, 7, 5, 3.5);
-  targetCtx.fillStyle = '#ffffff';
-  targetCtx.fillRect(-6 + step, 8, 3, 1.2);
-  targetCtx.fillRect(3 - step, 8, 3, 1.2);
+  // Four cute side-profile legs (matching the reference hedgehog silhouette)
+  targetCtx.fillStyle = faceCol;
+  targetCtx.fillRect(-7 + trot * 0.6, 5, 3.4, 5);
+  targetCtx.fillRect(-1 - trot * 0.6, 5, 3.4, 5);
+  targetCtx.fillRect(4 + trot * 0.6, 5, 3.4, 5);
+  targetCtx.fillRect(9 - trot * 0.6, 5, 3.4, 5);
 
-  // Actual spiny hedgehog dome body (curved back covered in radial quills)
-  targetCtx.fillStyle = pal.p;
-  targetCtx.strokeStyle = '#090d16';
-  targetCtx.lineWidth = 1.4;
+  // Tan/cream face snout, belly & round ear (facing right toward monster)
+  targetCtx.fillStyle = faceCol;
   targetCtx.beginPath();
-  targetCtx.arc(-2, 1, 10.5, Math.PI * 0.85, Math.PI * 2.05);
+  targetCtx.moveTo(-8, 6);
+  targetCtx.lineTo(12, 6);
+  targetCtx.quadraticCurveTo(17, 6, 17, 2);
+  targetCtx.quadraticCurveTo(17, -2, 11, -3);
+  targetCtx.lineTo(8, -7);
+  targetCtx.lineTo(-8, -4);
   targetCtx.closePath();
-  targetCtx.fill(); targetCtx.stroke();
+  targetCtx.fill();
 
-  // Radial hedgehog spines along the rounded back
-  for (let i = 0; i < 7; i++) {
-    const a = Math.PI + (i / 6) * Math.PI * 0.85;
-    const bx = -2 + Math.cos(a) * 9;
-    const by = 1 + Math.sin(a) * 9;
-    const tx = -2 + Math.cos(a - 0.15) * 15.5;
-    const ty = 1 + Math.sin(a - 0.15) * 15.5;
-    targetCtx.fillStyle = (style === 'dark' && i % 2 === 1) ? '#dc2626' : pal.p;
+  // Scalloped spiny dome back (matching reference image)
+  targetCtx.fillStyle = spineCol;
+  targetCtx.beginPath();
+  targetCtx.moveTo(-11, 5);
+  targetCtx.quadraticCurveTo(-15, 0, -12, -4);
+  targetCtx.quadraticCurveTo(-13, -9, -8, -10);
+  targetCtx.quadraticCurveTo(-6, -15, -1, -13);
+  targetCtx.quadraticCurveTo(4, -15, 7, -10);
+  targetCtx.quadraticCurveTo(11, -9, 10, -5);
+  targetCtx.quadraticCurveTo(3, -5, 1, 2);
+  targetCtx.quadraticCurveTo(-4, 6, -11, 5);
+  targetCtx.closePath();
+  targetCtx.fill();
+
+  // Three little spine accent dashes on the back dome
+  targetCtx.strokeStyle = style === 'dark' ? '#ef4444' : faceCol;
+  targetCtx.lineWidth = 1.7;
+  targetCtx.lineCap = 'round';
+  targetCtx.beginPath();
+  targetCtx.moveTo(-3, -10); targetCtx.lineTo(-3, -7.5);
+  targetCtx.moveTo(-7, -7); targetCtx.lineTo(-9, -5.5);
+  targetCtx.moveTo(-8, -2.5); targetCtx.lineTo(-10.5, -2);
+  targetCtx.stroke();
+
+  // Round side ear + inner ear
+  targetCtx.fillStyle = faceCol;
+  targetCtx.beginPath(); targetCtx.arc(4.5, -5.5, 3.2, 0, Math.PI * 2); targetCtx.fill();
+  targetCtx.fillStyle = 'rgba(120, 53, 15, 0.35)';
+  targetCtx.beginPath(); targetCtx.arc(4.5, -5.5, 1.7, 0, Math.PI * 2); targetCtx.fill();
+
+  // Round black button nose at tip of snout & cute round eye
+  targetCtx.fillStyle = '#0f172a';
+  targetCtx.beginPath();
+  targetCtx.arc(16.5, 1.5, 2.1, 0, Math.PI * 2);
+  targetCtx.arc(10.5, 0.5, 1.7, 0, Math.PI * 2);
+  targetCtx.fill();
+}
+
+function drawPonyPet(targetCtx, coatCol, hairCol, hasHorn, hasWings, t) {
+  const prance = Math.abs(Math.sin(t * 0.17)) * -6;
+  const hairWave = Math.sin(t * 0.15) * 2.5;
+  targetCtx.translate(0, prance);
+
+  // Long flowing pastel/royal tail
+  targetCtx.fillStyle = hairCol;
+  targetCtx.beginPath();
+  targetCtx.moveTo(-9, 0);
+  targetCtx.quadraticCurveTo(-18, -2 + hairWave, -16, 8);
+  targetCtx.quadraticCurveTo(-12, 11, -8, 4);
+  targetCtx.closePath();
+  targetCtx.fill();
+
+  // Pony body & four slender legs
+  targetCtx.fillStyle = coatCol; targetCtx.strokeStyle = '#475569'; targetCtx.lineWidth = 1.3;
+  targetCtx.fillRect(-7, 6, 3, 5); targetCtx.fillRect(-2, 6, 3, 5);
+  targetCtx.fillRect(3, 6, 3, 5); targetCtx.fillRect(7, 6, 3, 5);
+  targetCtx.beginPath(); targetCtx.roundRect(-9, -1, 18, 9, 4); targetCtx.fill(); targetCtx.stroke();
+
+  // Optional feathered Pegasus/Alicorn wing
+  if (hasWings) {
+    targetCtx.fillStyle = '#ffffff';
     targetCtx.beginPath();
-    targetCtx.moveTo(bx - 1.8, by);
-    targetCtx.lineTo(tx, ty);
-    targetCtx.lineTo(bx + 1.8, by + 1.5);
-    targetCtx.closePath();
+    targetCtx.ellipse(-1, 1, 5.5, 3, -0.35, 0, Math.PI * 2);
     targetCtx.fill(); targetCtx.stroke();
   }
 
-  // Tan hedgehog face snout & belly + cute round ear
-  targetCtx.fillStyle = pal.s;
-  targetCtx.beginPath();
-  targetCtx.arc(-5, -6, 3, 0, Math.PI * 2);
-  targetCtx.fill(); targetCtx.stroke();
+  // Pony head & muzzle
+  targetCtx.fillStyle = coatCol;
+  targetCtx.beginPath(); targetCtx.arc(8, -7, 6.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+  targetCtx.beginPath(); targetCtx.ellipse(12, -5.5, 3.2, 2.4, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
 
+  // Long cascading mane down neck
+  targetCtx.fillStyle = hairCol;
   targetCtx.beginPath();
-  targetCtx.moveTo(3, -5);
-  targetCtx.quadraticCurveTo(13, -3, 14, 2);
-  targetCtx.quadraticCurveTo(10, 7, 2, 6);
+  targetCtx.moveTo(6, -13);
+  targetCtx.quadraticCurveTo(0, -11, -2, -1 + hairWave * 0.5);
+  targetCtx.quadraticCurveTo(3, 1, 5, -7);
+  targetCtx.quadraticCurveTo(10, -10, 11, -11);
   targetCtx.closePath();
-  targetCtx.fill(); targetCtx.stroke();
+  targetCtx.fill();
 
-  // Rosy volt cheeks if Golden Volt Hedgehog
-  if (style === 'volt') {
-    targetCtx.fillStyle = '#ef4444';
-    targetCtx.beginPath(); targetCtx.arc(7, 2, 1.8, 0, Math.PI * 2); targetCtx.fill();
+  // Optional Unicorn/Alicorn spiral horn
+  if (hasHorn) {
+    targetCtx.fillStyle = '#fde047';
+    targetCtx.beginPath(); targetCtx.moveTo(9, -12); targetCtx.lineTo(13, -20); targetCtx.lineTo(12, -11); targetCtx.closePath(); targetCtx.fill();
   }
 
-  // Twitching black button nose & eye
-  targetCtx.fillStyle = '#090d16';
-  targetCtx.beginPath(); targetCtx.arc(14, 0.5, 1.7, 0, Math.PI * 2); targetCtx.fill();
-  targetCtx.fillStyle = pal.e;
-  targetCtx.beginPath(); targetCtx.arc(6.5, -1.5, 2.0, 0, Math.PI * 2); targetCtx.fill();
+  // Big expressive pony eye
+  targetCtx.fillStyle = '#0f172a';
+  targetCtx.beginPath(); targetCtx.arc(10, -7.5, 1.7, 0, Math.PI * 2); targetCtx.fill();
+  targetCtx.fillStyle = '#ffffff';
+  targetCtx.beginPath(); targetCtx.arc(10.5, -8, 0.7, 0, Math.PI * 2); targetCtx.fill();
 }
 
-function drawPetCompanion(targetCtx, px, py, petId, variantId, t) {
+function drawCompanionRealmHearts(targetCtx, hx, hy, t) {
+  for (let i = 0; i < 3; i++) {
+    const cycle = ((t * 0.022 + i * 0.33) % 1);
+    const alpha = Math.sin(cycle * Math.PI);
+    const driftX = Math.sin(t * 0.07 + i * 2.1) * 6;
+    const riseY = hy - cycle * 24;
+    targetCtx.save();
+    targetCtx.globalAlpha = Math.max(0, alpha);
+    targetCtx.fillStyle = i % 2 === 0 ? '#fb7185' : '#f43f5e';
+    targetCtx.translate(hx + driftX, riseY);
+    targetCtx.scale(0.55, 0.55);
+    targetCtx.beginPath();
+    targetCtx.moveTo(0, 3);
+    targetCtx.bezierCurveTo(-6, -3, -12, 2, 0, 11);
+    targetCtx.bezierCurveTo(12, 2, 6, -3, 0, 3);
+    targetCtx.fill();
+    targetCtx.restore();
+  }
+}
+
+function drawRobsonDog(targetCtx, variantId, t) {
+  const pal = resolvePetPalette(variantId, '#ffffff', '#f8fafc', '#0f172a', t);
+  const hop = Math.abs(Math.sin(t * 0.19)) * -7;
+  const tailWag = Math.sin(t * 0.38) * 5;
+  targetCtx.translate(0, hop);
+
+  // Fluffy curled pure-white tail
+  targetCtx.strokeStyle = pal.p;
+  targetCtx.lineWidth = 3.4;
+  targetCtx.lineCap = 'round';
+  targetCtx.beginPath();
+  targetCtx.moveTo(-9, 2);
+  targetCtx.quadraticCurveTo(-15, -4, -12 + tailWag * 0.4, -9);
+  targetCtx.stroke();
+
+  // Pure-white torso & four stubby paws
+  targetCtx.fillStyle = pal.p;
+  targetCtx.strokeStyle = '#94a3b8';
+  targetCtx.lineWidth = 1.3;
+  targetCtx.beginPath();
+  targetCtx.roundRect(-10, -2, 19, 11, 5.5);
+  targetCtx.fill();
+  targetCtx.stroke();
+  targetCtx.fillRect(-7, 7, 4, 4.2);
+  targetCtx.fillRect(3, 7, 4, 4.2);
+
+  // Pink collar + gold tag
+  targetCtx.fillStyle = '#ec4899';
+  targetCtx.fillRect(4, -3, 5.5, 3);
+  targetCtx.fillStyle = '#fde047';
+  targetCtx.beginPath();
+  targetCtx.arc(8.5, 0.5, 1.5, 0, Math.PI * 2);
+  targetCtx.fill();
+
+  // Big fluffy round pure-white head
+  targetCtx.fillStyle = pal.p;
+  targetCtx.beginPath();
+  targetCtx.arc(7, -7, 8, 0, Math.PI * 2);
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  // Curly fluffy hair tufts on top of Robson's head
+  targetCtx.fillStyle = pal.p;
+  [
+    [3.5, -14.2, 2.4],
+    [6.5, -15.0, 2.7],
+    [9.8, -14.0, 2.4],
+    [5.0, -12.8, 2.2],
+    [8.6, -12.6, 2.2]
+  ].forEach(([cx, cy, r]) => {
+    targetCtx.beginPath();
+    targetCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.stroke();
+  });
+
+  // Floppy pure-white curly ears on both sides
+  targetCtx.fillStyle = pal.p;
+  targetCtx.beginPath();
+  targetCtx.ellipse(0.8, -6, 3.2, 6.2, 0.25, 0, Math.PI * 2);
+  targetCtx.ellipse(13.2, -6, 2.9, 5.8, -0.22, 0, Math.PI * 2);
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  // Curly scallop puffs along both white ears
+  [
+    [-0.5, -8.5, 1.7], [-0.8, -5.0, 1.8], [0.2, -1.5, 1.7],
+    [14.4, -8.2, 1.7], [14.7, -4.8, 1.8], [13.8, -1.5, 1.7]
+  ].forEach(([ex, ey, er]) => {
+    targetCtx.beginPath();
+    targetCtx.arc(ex, ey, er, 0, Math.PI * 2);
+    targetCtx.fill();
+  });
+
+  // Pure-white round muzzle, button nose & glossy dark eyes
+  targetCtx.fillStyle = '#ffffff';
+  targetCtx.beginPath();
+  targetCtx.ellipse(10.5, -5.2, 4.2, 3.1, 0, 0, Math.PI * 2);
+  targetCtx.fill();
+
+  targetCtx.fillStyle = pal.e;
+  targetCtx.beginPath();
+  targetCtx.arc(6.5, -8.2, 1.6, 0, Math.PI * 2);
+  targetCtx.arc(11.8, -8.2, 1.6, 0, Math.PI * 2);
+  targetCtx.arc(11.2, -5.6, 1.7, 0, Math.PI * 2);
+  targetCtx.fill();
+
+  // Eye shine dots
+  targetCtx.fillStyle = '#ffffff';
+  targetCtx.beginPath();
+  targetCtx.arc(7.0, -8.7, 0.6, 0, Math.PI * 2);
+  targetCtx.arc(12.3, -8.7, 0.6, 0, Math.PI * 2);
+  targetCtx.fill();
+}
+
+function drawPetCompanion(targetCtx, px, py, petId, variantId, patternId, t) {
   targetCtx.save();
   targetCtx.translate(px, py);
 
@@ -1663,7 +1867,249 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, t) {
   targetCtx.ellipse(0, 11, 12, 3, 0, 0, Math.PI * 2);
   targetCtx.fill();
 
-  if (petId === 'baby_slime') {
+  if (petId === 'robson') {
+    drawRobsonDog(targetCtx, variantId, t);
+  } else if (petId === 'puppy' || petId === 'weiner_dog' || petId === 'house_cat') {
+    const isWeiner = petId === 'weiner_dog';
+    const isCat = petId === 'house_cat';
+    const pal = resolvePetPalette(variantId,
+      isWeiner ? '#92400e' : isCat ? '#f59e0b' : '#d97706',
+      isWeiner ? '#d97706' : isCat ? '#fef3c7' : '#78350f', '#0f172a', t);
+    const hop = Math.abs(Math.sin(t * 0.18)) * (isWeiner ? -4 : -8);
+    const tailWag = Math.sin(t * 0.32) * 4;
+    const bodyLen = isWeiner ? 28 : 18;
+    const bodyX = isWeiner ? -14 : -9;
+    targetCtx.translate(0, hop);
+
+    // Tail
+    targetCtx.strokeStyle = pal.p; targetCtx.lineWidth = 2.8; targetCtx.lineCap = 'round';
+    targetCtx.beginPath();
+    if (isCat) {
+      targetCtx.moveTo(bodyX, 3); targetCtx.quadraticCurveTo(bodyX - 7, -3, bodyX - 4 + tailWag * 0.4, -10);
+    } else {
+      targetCtx.moveTo(bodyX, 3); targetCtx.lineTo(bodyX - 5, -2 + tailWag);
+    }
+    targetCtx.stroke();
+
+    // Body & paws
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#1c1917'; targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.roundRect(bodyX, isWeiner ? 1 : -1, bodyLen, isWeiner ? 8 : 10, 4); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillRect(bodyX + 2, 7, 3.8, 4); targetCtx.fillRect(bodyX + bodyLen - 6, 7, 3.8, 4);
+
+    // Apply Coat Texture (Spots, Stripes, Tuxedo, Calico, Siamese)
+    applyCoatPattern(targetCtx, patternId, bodyX, isWeiner ? 1 : -1, bodyLen, isWeiner ? 8 : 10, pal);
+
+    // Head & ears
+    const headX = bodyX + bodyLen - 2;
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.arc(headX, -5, 7, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    if (isCat) {
+      targetCtx.beginPath();
+      targetCtx.moveTo(headX - 5, -9); targetCtx.lineTo(headX - 6, -15); targetCtx.lineTo(headX - 1, -11);
+      targetCtx.moveTo(headX + 4, -9); targetCtx.lineTo(headX + 6, -15); targetCtx.lineTo(headX + 1, -11);
+      targetCtx.fill(); targetCtx.stroke();
+    } else {
+      if (isWeiner) {
+        targetCtx.beginPath(); targetCtx.ellipse(headX + 6, -4, 4.5, 3, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+      }
+      targetCtx.fillStyle = pal.s;
+      targetCtx.beginPath(); targetCtx.ellipse(headX - 4, -4, 2.6, 5.5, 0.25, 0, Math.PI * 2); targetCtx.fill();
+    }
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(headX + 2, -6, 1.4, 0, Math.PI * 2); targetCtx.arc(headX + (isWeiner ? 9 : 6), -4.5, 1.5, 0, Math.PI * 2); targetCtx.fill();
+
+  } else if (petId === 'blue_hedgehog') {
+    const pal = resolvePetPalette(variantId, '#2563eb', '#fed7aa', '#0f172a', t);
+    drawHedgehogPet(targetCtx, pal.p, pal.s, 'cobalt', t);
+  } else if (petId === 'dark_hedgehog') {
+    const pal = resolvePetPalette(variantId, '#1e1b4b', '#fed7aa', '#0f172a', t);
+    drawHedgehogPet(targetCtx, pal.p, pal.s, 'dark', t);
+  } else if (petId === 'silver_hedgehog') {
+    const pal = resolvePetPalette(variantId, '#cbd5e1', '#fed7aa', '#0f172a', t);
+    drawHedgehogPet(targetCtx, pal.p, pal.s, 'silver', t);
+  } else if (petId === 'volt_hedgehog') {
+    const pal = resolvePetPalette(variantId, '#facc15', '#fed7aa', '#0f172a', t);
+    drawHedgehogPet(targetCtx, pal.p, pal.s, 'volt', t);
+
+  } else if (petId === 'pastel_pony') {
+    const pal = resolvePetPalette(variantId, '#f9a8d4', '#38bdf8', '#0f172a', t);
+    drawPonyPet(targetCtx, pal.p, pal.s, false, false, t);
+  } else if (petId === 'baby_unicorn') {
+    const pal = resolvePetPalette(variantId, '#f8fafc', '#f472b6', '#0f172a', t);
+    drawPonyPet(targetCtx, pal.p, pal.s, true, false, t);
+  } else if (petId === 'pegasus_pony') {
+    const pal = resolvePetPalette(variantId, '#7dd3fc', '#fde047', '#0f172a', t);
+    drawPonyPet(targetCtx, pal.p, pal.s, false, true, t);
+  } else if (petId === 'royal_pony') {
+    const pal = resolvePetPalette(variantId, '#c084fc', '#f43f5e', '#0f172a', t);
+    drawPonyPet(targetCtx, pal.p, pal.s, true, true, t);
+
+  } else if (petId === 'spark_mouse') {
+    // Chubby vintage-style yellow electric mouse matching reference
+    const pal = resolvePetPalette(variantId, '#facc15', '#ef4444', '#0f172a', t);
+    const hop = Math.abs(Math.sin(t * 0.17)) * -5;
+    targetCtx.translate(0, hop);
+
+    // Jagged lightning bolt tail with brown base
+    targetCtx.lineWidth = 1.4; targetCtx.strokeStyle = '#1c1917';
+    targetCtx.fillStyle = '#78350f';
+    targetCtx.beginPath();
+    targetCtx.moveTo(-7, 5); targetCtx.lineTo(-13, 3); targetCtx.lineTo(-10, 0); targetCtx.lineTo(-6, 2);
+    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-10, 0); targetCtx.lineTo(-17, -2); targetCtx.lineTo(-13, -7);
+    targetCtx.lineTo(-20, -10); targetCtx.lineTo(-14, -14); targetCtx.lineTo(-8, -7); targetCtx.lineTo(-11, -3);
+    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+
+    // Plump pear-shaped body & little feet/arms
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.ellipse(0, 1, 9.5, 10.5, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillRect(-6, 9, 4, 2.5); targetCtx.fillRect(3, 9, 4, 2.5);
+
+    // Two brown back stripes
+    targetCtx.fillStyle = '#78350f';
+    targetCtx.fillRect(-9, -2, 4, 2); targetCtx.fillRect(-9, 2, 4, 2);
+
+    // Long pointed ears with black tips
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.ellipse(-3, -13, 2.3, 6.5, -0.35, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.ellipse(5, -13, 2.3, 6.5, 0.35, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#0f172a';
+    targetCtx.beginPath(); targetCtx.arc(-5.2, -17.5, 2.1, 0, Math.PI * 2); targetCtx.arc(7.2, -17.5, 2.1, 0, Math.PI * 2); targetCtx.fill();
+
+    // Chubby cheeks, round eyes with shine, tiny nose & wavy mouth
+    targetCtx.fillStyle = pal.s;
+    targetCtx.beginPath(); targetCtx.arc(6.5, -3.5, 2.3, 0, Math.PI * 2); targetCtx.arc(-3.5, -3.5, 1.8, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(4.5, -6.5, 1.8, 0, Math.PI * 2); targetCtx.arc(-1, -6.5, 1.7, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.beginPath(); targetCtx.arc(5, -7, 0.7, 0, Math.PI * 2); targetCtx.arc(-0.5, -7, 0.7, 0, Math.PI * 2); targetCtx.fill();
+
+  } else if (petId === 'puffle') {
+    // Spiky-tufted fuzz-ball with connected white eyes matching reference
+    const pal = resolvePetPalette(variantId, '#38bdf8', '#ffffff', '#0f172a', t);
+    const bounce = Math.abs(Math.sin(t * 0.17)) * -8;
+    targetCtx.translate(0, bounce);
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#0f172a'; targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.arc(0, 1, 9.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    // Spiky hair tufts on top
+    targetCtx.beginPath();
+    targetCtx.moveTo(-7, -6); targetCtx.lineTo(-9, -12); targetCtx.lineTo(-3, -9);
+    targetCtx.lineTo(-1, -15); targetCtx.lineTo(3, -9); targetCtx.lineTo(8, -13); targetCtx.lineTo(7, -6);
+    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+    // Big connected white eyes & happy smile
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.beginPath(); targetCtx.arc(-2.5, 0, 3.6, 0, Math.PI * 2); targetCtx.arc(3, 0, 3.6, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(-2, 0, 1.5, 0, Math.PI * 2); targetCtx.arc(3.5, 0, 1.5, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.beginPath(); targetCtx.arc(0.5, 4.5, 3, 0.15, Math.PI - 0.15); targetCtx.stroke();
+
+  } else if (petId === 'balerion') {
+    // Clean Little Balerion (no outer ring)
+    const pal = resolvePetPalette(variantId, '#090d16', '#f472b6', '#4ade80', t);
+    const pounce = Math.abs(Math.sin(t * 0.15)) * -6;
+    const tailSwish = Math.sin(t * 0.2) * 5;
+    targetCtx.translate(0, pounce);
+    targetCtx.strokeStyle = pal.p; targetCtx.lineWidth = 2.8; targetCtx.lineCap = 'round';
+    targetCtx.beginPath(); targetCtx.moveTo(-9, 4); targetCtx.quadraticCurveTo(-16, -2, -13 + tailSwish * 0.5, -9); targetCtx.stroke();
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#475569'; targetCtx.lineWidth = 1.2;
+    targetCtx.beginPath(); targetCtx.ellipse(0, 4, 9, 7, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillRect(-6, 8, 3.5, 4); targetCtx.fillRect(3, 8, 3.5, 4);
+    targetCtx.beginPath(); targetCtx.arc(3, -6, 7.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath();
+    targetCtx.moveTo(-3, -10); targetCtx.lineTo(-4, -17); targetCtx.lineTo(1, -12);
+    targetCtx.moveTo(8, -10); targetCtx.lineTo(10, -17); targetCtx.lineTo(5, -12);
+    targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(1, -6, 1.9, 0, Math.PI * 2); targetCtx.arc(7, -6, 1.9, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = pal.s;
+    targetCtx.fillRect(3.5, -4, 2, 1.5);
+
+  } else if (petId === 'crab') {
+    const pal = resolvePetPalette(variantId, '#ef4444', '#fca5a5', '#0f172a', t);
+    const scuttle = Math.sin(t * 0.25) * 3;
+    targetCtx.translate(scuttle, 0);
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#7f1d1d'; targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath(); targetCtx.ellipse(0, 3, 9, 6, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.arc(-9, -3, 3.5, 0.3, Math.PI * 1.7); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.arc(9, -3, 3.5, 0.3, Math.PI * 1.7); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.e;
+    targetCtx.fillRect(-3.5, -4, 2, 3); targetCtx.fillRect(2, -4, 2, 3);
+
+  } else if (petId === 'cute_cow') {
+    const pal = resolvePetPalette(variantId, '#f8fafc', '#fb7185', '#0f172a', t);
+    const hop = Math.abs(Math.sin(t * 0.15)) * -4;
+    targetCtx.translate(0, hop);
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#334155'; targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath(); targetCtx.roundRect(-9, -1, 18, 10, 4); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillRect(-7, 7, 3.5, 4); targetCtx.fillRect(4, 7, 3.5, 4);
+    targetCtx.fillStyle = pal.s;
+    targetCtx.beginPath(); targetCtx.arc(-3, 3, 2.6, 0, Math.PI * 2); targetCtx.arc(3, 5, 2.2, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.arc(7, -6, 6.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#fda4af';
+    targetCtx.beginPath(); targetCtx.ellipse(9, -4, 4.5, 3, 0, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#fde047';
+    targetCtx.beginPath(); targetCtx.moveTo(4, -12); targetCtx.lineTo(3, -16); targetCtx.lineTo(6, -12); targetCtx.fill();
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(8, -7, 1.4, 0, Math.PI * 2); targetCtx.fill();
+
+  } else if (petId === 'cute_fawn') {
+    const pal = resolvePetPalette(variantId, '#d97706', '#fef3c7', '#0f172a', t);
+    const prance = Math.abs(Math.sin(t * 0.17)) * -6;
+    targetCtx.translate(0, prance);
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#78350f'; targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath(); targetCtx.roundRect(-8, -1, 16, 9, 4); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillRect(-6, 7, 3, 5); targetCtx.fillRect(4, 7, 3, 5);
+    targetCtx.fillStyle = pal.s;
+    targetCtx.beginPath(); targetCtx.arc(-3, 2, 1.4, 0, Math.PI * 2); targetCtx.arc(1, 3, 1.4, 0, Math.PI * 2); targetCtx.arc(-1, 5, 1.2, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.arc(7, -7, 6, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.ellipse(3, -12, 2, 4.5, -0.3, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(9, -7, 1.5, 0, Math.PI * 2); targetCtx.fill();
+
+  } else if (petId === 'cute_bee' || petId === 'cute_ladybug') {
+    const isBee = petId === 'cute_bee';
+    const pal = resolvePetPalette(variantId, isBee ? '#facc15' : '#ef4444', '#0f172a', '#0f172a', t);
+    const hover = Math.sin(t * 0.16) * 4 - 5;
+    const wingFlap = Math.sin(t * 0.6) * 3;
+    targetCtx.translate(0, hover);
+    targetCtx.fillStyle = 'rgba(224, 242, 254, 0.85)';
+    targetCtx.beginPath(); targetCtx.ellipse(-2, -8 + wingFlap * 0.4, 4.5, 6, -0.3, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#0f172a'; targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.ellipse(0, 0, 9.5, 7.5, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.s;
+    if (isBee) {
+      targetCtx.fillRect(-4, -6.5, 2.5, 13); targetCtx.fillRect(1, -6.5, 2.5, 13);
+    } else {
+      targetCtx.beginPath(); targetCtx.arc(-3, -2, 1.8, 0, Math.PI * 2); targetCtx.arc(1, 2, 1.8, 0, Math.PI * 2); targetCtx.arc(2, -3, 1.5, 0, Math.PI * 2); targetCtx.fill();
+    }
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.beginPath(); targetCtx.arc(6.5, -1.5, 2, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(7, -1.5, 1, 0, Math.PI * 2); targetCtx.fill();
+
+  } else if (petId === 'strawberry_ele') {
+    const pal = resolvePetPalette(variantId, '#fb7185', '#4ade80', '#0f172a', t);
+    const step = Math.sin(t * 0.15) * 2;
+    targetCtx.translate(0, -Math.abs(step));
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#881337'; targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.ellipse(-2, 2, 10, 8, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillRect(-8, 6, 4, 4); targetCtx.fillRect(2, 6, 4, 4);
+    targetCtx.beginPath(); targetCtx.arc(7, -3, 6.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.ellipse(3, -3, 3.5, 5.5, 0.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.strokeStyle = pal.p; targetCtx.lineWidth = 3.2; targetCtx.lineCap = 'round';
+    targetCtx.beginPath(); targetCtx.moveTo(12, -2); targetCtx.quadraticCurveTo(17, -2, 16, -7); targetCtx.stroke();
+    targetCtx.fillStyle = '#fef08a';
+    targetCtx.fillRect(-4, 0, 1.5, 1.5); targetCtx.fillRect(0, 3, 1.5, 1.5); targetCtx.fillRect(-6, 4, 1.5, 1.5);
+    targetCtx.fillStyle = pal.s;
+    targetCtx.beginPath(); targetCtx.moveTo(3, -9); targetCtx.lineTo(7, -13); targetCtx.lineTo(11, -9); targetCtx.closePath(); targetCtx.fill();
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(9, -4.5, 1.3, 0, Math.PI * 2); targetCtx.fill();
+
+  } else if (petId === 'baby_slime') {
     const pal = resolvePetPalette(variantId, '#4ade80', '#bbf7d0', '#0f172a', t);
     const hop = Math.abs(Math.sin(t * 0.14)) * -8;
     const squish = Math.sin(t * 0.14) * 1.5;
@@ -1679,42 +2125,8 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, t) {
     targetCtx.fillStyle = pal.e;
     targetCtx.fillRect(-4, 1, 2.2, 2.5); targetCtx.fillRect(3, 1, 2.2, 2.5);
 
-  } else if (petId === 'puppy' || petId === 'weiner_dog') {
-    const isWeiner = petId === 'weiner_dog';
-    const pal = resolvePetPalette(variantId, isWeiner ? '#92400e' : '#d97706', isWeiner ? '#d97706' : '#78350f', '#0f172a', t);
-    const hop = Math.abs(Math.sin(t * 0.18)) * (isWeiner ? -4 : -10);
-    const tailWag = Math.sin(t * 0.35) * 4;
-    const bodyLen = isWeiner ? 28 : 18;
-    const bodyX = isWeiner ? -14 : -9;
-    targetCtx.translate(0, hop);
-
-    targetCtx.strokeStyle = pal.p; targetCtx.lineWidth = 2.8; targetCtx.lineCap = 'round';
-    targetCtx.beginPath(); targetCtx.moveTo(bodyX, 3); targetCtx.lineTo(bodyX - 5, -2 + tailWag); targetCtx.stroke();
-
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#1c1917'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.roundRect(bodyX, isWeiner ? 1 : -1, bodyLen, isWeiner ? 8 : 10, 4); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(bodyX + 2, 7, 3.8, 4); targetCtx.fillRect(bodyX + bodyLen - 6, 7, 3.8, 4);
-
-    if (pal.id === 'dalmatian' || pal.id === 'calico') {
-      targetCtx.fillStyle = pal.s;
-      targetCtx.beginPath(); targetCtx.arc(bodyX + 6, 4, 2, 0, Math.PI * 2); targetCtx.arc(bodyX + 14, 5, 2.2, 0, Math.PI * 2); targetCtx.fill();
-    }
-
-    const headX = bodyX + bodyLen - 2;
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.arc(headX, -5, 7, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    if (isWeiner) {
-      targetCtx.beginPath(); targetCtx.ellipse(headX + 6, -4, 4.5, 3, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    }
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.ellipse(headX - 4, -4, 2.6, 5.5, 0.25, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(headX + 2, -6, 1.4, 0, Math.PI * 2); targetCtx.arc(headX + (isWeiner ? 9 : 6), -4.5, 1.6, 0, Math.PI * 2); targetCtx.fill();
-
   } else if (petId === 'turtle') {
     const pal = resolvePetPalette(variantId, '#15803d', '#86efac', '#0f172a', t);
-    const bob = Math.sin(t * 0.1) * 1.5;
-    targetCtx.translate(0, bob);
     targetCtx.fillStyle = pal.s; targetCtx.strokeStyle = '#052e16'; targetCtx.lineWidth = 1.4;
     targetCtx.fillRect(-8, 5, 4, 4); targetCtx.fillRect(4, 5, 4, 4);
     targetCtx.beginPath(); targetCtx.arc(11, 2, 4, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
@@ -1725,8 +2137,7 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, t) {
 
   } else if (petId === 'penguin') {
     const pal = resolvePetPalette(variantId, '#0f172a', '#f8fafc', '#0f172a', t);
-    const waddle = Math.sin(t * 0.18) * 0.14;
-    targetCtx.rotate(waddle);
+    targetCtx.rotate(Math.sin(t * 0.18) * 0.14);
     targetCtx.fillStyle = '#f59e0b';
     targetCtx.fillRect(-6, 8, 4.5, 2.5); targetCtx.fillRect(1.5, 8, 4.5, 2.5);
     targetCtx.fillStyle = pal.p;
@@ -1738,56 +2149,12 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, t) {
     targetCtx.fillStyle = pal.e;
     targetCtx.beginPath(); targetCtx.arc(3, -6, 1.4, 0, Math.PI * 2); targetCtx.fill();
 
-  } else if (petId === 'raccoon' || petId === 'skunk' || petId === 'squirrel') {
-    const isSkunk = petId === 'skunk', isSquirrel = petId === 'squirrel';
-    const pal = resolvePetPalette(variantId,
-      isSkunk ? '#090d16' : isSquirrel ? '#b45309' : '#64748b',
-      isSkunk ? '#f8fafc' : isSquirrel ? '#fde68a' : '#cbd5e1', '#0f172a', t);
-    const hop = Math.abs(Math.sin(t * 0.16)) * -5;
-    targetCtx.translate(0, hop);
-    // Fluffy signature tail
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.3;
-    targetCtx.beginPath();
-    targetCtx.ellipse(-11, -3, 5, 9, isSquirrel ? -0.3 : -0.6, 0, Math.PI * 2);
-    targetCtx.fill(); targetCtx.stroke();
-    if (isSkunk) {
-      targetCtx.fillStyle = pal.s;
-      targetCtx.beginPath(); targetCtx.ellipse(-11, -4, 2, 7.5, -0.6, 0, Math.PI * 2); targetCtx.fill();
-    }
-    // Body & head
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.roundRect(-7, -1, 15, 10, 4); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.arc(6, -5, 6.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    if (petId === 'raccoon') {
-      targetCtx.fillStyle = '#090d16';
-      targetCtx.fillRect(2, -7, 8, 3);
-    }
-    targetCtx.fillStyle = isSkunk ? pal.s : pal.e;
-    targetCtx.beginPath(); targetCtx.arc(8, -5.5, 1.4, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'puffle') {
-    const pal = resolvePetPalette(variantId, '#a855f7', '#f3e8ff', '#0f172a', t);
-    const bounce = Math.abs(Math.sin(t * 0.17)) * -9;
-    targetCtx.translate(0, bounce);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#1e1b4b'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.arc(0, 0, 9.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    // Fluffy hair tuft
-    targetCtx.beginPath(); targetCtx.arc(-2, -10, 3, 0, Math.PI * 2); targetCtx.arc(2, -10, 3, 0, Math.PI * 2); targetCtx.fill();
-    // Big expressive eyes
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.beginPath(); targetCtx.arc(-3, -1, 2.8, 0, Math.PI * 2); targetCtx.arc(3.5, -1, 2.8, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(-2.5, -1, 1.3, 0, Math.PI * 2); targetCtx.arc(4, -1, 1.3, 0, Math.PI * 2); targetCtx.fill();
-
   } else if (petId === 'spork_buddy') {
-    const wobble = Math.sin(t * 0.16) * 0.18;
-    targetCtx.rotate(wobble);
-    // Blue clay base & pipe-cleaner arms
+    targetCtx.rotate(Math.sin(t * 0.16) * 0.18);
     targetCtx.fillStyle = '#38bdf8';
     targetCtx.beginPath(); targetCtx.ellipse(0, 8, 8, 3.5, 0, 0, Math.PI * 2); targetCtx.fill();
     targetCtx.strokeStyle = '#ef4444'; targetCtx.lineWidth = 2;
     targetCtx.beginPath(); targetCtx.moveTo(-10, -2); targetCtx.lineTo(10, -2); targetCtx.stroke();
-    // White spork body & prongs
     targetCtx.fillStyle = '#f8fafc'; targetCtx.strokeStyle = '#94a3b8'; targetCtx.lineWidth = 1.2;
     targetCtx.fillRect(-2, -4, 4, 11);
     targetCtx.beginPath();
@@ -1795,7 +2162,6 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, t) {
     targetCtx.lineTo(1, -11); targetCtx.lineTo(3, -15); targetCtx.lineTo(5, -11);
     targetCtx.lineTo(5, -4); targetCtx.lineTo(-5, -4);
     targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-    // Googly eyes & red uni-brow
     targetCtx.fillStyle = '#ef4444'; targetCtx.fillRect(-4, -10.5, 8, 1.5);
     targetCtx.fillStyle = '#0f172a';
     targetCtx.beginPath(); targetCtx.arc(-2.2, -8, 1.5, 0, Math.PI * 2); targetCtx.arc(2.4, -7.5, 1.1, 0, Math.PI * 2); targetCtx.fill();
@@ -1808,7 +2174,6 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, t) {
     targetCtx.beginPath(); targetCtx.ellipse(0, 2, 6, 8, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
     targetCtx.fillRect(-2, -10, 4, 7);
     targetCtx.beginPath(); targetCtx.arc(0, -12, 5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    // Red comb & wide screaming beak
     targetCtx.fillStyle = pal.s;
     targetCtx.beginPath(); targetCtx.arc(0, -17.5, 2.5, 0, Math.PI * 2); targetCtx.fill();
     targetCtx.fillStyle = '#f97316';
@@ -1820,8 +2185,7 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, t) {
 
   } else if (petId === 'baby_golem') {
     const pal = resolvePetPalette(variantId, '#94a3b8', '#475569', '#f472b6', t);
-    const stomp = Math.sin(t * 0.12) * 2;
-    targetCtx.translate(0, stomp);
+    targetCtx.translate(0, Math.sin(t * 0.12) * 2);
     targetCtx.fillStyle = pal.s; targetCtx.strokeStyle = '#0f172a'; targetCtx.lineWidth = 1.5;
     targetCtx.fillRect(-7, 4, 5, 6); targetCtx.fillRect(2, 4, 5, 6);
     targetCtx.fillStyle = pal.p;
@@ -1831,37 +2195,13 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, t) {
     targetCtx.fillStyle = pal.e;
     targetCtx.fillRect(-3.5, -12, 2.5, 2.5); targetCtx.fillRect(1, -12, 2.5, 2.5);
 
-  } else if (petId === 'strawberry_ele') {
-    const pal = resolvePetPalette(variantId, '#fb7185', '#4ade80', '#0f172a', t);
-    const step = Math.sin(t * 0.15) * 2;
-    targetCtx.translate(0, -Math.abs(step));
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#881337'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.ellipse(-2, 2, 10, 8, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(-8, 6, 4, 4); targetCtx.fillRect(2, 6, 4, 4);
-    // Elephant head, big ear & upturned trunk
-    targetCtx.beginPath(); targetCtx.arc(7, -3, 6.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.ellipse(3, -3, 3.5, 5.5, 0.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.strokeStyle = pal.p; targetCtx.lineWidth = 3.2; targetCtx.lineCap = 'round';
-    targetCtx.beginPath(); targetCtx.moveTo(12, -2); targetCtx.quadraticCurveTo(17, -2, 16, -7); targetCtx.stroke();
-    // Strawberry seeds & green leaf hat
-    targetCtx.fillStyle = '#fef08a';
-    targetCtx.fillRect(-4, 0, 1.5, 1.5); targetCtx.fillRect(0, 3, 1.5, 1.5); targetCtx.fillRect(-6, 4, 1.5, 1.5);
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.moveTo(3, -9); targetCtx.lineTo(7, -13); targetCtx.lineTo(11, -9); targetCtx.closePath(); targetCtx.fill();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(9, -4.5, 1.3, 0, Math.PI * 2); targetCtx.fill();
-
   } else if (petId === 'yellow_guy') {
     const pal = resolvePetPalette(variantId, '#facc15', '#2563eb', '#0f172a', t);
-    const hop = Math.abs(Math.sin(t * 0.18)) * -6;
-    targetCtx.translate(0, hop);
-    // Yellow capsule body
+    targetCtx.translate(0, Math.abs(Math.sin(t * 0.18)) * -6);
     targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#422006'; targetCtx.lineWidth = 1.5;
     targetCtx.beginPath(); targetCtx.roundRect(-7, -11, 14, 19, 7); targetCtx.fill(); targetCtx.stroke();
-    // Blue denim overalls
     targetCtx.fillStyle = pal.s;
     targetCtx.beginPath(); targetCtx.roundRect(-7, 0, 14, 8, [0, 0, 6, 6]); targetCtx.fill(); targetCtx.stroke();
-    // Goggle strap & giant goggle eye
     targetCtx.fillStyle = '#1e293b'; targetCtx.fillRect(-7, -6, 14, 2.5);
     targetCtx.fillStyle = '#cbd5e1';
     targetCtx.beginPath(); targetCtx.arc(0, -5, 4.5, 0, Math.PI * 2); targetCtx.fill();
@@ -1870,65 +2210,11 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, t) {
     targetCtx.fillStyle = pal.e;
     targetCtx.beginPath(); targetCtx.arc(0.5, -5, 1.4, 0, Math.PI * 2); targetCtx.fill();
 
-  } else if (petId === 'baby_unicorn') {
-    const pal = resolvePetPalette(variantId, '#f8fafc', '#f472b6', '#0f172a', t);
-    const prance = Math.abs(Math.sin(t * 0.17)) * -8;
-    targetCtx.translate(0, prance);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#64748b'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.roundRect(-9, -1, 17, 10, 4); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(-7, 7, 3.5, 4); targetCtx.fillRect(4, 7, 3.5, 4);
-    targetCtx.beginPath(); targetCtx.arc(7, -7, 6.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    // Pastel mane & golden spiral horn
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.arc(2, -9, 3.5, 0, Math.PI * 2); targetCtx.arc(-11, 1, 3.5, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#fde047';
-    targetCtx.beginPath(); targetCtx.moveTo(7, -13); targetCtx.lineTo(11, -21); targetCtx.lineTo(10, -12); targetCtx.closePath(); targetCtx.fill();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(9, -7, 1.4, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'blue_hedgehog') {
-    const pal = resolvePetPalette(variantId, '#2563eb', '#fed7aa', '#16a34a', t);
-    drawHedgehogPet(targetCtx, pal, 'cobalt', t);
-  } else if (petId === 'dark_hedgehog') {
-    const pal = resolvePetPalette(variantId, '#090d16', '#fed7aa', '#ef4444', t);
-    drawHedgehogPet(targetCtx, pal, 'dark', t);
-  } else if (petId === 'silver_hedgehog') {
-    const pal = resolvePetPalette(variantId, '#e2e8f0', '#fed7aa', '#f59e0b', t);
-    drawHedgehogPet(targetCtx, pal, 'silver', t);
-  } else if (petId === 'volt_hedgehog') {
-    const pal = resolvePetPalette(variantId, '#facc15', '#fed7aa', '#16a34a', t);
-    drawHedgehogPet(targetCtx, pal, 'volt', t);
-
-  } else if (petId === 'spark_mouse') {
-    const pal = resolvePetPalette(variantId, '#facc15', '#ef4444', '#0f172a', t);
-    const hop = Math.abs(Math.sin(t * 0.19)) * -7;
-    targetCtx.translate(0, hop);
-    // Lightning bolt tail
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#713f12'; targetCtx.lineWidth = 1.3;
-    targetCtx.beginPath();
-    targetCtx.moveTo(-7, 4); targetCtx.lineTo(-14, 0); targetCtx.lineTo(-11, -3);
-    targetCtx.lineTo(-17, -7); targetCtx.lineTo(-12, -8); targetCtx.lineTo(-8, 1);
-    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-    // Body, head & black-tipped ears
-    targetCtx.beginPath(); targetCtx.roundRect(-7, -2, 14, 11, 5); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.arc(4, -6, 6.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath();
-    targetCtx.ellipse(0, -14, 2, 5, -0.3, 0, Math.PI * 2);
-    targetCtx.ellipse(7, -14, 2, 5, 0.3, 0, Math.PI * 2);
-    targetCtx.fill(); targetCtx.stroke();
-    // Static cheeks & eyes
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.arc(7, -4, 1.8, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(6, -7, 1.4, 0, Math.PI * 2); targetCtx.fill();
-
   } else if (petId === 'skull') {
     const pal = resolvePetPalette(variantId, '#f8fafc', '#334155', '#22d3ee', t);
     const hover = Math.sin(t * 0.1) * 4 - 6;
     const jawChatter = Math.abs(Math.sin(t * 0.25)) * 2;
     targetCtx.translate(0, hover);
-    targetCtx.fillStyle = 'rgba(56, 189, 248, 0.22)';
-    targetCtx.beginPath(); targetCtx.arc(0, -2, 13, 0, Math.PI * 2); targetCtx.fill();
     targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = pal.s; targetCtx.lineWidth = 1.5;
     targetCtx.beginPath(); targetCtx.arc(0, -4, 8.5, Math.PI * 0.85, Math.PI * 2.15); targetCtx.fill(); targetCtx.stroke();
     targetCtx.fillRect(-4.5, 2 + jawChatter, 9, 4);
@@ -1936,27 +2222,51 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, t) {
     targetCtx.fillStyle = pal.e;
     targetCtx.beginPath(); targetCtx.arc(-3, -4, 2.2, 0, Math.PI * 2); targetCtx.arc(4, -4, 2.2, 0, Math.PI * 2); targetCtx.fill();
 
-  } else if (petId === 'balerion') {
-    const pal = resolvePetPalette(variantId, '#090d16', '#f472b6', '#4ade80', t);
-    const pounce = Math.abs(Math.sin(t * 0.15)) * -6;
-    const tailSwish = Math.sin(t * 0.2) * 5;
-    targetCtx.translate(0, pounce);
-    targetCtx.strokeStyle = 'rgba(250, 204, 21, 0.55)'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.arc(0, -2, 15 + Math.sin(t * 0.12) * 2, 0, Math.PI * 2); targetCtx.stroke();
-    targetCtx.strokeStyle = pal.p; targetCtx.lineWidth = 2.8; targetCtx.lineCap = 'round';
-    targetCtx.beginPath(); targetCtx.moveTo(-9, 4); targetCtx.quadraticCurveTo(-16, -2, -13 + tailSwish * 0.5, -9); targetCtx.stroke();
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#475569'; targetCtx.lineWidth = 1.2;
-    targetCtx.beginPath(); targetCtx.ellipse(0, 4, 9, 7, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(-6, 8, 3.5, 4); targetCtx.fillRect(3, 8, 3.5, 4);
-    targetCtx.beginPath(); targetCtx.arc(3, -6, 7.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath();
-    targetCtx.moveTo(-3, -10); targetCtx.lineTo(-4, -17); targetCtx.lineTo(1, -12);
-    targetCtx.moveTo(8, -10); targetCtx.lineTo(10, -17); targetCtx.lineTo(5, -12);
-    targetCtx.fill(); targetCtx.stroke();
+  } else {
+    // Universal Adopt-style renderer for remaining critters (duckling, bunny, frog, otter, red_panda, raccoon, squirrel, skunk, axolotl, koala, sloth, barn_owl, shark_pup, octopus, mini_dragon)
+    const speciesDefaults = {
+      duckling: ['#facc15', '#f97316'], bunny: ['#f8fafc', '#fbcfe8'], frog: ['#22c55e', '#bef264'],
+      otter: ['#92400e', '#fde68a'], red_panda: ['#ea580c', '#1e1b4b'], raccoon: ['#64748b', '#0f172a'],
+      squirrel: ['#b45309', '#fde68a'], skunk: ['#0f172a', '#f8fafc'], axolotl: ['#f472b6', '#be185d'],
+      koala: ['#94a3b8', '#f8fafc'], sloth: ['#a16207', '#fef3c7'], barn_owl: ['#f8fafc', '#cbd5e1'],
+      shark_pup: ['#38bdf8', '#f8fafc'], octopus: ['#c084fc', '#f3e8ff'], mini_dragon: ['#dc2626', '#facc15']
+    };
+    const def = speciesDefaults[petId] || ['#38bdf8', '#f8fafc'];
+    const pal = resolvePetPalette(variantId, def[0], def[1], '#0f172a', t);
+    const hop = Math.abs(Math.sin(t * 0.16)) * -6;
+    targetCtx.translate(0, hop);
+
+    // Signature tail / tentacles / wings
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#0f172a'; targetCtx.lineWidth = 1.3;
+    if (petId === 'octopus') {
+      for (let k = -8; k <= 8; k += 4) {
+        targetCtx.beginPath(); targetCtx.arc(k, 8, 2.3, 0, Math.PI * 2); targetCtx.fill();
+      }
+    } else if (petId === 'mini_dragon') {
+      targetCtx.fillStyle = pal.s;
+      targetCtx.beginPath(); targetCtx.moveTo(-2, -2); targetCtx.lineTo(-10, -12); targetCtx.lineTo(3, -6); targetCtx.closePath(); targetCtx.fill();
+    } else {
+      targetCtx.beginPath(); targetCtx.ellipse(-10, 0, 4.5, 7, -0.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    }
+
+    // Chubby critter body & head
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.roundRect(-8, -2, 16, 11, 5); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.arc(4, -6, 6.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+
+    // Species ears / gills / crest
+    if (petId === 'bunny') {
+      targetCtx.beginPath(); targetCtx.ellipse(1, -15, 2, 5.5, -0.2, 0, Math.PI * 2); targetCtx.ellipse(6, -15, 2, 5.5, 0.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    } else if (petId === 'axolotl') {
+      targetCtx.strokeStyle = pal.s; targetCtx.lineWidth = 2;
+      targetCtx.beginPath(); targetCtx.moveTo(-2, -9); targetCtx.lineTo(-6, -12); targetCtx.moveTo(9, -9); targetCtx.lineTo(13, -12); targetCtx.stroke();
+    } else if (petId === 'koala') {
+      targetCtx.beginPath(); targetCtx.arc(-2, -10, 3.2, 0, Math.PI * 2); targetCtx.arc(9, -10, 3.2, 0, Math.PI * 2); targetCtx.fill();
+    }
+
+    // Cute eyes
     targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(1, -6, 1.9, 0, Math.PI * 2); targetCtx.arc(7, -6, 1.9, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.fillRect(3.5, -4, 2, 1.5);
+    targetCtx.beginPath(); targetCtx.arc(6.5, -6.5, 1.6, 0, Math.PI * 2); targetCtx.fill();
   }
 
   targetCtx.restore();
@@ -2333,7 +2643,23 @@ function drawNewTreant(mode = 'canopy', boost = 0) {
   ctx.restore();
 }
 
-function drawNewDwarf(altStyle = false, boost = 0) {
+const HUMAN_ENEMY_SKINS = [
+  '#ffedd5', // Porcelain
+  '#fed7aa', // Warm Peach
+  '#f6ad55', // Golden Tan
+  '#e0a96d', // Honey Olive
+  '#c68642', // Warm Caramel
+  '#8d5524', // Rich Umber
+  '#5c3317', // Deep Mahogany
+  '#4a2c11'  // Espresso
+];
+
+function getEnemyHumanSkin(en) {
+  const seed = getEncounterVariantSeed(en || { name: 'foe', visualType: 'human' });
+  return HUMAN_ENEMY_SKINS[seed % HUMAN_ENEMY_SKINS.length];
+}
+
+function drawNewDwarf(altStyle = false, boost = 0, skinCol = '#fde68a') {
   const swing = Math.sin(tick * (0.1 + boost * 0.08));
   const step = Math.sin(tick * 0.1 + 0.8) * 4;
   const hop = altStyle ? Math.abs(Math.sin(tick * 0.09 + 0.5)) * -5 : 0;
@@ -2353,7 +2679,7 @@ function drawNewDwarf(altStyle = false, boost = 0) {
   ctx.roundRect(-13, -9, 26, 18, 5);
   ctx.fill(); ctx.stroke();
 
-  ctx.fillStyle = altStyle ? '#fed7aa' : '#fde68a';
+  ctx.fillStyle = skinCol;
   ctx.beginPath();
   ctx.arc(0, -16, 8.5, 0, Math.PI * 2);
   ctx.fill(); ctx.stroke();
@@ -2384,7 +2710,7 @@ function drawNewDwarf(altStyle = false, boost = 0) {
   ctx.restore();
 }
 
-function drawShapedPirate(variant = 'deckhand', boost = 0) {
+function drawShapedPirate(variant = 'deckhand', boost = 0, skinCol = '#fed7aa') {
   const p = tick * (0.09 + boost * 0.07);
   const sway = Math.sin(p) * 0.06;
   const bob = Math.abs(Math.sin(p)) * -4.5;
@@ -2487,7 +2813,7 @@ function drawShapedPirate(variant = 'deckhand', boost = 0) {
   ctx.save();
   ctx.translate(topW - 1, -11);
   ctx.rotate(-slash * 0.4);
-  ctx.fillStyle = isCaptain ? '#991b1b' : '#fed7aa';
+  ctx.fillStyle = isCaptain ? '#991b1b' : skinCol;
   ctx.beginPath(); ctx.roundRect(-2, 0, 6.5, 13, 3); ctx.fill(); ctx.stroke();
   if (isBruiser) {
     ctx.strokeStyle = '#cbd5e1';
@@ -2499,7 +2825,7 @@ function drawShapedPirate(variant = 'deckhand', boost = 0) {
   ctx.restore();
 
   // Head, beard/eyepatch & tricorn/bandana
-  ctx.fillStyle = '#fed7aa';
+  ctx.fillStyle = skinCol;
   ctx.beginPath(); ctx.arc(0, -22, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
   if (isCaptain || isBruiser) {
@@ -2547,7 +2873,7 @@ function drawShapedPirate(variant = 'deckhand', boost = 0) {
   ctx.save();
   ctx.translate(-topW + 1, -11);
   ctx.rotate(slash);
-  ctx.fillStyle = isCaptain ? '#991b1b' : '#fed7aa';
+  ctx.fillStyle = isCaptain ? '#991b1b' : skinCol;
   ctx.beginPath(); ctx.roundRect(-4.5, 0, 6.5, 13, 3); ctx.fill(); ctx.stroke();
 
   ctx.fillStyle = '#facc15';
@@ -2897,7 +3223,7 @@ function drawEnemy(x, y, r, en) {
     ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#f59e0b';
     ctx.fillRect(-12, 4, 24, 3);
-    ctx.fillStyle = '#fed7aa';
+    ctx.fillStyle = getEnemyHumanSkin(en);
     ctx.beginPath(); ctx.arc(0, -21, 10, 0, Math.PI * 2); ctx.fill();
     if (type === 'bandit') {
       ctx.fillStyle = '#090d16'; ctx.fillRect(-10, -23, 20, 5);
@@ -2933,10 +3259,10 @@ function drawEnemy(x, y, r, en) {
     const pirateVariant = type === 'pirate_captain'
       ? 'captain'
       : (((state.activeRealm + state.encounterIdx) % 2) === 1 ? 'bruiser' : 'deckhand');
-    drawShapedPirate(pirateVariant, state.enemyShake > 2 ? 0.8 : 0);
+    drawShapedPirate(pirateVariant, state.enemyShake > 2 ? 0.8 : 0, getEnemyHumanSkin(en));
 } else if (type === 'dwarf') {
     const useAlt = (getEncounterVariantSeed(en) % 2) === 1;
-    drawNewDwarf(useAlt, state.enemyShake > 2 ? 0.8 : 0);
+    drawNewDwarf(useAlt, state.enemyShake > 2 ? 0.8 : 0, getEnemyHumanSkin(en));
   } else if (type === 'giant_spider') {
     const legWave = Math.sin(tick * 0.24) * 4;
     ctx.strokeStyle = '#1c1917';
@@ -3299,7 +3625,7 @@ function animate() {
 
   // 4. Characters
   renderHeroEntity(ctx, hx, groundY - 30, 1);
-  drawEnemy(ex, groundY - (en.isBoss ? 42 : 28), r, en);
+  if (state.enemyHp > 0) drawEnemy(ex, groundY - (en.isBoss ? 42 : 28), r, en);
 
   // 5. Front grass layer (in front of ground AND characters, equal count to back grass)
   drawForegroundLayer(r);
