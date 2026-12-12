@@ -175,8 +175,14 @@
           <span id="hud-strawberries" class="bg-pink-950/80 px-1.5 py-0.5 rounded text-pink-200 font-mono-tech">🍓 0</span>
         </button>
         <button id="hud-shop-btn" onclick="openModal('shop-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-400 border-amber-600 text-slate-950 font-bold text-xs">🏪 Shop</button>
-        <button id="music-toggle-btn" onclick="openModal('music-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-violet-600 border-violet-900 text-white font-extrabold text-xs">🎵 Soundtrack</button>
-        <button onclick="audio.muted=!audio.muted; soundtrackEngine.syncTrack(true); this.textContent=audio.muted?'🔇':'🔊'" class="rpg-btn w-8 h-8 rounded-xl bg-slate-800 border-slate-950 text-xs">🔊</button>
+        <div class="relative group flex items-center gap-1.5">
+          <button id="music-toggle-btn" onclick="openModal('music-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-violet-600 border-violet-900 text-white font-extrabold text-xs">🎵 Music: ON</button>
+          <button onclick="audio.muted=!audio.muted; soundtrackEngine.syncTrack(true); this.textContent=audio.muted?'🔇':'🔊'" class="rpg-btn w-8 h-8 rounded-xl bg-slate-800 border-slate-950 text-xs">🔊</button>
+          <!-- Hover Track Title Bar -->
+          <div id="music-hover-bar" class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-0 top-full mt-2 z-50 whitespace-nowrap bg-slate-950/95 border-2 border-violet-400/70 rounded-xl px-3.5 py-1.5 shadow-xl text-xs font-bold text-violet-200 flex items-center gap-2">
+            <span id="music-hover-title">🎶 Now Playing: xDeviruchi - And The Journey Begins (Intro → Loop)</span>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -407,6 +413,10 @@
       </div>
 
       <div class="space-y-3 text-xs">
+        <div class="bg-violet-950/50 border border-violet-500/40 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-slate-300">Now Playing:</span>
+          <strong id="music-modal-now-playing" class="text-violet-200 font-mono-tech text-[11px] truncate">xDeviruchi - And The Journey Begins</strong>
+        </div>
         <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
           <span class="font-bold text-slate-200">Background Music</span>
           <button onclick="soundtrackEngine.toggleEnabled()" class="rpg-btn px-3.5 py-1.5 rounded-xl bg-violet-600 border-violet-900 text-white font-extrabold text-xs">Toggle On / Off</button>
