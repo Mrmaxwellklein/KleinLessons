@@ -804,7 +804,8 @@ function drawBackgroundLayers(r) {
       ch.peaks.forEach((pk, pIdx) => {
         const mx = baseX + pk.dx;
         drawDetailedMountain(mx, groundY, pk.w, pk.h, 0.65, true);
-
+	  }
+					   
         // Rare, small cave in the snowy upper slope with icicles clipped cleanly to the arch roof
         if (pIdx === ch.cavePeakIdx {
           const rad = 6.5;
