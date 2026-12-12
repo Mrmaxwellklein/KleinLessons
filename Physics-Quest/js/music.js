@@ -20,15 +20,15 @@ const SOUNDTRACK_PLAYLIST = [
   },
   {
     id: 'realm4',
-    name: '❄️ Realm 4 (Icy): Exploring The Unknown / The Icy Cave',
+    name: '❄️ Realm 4: Exploring The Unknown',
     title: 'xDeviruchi - Exploring The Unknown',
     intro: './audio/xDeviruchi - Exploring The Unknown (Intro).wav',
     loop:  './audio/xDeviruchi - Exploring The Unknown (Loop).wav',
     tempo: 122, scale: [329.63, 392.00, 440.00, 493.88, 587.33, 659.25]
   },
   {
-    id: 'icy_cave',
-    name: '🧊 Icy Cave: The Icy Cave',
+    id: 'realm8',
+    name: '💎 Realm 8: The Icy Cave',
     title: 'xDeviruchi - The Icy Cave',
     intro: null,
     loop:  './audio/xDeviruchi - The Icy Cave (Loop).wav',
@@ -55,13 +55,10 @@ const SOUNDTRACK_PLAYLIST = [
   { id: 'realm5',  name: '🏰 Realm 5: Eyrie Fanfare (Synth)',      title: 'Vale of the Arryns (Synth)',  intro: null, loop: null, tempo: 136, scale: [261.63, 329.63, 392.00, 493.88, 523.25, 659.25] },
   { id: 'realm6',  name: '🏴‍☠️ Realm 6: Corsair Deck (Synth)',      title: 'Portside Corsair (Synth)',    intro: null, loop: null, tempo: 148, scale: [220.00, 246.94, 261.63, 329.63, 349.23, 440.00] },
   { id: 'realm7',  name: '🌋 Realm 7: Magma Foundry (Synth)',      title: 'Magma Joule Foundry (Synth)', intro: null, loop: null, tempo: 150, scale: [196.00, 233.08, 261.63, 293.66, 349.23, 392.00] },
-  { id: 'realm8',  name: '💎 Realm 8: Gemstone Cavern (Synth)',    title: 'Gemstone Cavern (Synth)',     intro: null, loop: null, tempo: 110, scale: [246.94, 293.66, 369.99, 440.00, 493.88, 587.33] },
   { id: 'realm9',  name: '🧚 Realm 9: Twilight Fae (Synth)',       title: 'Twilight Fae Forest (Synth)', intro: null, loop: null, tempo: 126, scale: [349.23, 440.00, 523.25, 659.25, 698.46, 880.00] },
   { id: 'realm10', name: '🪦 Realm 10: Haunted Barrow (Synth)',    title: 'Haunted Barrow (Synth)',      intro: null, loop: null, tempo: 108, scale: [220.00, 233.08, 277.18, 329.63, 349.23, 440.00] },
   { id: 'realm11', name: '🕷️ Realm 11: Optic Jungle (Synth)',      title: 'Overgrown Jungle (Synth)',    intro: null, loop: null, tempo: 144, scale: [261.63, 311.13, 349.23, 392.00, 466.16, 523.25] }
 ];
-
-const soundtrackEngine = {
   enabled: true,
   volume: 0.35,
   selectedTrack: 'auto',
@@ -150,14 +147,7 @@ const soundtrackEngine = {
     const petModal = document.getElementById('pet-room-modal');
     if (petModal && !petModal.classList.contains('hidden')) return 'petroom';
     if (typeof state !== 'undefined') {
-      const unit = state.activeRealm || 1;
-      if (unit === 4) {
-        // Realm 4 is the icy region: plays Exploring The Unknown on waves 1-4 and The Icy Cave on Boss wave
-        const en = typeof getEnemyForWave === 'function' ? getEnemyForWave(unit, state.encounterIdx) : null;
-        if (en && en.isBoss) return 'icy_cave';
-        return 'realm4';
-      }
-      return `realm${unit}`;
+      return `realm${state.activeRealm || 1}`;
     }
     return 'realm1';
   },
