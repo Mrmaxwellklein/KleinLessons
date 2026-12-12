@@ -209,8 +209,8 @@ const REALMS = [
       ],
       pets: [
         { id: 'none',            name: 'No Companion',         rarity: 'Common',    icon: '🚫', desc: 'Fight solo without a companion pet.' },
-        { id: 'robson',          name: 'Robson the Poodle',    rarity: 'Legendary', icon: '🐩', desc: 'Fluffy pure-white curly pup with a pink collar.' },
-        { id: 'balerion',        name: 'Little Balerion',      rarity: 'Mythic',    icon: '🐈‍⬛', desc: 'Tiny black kitty with bright green eyes.' },
+        { id: 'robson',          name: 'Dobson',               rarity: 'Legendary', icon: '🐶', desc: 'Fluffy pure-white curly pup with a pink collar.' },
+        { id: 'balerion',        name: 'Balerion',             rarity: 'Mythic',    icon: '🐈‍⬛', desc: 'Sleek black kitty with bright green eyes.' },
         { id: 'puppy',           name: 'Golden Pup',           rarity: 'Common',    icon: '🐶', desc: 'Loyal floppy-eared adventure pup.' },
         { id: 'weiner_dog',      name: 'Dachshund Dash',       rarity: 'Rare',      icon: '🌭', desc: 'Long-bodied wiener dog with boundless energy.' },
         { id: 'house_cat',       name: 'Ginger Tabby',         rarity: 'Common',    icon: '🐱', desc: 'Playful whiskered feline companion.' },
