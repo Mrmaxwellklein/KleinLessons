@@ -806,7 +806,7 @@ function drawBackgroundLayers(r) {
         drawDetailedMountain(mx, groundY, pk.w, pk.h, 0.65, true);
 
         // Rare, small cave in the snowy upper slope with icicles clipped cleanly to the arch roof
-        if (pIdx === ch.cavePeakIdx && (tick % 900) < 420) {
+        if (pIdx === ch.cavePeakIdx {
           const rad = 6.5;
           const caveX = mx - 4;
           const caveY = groundY - pk.h * 0.44;
