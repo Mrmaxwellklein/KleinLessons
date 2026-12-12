@@ -1143,7 +1143,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
       },
       encounterIdx: 0, heroHp: 100, heroMaxHp: 100, enemyHp: 55, enemyMaxHp: 55,
       streak: 0, runCorrect: 0, runTotal: 0, skillCharges: 1, critPrimed: false,
-      currentQuestion: null, turnLocked: false,
+      currentQuestion: null, turnLocked: false, debugMode: false,
       heroDash: 0, enemyShake: 0, heroShake: 0, levelUpAnim: 0,
       effects: [], particles: []
     };
@@ -1180,6 +1180,18 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
       };
     }
 
+    function applyDebugHighlight() {
+      document.querySelectorAll('#answer-options button').forEach(b => {
+        if (b.dataset.ok === '1') {
+          if (state.debugMode) {
+            b.classList.add('border-emerald-400', 'bg-emerald-950/75', 'ring-2', 'ring-emerald-400/70');
+          } else if (!state.turnLocked) {
+            b.classList.remove('border-emerald-400', 'bg-emerald-950/75', 'ring-2', 'ring-emerald-400/70');
+          }
+        }
+      });
+    }
+
     async function submitCheatCode() {
       const inputEl = document.getElementById('cheat-code-input');
       const fbEl = document.getElementById('cheat-feedback');
@@ -1193,7 +1205,24 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
         fbEl.classList.remove('hidden');
       };
 
-      if (code === 'UnlockAllKlein67') {
+      if (code.toLowerCase() === 'debug') {
+        state.debugMode = !state.debugMode;
+        applyDebugHighlight();
+        audio.tone(state.debugMode ? 880 : 330, 'triangle', 0.14);
+        showFeedback(
+          state.debugMode
+            ? '🛠️ Debug mode ON: The correct answer is highlighted!'
+            : '🛠️ Debug mode OFF: Answer highlighting disabled.',
+          true
+        );
+        toast(
+          state.debugMode ? '🛠️ Debug Highlight ON' : '🛠️ Debug Highlight OFF',
+          window.innerWidth * 0.5,
+          95,
+          state.debugMode ? '#34d399' : '#94a3b8'
+        );
+        inputEl.value = '';
+      } else if (code === 'UnlockAllKlein67') {
         state.unlockedClasses = Object.keys(CLASSES);
         state.unlockedArmors = Object.keys(ARMORS);
         state.cosmetics.unlockedSkins = COSMETIC_CATALOG.skins.map(x => x.id);
@@ -1569,6 +1598,7 @@ function markBossDefeated(unitNum) {
         b.onclick = () => handleAnswer(b, c.ok);
         box.appendChild(b);
       });
+      applyDebugHighlight();
     }
 
     state.combatStance = state.combatStance || 'strike';
