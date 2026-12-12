@@ -3638,7 +3638,7 @@ function drawEnemy(x, y, r, en) {
     ctx.fill();
     ctx.fillStyle = '#f8fafc';
     ctx.beginPath(); ctx.moveTo(-18, 6); ctx.lineTo(-21, 13); ctx.lineTo(-15, 7); ctx.fill();
-  } else if (type === 'golem' || type === 'magma_golem' || r.prop === 'cavern' || r.prop === 'vale' || r.prop === 'icy_peaks' || r.prop === 'lava') {
+  } else if (type === 'golem' || type === 'magma_golem') {
     const golemVariant = r.prop === 'icy_peaks'
       ? 'ice'
       : (r.prop === 'lava' || type === 'magma_golem')
@@ -3919,7 +3919,7 @@ function drawEnemy(x, y, r, en) {
   if (isBoss && type !== 'lich' && type !== 'balerion_kitty') {
     // Peak top of unit accounting for maximum upward bob (~5-7px) plus a few pixels clearance
     const crownBaseY = type === 'witch' ? -56
-      : (type === 'golem' || type === 'magma_golem' || r.prop === 'cavern' || r.prop === 'vale' || r.prop === 'icy_peaks' || r.prop === 'lava') ? -64
+      : (type === 'golem' || type === 'magma_golem') ? -64
       : -44;
     ctx.fillStyle = '#facc15';
     ctx.beginPath();
@@ -3962,15 +3962,48 @@ function animate() {
   const hx = baseHeroX + state.heroDash + Math.sin(tick * 0.3) * state.heroShake;
   const ex = baseEnemyX + Math.sin(tick * 0.3) * state.enemyShake;
 
+  const nowMs = performance.now();
+  const deathElapsed = (state.enemyHp <= 0 && state.enemyDeathStart) ? (nowMs - state.enemyDeathStart) : 0;
+  const isDying = state.enemyHp <= 0 && state.enemyDeathStart && deathElapsed < 1500;
+  const deathProg = isDying ? Math.min(1, deathElapsed / 1500) : (state.enemyHp <= 0 ? 1 : 0);
+
+  // Hero shadow (always visible)
   ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
   ctx.beginPath();
   ctx.ellipse(hx, groundY + 3, 22, 5, 0, 0, Math.PI * 2);
-  ctx.ellipse(ex, groundY + 3, en.isBoss ? 32 : 24, 6, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  // Enemy shadow (fades out with enemy death and disappears completely when dead)
+  if (state.enemyHp > 0 || isDying) {
+    ctx.fillStyle = `rgba(0, 0, 0, ${(0.42 * (1 - deathProg)).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.ellipse(ex, groundY + 3, en.isBoss ? 32 : 24, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // 4. Characters
   renderHeroEntity(ctx, hx, groundY - 30, 1);
-  if (state.enemyHp > 0) drawEnemy(ex, groundY - (en.isBoss ? 42 : 28), r, en);
+  if (state.enemyHp > 0) {
+    drawEnemy(ex, groundY - (en.isBoss ? 42 : 28), r, en);
+  } else if (isDying) {
+    // 1.5s Death Animation: turn white, then darken to black while fading out
+    const ey = groundY - (en.isBoss ? 42 : 28);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - Math.pow(deathProg, 1.35));
+    if (deathProg < 0.30) {
+      // Phase 1 (0 - 0.45s): Turn bright white
+      const whiteAmt = Math.min(1, deathProg / 0.22);
+      ctx.filter = `brightness(${1 + whiteAmt * 4}) saturate(${1 - whiteAmt})`;
+      drawEnemy(ex, ey, r, en);
+    } else {
+      // Phase 2 (0.45s - 1.5s): Transition from white -> gray -> black as it fades out
+      const darkPhase = (deathProg - 0.30) / 0.70; // 0 -> 1
+      const brightVal = Math.max(0, 5 * (1 - darkPhase) * (1 - darkPhase));
+      ctx.filter = `brightness(${brightVal.toFixed(3)}) grayscale(1)`;
+      drawEnemy(ex, ey, r, en);
+    }
+    ctx.restore();
+  }
 
   // 5. Front grass layer (in front of ground AND characters, equal count to back grass)
   drawForegroundLayer(r);
