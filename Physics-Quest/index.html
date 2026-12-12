@@ -175,7 +175,8 @@
           <span id="hud-strawberries" class="bg-pink-950/80 px-1.5 py-0.5 rounded text-pink-200 font-mono-tech">🍓 0</span>
         </button>
         <button id="hud-shop-btn" onclick="openModal('shop-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-400 border-amber-600 text-slate-950 font-bold text-xs">🏪 Shop</button>
-        <button onclick="audio.muted=!audio.muted; this.textContent=audio.muted?'🔇':'🔊'" class="rpg-btn w-8 h-8 rounded-xl bg-slate-800 border-slate-950 text-xs">🔊</button>
+        <button id="music-toggle-btn" onclick="openModal('music-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-violet-600 border-violet-900 text-white font-extrabold text-xs">🎵 Soundtrack</button>
+        <button onclick="audio.muted=!audio.muted; soundtrackEngine.syncTrack(true); this.textContent=audio.muted?'🔇':'🔊'" class="rpg-btn w-8 h-8 rounded-xl bg-slate-800 border-slate-950 text-xs">🔊</button>
       </div>
     </div>
   </header>
@@ -394,6 +395,48 @@
 
   </div>
 </div>
+  <!-- SOUNDTRACK / MUSIC MODAL -->
+  <div id="music-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-lg w-full p-5 space-y-4 border-violet-400/60">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-violet-300">🎵 Physics Quest Soundtrack Studio</h2>
+          <p class="text-[11px] text-slate-400">Auto-switches by realm &amp; boss, or upload your own <code>.mp3</code> / <code>.ogg</code> tracks.</p>
+        </div>
+        <button onclick="closeModal('music-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <span class="font-bold text-slate-200">Background Music</span>
+          <button onclick="soundtrackEngine.toggleEnabled()" class="rpg-btn px-3.5 py-1.5 rounded-xl bg-violet-600 border-violet-900 text-white font-extrabold text-xs">Toggle On / Off</button>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+          <label class="font-bold text-violet-300 block">Select Active Track</label>
+          <select id="music-track-select" onchange="soundtrackEngine.selectTrack(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-white"></select>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+          <div class="flex justify-between font-bold text-slate-300">
+            <span>Music Volume</span>
+            <span id="music-vol-label" class="font-mono-tech text-violet-300">35%</span>
+          </div>
+          <input id="music-vol-slider" type="range" min="0" max="100" value="35"
+            oninput="soundtrackEngine.setVolume(this.value / 100); document.getElementById('music-vol-label').textContent = this.value + '%';"
+            class="w-full accent-violet-500" />
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="font-bold text-emerald-300">📂 Load Custom Audio File (.mp3, .wav, .ogg)</div>
+          <input type="file" accept="audio/*" onchange="soundtrackEngine.addUploadedFile(this.files[0])"
+            class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400" />
+          <p class="text-[10px] text-slate-400">Tip for GitHub: Place permanent tracks in <code>Physics-Quest/audio/realm1.mp3</code> … <code>realm12.mp3</code>, <code>boss.mp3</code>, and <code>petroom.mp3</code> and they will auto-play for all students!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- CHEAT CODE MODAL -->
   <div id="cheat-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="rpg-card max-w-md w-full p-5 space-y-4 border-amber-400/60">
@@ -499,7 +542,8 @@
 
         <div class="md:col-span-8 space-y-3">
           <div class="flex flex-wrap gap-1.5">
-            <button onclick="setArmoryTab('gear')" id="tab-btn-gear" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">⚔️ Class &amp; Armor</button>
+            <button onclick="setArmoryTab('wardrobe')" id="tab-btn-wardrobe" class="px-3 py-1.5 rounded-xl bg-pink-600 text-white font-bold text-xs">👗 Custom Outfit</button>
+            <button onclick="setArmoryTab('gear')" id="tab-btn-gear" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">⚔️ Class &amp; Armor</button>
             <button onclick="setArmoryTab('skins')" id="tab-btn-skins" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🌟 Full Skins</button>
             <button onclick="setArmoryTab('faces')" id="tab-btn-faces" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">😎 Faces</button>
             <button onclick="setArmoryTab('mouths')" id="tab-btn-mouths" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">😁 Mouths</button>
@@ -508,7 +552,17 @@
             <button onclick="setArmoryTab('pets')" id="tab-btn-pets" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🐾 Pets</button>
           </div>
 
-          <div id="armory-tab-gear" class="space-y-3">
+          <div id="armory-tab-wardrobe" class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-pink-400/40 rounded-xl p-2.5">
+              <div class="text-xs font-bold text-pink-200">Mix Bodies, Shirts, Dresses, Handbags, Chains, Earrings &amp; 20 Skin Tones!</div>
+              <div class="flex gap-1.5">
+                <button onclick="applyWardrobePreset('girly')" class="px-2.5 py-1 rounded-lg bg-pink-500 text-slate-950 font-extrabold text-[11px]">🌸 Girly Preset</button>
+                <button onclick="applyWardrobePreset('pirate')" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px]">🏴‍☠️ Pirate Preset</button>
+              </div>
+            </div>
+            <div id="wardrobe-customizer-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[430px] overflow-y-auto pr-1"></div>
+          </div>
+          <div id="armory-tab-gear" class="space-y-3 hidden">
             <div id="classes-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
             <div id="armors-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
@@ -575,6 +629,8 @@
   </div>
 
   <script src="./js/data.js"></script>
+  <script src="./js/wardrobe.js"></script>
+  <script src="./js/music.js"></script>
   <script>
     /* ==================== 1. AUDIO SYNTHESIZER & DESMOS ==================== */
     const audio = {
@@ -1124,6 +1180,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
       unlockedClasses: ['mage'], unlockedArmors: ['cloth'],
       upgrades: { atkLvl: 0, hpLvl: 0, coinLvl: 0, xpLvl: 0 },
       defeatedBossUnits: [],
+      wardrobe: defaultWardrobeConfig(),
       cosmetics: {
         skin: 'default',
         face: 'default',
@@ -1233,6 +1290,11 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
         state.cosmetics.unlockedPets = COSMETIC_CATALOG.pets.map(x => x.id);
         state.cosmetics.unlockedPetVariants = PET_VARIANTS.map(x => x.id);
         state.defeatedBossUnits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        if (typeof WARDROBE_PARTS !== 'undefined') {
+          Object.keys(WARDROBE_PARTS).forEach(k => {
+            state.wardrobe.unlocked[k] = WARDROBE_PARTS[k].map(x => x.id);
+          });
+        }
         state.level = Math.max(state.level, MAX_PLAYER_LEVEL);
         await ensureSkinsModuleLoaded();
         audio.playLevelUp();
@@ -1358,6 +1420,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     unlockedArmors: state.unlockedArmors,
     upgrades: state.upgrades,
     defeatedBossUnits: state.defeatedBossUnits,
+    wardrobe: state.wardrobe,
     cosmetics: state.cosmetics
   }));
   if (window.__questCloud?.isSignedIn()) window.__questCloud.syncCloudQuest(state);
@@ -1388,6 +1451,9 @@ function markBossDefeated(unitNum) {
           if (!isRealmUnlocked(state.activeRealm)) state.activeRealm = 1;
           state.upgrades = Object.assign({ atkLvl: 0, hpLvl: 0, coinLvl: 0, xpLvl: 0 }, p.upgrades || {});
           state.defeatedBossUnits = Array.isArray(p.defeatedBossUnits) ? p.defeatedBossUnits : [];
+          const defW = defaultWardrobeConfig();
+          state.wardrobe = Object.assign(defW, p.wardrobe || {});
+          state.wardrobe.unlocked = Object.assign(defW.unlocked, (p.wardrobe && p.wardrobe.unlocked) || {});
           state.strawberries = Number.isFinite(p.strawberries) ? p.strawberries : 2;
           state.activePetRoom = p.activePetRoom || 'meadow';
           state.unlockedRooms = Array.isArray(p.unlockedRooms) && p.unlockedRooms.length ? p.unlockedRooms : ['meadow'];
@@ -1506,6 +1572,7 @@ function markBossDefeated(unitNum) {
       state.skillCharges = 1; state.critPrimed = false;
       await loadNextQuestion();
       refreshUI();
+      if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.syncTrack();
     }
 
     function buildUniqueChoices(q) {
@@ -2278,7 +2345,10 @@ function markBossDefeated(unitNum) {
       if (id === 'shop-modal') renderShop();
       if (id === 'armory-modal') {
         ensureSkinsModuleLoaded();
-        renderArmory();
+        setArmoryTab(currentArmoryTab);
+      }
+      if (id === 'music-modal') {
+        soundtrackEngine.updateUI();
       }
       if (id === 'quickview-modal') {
         ensureSkinsModuleLoaded();
@@ -2427,16 +2497,17 @@ function markBossDefeated(unitNum) {
       saveQuest();
     }
 
-    let currentArmoryTab = 'gear';
+    let currentArmoryTab = 'wardrobe';
     function setArmoryTab(tab) {
       currentArmoryTab = tab;
-      ['gear', 'skins', 'faces', 'mouths', 'clothes', 'weapons', 'pets'].forEach(t => {
+      ['wardrobe', 'gear', 'skins', 'faces', 'mouths', 'clothes', 'weapons', 'pets'].forEach(t => {
         document.getElementById(`armory-tab-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-btn-${t}`);
         btn.className = t === tab
           ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs'
           : 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs';
       });
+      if (tab === 'wardrobe') renderWardrobeCustomizer();
       renderArmory();
     }
 
@@ -2452,6 +2523,127 @@ function markBossDefeated(unitNum) {
             ${active ? ('✓ Equipped') : unlocked ? ('Click to Equip') : ('🔒 Loot Chest')}
           </div>
         </button>`;
+      }).join('');
+    }
+
+    const WARDROBE_CONTROL_DEFS = [
+      { key: 'body',      label: '01. Body Silhouette',   items: WARDROBE_PARTS.body },
+      { key: 'shirt',     label: '02. Shirt / Top',        items: WARDROBE_PARTS.shirt,     colorKey: 'shirtColor', trimKey: 'shirtTrim' },
+      { key: 'dress',     label: '03. Dress Style',        items: WARDROBE_PARTS.dress,     colorKey: 'dressColor', trimKey: 'dressTrim' },
+      { key: 'pants',     label: '04. Pants / Skirt',      items: WARDROBE_PARTS.pants,     colorKey: 'pantsColor' },
+      { key: 'shoes',     label: '05. Shoes / Boots',      items: WARDROBE_PARTS.shoes,     colorKey: 'shoeColor' },
+      { key: 'hat',       label: '06. Hat / Hair',         items: WARDROBE_PARTS.hat,       colorKey: 'hatColor' },
+      { key: 'face',      label: '07. Face & Skin (20)',   items: WARDROBE_PARTS.face,      skinKey: 'skinTone' },
+      { key: 'handbag',   label: '08. Handbag / Purse',    items: WARDROBE_PARTS.handbag,   colorKey: 'bagColor' },
+      { key: 'necklace',  label: '09. Necklace / Chain',   items: WARDROBE_PARTS.necklace,  colorKey: 'chainColor' },
+      { key: 'earrings',  label: '10. Earrings',           items: WARDROBE_PARTS.earrings,  colorKey: 'earringColor' },
+      { key: 'weapon',    label: '11. Weapon',             items: WARDROBE_PARTS.weapon,    colorKey: 'weaponColor' },
+      { key: 'accessory', label: '12. Back / Aura Acc.',   items: WARDROBE_PARTS.accessory, colorKey: 'accColor' }
+    ];
+
+    function setWardrobeProp(key, val) {
+      state.wardrobe[key] = val;
+      // Switch legacy full-skin override off so custom outfit shows live
+      state.cosmetics.skin = 'default';
+      state.cosmetics.face = 'default';
+      state.cosmetics.mouth = 'default';
+      state.cosmetics.clothes = 'default';
+      state.cosmetics.weapon = 'default';
+      audio.tone(660, 'sine', 0.07);
+      saveQuest();
+      refreshUI();
+      renderWardrobeCustomizer();
+    }
+
+    function unlockOrEquipWardrobeItem(cat, id) {
+      const item = WARDROBE_PARTS[cat].find(x => x.id === id);
+      if (!item) return;
+      const unlockedList = state.wardrobe.unlocked[cat] || [1];
+      if (!unlockedList.includes(id)) {
+        if (state.coins < item.cost) {
+          toast(`Need ${item.cost} 🪙 to unlock ${item.name}!`, window.innerWidth * 0.5, 110, '#fb7185');
+          return;
+        }
+        state.coins -= item.cost;
+        unlockedList.push(id);
+        state.wardrobe.unlocked[cat] = unlockedList;
+        audio.playLevelUp();
+        toast(`✨ Unlocked ${item.name}!`, window.innerWidth * 0.5, 110, '#34d399');
+      }
+      setWardrobeProp(cat, id);
+    }
+
+    function applyWardrobePreset(preset) {
+      if (preset === 'girly') {
+        Object.assign(state.wardrobe, {
+          body: 2, dress: 3, dressColor: 12, dressTrim: 6,
+          shoes: 2, shoeColor: 12, hat: 3, hatColor: 12,
+          face: 3, skinTone: 2, handbag: 3, bagColor: 12,
+          necklace: 4, chainColor: 4, earrings: 4, earringColor: 4,
+          weapon: 2, weaponColor: 12, accessory: 8, accColor: 13
+        });
+      } else {
+        Object.assign(state.wardrobe, {
+          body: 1, dress: 1, shirt: 1, shirtColor: 1, shirtTrim: 6,
+          pants: 1, pantsColor: 15, shoes: 1, shoeColor: 9,
+          hat: 2, hatColor: 2, face: 4, skinTone: 6,
+          handbag: 7, bagColor: 9, necklace: 2, chainColor: 4,
+          earrings: 2, earringColor: 4, weapon: 1, weaponColor: 6,
+          accessory: 1, accColor: 4
+        });
+      }
+      state.cosmetics.skin = 'default';
+      state.cosmetics.face = 'default';
+      state.cosmetics.mouth = 'default';
+      state.cosmetics.clothes = 'default';
+      state.cosmetics.weapon = 'default';
+      saveQuest();
+      refreshUI();
+      renderWardrobeCustomizer();
+    }
+
+    function renderWardrobeCustomizer() {
+      const grid = document.getElementById('wardrobe-customizer-grid');
+      if (!grid) return;
+      grid.innerHTML = WARDROBE_CONTROL_DEFS.map(def => {
+        const unlockedList = state.wardrobe.unlocked[def.key] || [1];
+        const curId = state.wardrobe[def.key];
+        const curItem = def.items.find(x => x.id === curId) || def.items[0];
+        const isOwned = unlockedList.includes(curId);
+
+        const opts = def.items.map(it => {
+          const owned = unlockedList.includes(it.id);
+          return `<option value="${it.id}" ${curId === it.id ? 'selected' : ''}>#${String(it.id).padStart(2, '0')} ${it.name} ${owned ? '✓' : `(🔒 ${it.cost} 🪙)`}</option>`;
+        }).join('');
+
+        let swatchesHtml = '';
+        if (def.colorKey) {
+          swatchesHtml += `<div class="flex flex-wrap gap-1 pt-1">${WARDROBE_COLORS.map(c =>
+            `<button title="${c.name}" onclick="setWardrobeProp('${def.colorKey}', ${c.id})" class="w-4 h-4 rounded-full border ${state.wardrobe[def.colorKey] === c.id ? 'border-amber-300 ring-2 ring-amber-300 scale-110' : 'border-white/25'}" style="background:${c.hex}"></button>`
+          ).join('')}</div>`;
+        }
+        if (def.trimKey) {
+          swatchesHtml += `<div class="text-[9px] text-slate-400 pt-0.5">Trim:</div><div class="flex flex-wrap gap-1">${WARDROBE_COLORS.map(c =>
+            `<button title="${c.name}" onclick="setWardrobeProp('${def.trimKey}', ${c.id})" class="w-4 h-4 rounded-full border ${state.wardrobe[def.trimKey] === c.id ? 'border-amber-300 ring-2 ring-amber-300 scale-110' : 'border-white/25'}" style="background:${c.hex}"></button>`
+          ).join('')}</div>`;
+        }
+        if (def.skinKey) {
+          swatchesHtml += `<div class="text-[9px] text-slate-400 pt-0.5">Skin Tone (20):</div><div class="flex flex-wrap gap-1">${WARDROBE_SKIN_TONES.map(c =>
+            `<button title="${c.name}" onclick="setWardrobeProp('${def.skinKey}', ${c.id})" class="w-4 h-4 rounded-full border ${state.wardrobe[def.skinKey] === c.id ? 'border-amber-300 ring-2 ring-amber-300 scale-110' : 'border-white/25'}" style="background:${c.hex}"></button>`
+          ).join('')}</div>`;
+        }
+
+        return `
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <label class="text-[11px] font-extrabold text-pink-300">${def.label}</label>
+              ${!isOwned ? `<button onclick="unlockOrEquipWardrobeItem('${def.key}', ${curId})" class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold text-[10px]">Unlock ${curItem.cost} 🪙</button>` : `<span class="text-[10px] text-emerald-400 font-bold">✓ Equipped</span>`}
+            </div>
+            <select onchange="unlockOrEquipWardrobeItem('${def.key}', Number(this.value))" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white">
+              ${opts}
+            </select>
+            ${swatchesHtml}
+          </div>`;
       }).join('');
     }
 
@@ -2684,6 +2876,7 @@ function markBossDefeated(unitNum) {
   <script>
     // Boot Game
     loadQuest();
+    if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.init();
     resizeCanvas();
     startNewRun();
     requestAnimationFrame(animate);
