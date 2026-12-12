@@ -2596,6 +2596,63 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, patternId, t) {
     targetCtx.fillStyle = pal.e;
     targetCtx.beginPath(); targetCtx.arc(0.5, -5, 1.4, 0, Math.PI * 2); targetCtx.fill();
 
+  } else if (petId === 'skunk') {
+    const pal = resolvePetPalette(variantId, '#090d16', '#ffffff', '#0f172a', t);
+    const waddle = Math.abs(Math.sin(t * 0.16)) * -4;
+    const tailSway = Math.sin(t * 0.14) * 3.5;
+    targetCtx.translate(0, waddle);
+
+    // Big fluffy arching skunk tail with thick white center plume
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#334155'; targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-7, 4);
+    targetCtx.bezierCurveTo(-18, 2, -20 + tailSway, -14, -10 + tailSway, -17);
+    targetCtx.bezierCurveTo(-3 + tailSway, -18, -3, -5, -6, 2);
+    targetCtx.closePath();
+    targetCtx.fill(); targetCtx.stroke();
+
+    // Thick white stripe running up the fluffy tail
+    targetCtx.fillStyle = pal.s;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-8, 1);
+    targetCtx.bezierCurveTo(-15, -2, -16 + tailSway, -12, -10 + tailSway, -15);
+    targetCtx.bezierCurveTo(-6 + tailSway, -14, -6, -4, -7, 1);
+    targetCtx.closePath();
+    targetCtx.fill();
+
+    // Low-slung skunk body & stubby paws
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.roundRect(-9, -1, 18, 10, 5); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillRect(-7, 7, 3.5, 4); targetCtx.fillRect(4, 7, 3.5, 4);
+
+    // White dorsal stripe along back
+    targetCtx.fillStyle = pal.s;
+    targetCtx.beginPath(); targetCtx.ellipse(-1, -1.2, 8.5, 2.2, -0.05, 0, Math.PI * 2); targetCtx.fill();
+
+    // Pointed skunk head, white forehead blaze, rounded ears & pink nose
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath();
+    targetCtx.arc(7, -5, 6.2, 0, Math.PI * 2);
+    targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath();
+    targetCtx.moveTo(10, -7); targetCtx.lineTo(15.5, -4.5); targetCtx.lineTo(10, -2);
+    targetCtx.closePath(); targetCtx.fill();
+
+    // White stripe from nose/forehead over crown
+    targetCtx.fillStyle = pal.s;
+    targetCtx.beginPath();
+    targetCtx.moveTo(14.5, -5);
+    targetCtx.quadraticCurveTo(9, -10.5, 3, -9.5);
+    targetCtx.quadraticCurveTo(8, -7, 14.5, -5);
+    targetCtx.closePath(); targetCtx.fill();
+
+    // Cute ear, eye & pink nose tip
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.arc(4, -9.5, 2.4, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.beginPath(); targetCtx.arc(9.5, -5.5, 1.5, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#f472b6';
+    targetCtx.beginPath(); targetCtx.arc(15.5, -4.5, 1.4, 0, Math.PI * 2); targetCtx.fill();
   } else if (petId === 'skull') {
     const pal = resolvePetPalette(variantId, '#f8fafc', '#334155', '#22d3ee', t);
     const hover = Math.sin(t * 0.1) * 4 - 6;
@@ -4880,7 +4937,7 @@ function renderPetRoomRosterSelector() {
     if (!canvasWrap) return;
     bar = document.createElement('div');
     bar.id = 'pet-room-roster-selector';
-    bar.className = 'bg-slate-950/90 border border-slate-800 rounded-xl p-2 flex flex-wrap items-center gap-1.5 text-[11px]';
+    bar.className = 'bg-slate-950/90 border border-slate-800 rounded-xl p-1.5 max-h-20 overflow-y-auto flex flex-wrap items-center gap-1 text-[10px]';
     canvasWrap.parentNode.insertBefore(bar, canvasWrap);
   }
   const owned = (state.cosmetics.unlockedPets || ['robson']).filter(id => id && id !== 'none');
@@ -4889,7 +4946,7 @@ function renderPetRoomRosterSelector() {
     const meta = COSMETIC_CATALOG.pets.find(p => p.id === id) || { id, name: id, icon: '🐾' };
     const inRoom = activeSet.has(id);
     return `<button type="button" onclick="togglePetInRoom('${id}')"
-      class="px-2 py-0.5 rounded-lg border font-bold transition ${inRoom ? 'bg-pink-600/35 border-pink-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'}">
+      class="px-1.5 py-0.5 rounded-md border font-bold transition ${inRoom ? 'bg-pink-600/35 border-pink-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'}">
       ${inRoom ? '✓' : '+'} ${meta.icon || '🐾'} ${meta.name}
     </button>`;
   }).join('');
