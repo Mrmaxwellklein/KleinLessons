@@ -206,6 +206,86 @@ const REALMS = [
         { id: 'kunai',       name: 'Void Energy Kunai',     rarity: 'Rare',      icon: '🔪', desc: 'Violet shadow-forged throwing blade.' },
         { id: 'sunblade',    name: 'Solar Flare Blade',     rarity: 'Legendary', icon: '🔥', desc: 'Radiant golden broadsword.' },
         { id: 'keytar',      name: 'Synthwave Keytar',      rarity: 'Epic',      icon: '🎹', desc: '80s harmonic wave synthesizer.' }
+      ],
+      pets: [
+        { id: 'none',            name: 'No Companion',         rarity: 'Common',    icon: '🚫', desc: 'Fight solo without a companion pet.' },
+        { id: 'robson',          name: 'Robson the Poodle',    rarity: 'Legendary', icon: '🐩', desc: 'Fluffy pure-white curly pup with a pink collar.' },
+        { id: 'balerion',        name: 'Little Balerion',      rarity: 'Mythic',    icon: '🐈‍⬛', desc: 'Tiny black kitty with bright green eyes.' },
+        { id: 'puppy',           name: 'Golden Pup',           rarity: 'Common',    icon: '🐶', desc: 'Loyal floppy-eared adventure pup.' },
+        { id: 'weiner_dog',      name: 'Dachshund Dash',       rarity: 'Rare',      icon: '🌭', desc: 'Long-bodied wiener dog with boundless energy.' },
+        { id: 'house_cat',       name: 'Ginger Tabby',         rarity: 'Common',    icon: '🐱', desc: 'Playful whiskered feline companion.' },
+        { id: 'duckling',        name: 'Sunny Duckling',       rarity: 'Common',    icon: '🐥', desc: 'Waddles happily beside your boots.' },
+        { id: 'bunny',           name: 'Cloud Bunny',          rarity: 'Common',    icon: '🐰', desc: 'Floppy-eared meadow hopper.' },
+        { id: 'frog',            name: 'Lilypad Frog',         rarity: 'Common',    icon: '🐸', desc: 'Bouncy emerald pond friend.' },
+        { id: 'turtle',          name: 'Mossback Turtle',      rarity: 'Common',    icon: '🐢', desc: 'Sturdy little shelled scholar.' },
+        { id: 'crab',            name: 'Snapper Crab',         rarity: 'Common',    icon: '🦀', desc: 'Side-scuttling crimson tide crab.' },
+        { id: 'cute_cow',        name: 'Strawberry Moo',       rarity: 'Rare',      icon: '🐮', desc: 'Spotted dairy calf with tiny gold horns.' },
+        { id: 'cute_fawn',       name: 'Woodland Fawn',        rarity: 'Rare',      icon: '🦌', desc: 'Dappled forest deer with big bright eyes.' },
+        { id: 'cute_bee',        name: 'Bumble Buddy',         rarity: 'Rare',      icon: '🐝', desc: 'Buzzing striped honeybee.' },
+        { id: 'cute_ladybug',    name: 'Lucky Ladybug',        rarity: 'Rare',      icon: '🐞', desc: 'Polka-dotted scarlet beetle.' },
+        { id: 'penguin',         name: 'Tuxedo Penguin',       rarity: 'Rare',      icon: '🐧', desc: 'Waddling Antarctic friend.' },
+        { id: 'otter',           name: 'River Otter',          rarity: 'Rare',      icon: '🦦', desc: 'Playful sleek-furred swimmer.' },
+        { id: 'squirrel',        name: 'Acorn Squirrel',       rarity: 'Rare',      icon: '🐿️', desc: 'Bushy-tailed woodland scrambler.' },
+        { id: 'skunk',           name: 'Stripey Skunk',        rarity: 'Rare',      icon: '🦨', desc: 'Fluffy black-and-white critter.' },
+        { id: 'raccoon',         name: 'Bandit Raccoon',       rarity: 'Rare',      icon: '🦝', desc: 'Masked nocturnal tinkerer.' },
+        { id: 'red_panda',       name: 'Crimson Red Panda',    rarity: 'Epic',      icon: '🦊', desc: 'Ring-tailed bamboo forest Acrobat.' },
+        { id: 'axolotl',         name: 'Pink Axolotl',         rarity: 'Epic',      icon: '🦎', desc: 'Frilly-gilled aquatic smile buddy.' },
+        { id: 'koala',           name: 'Sleepy Koala',         rarity: 'Epic',      icon: '🐨', desc: 'Fuzzy eucalyptus tree-hugger.' },
+        { id: 'sloth',           name: 'Chill Sloth',          rarity: 'Epic',      icon: '🦥', desc: 'Unbothered slow-motion climber.' },
+        { id: 'barn_owl',        name: 'Snowy Barn Owl',       rarity: 'Epic',      icon: '🦉', desc: 'Silent-winged nocturnal scholar.' },
+        { id: 'shark_pup',       name: 'Chomp Shark Pup',      rarity: 'Epic',      icon: '🦈', desc: 'Fin-tastic little ocean pup.' },
+        { id: 'octopus',         name: 'Violet Octopus',       rarity: 'Epic',      icon: '🐙', desc: 'Eight-armed cephalopod pal.' },
+        { id: 'puffle',          name: 'Blue Puffle',          rarity: 'Epic',      icon: '🔵', desc: 'Bouncy spiky-tufted fuzzball.' },
+        { id: 'spork_buddy',     name: 'Forky Spork Pal',      rarity: 'Epic',      icon: '🥄', desc: 'Handmade pipe-cleaner utensil buddy.' },
+        { id: 'rubber_chicken',  name: 'Squeaky Chicken',      rarity: 'Epic',      icon: '🐔', desc: 'Loudly squawking comedy companion.' },
+        { id: 'baby_slime',      name: 'Bouncy Slimelet',      rarity: 'Rare',      icon: '🟢', desc: 'Gelatinous little cube buddy.' },
+        { id: 'baby_golem',      name: 'Pebble Golem',         rarity: 'Epic',      icon: '🗿', desc: 'Miniature rune-eyed stone guardian.' },
+        { id: 'yellow_guy',      name: 'Overalls Buddy',       rarity: 'Epic',      icon: '👷', desc: 'Cheerful blue-overalls pal.' },
+        { id: 'skull',           name: 'Chattering Skull',     rarity: 'Epic',      icon: '💀', desc: 'Floating cyan-eyed cranium.' },
+        { id: 'blue_hedgehog',   name: 'Cobalt Hedgehog',      rarity: 'Legendary', icon: '🦔', desc: 'Supersonic blue-spined speedster.' },
+        { id: 'dark_hedgehog',   name: 'Shadow Hedgehog',      rarity: 'Legendary', icon: '🖤', desc: 'Crimson-striped obsidian hedgehog.' },
+        { id: 'silver_hedgehog', name: 'Psychic Hedgehog',     rarity: 'Legendary', icon: '🤍', desc: 'Telekinetic silver-spined hedgehog.' },
+        { id: 'volt_hedgehog',   name: 'Super Volt Hedgehog',  rarity: 'Mythic',    icon: '⚡', desc: 'Crackling golden-spined dynamo.' },
+        { id: 'spark_mouse',     name: 'Volt Spark Mouse',     rarity: 'Legendary', icon: '🐭', desc: 'Chubby lightning-tailed electric mouse.' },
+        { id: 'pastel_pony',     name: 'Pastel Meadow Pony',   rarity: 'Rare',      icon: '🐴', desc: 'Prancing rose-coated pony.' },
+        { id: 'baby_unicorn',    name: 'Starlight Unicorn',    rarity: 'Epic',      icon: '🦄', desc: 'Pearl-white unicorn with golden horn.' },
+        { id: 'pegasus_pony',    name: 'Skyward Pegasus',      rarity: 'Epic',      icon: '🪽', desc: 'Feathered sky-blue winged pony.' },
+        { id: 'royal_pony',      name: 'Royal Alicorn',        rarity: 'Mythic',    icon: '👑', desc: 'Winged & horned celestial alicorn.' },
+        { id: 'strawberry_ele',  name: 'Berry Elephant',       rarity: 'Legendary', icon: '🐘', desc: 'Seed-speckled pink strawberry elephant.' },
+        { id: 'mini_dragon',     name: 'Ember Wyrmling',       rarity: 'Mythic',    icon: '🐲', desc: 'Pocket-sized crimson fire dragon.' }
       ]
     };
+
+    const PET_VARIANTS = [
+      { id: 'classic',    name: 'Classic Coat',    rarity: 'Common',    primary: null,      secondary: null,      eye: null },
+      { id: 'golden',     name: '24K Golden',      rarity: 'Rare',      primary: '#facc15', secondary: '#fef08a', eye: '#0f172a' },
+      { id: 'chocolate',  name: 'Cocoa Mocha',     rarity: 'Common',    primary: '#78350f', secondary: '#d97706', eye: '#0f172a' },
+      { id: 'snow_frost', name: 'Arctic Frost',    rarity: 'Common',    primary: '#f8fafc', secondary: '#bae6fd', eye: '#0284c7' },
+      { id: 'dalmatian',  name: 'Spotty White',    rarity: 'Common',    primary: '#f8fafc', secondary: '#1e293b', eye: '#0f172a' },
+      { id: 'calico',     name: 'Autumn Calico',   rarity: 'Common',    primary: '#fdba74', secondary: '#1e293b', eye: '#15803d' },
+      { id: 'midnight',   name: 'Midnight Void',   rarity: 'Epic',      primary: '#090d16', secondary: '#4c1d95', eye: '#f43f5e' },
+      { id: 'sakura',     name: 'Sakura Blossom',  rarity: 'Epic',      primary: '#f472b6', secondary: '#fbcfe8', eye: '#881337' },
+      { id: 'emerald',    name: 'Jade Spirit',     rarity: 'Rare',      primary: '#10b981', secondary: '#a7f3d0', eye: '#064e3b' },
+      { id: 'cobalt',     name: 'Sapphire Wave',   rarity: 'Rare',      primary: '#2563eb', secondary: '#93c5fd', eye: '#fef08a' },
+      { id: 'amethyst',   name: 'Amethyst Glow',   rarity: 'Epic',      primary: '#9333ea', secondary: '#e9d5ff', eye: '#fde047' },
+      { id: 'crimson',    name: 'Ruby Ember',      rarity: 'Epic',      primary: '#dc2626', secondary: '#fca5a5', eye: '#fef08a' },
+      { id: 'rainbow',    name: 'Prismatic Aura',  rarity: 'Mythic',    primary: 'RAINBOW', secondary: '#ffffff', eye: '#0f172a' }
+    ];
+
+    const PET_PATTERNS = [
+      { id: 'solid',   name: 'Solid Coat' },
+      { id: 'spots',   name: 'Dalmatian Spots' },
+      { id: 'stripes', name: 'Tabby Stripes' },
+      { id: 'tuxedo',  name: 'Tuxedo Bib' },
+      { id: 'calico',  name: 'Calico Patches' },
+      { id: 'siamese', name: 'Siamese Points' }
+    ];
+
+    const PET_CHEST_TIERS = [
+      { id: 'basic',     name: 'Basic Crate',     icon: '📦', cost: 100, bossReq: 1,  border: 'border-slate-500',  desc: '100% Common Pets' },
+      { id: 'rare',      name: 'Rare Crate',      icon: '🧰', cost: 220, bossReq: 3,  border: 'border-sky-400',    desc: '45% Rare • 55% Common' },
+      { id: 'epic',      name: 'Epic Crate',      icon: '🔮', cost: 400, bossReq: 5,  border: 'border-purple-400', desc: '35% Epic • 0.1% Legendary' },
+      { id: 'ultra',     name: 'Ultra Crate',     icon: '💠', cost: 650, bossReq: 8,  border: 'border-amber-400',  desc: '45% Epic • 1% Legendary' },
+      { id: 'legendary', name: 'Mythic Crate',    icon: '👑', cost: 950, bossReq: 10, border: 'border-rose-400',   desc: '60% Epic • 10% Legendary' }
+    ];
 
