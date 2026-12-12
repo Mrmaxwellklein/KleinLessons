@@ -592,11 +592,327 @@ function drawSmaugsDenScene(groundY) {
   }
 }
 
+function drawMegacityCastle(ctx, x, groundY, scale = 0.88) {
+  ctx.save();
+  ctx.translate(x, groundY);
+  ctx.scale(scale, scale);
+
+  const haze = ctx.createRadialGradient(0, -110, 20, 0, -110, 240);
+  haze.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+  haze.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = haze;
+  ctx.fillRect(-250, -270, 500, 270);
+
+  const p = {
+    skyTint: 0.22,
+    wallBack: '#cbd5e1', wallFront: '#e2e8f0', trim: '#94a3b8',
+    roof: '#1e3a8a', gold: '#facc15', gate: '#1e293b'
+  };
+
+  // Citadel core & 7 high towers
+  const highTowers = [
+    { tx: -92, w: 18, h: 145, roofH: 26 },
+    { tx: -58, w: 24, h: 178, roofH: 34 },
+    { tx: -24, w: 28, h: 205, roofH: 40 },
+    { tx:  10, w: 34, h: 232, roofH: 46 },
+    { tx:  48, w: 26, h: 192, roofH: 36 },
+    { tx:  82, w: 22, h: 162, roofH: 30 },
+    { tx: 112, w: 18, h: 135, roofH: 24 }
+  ];
+
+  ctx.fillStyle = p.wallBack;
+  ctx.fillRect(-105, -135, 225, 135);
+
+  highTowers.forEach((tw, idx) => {
+    ctx.fillStyle = idx % 2 === 0 ? p.wallBack : p.wallFront;
+    ctx.fillRect(tw.tx, -tw.h, tw.w, tw.h);
+    ctx.strokeStyle = p.trim;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(tw.tx, -tw.h, tw.w, tw.h);
+
+    ctx.fillStyle = p.wallFront;
+    for (let bx = tw.tx; bx < tw.tx + tw.w - 2; bx += 6) {
+      ctx.fillRect(bx, -tw.h - 4, 4, 4);
+    }
+
+    ctx.fillStyle = p.roof;
+    ctx.beginPath();
+    ctx.moveTo(tw.tx - 3, -tw.h - 3);
+    ctx.lineTo(tw.tx + tw.w / 2, -tw.h - tw.roofH);
+    ctx.lineTo(tw.tx + tw.w + 3, -tw.h - 3);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = p.gold;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(tw.tx + tw.w / 2, -tw.h - tw.roofH);
+    ctx.lineTo(tw.tx + tw.w / 2, -tw.h - tw.roofH - 10);
+    ctx.stroke();
+    if (idx === 3 || idx === 1) {
+      ctx.fillStyle = p.gold;
+      ctx.beginPath();
+      ctx.moveTo(tw.tx + tw.w / 2, -tw.h - tw.roofH - 10);
+      ctx.lineTo(tw.tx + tw.w / 2 + 10, -tw.h - tw.roofH - 7);
+      ctx.lineTo(tw.tx + tw.w / 2, -tw.h - tw.roofH - 4);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = p.gold;
+    for (let wy = -tw.h + 14; wy < -75; wy += 22) {
+      ctx.fillRect(tw.tx + tw.w / 2 - 1.5, wy, 3, 6);
+    }
+  });
+
+  // Layer 1 City Wall (Upper / Inner Ring Wall + Bastion Towers)
+  const wall1Y = -88;
+  ctx.fillStyle = p.wallFront;
+  ctx.fillRect(-155, wall1Y, 325, 88);
+  ctx.strokeStyle = p.trim;
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(-155, wall1Y, 325, 88);
+  for (let cx = -155; cx <= 165; cx += 9) {
+    ctx.fillStyle = p.wallFront;
+    ctx.fillRect(cx, wall1Y - 5, 5, 5);
+  }
+  [-155, -102, -45, 22, 85, 148].forEach((bx, bIdx) => {
+    const bh = 106 + (bIdx % 2) * 10;
+    ctx.fillStyle = p.wallFront;
+    ctx.fillRect(bx - 9, -bh, 18, bh);
+    ctx.strokeRect(bx - 9, -bh, 18, bh);
+    ctx.fillStyle = p.roof;
+    ctx.beginPath();
+    ctx.moveTo(bx - 11, -bh);
+    ctx.lineTo(bx, -bh - 16);
+    ctx.lineTo(bx + 11, -bh);
+    ctx.closePath();
+    ctx.fill();
+  });
+
+  // Layer 2 City Wall (Lower / Outer Megacity Curtain Wall + Twin Gatehouse)
+  const wall2Y = -52;
+  ctx.fillStyle = p.wallBack;
+  ctx.fillRect(-205, wall2Y, 425, 52);
+  ctx.strokeStyle = p.trim;
+  ctx.lineWidth = 1.4;
+  ctx.strokeRect(-205, wall2Y, 425, 52);
+  ctx.fillStyle = p.trim;
+  ctx.fillRect(-205, wall2Y + 6, 425, 4);
+  for (let cx = -205; cx <= 215; cx += 8) {
+    ctx.fillStyle = p.wallFront;
+    ctx.fillRect(cx, wall2Y - 5, 4.5, 5);
+  }
+  [-205, -142, -78, 72, 138, 202].forEach(ox => {
+    ctx.fillStyle = p.wallFront;
+    ctx.fillRect(ox - 8, -68, 16, 68);
+    ctx.strokeRect(ox - 8, -68, 16, 68);
+    ctx.fillStyle = p.roof;
+    ctx.beginPath();
+    ctx.moveTo(ox - 10, -68);
+    ctx.lineTo(ox, -81);
+    ctx.lineTo(ox + 10, -68);
+    ctx.closePath();
+    ctx.fill();
+  });
+
+  ctx.fillStyle = p.wallFront;
+  ctx.fillRect(-26, -74, 16, 74);
+  ctx.fillRect(10, -74, 16, 74);
+  ctx.strokeRect(-26, -74, 16, 74);
+  ctx.strokeRect(10, -74, 16, 74);
+  ctx.fillStyle = p.gate;
+  ctx.beginPath();
+  ctx.arc(0, -24, 11, Math.PI, 0);
+  ctx.lineTo(11, 0);
+  ctx.lineTo(-11, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = `rgba(186, 230, 253, ${p.skyTint})`;
+  ctx.fillRect(-215, -285, 445, 285);
+  ctx.restore();
+}
+
+function drawOakTree(x, baseY, h, pal) {
+  ctx.fillStyle = pal.trunk;
+  ctx.beginPath();
+  ctx.moveTo(x - 9, baseY);
+  ctx.lineTo(x - 5, baseY - h * 0.45);
+  ctx.lineTo(x + 5, baseY - h * 0.45);
+  ctx.lineTo(x + 9, baseY);
+  ctx.closePath();
+  ctx.fill();
+
+  const cy = baseY - h * 0.62;
+  const r = h * 0.34;
+  ctx.fillStyle = pal.t1;
+  ctx.beginPath();
+  ctx.arc(x - r * 0.68, cy + 6, r * 0.72, 0, Math.PI * 2);
+  ctx.arc(x + r * 0.68, cy + 6, r * 0.72, 0, Math.PI * 2);
+  ctx.arc(x, cy - 6, r * 0.92, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = pal.h3;
+  ctx.beginPath();
+  ctx.arc(x - r * 0.25, cy - 10, r * 0.55, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawCypressTree(x, baseY, h, pal) {
+  ctx.fillStyle = pal.trunk;
+  ctx.fillRect(x - 4, baseY - 18, 8, 18);
+  ctx.fillStyle = pal.t1;
+  ctx.beginPath();
+  ctx.moveTo(x, baseY - h * 1.15);
+  ctx.quadraticCurveTo(x - 20, baseY - h * 0.45, x - 12, baseY - 14);
+  ctx.lineTo(x + 12, baseY - 14);
+  ctx.quadraticCurveTo(x + 20, baseY - h * 0.45, x, baseY - h * 1.15);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = pal.h2;
+  ctx.beginPath();
+  ctx.moveTo(x, baseY - h * 1.12);
+  ctx.quadraticCurveTo(x - 11, baseY - h * 0.45, x - 5, baseY - 16);
+  ctx.lineTo(x, baseY - 16);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawForestSpeciesTree(species, x, baseY, h, pal) {
+  // All woodland species EXCEPT birch (oak, pine, cypress)
+  if (species === 'oak') drawOakTree(x, baseY, h, pal);
+  else if (species === 'cypress') drawCypressTree(x, baseY, h, pal);
+  else drawTexturedTree(x, baseY, h, pal);
+}
+
+function drawRoadsideBoulder(x, groundY, styleId) {
+  ctx.save();
+  ctx.translate(x, groundY + 3);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+  ctx.beginPath();
+  ctx.ellipse(0, 2, 22, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (styleId === 1) {
+    // #01 Mossy River Boulders
+    ctx.fillStyle = '#64748b';
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-18, 1);
+    ctx.quadraticCurveTo(-20, -16, -4, -18);
+    ctx.quadraticCurveTo(14, -19, 17, 1);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#22c55e';
+    ctx.beginPath();
+    ctx.moveTo(-14, -9);
+    ctx.quadraticCurveTo(-4, -19, 11, -11);
+    ctx.quadraticCurveTo(3, -7, -14, -9);
+    ctx.fill();
+
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.ellipse(17, 0, 7, 5, 0, Math.PI, 0);
+    ctx.fill(); ctx.stroke();
+  } else if (styleId === 2) {
+    // #02 Craggy Granite Outcrops
+    ctx.fillStyle = '#57534e';
+    ctx.strokeStyle = '#1c1917';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-20, 1); ctx.lineTo(-14, -18); ctx.lineTo(-2, -24);
+    ctx.lineTo(12, -16); ctx.lineTo(19, 1);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#a8a29e';
+    ctx.beginPath();
+    ctx.moveTo(-14, -18); ctx.lineTo(-2, -24); ctx.lineTo(-4, -6); ctx.lineTo(-17, -4);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    // #03 Ancient Carved Waystones
+    ctx.fillStyle = '#78716c';
+    ctx.strokeStyle = '#292524';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-12, 1); ctx.lineTo(-9, -24); ctx.quadraticCurveTo(0, -30, 9, -24); ctx.lineTo(12, 1);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, -13, 4.5, 0, Math.PI * 1.65);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawDoubleArmRoadSign(x, groundY) {
+  // #02 Double-Arm Crossroads Sign
+  ctx.save();
+  ctx.translate(x, groundY + 3);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+  ctx.beginPath();
+  ctx.ellipse(0, 2, 13, 3.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#78350f';
+  ctx.strokeStyle = '#291205';
+  ctx.lineWidth = 1.5;
+  ctx.fillRect(-3, -44, 6, 45);
+  ctx.strokeRect(-3, -44, 6, 45);
+
+  ctx.fillStyle = '#b45309';
+  ctx.beginPath();
+  ctx.moveTo(-10, -41); ctx.lineTo(14, -41); ctx.lineTo(20, -36); ctx.lineTo(14, -31); ctx.lineTo(-10, -31);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = '#92400e';
+  ctx.beginPath();
+  ctx.moveTo(10, -29); ctx.lineTo(-14, -29); ctx.lineTo(-20, -24); ctx.lineTo(-14, -19); ctx.lineTo(10, -19);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
 function drawBackgroundLayers(r) {
   const groundY = H - 38;
 
   if (r.prop === 'forest') {
-    // Distant bird silhouettes
+    // 1. Drifting soft clouds
+    drawDriftingClouds('rgba(255, 255, 255, 0.32)', 0.20);
+
+    // 2. Further background layer: distant rolling foothills
+    ctx.fillStyle = '#4ade80';
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    for (let hx = 0; hx <= W + 40; hx += 40) {
+      const wx = hx + tick * 0.05;
+      ctx.lineTo(hx, groundY - 74 - Math.sin(wx * 0.008) * 16 - Math.cos(wx * 0.019) * 8);
+    }
+    ctx.lineTo(W, groundY);
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. Deep unmoving Royal White-Stone Megacity Citadel on hero's side (left)
+    drawMegacityCastle(ctx, W * 0.22, groundY - 20, 0.85);
+
+    // 4. Closer rolling meadow hills
+    ctx.fillStyle = '#22c55e';
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    for (let mx = 0; mx <= W + 32; mx += 32) {
+      const wx = mx + tick * 0.09;
+      ctx.lineTo(mx, groundY - 38 - Math.sin(wx * 0.012 + 1.2) * 11);
+    }
+    ctx.lineTo(W, groundY);
+    ctx.closePath();
+    ctx.fill();
+
+    // 5. Distant bird silhouettes
     ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
     ctx.lineWidth = 1.5;
     for (let bd = 0; bd < 5; bd++) {
@@ -609,13 +925,48 @@ function drawBackgroundLayers(r) {
       ctx.stroke();
     }
 
-    // Far & mid tree layers
-    const span = W + 200;
-    for (let i = 0; i < 12; i++) {
-      const isBack = i % 2 === 0;
-      const speed = isBack ? 0.12 : 0.22;
-      const tx = (((i * (span / 12) - tick * speed) % span) + span) % span - 100;
-      drawTexturedTree(tx, groundY + 2, isBack ? 78 + (i % 3) * 14 : 102 + (i % 3) * 18);
+    // 6. Four parallax layers of trees (all woodland species EXCEPT birch: oak, pine, cypress)
+    const treeLayers = [
+      {
+        count: 14, speed: 0.09, yOff: -12, hBase: 54, hVar: 9,
+        species: ['oak', 'cypress', 'pine'],
+        pal: { trunk: '#3f2305', bark: '#5c2d16', t1: '#15803d', h1: '#4ade80', t2: '#16a34a', h2: '#86efac', t3: '#22c55e', h3: '#bbf7d0' }
+      },
+      {
+        count: 12, speed: 0.13, yOff: -7, hBase: 68, hVar: 11,
+        species: ['pine', 'oak', 'cypress', 'oak'],
+        pal: { trunk: '#3f2305', bark: '#78350f', t1: '#166534', h1: '#22c55e', t2: '#15803d', h2: '#4ade80', t3: '#16a34a', h3: '#86efac' }
+      },
+      {
+        count: 10, speed: 0.18, yOff: -2, hBase: 86, hVar: 14,
+        species: ['oak', 'pine', 'cypress'],
+        pal: { trunk: '#451a03', bark: '#78350f', t1: '#14532d', h1: '#22c55e', t2: '#166534', h2: '#4ade80', t3: '#15803d', h3: '#86efac' }
+      },
+      {
+        count: 8, speed: 0.24, yOff: 2, hBase: 104, hVar: 16,
+        species: ['pine', 'oak', 'pine', 'cypress'],
+        pal: { trunk: '#451a03', bark: '#92400e', t1: '#064e3b', h1: '#16a34a', t2: '#14532d', h2: '#22c55e', t3: '#166534', h3: '#4ade80' }
+      }
+    ];
+
+    treeLayers.forEach((lyr, lIdx) => {
+      const span = W + 280;
+      for (let i = 0; i < lyr.count; i++) {
+        const tx = (((i * (span / lyr.count) + lIdx * 37 - tick * lyr.speed) % span) + span) % span - 140;
+        const sp = lyr.species[(i + lIdx) % lyr.species.length];
+        drawForestSpeciesTree(sp, tx, groundY + lyr.yOff, lyr.hBase + (i % 3) * lyr.hVar, lyr.pal);
+      }
+    });
+
+    // 7. Occasional roadside boulders (#01 mossy, #02 granite, #03 waystone) & double-arm crossroad signs
+    const propSpan = W + 620;
+    [1, 2, 3].forEach((bStyle, idx) => {
+      const bx = (((idx * (propSpan / 3) + 110 - tick * 0.25) % propSpan) + propSpan) % propSpan - 310;
+      drawRoadsideBoulder(bx, groundY, bStyle);
+    });
+    for (let s = 0; s < 2; s++) {
+      const sx = (((s * (propSpan / 2) + 290 - tick * 0.25) % propSpan) + propSpan) % propSpan - 310;
+      drawDoubleArmRoadSign(sx, groundY);
     }
 
     // Ray-traced-esque slanted daylight shadows on ground
