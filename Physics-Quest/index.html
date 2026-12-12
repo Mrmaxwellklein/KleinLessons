@@ -427,25 +427,21 @@
           <select id="music-track-select" onchange="soundtrackEngine.selectTrack(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-white"></select>
         </div>
 
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5">
-          <div class="space-y-1">
-            <div class="flex justify-between font-bold text-slate-300">
-              <span>Music Volume</span>
-              <span id="music-vol-label" class="font-mono-tech text-violet-300">35%</span>
-            </div>
-            <input id="music-vol-slider" type="range" min="0" max="100" value="35"
-              oninput="soundtrackEngine.setVolume(this.value / 100); document.getElementById('music-vol-label').textContent = this.value + '%';"
-              class="w-full accent-violet-500" />
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+          <div class="flex justify-between font-bold text-slate-300">
+            <span>Music Volume</span>
+            <span id="music-vol-label" class="font-mono-tech text-violet-300">35%</span>
           </div>
-          <div class="space-y-1">
-            <div class="flex justify-between font-bold text-slate-300">
-              <span>Game SFX Volume</span>
-              <span id="sfx-vol-label" class="font-mono-tech text-cyan-300">100%</span>
-            </div>
-            <input id="sfx-vol-slider" type="range" min="0" max="100" value="100"
-              oninput="audio.sfxVolume = this.value / 100; document.getElementById('sfx-vol-label').textContent = this.value + '%';"
-              class="w-full accent-cyan-400" />
+          <input id="music-vol-slider" type="range" min="0" max="100" value="35"
+            oninput="soundtrackEngine.setVolume(this.value / 100); document.getElementById('music-vol-label').textContent = this.value + '%';"
+            class="w-full accent-violet-500" />
+          <div class="flex justify-between font-bold text-slate-300 pt-2">
+            <span>Game SFX Volume</span>
+            <span id="sfx-vol-label" class="font-mono-tech text-cyan-300">100%</span>
           </div>
+          <input id="sfx-vol-slider" type="range" min="0" max="100" value="100"
+            oninput="audio.sfxVolume = this.value / 100; document.getElementById('sfx-vol-label').textContent = this.value + '%';"
+            class="w-full accent-cyan-400" />
         </div>
 
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
@@ -662,8 +658,7 @@
         if (this.ctx.state === 'suspended') this.ctx.resume();
         const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
         o.type = type; o.frequency.setValueAtTime(f, t);
-        const scaledVol = vol * (this.sfxVolume ?? 1);
-        g.gain.setValueAtTime(scaledVol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        g.gain.setValueAtTime(vol * (this.sfxVolume ?? 1), t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
         o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur + 0.01);
       },
       playLevelUp() {
@@ -680,6 +675,7 @@
         [587.33, 739.99, 880].forEach((n, idx) => this.tone(n, 'sine', 0.18, idx * 0.06, 0.12));
       }
     };
+
     let desmosOpen = false;
     function toggleDesmos() {
       desmosOpen = !desmosOpen;
@@ -816,7 +812,7 @@
 
         if (part.startsWith('$$') && part.endsWith('$$')) {
           mathBody = part.slice(2, -2);
-          displayMode = true;
+          displayMode = false;
         } else if (part.startsWith('$') && part.endsWith('$')) {
           mathBody = part.slice(1, -1);
         } else if (part.startsWith('\\[') && part.endsWith('\\]')) {
@@ -2892,6 +2888,15 @@ function markBossDefeated(unitNum) {
         </div>`).join('');
     }
 
+  </script>
+  <script>
+    const titleCardState = { alpha: 1.0, dismissed: false };
+    document.getElementById('stage-container').addEventListener('pointerdown', () => {
+      titleCardState.dismissed = true;
+      if (typeof soundtrackEngine !== 'undefined' && soundtrackEngine.enabled) {
+        soundtrackEngine.syncTrack(true);
+      }
+    });
   </script>
   <script src="./js/arena.js"></script>
   <script>
