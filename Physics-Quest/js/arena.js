@@ -1673,7 +1673,7 @@ function drawBackgroundLayers(r) {
       ctx.beginPath(); ctx.arc(sx, sy, 1.8 + (sp % 2), 0, Math.PI * 2); ctx.fill();
     }
   } else if (r.prop === 'graveyard') {
-    const span = W + 280;
+    const span = W + 320;
     const drawTombstoneShape = (tx, ty, kind, sc, shade) => {
       ctx.save();
       ctx.translate(tx, ty);
@@ -1683,51 +1683,87 @@ function drawBackgroundLayers(r) {
       ctx.lineWidth = 1.6;
 
       if (kind === 0) {
-        // Vertical stele
         ctx.beginPath();
-        ctx.roundRect(-8, -22, 16, 22, [7, 7, 1, 1]);
+        ctx.roundRect(-11, -34, 22, 34, [10, 10, 2, 2]);
         ctx.fill(); ctx.stroke();
       } else if (kind === 1) {
-        // Cross tombstone
         ctx.beginPath();
-        ctx.rect(-3, -26, 6, 26);
-        ctx.rect(-9, -19, 18, 6);
+        ctx.rect(-4.5, -40, 9, 40);
+        ctx.rect(-13, -30, 26, 8);
         ctx.fill(); ctx.stroke();
       } else if (kind === 2) {
-        // Obelisk
         ctx.beginPath();
-        ctx.moveTo(-8, 0); ctx.lineTo(-5, -24); ctx.lineTo(0, -30); ctx.lineTo(5, -24); ctx.lineTo(8, 0);
+        ctx.moveTo(-11, 0); ctx.lineTo(-7, -38); ctx.lineTo(0, -48); ctx.lineTo(7, -38); ctx.lineTo(11, 0);
         ctx.closePath(); ctx.fill(); ctx.stroke();
       } else if (kind === 3) {
-        // Sarcophagus / ledger tomb
         ctx.beginPath();
-        ctx.roundRect(-14, -13, 28, 13, 3);
+        ctx.roundRect(-20, -20, 40, 20, 4);
         ctx.fill(); ctx.stroke();
       } else {
-        // Cippus / weathered rock marker
         ctx.beginPath();
-        ctx.moveTo(-10, 0); ctx.lineTo(-7, -15); ctx.lineTo(0, -19); ctx.lineTo(8, -14); ctx.lineTo(10, 0);
+        ctx.moveTo(-14, 0); ctx.lineTo(-10, -24); ctx.lineTo(0, -30); ctx.lineTo(11, -22); ctx.lineTo(14, 0);
         ctx.closePath(); ctx.fill(); ctx.stroke();
       }
       ctx.restore();
     };
 
-    // Far background layer of varied tombstones
-    for (let i = 0; i < 14; i++) {
-      const tx = (((i * (span / 14) - tick * 0.10) % span) + span) % span - 140;
-      drawTombstoneShape(tx, groundY - 12, i % 5, 0.72, '#334155');
+    // Far background layer of larger tombstones
+    for (let i = 0; i < 12; i++) {
+      const tx = (((i * (span / 12) - tick * 0.10) % span) + span) % span - 160;
+      drawTombstoneShape(tx, groundY - 12, i % 5, 1.15, '#334155');
     }
 
-    // Midground layer of varied tombstones
-    for (let j = 0; j < 11; j++) {
-      const jx = (((j * (span / 11) + 42 - tick * 0.18) % span) + span) % span - 140;
-      drawTombstoneShape(jx, groundY - 3, (j + 2) % 5, 0.96, '#475569');
+    // Distant wandering ghosts floating between the far and mid graves
+    for (let gh = 0; gh < 4; gh++) {
+      const dir = gh % 2 === 0 ? 1 : -1;
+      const gx = (((gh * 240 + tick * 0.34 * dir) % (W + 180)) + (W + 180)) % (W + 180) - 90;
+      const gy = groundY - 38 - (gh % 3) * 14 + Math.sin(tick * 0.05 + gh * 1.8) * 6;
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.scale(dir * 0.68, 0.68);
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.arc(0, -8, 12, Math.PI, 0);
+      ctx.lineTo(12, 12); ctx.lineTo(5, 8); ctx.lineTo(0, 13); ctx.lineTo(-5, 8); ctx.lineTo(-12, 12);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath(); ctx.arc(3, -9, 2, 0, Math.PI * 2); ctx.arc(8, -9, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
 
-    // Foreground-edge varied tombstones
-    for (let k = 0; k < 7; k++) {
-      const kx = (((k * (span / 7) + 75 - tick * 0.25) % span) + span) % span - 140;
-      drawTombstoneShape(kx, groundY + 4, (k + 4) % 5, 1.12, '#64748b');
+    // Distant wandering skeletons walking among the headstones
+    for (let sk = 0; sk < 4; sk++) {
+      const dir = sk % 2 === 0 ? -1 : 1;
+      const sx = (((sk * 265 + 90 + tick * 0.28 * dir) % (W + 200)) + (W + 200)) % (W + 200) - 100;
+      const sy = groundY - 18;
+      const step = Math.sin(tick * 0.11 + sk * 2.1) * 4;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.scale(dir * 0.62, 0.62);
+      ctx.globalAlpha = 0.65;
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -10); ctx.lineTo(0, 8);
+      ctx.moveTo(0, 8); ctx.lineTo(-5 + step, 20);
+      ctx.moveTo(0, 8); ctx.lineTo(5 - step, 20);
+      ctx.moveTo(-7, -4); ctx.lineTo(8, -2 - step * 0.4);
+      ctx.stroke();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.arc(0, -16, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Midground layer of large tombstones
+    for (let j = 0; j < 10; j++) {
+      const jx = (((j * (span / 10) + 48 - tick * 0.18) % span) + span) % span - 160;
+      drawTombstoneShape(jx, groundY - 2, (j + 2) % 5, 1.42, '#475569');
+    }
+
+    // Foreground-edge monumental tombstones
+    for (let k = 0; k < 6; k++) {
+      const kx = (((k * (span / 6) + 82 - tick * 0.25) % span) + span) % span - 160;
+      drawTombstoneShape(kx, groundY + 6, (k + 4) % 5, 1.62, '#64748b');
     }
 
     // Drifting eerie fog across the graveyard
@@ -1910,7 +1946,7 @@ function renderHeroEntity(targetCtx, x, y, scale = 1, customOpts = null) {
   if (opts.pet && opts.pet !== 'none') {
     drawPetCompanion(targetCtx, -36, 20, opts.pet, opts.petVariant || 'classic', opts.petPattern || 'solid', tick);
     const pStat = (state.petStats && state.petStats[opts.pet]) || { happiness: 0 };
-    if (targetCtx === ctx && pStat.happiness >= 70) {
+    if (targetCtx === ctx && pStat.happiness >= 70 && (pStat.heartsRemainingRealms || 0) > 0) {
       drawCompanionRealmHearts(targetCtx, -36, 2, tick);
     }
   }
@@ -4602,21 +4638,7 @@ function drawEnemy(x, y, r, en) {
     drawBlockyGolem({ tissue: '#38bdf8', rock: '#64748b', rockDark: '#334155', rockLight: '#94a3b8', crack: '#cbd5e1', eye: '#fde047' });
   }
 
-  if (isBoss && type !== 'lich' && type !== 'balerion_kitty') {
-    // Peak top of unit accounting for maximum upward bob (~5-7px) plus a few pixels clearance
-    const crownBaseY = type === 'witch' ? -56
-      : (type === 'golem' || type === 'magma_golem') ? -64
-      : -44;
-    ctx.fillStyle = '#facc15';
-    ctx.beginPath();
-    ctx.moveTo(-12, crownBaseY);
-    ctx.lineTo(-8, crownBaseY - 10);
-    ctx.lineTo(0, crownBaseY - 3);
-    ctx.lineTo(8, crownBaseY - 10);
-    ctx.lineTo(12, crownBaseY);
-    ctx.closePath();
-    ctx.fill();
-  }
+  // Boss crown removed
 
   ctx.restore();
 }
@@ -4791,13 +4813,16 @@ function animate() {
   requestAnimationFrame(animate);
 }
 
-/* ==================== 11. INTERACTIVE PETTING ROOM & STRAWBERRY QUIZ ==================== */
+/* ==================== 11. INTERACTIVE PETTING ROOM, DISHES & STRAWBERRY QUIZ ==================== */
 const PET_ROOMS = [
   { id: 'meadow',  name: '🌼 Sunny Meadow',     cost: 0,   bgTop: '#bae6fd', bgBot: '#dcfce7', floor: '#4ade80', trim: '#16a34a' },
   { id: 'cozy',    name: '🪵 Cozy Cabin',       cost: 150, bgTop: '#fef3c7', bgBot: '#fde68a', floor: '#b45309', trim: '#78350f' },
   { id: 'cosmic',  name: '🌌 Starlight Lounge', cost: 350, bgTop: '#1e1b4b', bgBot: '#312e81', floor: '#4c1d95', trim: '#a855f7' },
   { id: 'beach',   name: '🏖️ Tropical Cove',    cost: 600, bgTop: '#38bdf8', bgBot: '#fef08a', floor: '#facc15', trim: '#0284c7' }
 ];
+
+const FOOD_DISH_POS  = { x: 145, y: 245 };
+const WATER_DISH_POS = { x: 575, y: 245 };
 
 let petRoomAnimId = null;
 let roomPetActors = [];
@@ -4808,9 +4833,66 @@ let currentReviewQ = null;
 function getPetState(petId) {
   if (!state.petStats) state.petStats = {};
   if (!state.petStats[petId]) {
-    state.petStats[petId] = { happiness: 20, petsThisRealm: 0 };
+    state.petStats[petId] = { happiness: 20, heartsRemainingRealms: 0 };
   }
   return state.petStats[petId];
+}
+
+function getActiveRoomRoster() {
+  const owned = (state.cosmetics.unlockedPets || ['robson']).filter(id => id && id !== 'none');
+  if (!Array.isArray(state.petRoomRoster) || state.petRoomRoster.length === 0) {
+    state.petRoomRoster = owned.slice(0, 6);
+  }
+  state.petRoomRoster = state.petRoomRoster.filter(id => owned.includes(id));
+  if (state.petRoomRoster.length === 0 && owned.length > 0) {
+    state.petRoomRoster = [owned[0]];
+  }
+  return state.petRoomRoster;
+}
+
+function togglePetInRoom(petId) {
+  const owned = (state.cosmetics.unlockedPets || ['robson']).filter(id => id && id !== 'none');
+  if (!owned.includes(petId)) return;
+  const roster = getActiveRoomRoster();
+  const idx = roster.indexOf(petId);
+  if (idx >= 0) {
+    if (roster.length <= 1) {
+      showPetRoomToast('Keep at least 1 pet in the sanctuary!');
+      return;
+    }
+    roster.splice(idx, 1);
+  } else {
+    if (roster.length >= 10) {
+      showPetRoomToast('Max 10 pets in the sanctuary at once!');
+      return;
+    }
+    roster.push(petId);
+  }
+  state.petRoomRoster = roster;
+  saveQuest();
+  openPetRoom();
+}
+
+function renderPetRoomRosterSelector() {
+  let bar = document.getElementById('pet-room-roster-selector');
+  if (!bar) {
+    const canvasWrap = document.getElementById('pet-room-canvas')?.parentElement;
+    if (!canvasWrap) return;
+    bar = document.createElement('div');
+    bar.id = 'pet-room-roster-selector';
+    bar.className = 'bg-slate-950/90 border border-slate-800 rounded-xl p-2 flex flex-wrap items-center gap-1.5 text-[11px]';
+    canvasWrap.parentNode.insertBefore(bar, canvasWrap);
+  }
+  const owned = (state.cosmetics.unlockedPets || ['robson']).filter(id => id && id !== 'none');
+  const activeSet = new Set(getActiveRoomRoster());
+  bar.innerHTML = `<span class="font-bold text-pink-300 mr-1">🐾 Pets in Room (${activeSet.size}/10):</span>` + owned.map(id => {
+    const meta = COSMETIC_CATALOG.pets.find(p => p.id === id) || { id, name: id, icon: '🐾' };
+    const inRoom = activeSet.has(id);
+    return `<button type="button" onclick="togglePetInRoom('${id}')"
+      class="px-2 py-0.5 rounded-lg border font-bold transition ${inRoom ? 'bg-pink-600/35 border-pink-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'}">
+      ${inRoom ? '✓' : '+'} ${meta.icon || '🐾'} ${meta.name}
+    </button>`;
+  }).join('');
 }
 
 function openPetRoom() {
@@ -4825,18 +4907,21 @@ function openPetRoom() {
     </option>`;
   }).join('');
 
-  const ownedPets = (state.cosmetics.unlockedPets || ['robson']).filter(id => id && id !== 'none');
-  const roster = ownedPets.slice(0, 10);
+  renderPetRoomRosterSelector();
+
+  const roster = getActiveRoomRoster();
   roomPetActors = roster.map((id, idx) => {
     const meta = COSMETIC_CATALOG.pets.find(p => p.id === id) || { id, name: id };
     return {
       id,
       name: meta.name,
-      x: 95 + ((idx * 135) % 540),
-      y: 165 + ((idx * 37) % 85),
-      vx: (Math.random() < 0.5 ? -1 : 1) * (0.55 + Math.random() * 0.65),
-      vy: (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.35),
-      phase: idx * 1.4
+      x: 190 + ((idx * 115) % 360),
+      y: 175 + ((idx * 31) % 65),
+      vx: (Math.random() < 0.5 ? -1 : 1) * (0.55 + Math.random() * 0.55),
+      vy: (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.30),
+      phase: idx * 1.4,
+      goal: null,
+      eatTimer: 0
     };
   });
 
@@ -4854,6 +4939,17 @@ function openPetRoom() {
     const scaleY = prCanvas.height / rect.height;
     const cx = (e.clientX - rect.left) * scaleX;
     const cy = (e.clientY - rect.top) * scaleY;
+
+    if (Math.hypot(cx - FOOD_DISH_POS.x, cy - FOOD_DISH_POS.y) < 36 && selectedRoomPetId) {
+      const actor = roomPetActors.find(a => a.id === selectedRoomPetId);
+      if (actor) { actor.goal = 'food'; actor.eatTimer = 0; showPetRoomToast(`🍖 ${actor.name} is heading to the food bowl!`); }
+      return;
+    }
+    if (Math.hypot(cx - WATER_DISH_POS.x, cy - WATER_DISH_POS.y) < 36 && selectedRoomPetId) {
+      const actor = roomPetActors.find(a => a.id === selectedRoomPetId);
+      if (actor) { actor.goal = 'water'; actor.eatTimer = 0; showPetRoomToast(`💧 ${actor.name} is heading to the water dish!`); }
+      return;
+    }
 
     let clicked = null;
     for (const actor of roomPetActors) {
@@ -4925,19 +5021,21 @@ function spawnRoomHeartBurst(x, y, count = 4) {
 
 function petSelectedCompanion() {
   if (!selectedRoomPetId) return;
-  const ps = getPetState(selectedRoomPetId);
-  if (ps.petsThisRealm >= 5) {
+  state.petsUsedThisRealm = state.petsUsedThisRealm || 0;
+  if (state.petsUsedThisRealm >= 5) {
     audio.tone(180, 'sawtooth', 0.14);
-    showPetRoomToast('Max 5 pets reached! Clear a realm wave to pet again.');
+    showPetRoomToast('Max 5 total pets reached! Clear/switch region to pet again.');
     updatePetRoomUI();
     return;
   }
-  ps.petsThisRealm++;
+  state.petsUsedThisRealm++;
+  const ps = getPetState(selectedRoomPetId);
   ps.happiness = Math.min(100, ps.happiness + 10);
+  if (ps.happiness >= 70) ps.heartsRemainingRealms = 1;
   audio.playHeal();
   const actor = roomPetActors.find(a => a.id === selectedRoomPetId);
   if (actor) spawnRoomHeartBurst(actor.x, actor.y, 4);
-  showPetRoomToast(`❤️ Petted! (${5 - ps.petsThisRealm} pets left before next realm)`);
+  showPetRoomToast(`❤️ Petted! (${5 - state.petsUsedThisRealm} total pets left this run)`);
   saveQuest();
   updatePetRoomUI();
 }
@@ -4952,11 +5050,16 @@ function feedSelectedCompanion() {
   state.strawberries--;
   const ps = getPetState(selectedRoomPetId);
   ps.happiness = Math.min(100, ps.happiness + 25);
+  if (ps.happiness >= 70) ps.heartsRemainingRealms = 1;
   audio.playLevelUp();
   const actor = roomPetActors.find(a => a.id === selectedRoomPetId);
-  if (actor) spawnRoomHeartBurst(actor.x, actor.y, 7);
+  if (actor) {
+    actor.goal = 'food';
+    actor.eatTimer = 0;
+    spawnRoomHeartBurst(actor.x, actor.y, 7);
+  }
   showPetRoomToast(ps.happiness >= 70
-    ? '🍓 Yum! Happiness high — hearts will float during realms!'
+    ? '🍓 Yum! Hearts will float for 1 region!'
     : '🍓 Fed 1 Strawberry! (+25 ❤️)');
   saveQuest();
   refreshUI();
@@ -4971,11 +5074,12 @@ function updatePetRoomUI() {
   if (!selectedRoomPetId) return;
   const meta = COSMETIC_CATALOG.pets.find(p => p.id === selectedRoomPetId) || { name: selectedRoomPetId, icon: '🐾' };
   const ps = getPetState(selectedRoomPetId);
-  const left = Math.max(0, 5 - (ps.petsThisRealm || 0));
+  const left = Math.max(0, 5 - (state.petsUsedThisRealm || 0));
+  const hasHearts = ps.happiness >= 70 && (ps.heartsRemainingRealms || 0) > 0;
 
   document.getElementById('selected-pet-name').textContent = `${meta.icon || '🐾'} ${meta.name}`;
-  document.getElementById('selected-pet-pets-left').textContent = `Pets left before next realm: ${left} / 5`;
-  document.getElementById('selected-pet-mood').textContent = `Happiness: ${ps.happiness}% ${ps.happiness >= 70 ? '💕' : ''}`;
+  document.getElementById('selected-pet-pets-left').textContent = `Total pets left this run: ${left} / 5`;
+  document.getElementById('selected-pet-mood').textContent = `Happiness: ${ps.happiness}% ${hasHearts ? '💕 (1 Region)' : ''}`;
   document.getElementById('selected-pet-bar').style.width = `${ps.happiness}%`;
 }
 
@@ -5011,6 +5115,43 @@ async function loadNextReviewQuestion() {
   });
 }
 
+function drawSanctuaryDishes(rctx, t) {
+  const fx = FOOD_DISH_POS.x, fy = FOOD_DISH_POS.y;
+  rctx.save();
+  rctx.fillStyle = 'rgba(0,0,0,0.32)';
+  rctx.beginPath(); rctx.ellipse(fx, fy + 8, 26, 6, 0, 0, Math.PI * 2); rctx.fill();
+  rctx.fillStyle = '#b45309';
+  rctx.beginPath(); rctx.ellipse(fx, fy - 2, 18, 7, 0, Math.PI, 0); rctx.fill();
+  rctx.fillStyle = '#fb7185';
+  rctx.beginPath(); rctx.arc(fx - 5, fy - 5, 3, 0, Math.PI * 2); rctx.arc(fx + 4, fy - 6, 3, 0, Math.PI * 2); rctx.fill();
+  rctx.fillStyle = '#e11d48'; rctx.strokeStyle = '#881337'; rctx.lineWidth = 2;
+  rctx.beginPath();
+  rctx.moveTo(fx - 22, fy - 2); rctx.lineTo(fx + 22, fy - 2);
+  rctx.lineTo(fx + 17, fy + 8); rctx.lineTo(fx - 17, fy + 8);
+  rctx.closePath(); rctx.fill(); rctx.stroke();
+  rctx.font = 'bold 10px "Fredoka", sans-serif'; rctx.textAlign = 'center'; rctx.fillStyle = '#0f172a';
+  rctx.fillText('🍖 Food', fx, fy + 20);
+  rctx.restore();
+
+  const wx = WATER_DISH_POS.x, wy = WATER_DISH_POS.y;
+  rctx.save();
+  rctx.fillStyle = 'rgba(0,0,0,0.32)';
+  rctx.beginPath(); rctx.ellipse(wx, wy + 8, 26, 6, 0, 0, Math.PI * 2); rctx.fill();
+  rctx.fillStyle = '#0284c7'; rctx.strokeStyle = '#0c4a6e'; rctx.lineWidth = 2;
+  rctx.beginPath();
+  rctx.moveTo(wx - 22, wy - 2); rctx.lineTo(wx + 22, wy - 2);
+  rctx.lineTo(wx + 17, wy + 8); rctx.lineTo(wx - 17, wy + 8);
+  rctx.closePath(); rctx.fill(); rctx.stroke();
+  rctx.fillStyle = '#7dd3fc';
+  rctx.beginPath(); rctx.ellipse(wx, wy - 2, 19, 4.5, 0, 0, Math.PI * 2); rctx.fill();
+  rctx.strokeStyle = '#ffffff'; rctx.lineWidth = 1.2;
+  const rip = 4 + Math.sin(t * 0.12) * 3;
+  rctx.beginPath(); rctx.ellipse(wx, wy - 2, rip, 1.4, 0, 0, Math.PI * 2); rctx.stroke();
+  rctx.font = 'bold 10px "Fredoka", sans-serif'; rctx.textAlign = 'center'; rctx.fillStyle = '#0f172a';
+  rctx.fillText('💧 Water', wx, wy + 20);
+  rctx.restore();
+}
+
 function renderPetRoomLoop() {
   const prCanvas = document.getElementById('pet-room-canvas');
   if (!prCanvas || document.getElementById('pet-room-modal').classList.contains('hidden')) {
@@ -5021,7 +5162,6 @@ function renderPetRoomLoop() {
   const rw = prCanvas.width, rh = prCanvas.height;
   const room = PET_ROOMS.find(r => r.id === state.activePetRoom) || PET_ROOMS[0];
 
-  // Room wall & floor
   const grad = rctx.createLinearGradient(0, 0, 0, rh * 0.55);
   grad.addColorStop(0, room.bgTop);
   grad.addColorStop(1, room.bgBot);
@@ -5033,12 +5173,40 @@ function renderPetRoomLoop() {
   rctx.fillStyle = room.trim;
   rctx.fillRect(0, rh * 0.55 - 4, rw, 8);
 
-  // Update & draw up to 10 hopping pets
+  drawSanctuaryDishes(rctx, tick);
+
   roomPetActors.forEach(actor => {
-    actor.x += actor.vx;
-    actor.y += actor.vy;
-    if (actor.x < 45 || actor.x > rw - 45) actor.vx *= -1;
-    if (actor.y < rh * 0.55 + 12 || actor.y > rh - 24) actor.vy *= -1;
+    if (!actor.goal && Math.random() < 0.0025) {
+      actor.goal = Math.random() < 0.5 ? 'food' : 'water';
+      actor.eatTimer = 0;
+    }
+
+    if (actor.goal) {
+      const target = actor.goal === 'food'
+        ? { x: FOOD_DISH_POS.x + 24, y: FOOD_DISH_POS.y - 4 }
+        : { x: WATER_DISH_POS.x - 24, y: WATER_DISH_POS.y - 4 };
+      const dx = target.x - actor.x;
+      const dy = target.y - actor.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 6) {
+        actor.x += (dx / dist) * 1.15;
+        actor.y += (dy / dist) * 0.85;
+      } else {
+        actor.eatTimer++;
+        if (actor.eatTimer % 45 === 1) {
+          spawnRoomHeartBurst(actor.x, actor.y - 6, 1);
+        }
+        if (actor.eatTimer > 130) {
+          actor.goal = null;
+          actor.eatTimer = 0;
+        }
+      }
+    } else {
+      actor.x += actor.vx;
+      actor.y += actor.vy;
+      if (actor.x < 65 || actor.x > rw - 65) actor.vx *= -1;
+      if (actor.y < rh * 0.55 + 12 || actor.y > rh - 24) actor.vy *= -1;
+    }
 
     const isSel = actor.id === selectedRoomPetId;
     if (isSel) {
@@ -5060,17 +5228,18 @@ function renderPetRoomLoop() {
     );
 
     const ps = getPetState(actor.id);
-    if (ps.happiness >= 70) {
+    if (ps.happiness >= 70 && (ps.heartsRemainingRealms || 0) > 0) {
       drawCompanionRealmHearts(rctx, actor.x, actor.y - 16, tick + actor.phase * 10);
     }
 
     rctx.font = 'bold 11px "Fredoka", sans-serif';
     rctx.textAlign = 'center';
     rctx.fillStyle = isSel ? '#fdf2f8' : '#0f172a';
-    rctx.fillText(actor.name, actor.x, actor.y + 24);
+    const statusTag = actor.goal === 'food' && actor.eatTimer > 0 ? ' 🍖'
+                    : actor.goal === 'water' && actor.eatTimer > 0 ? ' 💧' : '';
+    rctx.fillText(actor.name + statusTag, actor.x, actor.y + 24);
   });
 
-  // Draw floating heart particles from petting/feeding
   for (let i = roomFloatingHearts.length - 1; i >= 0; i--) {
     const h = roomFloatingHearts[i];
     h.x += h.vx;
