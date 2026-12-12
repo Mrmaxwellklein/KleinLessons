@@ -3755,6 +3755,7 @@ function openPetRoom() {
     }
   };
 
+  if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.syncTrack();
   if (!petRoomAnimId) renderPetRoomLoop();
 }
 
@@ -3765,6 +3766,7 @@ function closePetRoom() {
     petRoomAnimId = null;
   }
   refreshUI();
+  if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.syncTrack();
 }
 
 function changePetRoom(roomId) {
