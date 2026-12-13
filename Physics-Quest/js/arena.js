@@ -4866,8 +4866,8 @@ const PET_ROOMS = [
   { id: 'beach',   name: '🏖️ Tropical Cove',    cost: 600, bgTop: '#38bdf8', bgBot: '#fef08a', floor: '#facc15', trim: '#0284c7' }
 ];
 
-const FOOD_DISH_POS  = { x: 145, y: 245 };
-const WATER_DISH_POS = { x: 575, y: 245 };
+const FOOD_DISH_POS  = { x: 130, y: 175 };
+const WATER_DISH_POS = { x: 510, y: 175 };
 
 let petRoomAnimId = null;
 let roomPetActors = [];
@@ -4925,19 +4925,29 @@ function renderPetRoomRosterSelector() {
     if (!canvasWrap) return;
     bar = document.createElement('div');
     bar.id = 'pet-room-roster-selector';
-    bar.className = 'bg-slate-950/90 border border-slate-800 rounded-xl p-1.5 max-h-20 overflow-y-auto flex flex-wrap items-center gap-1 text-[10px]';
+    bar.className = 'bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-1.5 shrink-0 flex items-center justify-between gap-2 text-xs';
     canvasWrap.parentNode.insertBefore(bar, canvasWrap);
   }
   const owned = (state.cosmetics.unlockedPets || ['robson']).filter(id => id && id !== 'none');
   const activeSet = new Set(getActiveRoomRoster());
-  bar.innerHTML = `<span class="font-bold text-pink-300 mr-1">🐾 Pets in Room (${activeSet.size}/10):</span>` + owned.map(id => {
-    const meta = COSMETIC_CATALOG.pets.find(p => p.id === id) || { id, name: id, icon: '🐾' };
-    const inRoom = activeSet.has(id);
-    return `<button type="button" onclick="togglePetInRoom('${id}')"
-      class="px-1.5 py-0.5 rounded-md border font-bold transition ${inRoom ? 'bg-pink-600/35 border-pink-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'}">
-      ${inRoom ? '✓' : '+'} ${meta.icon || '🐾'} ${meta.name}
-    </button>`;
-  }).join('');
+  const curId = owned.includes(window._petRoomDropdownVal) ? window._petRoomDropdownVal : (owned[0] || 'robson');
+  window._petRoomDropdownVal = curId;
+  const inRoom = activeSet.has(curId);
+
+  bar.innerHTML = `
+    <span class="font-bold text-pink-300 whitespace-nowrap">🐾 Room (${activeSet.size}/10):</span>
+    <select onchange="window._petRoomDropdownVal=this.value; renderPetRoomRosterSelector();"
+      class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white">
+      ${owned.map(id => {
+        const meta = COSMETIC_CATALOG.pets.find(p => p.id === id) || { id, name: id, icon: '🐾' };
+        return `<option value="${id}" ${id === curId ? 'selected' : ''}>${activeSet.has(id) ? '✓ ' : '+ '}${meta.icon || '🐾'} ${meta.name}</option>`;
+      }).join('')}
+    </select>
+    <button type="button" onclick="togglePetInRoom(window._petRoomDropdownVal)"
+      class="px-2.5 py-1 rounded-lg font-extrabold text-xs shrink-0 ${inRoom ? 'bg-rose-600/80 hover:bg-rose-500 text-white' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'}">
+      ${inRoom ? 'Remove' : '+ Add'}
+    </button>
+  `;
 }
 
 function openPetRoom() {
@@ -4960,8 +4970,8 @@ function openPetRoom() {
     return {
       id,
       name: meta.name,
-      x: 190 + ((idx * 115) % 360),
-      y: 175 + ((idx * 31) % 65),
+      x: 185 + ((idx * 95) % 280),
+      y: 135 + ((idx * 24) % 45),
       vx: (Math.random() < 0.5 ? -1 : 1) * (0.55 + Math.random() * 0.55),
       vy: (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.30),
       phase: idx * 1.4,
