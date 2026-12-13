@@ -253,7 +253,12 @@ const REALMS = [
         { id: 'pegasus_pony',    name: 'Skyward Pegasus',      rarity: 'Epic',      icon: '🪽', desc: 'Feathered sky-blue winged pony.' },
         { id: 'royal_pony',      name: 'Royal Alicorn',        rarity: 'Mythic',    icon: '👑', desc: 'Winged & horned celestial alicorn.' },
         { id: 'strawberry_ele',  name: 'Berry Elephant',       rarity: 'Legendary', icon: '🐘', desc: 'Seed-speckled pink strawberry elephant.' },
-        { id: 'mini_dragon',     name: 'Ember Wyrmling',       rarity: 'Mythic',    icon: '🐲', desc: 'Pocket-sized crimson fire dragon.' }
+        { id: 'mini_dragon',        name: 'Ember Wyrmling',       rarity: 'Mythic',    icon: '🐲', desc: 'Pocket-sized crimson fire dragon.' },
+        { id: 'snowball_pet',       name: 'Snowball Pet',         rarity: 'Common',    icon: '⚪', seasonal: 'christmas', desc: 'Chilly bouncing snowball buddy with rosy cheeks.' },
+        { id: 'snowman_pet',        name: 'Frosty Snowman',       rarity: 'Rare',      icon: '⛄', seasonal: 'christmas', desc: 'Jolly three-tier snowman with a carrot nose & top hat.' },
+        { id: 'present_pet',        name: 'Holiday Present Box',  rarity: 'Epic',      icon: '🎁', seasonal: 'christmas', desc: 'Bouncing wrapped gift box tied with a golden ribbon.' },
+        { id: 'max_grinch_dog',     name: 'Max (Antler Pup)',     rarity: 'Legendary', icon: '🦌', seasonal: 'christmas', desc: 'Loyal brown pup wearing a single tied-on reindeer antler.' },
+        { id: 'christmas_balerion', name: 'Christmas Balerion',   rarity: 'Mythic',    icon: '🎅', seasonal: 'christmas', desc: 'Balerion the black kitty wearing a festive Santa hat.' }
       ]
     };
 
@@ -282,11 +287,31 @@ const REALMS = [
       { id: 'siamese', name: 'Siamese Points' }
     ];
 
-    const PET_CHEST_TIERS = [
-      { id: 'basic',     name: 'Basic Crate',     icon: '📦', cost: 100, bossReq: 1,  border: 'border-slate-500',  desc: '100% Common Pets' },
-      { id: 'rare',      name: 'Rare Crate',      icon: '🧰', cost: 220, bossReq: 3,  border: 'border-sky-400',    desc: '45% Rare • 55% Common' },
-      { id: 'epic',      name: 'Epic Crate',      icon: '🔮', cost: 400, bossReq: 5,  border: 'border-purple-400', desc: '35% Epic • 0.1% Legendary' },
-      { id: 'ultra',     name: 'Ultra Crate',     icon: '💠', cost: 650, bossReq: 8,  border: 'border-amber-400',  desc: '45% Epic • 1% Legendary' },
-      { id: 'legendary', name: 'Mythic Crate',    icon: '👑', cost: 950, bossReq: 10, border: 'border-rose-400',   desc: '60% Epic • 10% Legendary' }
+    const CHEST_VARIATIONS = [
+      { id: 'basic',     name: 'Basic Chest',     icon: '📦', cost: 100, bossReq: 1,  border: 'border-slate-400',  palette: { body: '#78350f', lid: '#92400e', trim: '#cbd5e1', glow: 'rgba(148,163,184,0.22)' }, desc: '100% Common' },
+      { id: 'rare',      name: 'Rare Chest',      icon: '🧰', cost: 200, bossReq: 3,  border: 'border-sky-400',    palette: { body: '#0369a1', lid: '#0284c7', trim: '#7dd3fc', glow: 'rgba(56,189,248,0.32)' },  desc: '45% Rare • 55% Common' },
+      { id: 'epic',      name: 'Epic Chest',      icon: '🔮', cost: 400, bossReq: 5,  border: 'border-purple-400', palette: { body: '#581c87', lid: '#7e22ce', trim: '#e879f9', glow: 'rgba(192,132,252,0.38)' }, desc: '35% Epic • 0.1% Legendary' },
+      { id: 'ultra',     name: 'Ultra Chest',     icon: '💠', cost: 600, bossReq: 8,  border: 'border-amber-400',  palette: { body: '#b45309', lid: '#d97706', trim: '#fef08a', glow: 'rgba(250,204,21,0.42)' },  desc: '45% Epic • 1% Legendary' },
+      { id: 'legendary', name: 'Mythic Chest',    icon: '👑', cost: 1000, bossReq: 10, border: 'border-rose-400',  palette: { body: '#9f1239', lid: '#e11d48', trim: '#fde047', glow: 'rgba(251,113,133,0.48)' }, desc: '60% Epic • 10% Legendary' }
     ];
+
+    const PET_CHEST_TIERS = CHEST_VARIATIONS.map(c => ({
+      ...c,
+      name: c.name.replace('Chest', 'Pet Chest')
+    }));
+
+    const RELIC_CHEST_TIERS = CHEST_VARIATIONS.map(c => ({
+      ...c,
+      name: c.name.replace('Chest', 'Relic Chest')
+    }));
+
+    const SEASONAL_CHEST_DEF = {
+      id: 'seasonal_christmas',
+      name: 'Seasonal Chest',
+      icon: '🎄',
+      cost: 200,
+      border: 'border-emerald-400',
+      palette: { body: '#b91c1c', lid: '#15803d', trim: '#facc15', glow: 'rgba(34,197,94,0.42)', holly: true },
+      desc: 'Limited Holiday Pets, Costumes & Gear!'
+    };
 
