@@ -1,4 +1,4 @@
-// js/wardrobe.js — Unified Modular Player Model, Hair Styles, Hats/Helmets Above Eyes, Tops, Bottoms, Purchasable Color Swatches & Metal Weapons
+// js/wardrobe.js — Modular Player Model, Separate Weapon/Helmet Type + Material Selector, Non-Blocking Hair & Miniaturized Item Previews
 
 const WARDROBE_COLORS = [
   { id: 1,  name: 'Crimson Red',     hex: '#dc2626', cost: 0 },
@@ -57,39 +57,41 @@ const WARDROBE_SKIN_TONES = [
   { id: 20, name: 'Goblin Sage',      hex: '#84cc16' }
 ];
 
-/* ==================== HAIR STYLES (18 STYLES, 12 UNLOCKED BY DEFAULT) ==================== */
+/* ==================== HAIR STYLES (18 STYLES, 12 UNLOCKED BY DEFAULT, NEVER BLOCKING FACE) ==================== */
 const HAIR_CATALOG = [
-  { id: 'hair_none',       name: 'No Hair / Bald',         rarity: 'Common', icon: '🧑‍🦲', defaultUnlocked: true },
-  { id: 'hair_short',      name: 'Short Tousled Crop',     rarity: 'Common', icon: '💇', defaultUnlocked: true },
-  { id: 'hair_fringe',     name: 'Side-Swept Fringe',      rarity: 'Common', icon: '💇‍♂️', defaultUnlocked: true },
-  { id: 'hair_spiky',      name: 'Spiky Shonen Crest',     rarity: 'Common', icon: '⚡', defaultUnlocked: true },
-  { id: 'hair_long',       name: 'Long Flowing Locks',     rarity: 'Common', icon: '💇‍♀️', defaultUnlocked: true },
-  { id: 'hair_ponytail',   name: 'High Hero Ponytail',     rarity: 'Common', icon: '🎀', defaultUnlocked: true },
-  { id: 'hair_pigtails',   name: 'Twin Pigtails',          rarity: 'Common', icon: '👧', defaultUnlocked: true },
-  { id: 'hair_bob',        name: 'Classic Shoulder Bob',   rarity: 'Common', icon: '👩', defaultUnlocked: true },
-  { id: 'hair_bun',        name: 'Scholar Top Bun',        rarity: 'Common', icon: 'bun', defaultUnlocked: true },
-  { id: 'hair_afro',       name: 'Curly Afro Puff',        rarity: 'Common', icon: '🌀', defaultUnlocked: true },
-  { id: 'hair_parted',     name: 'Neat Side-Part',         rarity: 'Common', icon: '🧑', defaultUnlocked: true },
-  { id: 'hair_pixie',      name: 'Feathered Pixie Cut',    rarity: 'Common', icon: '✨', defaultUnlocked: true },
-  { id: 'hair_braid',      name: 'Royal Braided Crown',    rarity: 'Rare',   icon: '👑', defaultUnlocked: false },
-  { id: 'hair_topknot',    name: 'Samurai Topknot',        rarity: 'Rare',   icon: '👹', defaultUnlocked: false },
-  { id: 'hair_mermaid',    name: 'Wavy Mermaid Cascade',   rarity: 'Epic',   icon: '🌊', defaultUnlocked: false },
-  { id: 'hair_mohawk',     name: 'Punk Mohawk Crest',      rarity: 'Rare',   icon: '🎸', defaultUnlocked: false },
-  { id: 'hair_elven',      name: 'Half-Up Elven Locks',    rarity: 'Epic',   icon: '🌿', defaultUnlocked: false },
-  { id: 'hair_drills',     name: 'Noble Twin Drill Curls', rarity: 'Legendary', icon: '💫', defaultUnlocked: false }
+  { id: 'hair_none',       name: 'No Hair / Bald',         rarity: 'Common',    defaultUnlocked: true },
+  { id: 'hair_short',      name: 'Short Tousled Crop',     rarity: 'Common',    defaultUnlocked: true },
+  { id: 'hair_fringe',     name: 'Side-Swept Fringe',      rarity: 'Common',    defaultUnlocked: true },
+  { id: 'hair_spiky',      name: 'Spiky Shonen Crest',     rarity: 'Common',    defaultUnlocked: true },
+  { id: 'hair_long',       name: 'Long Flowing Locks',     rarity: 'Common',    defaultUnlocked: true },
+  { id: 'hair_ponytail',   name: 'High Hero Ponytail',     rarity: 'Common',    defaultUnlocked: true },
+  { id: 'hair_pigtails',   name: 'Twin Pigtails',          rarity: 'Common',    defaultUnlocked: true },
+  { id: 'hair_bob',        name: 'Classic Shoulder Bob',   rarity: 'Common',    defaultUnlocked: true },
+  { id: 'hair_bun',        name: 'Scholar Top Bun',        rarity: 'Common',    defaultUnlocked: true },
+  { id: 'hair_afro',       name: 'Curly Afro Puff',        rarity: 'Common',    defaultUnlocked: true },
+  { id: 'hair_parted',     name: 'Neat Side-Part',         rarity: 'Common',    defaultUnlocked: true },
+  { id: 'hair_pixie',      name: 'Feathered Pixie Cut',    rarity: 'Common',    defaultUnlocked: true },
+  { id: 'hair_braid',      name: 'Royal Braided Crown',    rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'hair_topknot',    name: 'Samurai Topknot',        rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'hair_mermaid',    name: 'Wavy Mermaid Cascade',   rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'hair_mohawk',     name: 'Punk Mohawk Crest',      rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'hair_elven',      name: 'Half-Up Elven Locks',    rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'hair_drills',     name: 'Noble Twin Drill Curls', rarity: 'Legendary', defaultUnlocked: false }
 ];
 
-/* ==================== METAL & RARITY SYSTEM ==================== */
+/* ==================== FORGED MATERIALS (SELECTABLE AFTER PICKING WEAPON OR METAL HELM) ==================== */
 const METAL_TIERS = {
-  bronze:     { id: 'bronze',     name: 'Bronze',        rarity: 'Common',    primary: '#b45309', highlight: '#fbbf24', shadow: '#78350f', accent: '#fde68a', glow: null },
-  iron:       { id: 'iron',       name: 'Forged Iron',   rarity: 'Common',    primary: '#64748b', highlight: '#cbd5e1', shadow: '#334155', accent: '#e2e8f0', glow: null },
-  steel:      { id: 'steel',      name: 'Tempered Steel',rarity: 'Rare',      primary: '#94a3b8', highlight: '#f8fafc', shadow: '#475569', accent: '#38bdf8', glow: 'rgba(56,189,248,0.35)' },
-  mithril:    { id: 'mithril',    name: 'Mithril',       rarity: 'Rare',      primary: '#38bdf8', highlight: '#e0f2fe', shadow: '#0369a1', accent: '#bae6fd', glow: 'rgba(56,189,248,0.55)' },
-  gold:       { id: 'gold',       name: 'Imperial Gold', rarity: 'Epic',      primary: '#f59e0b', highlight: '#fef08a', shadow: '#92400e', accent: '#ffffff', glow: 'rgba(250,204,21,0.55)' },
-  obsidian:   { id: 'obsidian',   name: 'Void Obsidian', rarity: 'Epic',      primary: '#312e81', highlight: '#c084fc', shadow: '#090d16', accent: '#e879f9', glow: 'rgba(168,85,247,0.6)' },
-  dragonfire: { id: 'dragonfire', name: 'Dragonfire',    rarity: 'Legendary', primary: '#dc2626', highlight: '#fde047', shadow: '#7f1d1d', accent: '#fb923c', glow: 'rgba(244,63,94,0.7)' },
-  celestial:  { id: 'celestial',  name: 'Celestial',     rarity: 'Mythic',    primary: 'RAINBOW', highlight: '#ffffff', shadow: '#1e1b4b', accent: '#fde047', glow: 'rgba(253,224,71,0.85)' }
+  bronze:     { id: 'bronze',     name: 'Bronze',        rarity: 'Common',    primary: '#b45309', highlight: '#fbbf24', shadow: '#78350f', accent: '#fde68a', glow: null, defaultUnlocked: true },
+  iron:       { id: 'iron',       name: 'Forged Iron',   rarity: 'Common',    primary: '#64748b', highlight: '#cbd5e1', shadow: '#334155', accent: '#e2e8f0', glow: null, defaultUnlocked: true },
+  steel:      { id: 'steel',      name: 'Tempered Steel',rarity: 'Rare',      primary: '#94a3b8', highlight: '#f8fafc', shadow: '#475569', accent: '#38bdf8', glow: 'rgba(56,189,248,0.35)', defaultUnlocked: false },
+  mithril:    { id: 'mithril',    name: 'Mithril',       rarity: 'Rare',      primary: '#38bdf8', highlight: '#e0f2fe', shadow: '#0369a1', accent: '#bae6fd', glow: 'rgba(56,189,248,0.55)', defaultUnlocked: false },
+  gold:       { id: 'gold',       name: 'Imperial Gold', rarity: 'Epic',      primary: '#f59e0b', highlight: '#fef08a', shadow: '#92400e', accent: '#ffffff', glow: 'rgba(250,204,21,0.55)', defaultUnlocked: false },
+  obsidian:   { id: 'obsidian',   name: 'Void Obsidian', rarity: 'Epic',      primary: '#312e81', highlight: '#c084fc', shadow: '#090d16', accent: '#e879f9', glow: 'rgba(168,85,247,0.6)', defaultUnlocked: false },
+  dragonfire: { id: 'dragonfire', name: 'Dragonfire',    rarity: 'Legendary', primary: '#dc2626', highlight: '#fde047', shadow: '#7f1d1d', accent: '#fb923c', glow: 'rgba(244,63,94,0.7)', defaultUnlocked: false },
+  celestial:  { id: 'celestial',  name: 'Celestial',     rarity: 'Mythic',    primary: 'RAINBOW', highlight: '#ffffff', shadow: '#1e1b4b', accent: '#fde047', glow: 'rgba(253,224,71,0.85)', defaultUnlocked: false }
 };
+
+const MATERIAL_LIST = Object.values(METAL_TIERS);
 
 function resolveMetalColors(metalId, t = 0) {
   const m = METAL_TIERS[metalId] || METAL_TIERS.iron;
@@ -104,183 +106,145 @@ function resolveMetalColors(metalId, t = 0) {
   return m;
 }
 
-/* ==================== HATS (NON-METAL, DYEABLE) & METAL HELMETS (ALL ABOVE EYES!) ==================== */
-const NON_METAL_HATS = [
-  { id: 'none',           shape: 'none',          name: 'No Hat / Helmet',       rarity: 'Common',    icon: '🙂', defaultUnlocked: true,  desc: 'Show off your hairstyle!' },
-  { id: 'hat_cat_ears',   shape: 'cat_ears',      name: 'Balerion Cat Ears',     rarity: 'Rare',      icon: '🐱', defaultUnlocked: false, desc: 'Cute cat ears (supports purchasable color swatches!).' },
-  { id: 'hat_bunny_ears', shape: 'bunny_ears',    name: 'Meadow Bunny Ears',     rarity: 'Rare',      icon: '🐰', defaultUnlocked: false, desc: 'Tall floppy bunny ears (dyeable!).' },
-  { id: 'hat_witch',      shape: 'wizard_hat',    name: 'Pointed Witch/Mage Hat',rarity: 'Common',    icon: '🧙', defaultUnlocked: true,  desc: 'Classic wide-brimmed pointed hat (dyeable!).' },
-  { id: 'hat_bandana',    shape: 'bandana',       name: 'Corsair Bandana',       rarity: 'Common',    icon: '🏴‍☠️', defaultUnlocked: true,  desc: 'Tied pirate bandana sitting cleanly above the brow.' },
-  { id: 'hat_tricorn',    shape: 'tricorn',       name: 'Captain Tricorn Hat',   rarity: 'Rare',      icon: '⛵', defaultUnlocked: false, desc: 'Three-cornered captain hat (dyeable!).' },
-  { id: 'hat_flower',     shape: 'flower_crown',  name: 'Fae Blossom Wreath',    rarity: 'Rare',      icon: '🌸', defaultUnlocked: false, desc: 'Woven flower crown (dyeable!).' },
-  { id: 'hat_headband',   shape: 'headband',      name: 'Shinobi Cloth Headband',rarity: 'Common',    icon: '🥷', defaultUnlocked: true,  desc: 'Tied forehead band above the eyes (dyeable!).' }
+/* ==================== HATS & HELMETS (UNIQUE SILHOUETTES ONLY — NO DUPLICATES) ==================== */
+const HELMET_CATALOG = [
+  { id: 'none',           shape: 'none',          name: 'No Hat / Helmet',        rarity: 'Common',    isMetal: false, defaultUnlocked: true },
+  { id: 'hat_cat_ears',   shape: 'cat_ears',      name: 'Balerion Cat Ears',      rarity: 'Rare',      isMetal: false, defaultUnlocked: false },
+  { id: 'hat_bunny_ears', shape: 'bunny_ears',    name: 'Meadow Bunny Ears',      rarity: 'Rare',      isMetal: false, defaultUnlocked: false },
+  { id: 'hat_witch',      shape: 'wizard_hat',    name: 'Pointed Witch/Mage Hat', rarity: 'Common',    isMetal: false, defaultUnlocked: true },
+  { id: 'hat_bandana',    shape: 'bandana',       name: 'Corsair Bandana',        rarity: 'Common',    isMetal: false, defaultUnlocked: true },
+  { id: 'hat_tricorn',    shape: 'tricorn',       name: 'Captain Tricorn Hat',    rarity: 'Rare',      isMetal: false, defaultUnlocked: false },
+  { id: 'hat_flower',     shape: 'flower_crown',  name: 'Fae Blossom Wreath',     rarity: 'Rare',      isMetal: false, defaultUnlocked: false },
+  { id: 'hat_headband',   shape: 'headband',      name: 'Shinobi Cloth Headband', rarity: 'Common',    isMetal: false, defaultUnlocked: true },
+  { id: 'viking_horned',  shape: 'viking_horned', name: 'Viking Horned Helm',     rarity: 'Rare',      isMetal: true,  defaultUnlocked: false },
+  { id: 'spartan_crest',  shape: 'spartan_crest', name: 'Spartan Plumed Helm',    rarity: 'Rare',      isMetal: true,  defaultUnlocked: false },
+  { id: 'lion_visor',     shape: 'lion_visor',    name: 'Lion-Crest Open Helm',   rarity: 'Epic',      isMetal: true,  defaultUnlocked: false },
+  { id: 'armet_visor',    shape: 'armet_visor',   name: 'Raised-Visor Armet',     rarity: 'Rare',      isMetal: true,  defaultUnlocked: false },
+  { id: 'plumed_paladin', shape: 'plumed_paladin',name: 'Plumed Paladin Brow',    rarity: 'Epic',      isMetal: true,  defaultUnlocked: false },
+  { id: 'spangenhelm',    shape: 'spangenhelm',   name: 'Open Spangenhelm',       rarity: 'Common',    isMetal: true,  defaultUnlocked: false },
+  { id: 'valkyrie_wing',  shape: 'valkyrie_wing', name: 'Valkyrie Winged Helm',   rarity: 'Epic',      isMetal: true,  defaultUnlocked: false },
+  { id: 'samurai_kabuto', shape: 'samurai_kabuto',name: 'Samurai Kabuto Helm',    rarity: 'Legendary', isMetal: true,  defaultUnlocked: false },
+  { id: 'kitsune_anbu',   shape: 'kitsune_anbu',  name: 'Kitsune Side-Mask',      rarity: 'Epic',      isMetal: true,  defaultUnlocked: false },
+  { id: 'royal_crown',    shape: 'royal_crown',   name: 'Sovereign Crown',        rarity: 'Legendary', isMetal: true,  defaultUnlocked: false },
+  { id: 'templar_cross',  shape: 'templar_cross', name: 'Templar Great-Helm',     rarity: 'Epic',      isMetal: true,  defaultUnlocked: false },
+  { id: 'dread_horns',    shape: 'dread_horns',   name: 'Dread Horned Great-Helm',rarity: 'Mythic',    isMetal: true,  defaultUnlocked: false }
 ];
 
-const HELMET_ARCHETYPES = [
-  { shape: 'viking_horned',  name: 'Viking Horned Helm',    icon: '🪓', metals: ['bronze', 'iron', 'steel', 'mithril', 'gold', 'dragonfire'] },
-  { shape: 'spartan_crest',  name: 'Spartan Plumed Helm',   icon: '🏛️', metals: ['bronze', 'iron', 'steel', 'gold', 'dragonfire'] },
-  { shape: 'lion_visor',     name: 'Lion-Crest Open Helm',  icon: '🦁', metals: ['bronze', 'steel', 'gold', 'dragonfire', 'celestial'] },
-  { shape: 'armet_visor',    name: 'Raised-Visor Armet',    icon: '🛡️', metals: ['iron', 'steel', 'mithril', 'gold', 'obsidian'] },
-  { shape: 'plumed_paladin', name: 'Plumed Paladin Brow',   icon: '🪶', metals: ['steel', 'mithril', 'gold', 'dragonfire', 'celestial'] },
-  { shape: 'spangenhelm',    name: 'Open Spangenhelm',      icon: '🗡️', metals: ['bronze', 'iron', 'steel', 'mithril'] },
-  { shape: 'valkyrie_wing',  name: 'Valkyrie Winged Helm',  icon: '🪽', metals: ['steel', 'mithril', 'gold', 'celestial'] },
-  { shape: 'samurai_kabuto', name: 'Samurai Kabuto Helm',   icon: '👹', metals: ['iron', 'steel', 'gold', 'dragonfire', 'celestial'] },
-  { shape: 'kitsune_anbu',   name: 'Kitsune Side-Mask',     icon: '🦊', metals: ['steel', 'mithril', 'obsidian', 'dragonfire', 'celestial'] },
-  { shape: 'royal_crown',    name: 'Sovereign Crown',       icon: '👑', metals: ['bronze', 'gold', 'mithril', 'dragonfire', 'celestial'] },
-  { shape: 'templar_cross',  name: 'Templar Great-Helm',    icon: '✝️', metals: ['iron', 'steel', 'mithril', 'gold', 'celestial'] },
-  { shape: 'dread_horns',    name: 'Dread Horned Great-Helm',icon:'😈', metals: ['iron', 'obsidian', 'dragonfire', 'celestial'] }
-];
-
-const HELMET_CATALOG = NON_METAL_HATS.map(h => ({ ...h, isMetal: false, metal: null }));
-HELMET_ARCHETYPES.forEach(arch => {
-  arch.metals.forEach(mKey => {
-    const m = METAL_TIERS[mKey];
-    HELMET_CATALOG.push({
-      id: `helm_${arch.shape}_${mKey}`,
-      shape: arch.shape,
-      isMetal: true,
-      metal: mKey,
-      name: `${m.name} ${arch.name}`,
-      rarity: m.rarity,
-      icon: arch.icon,
-      desc: `${m.rarity}-tier ${m.name.toLowerCase()} forged ${arch.name.toLowerCase()}.`
-    });
-  });
-});
-
-/* ==================== TOPS & BOTTOMS (SEPARATE CUSTOMIZABLE PIECES) ==================== */
+/* ==================== TOPS & BOTTOMS ==================== */
 const TOP_CATALOG = [
-  { id: 'top_sailor',    name: 'Striped Corsair Tee',   rarity: 'Common',    icon: '👕', defaultUnlocked: true },
-  { id: 'top_tunic',     name: 'Adventurer Tunic',      rarity: 'Common',    icon: '🧥', defaultUnlocked: true },
-  { id: 'top_blouse',    name: 'Ruffled Blouse',        rarity: 'Common',    icon: '👚', defaultUnlocked: true },
-  { id: 'top_corset',    name: 'Laced Corset Bodice',   rarity: 'Common',    icon: '🎀', defaultUnlocked: true },
-  { id: 'top_labcoat',   name: 'Physics Lab Coat',      rarity: 'Common',    icon: '🥼', defaultUnlocked: true },
-  { id: 'top_tabard',    name: 'Templar Cross Tabard',  rarity: 'Rare',      icon: '✝️', defaultUnlocked: false },
-  { id: 'top_cuirass',   name: 'Forged Plate Cuirass',  rarity: 'Rare',      icon: '🛡️', defaultUnlocked: false },
-  { id: 'top_shinobi',   name: 'Shinobi Wrap Gi',       rarity: 'Rare',      icon: '🥷', defaultUnlocked: false },
-  { id: 'top_jonin',     name: 'Dragon-Clan Jonin Vest',rarity: 'Epic',      icon: '🐉', defaultUnlocked: false },
-  { id: 'top_cyber',     name: 'Neon Netrunner Jacket', rarity: 'Epic',      icon: '🌆', defaultUnlocked: false },
-  { id: 'top_dragon',    name: 'Phoenix Scale Mail',    rarity: 'Legendary', icon: '🔥', defaultUnlocked: false },
-  { id: 'top_wizard',    name: 'Starlight Archmage Top',rarity: 'Epic',      icon: '✨', defaultUnlocked: false }
+  { id: 'top_sailor',    name: 'Striped Corsair Tee',    rarity: 'Common',    defaultUnlocked: true },
+  { id: 'top_tunic',     name: 'Adventurer Tunic',       rarity: 'Common',    defaultUnlocked: true },
+  { id: 'top_blouse',    name: 'Ruffled Blouse',         rarity: 'Common',    defaultUnlocked: true },
+  { id: 'top_corset',    name: 'Laced Corset Bodice',    rarity: 'Common',    defaultUnlocked: true },
+  { id: 'top_labcoat',   name: 'Physics Lab Coat',       rarity: 'Common',    defaultUnlocked: true },
+  { id: 'top_tabard',    name: 'Templar Cross Tabard',   rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'top_cuirass',   name: 'Forged Plate Cuirass',   rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'top_shinobi',   name: 'Shinobi Wrap Gi',        rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'top_jonin',     name: 'Dragon-Clan Jonin Vest', rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'top_cyber',     name: 'Neon Netrunner Jacket',  rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'top_dragon',    name: 'Phoenix Scale Mail',     rarity: 'Legendary', defaultUnlocked: false },
+  { id: 'top_wizard',    name: 'Starlight Archmage Top', rarity: 'Epic',      defaultUnlocked: false }
 ];
 
 const BOTTOM_CATALOG = [
-  { id: 'bot_trousers',  name: 'Rolled Trousers',       rarity: 'Common',    icon: '👖', defaultUnlocked: true },
-  { id: 'bot_slacks',    name: 'Tailored Slacks',       rarity: 'Common',    icon: '👔', defaultUnlocked: true },
-  { id: 'bot_mini',      name: 'Pleated Skirt',         rarity: 'Common',    icon: '👗', defaultUnlocked: true },
-  { id: 'bot_breeches',  name: 'Corsair Breeches',      rarity: 'Common',    icon: '🏴‍☠️', defaultUnlocked: true },
-  { id: 'bot_maxi',      name: 'Flowing Long Skirt',    rarity: 'Rare',      icon: '💃', defaultUnlocked: false },
-  { id: 'bot_ruffle',    name: 'Tiered Ruffle Skirt',   rarity: 'Rare',      icon: '🌸', defaultUnlocked: false },
-  { id: 'bot_tutu',      name: 'Swan Feather Tutu',     rarity: 'Epic',      icon: '🦢', defaultUnlocked: false },
-  { id: 'bot_greaves',   name: 'Armored Knight Greaves',rarity: 'Rare',      icon: '🛡️', defaultUnlocked: false },
-  { id: 'bot_hakama',    name: 'Shinobi Hakama Pants',  rarity: 'Rare',      icon: '🥷', defaultUnlocked: false },
-  { id: 'bot_ballgown',  name: 'Royal Hoop Ballgown',   rarity: 'Legendary', icon: '👑', defaultUnlocked: false },
-  { id: 'bot_necro',     name: 'Tattered Necro Skirt',  rarity: 'Epic',      icon: '💀', defaultUnlocked: false }
+  { id: 'bot_trousers',  name: 'Rolled Trousers',        rarity: 'Common',    defaultUnlocked: true },
+  { id: 'bot_slacks',    name: 'Tailored Slacks',        rarity: 'Common',    defaultUnlocked: true },
+  { id: 'bot_mini',      name: 'Pleated Skirt',          rarity: 'Common',    defaultUnlocked: true },
+  { id: 'bot_breeches',  name: 'Corsair Breeches',       rarity: 'Common',    defaultUnlocked: true },
+  { id: 'bot_maxi',      name: 'Flowing Long Skirt',     rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'bot_ruffle',    name: 'Tiered Ruffle Skirt',    rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'bot_tutu',      name: 'Swan Feather Tutu',      rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'bot_greaves',   name: 'Armored Knight Greaves', rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'bot_hakama',    name: 'Shinobi Hakama Pants',   rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'bot_ballgown',  name: 'Royal Hoop Ballgown',    rarity: 'Legendary', defaultUnlocked: false },
+  { id: 'bot_necro',     name: 'Tattered Necro Skirt',   rarity: 'Epic',      defaultUnlocked: false }
 ];
 
-/* ==================== WEAPON ARCHETYPES (22 SILHOUETTES ACROSS METALS) ==================== */
-const WEAPON_ARCHETYPES = [
-  { shape: 'greatsword',   name: 'Greatsword',         icon: '🗡️', metals: ['bronze', 'iron', 'steel', 'mithril', 'gold', 'obsidian', 'dragonfire', 'celestial'] },
-  { shape: 'cutlass',      name: 'Corsair Cutlass',    icon: '🏴‍☠️', metals: ['bronze', 'iron', 'steel', 'mithril', 'gold', 'dragonfire'] },
-  { shape: 'claymore',     name: 'Templar Claymore',   icon: '⚔️', metals: ['iron', 'steel', 'mithril', 'gold', 'dragonfire', 'celestial'] },
-  { shape: 'katana',       name: 'Forged Katana',      icon: '🗾', metals: ['iron', 'steel', 'mithril', 'obsidian', 'dragonfire', 'celestial'] },
-  { shape: 'rapier',       name: 'Duelist Rapier',     icon: '🤺', metals: ['bronze', 'steel', 'mithril', 'gold', 'celestial'] },
-  { shape: 'battle_axe',   name: 'Viking Battle Axe',  icon: '🪓', metals: ['bronze', 'iron', 'steel', 'mithril', 'gold', 'dragonfire'] },
-  { shape: 'exec_axe',     name: 'Double-Bit Greataxe',icon: '🪓', metals: ['iron', 'steel', 'obsidian', 'dragonfire', 'celestial'] },
-  { shape: 'halberd',      name: 'Royal Halberd',      icon: '🔱', metals: ['bronze', 'iron', 'steel', 'mithril', 'gold', 'celestial'] },
-  { shape: 'warhammer',    name: 'Siege Warhammer',    icon: '🔨', metals: ['bronze', 'iron', 'steel', 'gold', 'dragonfire', 'celestial'] },
-  { shape: 'morning_star', name: 'Morning Star Flail', icon: '⛓️', metals: ['iron', 'steel', 'obsidian', 'dragonfire', 'celestial'] },
-  { shape: 'mace',         name: 'Flanged Mace',       icon: '🏏', metals: ['bronze', 'iron', 'steel', 'mithril', 'gold', 'celestial'] },
-  { shape: 'trident',      name: 'Tidal Trident',      icon: '🔱', metals: ['bronze', 'steel', 'mithril', 'gold', 'celestial'] },
-  { shape: 'glaive',       name: 'Crescent Glaive',    icon: '🌙', metals: ['iron', 'steel', 'mithril', 'obsidian', 'dragonfire', 'celestial'] },
-  { shape: 'scythe',       name: 'Reaper Scythe',      icon: '🌾', metals: ['iron', 'steel', 'obsidian', 'dragonfire', 'celestial'] },
-  { shape: 'sai',          name: 'Shinobi Sai',        icon: '🥷', metals: ['iron', 'steel', 'mithril', 'obsidian', 'dragonfire'] },
-  { shape: 'kusarigama',   name: 'Kusarigama Sickle',  icon: '⛓️', metals: ['iron', 'steel', 'mithril', 'obsidian', 'dragonfire', 'celestial'] },
-  { shape: 'kunai',        name: 'Shadow Kunai',       icon: '🔪', metals: ['bronze', 'iron', 'mithril', 'obsidian', 'dragonfire', 'celestial'] },
-  { shape: 'shuriken',     name: 'Giant Shuriken',     icon: '✴️', metals: ['iron', 'steel', 'mithril', 'obsidian', 'dragonfire', 'celestial'] },
-  { shape: 'star_wand',    name: 'Starlight Wand',     icon: '🪄', metals: ['bronze', 'mithril', 'gold', 'obsidian', 'celestial'] },
-  { shape: 'orb_staff',    name: 'Vector Orb Staff',   icon: '🔮', metals: ['bronze', 'steel', 'mithril', 'gold', 'obsidian', 'celestial'] },
-  { shape: 'tesla_coil',   name: 'Tesla Plasma Spire', icon: '⚡', metals: ['steel', 'mithril', 'gold', 'obsidian', 'celestial'] },
-  { shape: 'necro_scroll', name: 'Eldritch Scroll',    icon: '📜', metals: ['bronze', 'obsidian', 'dragonfire', 'celestial'] }
-];
-
+/* ==================== UNIQUE WEAPONS ONLY (NO DUPLICATES, NO DESCRIPTIONS; MATERIAL CHOSEN SEPARATELY) ==================== */
 const WEAPON_CATALOG = [
-  { id: 'default', shape: 'cutlass', metal: 'iron', name: 'Iron Cutlass', rarity: 'Common', icon: '🗡️', desc: 'Reliable forged iron blade.' }
+  { id: 'cutlass',      shape: 'cutlass',      name: 'Corsair Cutlass',     rarity: 'Common',    defaultUnlocked: true },
+  { id: 'greatsword',   shape: 'greatsword',   name: 'Greatsword',          rarity: 'Common',    defaultUnlocked: false },
+  { id: 'claymore',     shape: 'claymore',     name: 'Templar Claymore',    rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'katana',       shape: 'katana',       name: 'Forged Katana',       rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'rapier',       shape: 'rapier',       name: 'Duelist Rapier',      rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'battle_axe',   shape: 'battle_axe',   name: 'Viking Battle Axe',   rarity: 'Common',    defaultUnlocked: false },
+  { id: 'exec_axe',     shape: 'exec_axe',     name: 'Double-Bit Greataxe', rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'halberd',      shape: 'halberd',      name: 'Royal Halberd',       rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'warhammer',    shape: 'warhammer',    name: 'Siege Warhammer',     rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'morning_star', shape: 'morning_star', name: 'Morning Star Flail',  rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'mace',         shape: 'mace',         name: 'Flanged Mace',        rarity: 'Common',    defaultUnlocked: false },
+  { id: 'trident',      shape: 'trident',      name: 'Tidal Trident',       rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'glaive',       shape: 'glaive',       name: 'Crescent Glaive',     rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'scythe',       shape: 'scythe',       name: 'Reaper Scythe',       rarity: 'Legendary', defaultUnlocked: false },
+  { id: 'sai',          shape: 'sai',          name: 'Shinobi Sai',         rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'kusarigama',   shape: 'kusarigama',   name: 'Kusarigama Sickle',   rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'kunai',        shape: 'kunai',        name: 'Shadow Kunai',        rarity: 'Common',    defaultUnlocked: false },
+  { id: 'shuriken',     shape: 'shuriken',     name: 'Giant Shuriken',      rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'star_wand',    shape: 'star_wand',    name: 'Starlight Wand',      rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'orb_staff',    shape: 'orb_staff',    name: 'Vector Orb Staff',    rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'tesla_coil',   shape: 'tesla_coil',   name: 'Tesla Plasma Spire',  rarity: 'Legendary', defaultUnlocked: false },
+  { id: 'necro_scroll', name: 'Eldritch Scroll',     rarity: 'Mythic',    defaultUnlocked: false }
 ];
-WEAPON_ARCHETYPES.forEach(arch => {
-  arch.metals.forEach(mKey => {
-    const m = METAL_TIERS[mKey];
-    WEAPON_CATALOG.push({
-      id: `wep_${arch.shape}_${mKey}`,
-      shape: arch.shape,
-      metal: mKey,
-      name: `${m.name} ${arch.name}`,
-      rarity: m.rarity,
-      icon: arch.icon,
-      desc: `${m.rarity}-tier ${m.name.toLowerCase()} forged ${arch.name.toLowerCase()}.`
-    });
-  });
-});
 
-/* ==================== COMPLETE OUTFITS ==================== */
+/* ==================== DISTINCT COMPLETE OUTFITS (NO DUPLICATES) ==================== */
 const COMPLETE_OUTFITS = [
-  { id: 'custom', name: 'Custom Mix & Match', rarity: 'Common', icon: '🎨', desc: 'Uses your chosen Top & Bottom!' },
-  { id: 'outfit_paladin', name: 'Lionheart Royal Paladin', rarity: 'Legendary', icon: '🦁', topId: 'top_cuirass', botId: 'bot_greaves', topColor: 2, trimColor: 4, botColor: 11, accId: 2, accColor: 4 },
-  { id: 'outfit_crusader', name: 'Templar Crusader', rarity: 'Epic', icon: '✝️', topId: 'top_tabard', botId: 'bot_greaves', topColor: 6, trimColor: 1, botColor: 11, accId: 2, accColor: 1 },
-  { id: 'outfit_shinobi_viper', name: 'Phantom Viper Shinobi', rarity: 'Legendary', icon: '🥷', topId: 'top_shinobi', botId: 'bot_hakama', topColor: 5, trimColor: 7, botColor: 5, accId: 7, accColor: 7 },
-  { id: 'outfit_shinobi_dragon', name: 'Dragon-Clan Jonin', rarity: 'Epic', icon: '🐉', topId: 'top_jonin', botId: 'bot_hakama', topColor: 2, trimColor: 4, botColor: 5, accId: 3, accColor: 9 },
-  { id: 'outfit_ballgown', name: 'Royal Hoop Ballgown', rarity: 'Legendary', icon: '👗', topId: 'top_corset', botId: 'bot_ballgown', topColor: 12, trimColor: 4, botColor: 12, accId: 11, accColor: 4 },
-  { id: 'outfit_swan_tutu', name: 'Swan Feather Tutu', rarity: 'Epic', icon: '🦢', topId: 'top_blouse', botId: 'bot_tutu', topColor: 6, trimColor: 12, botColor: 6, accId: 8, accColor: 13 },
-  { id: 'outfit_necromancer', name: 'Crimson Bone Necromancer', rarity: 'Mythic', icon: '💀', topId: 'top_wizard', botId: 'bot_necro', topColor: 1, trimColor: 5, botColor: 1, accId: 15, accColor: 4 },
-  { id: 'outfit_priestess', name: 'Sanctuary High Priestess', rarity: 'Legendary', icon: '🕯️', topId: 'top_blouse', botId: 'bot_maxi', topColor: 6, trimColor: 4, botColor: 6, accId: 17, accColor: 1 },
-  { id: 'outfit_solar_phoenix', name: 'Solar Phoenix Armor', rarity: 'Legendary', icon: '🔥', topId: 'top_dragon', botId: 'bot_greaves', topColor: 1, trimColor: 16, botColor: 10, accId: 8, accColor: 16 },
-  { id: 'outfit_cyberpunk', name: 'Neon Netrunner Suit', rarity: 'Epic', icon: '🌆', topId: 'top_cyber', botId: 'bot_slacks', topColor: 5, trimColor: 8, botColor: 5, accId: 6, accColor: 8 },
-  { id: 'outfit_labcoat', name: 'Quantum Lab Scientist', rarity: 'Rare', icon: '🥼', topId: 'top_labcoat', botId: 'bot_slacks', topColor: 6, trimColor: 8, botColor: 11, accId: 3, accColor: 8 }
+  { id: 'custom',               name: 'Custom Mix & Match',       rarity: 'Common',    defaultUnlocked: true },
+  { id: 'outfit_paladin',       name: 'Lionheart Royal Paladin',  rarity: 'Legendary', topId: 'top_cuirass', botId: 'bot_greaves',  topColor: 2,  trimColor: 4,  botColor: 11, accId: 5,  accColor: 4 },
+  { id: 'outfit_crusader',      name: 'Templar Crusader',         rarity: 'Epic',      topId: 'top_tabard',  botId: 'bot_trousers', topColor: 6,  trimColor: 1,  botColor: 5,  accId: 2,  accColor: 1 },
+  { id: 'outfit_shinobi_viper', name: 'Phantom Viper Shinobi',    rarity: 'Legendary', topId: 'top_shinobi', botId: 'bot_hakama',   topColor: 5,  trimColor: 7,  botColor: 5,  accId: 7,  accColor: 7 },
+  { id: 'outfit_shinobi_dragon',name: 'Dragon-Clan Jonin',        rarity: 'Epic',      topId: 'top_jonin',   botId: 'bot_breeches', topColor: 3,  trimColor: 4,  botColor: 9,  accId: 3,  accColor: 9 },
+  { id: 'outfit_ballgown',      name: 'Royal Hoop Ballgown',      rarity: 'Legendary', topId: 'top_corset',  botId: 'bot_ballgown', topColor: 12, trimColor: 4,  botColor: 12, accId: 11, accColor: 4 },
+  { id: 'outfit_swan_tutu',     name: 'Swan Feather Tutu',        rarity: 'Epic',      topId: 'top_blouse',  botId: 'bot_tutu',     topColor: 6,  trimColor: 13, botColor: 13, accId: 8,  accColor: 13 },
+  { id: 'outfit_necromancer',   name: 'Crimson Bone Necromancer', rarity: 'Mythic',    topId: 'top_wizard',  botId: 'bot_necro',    topColor: 1,  trimColor: 5,  botColor: 5,  accId: 15, accColor: 4 },
+  { id: 'outfit_priestess',     name: 'Sanctuary High Priestess', rarity: 'Legendary', topId: 'top_tunic',   botId: 'bot_maxi',     topColor: 6,  trimColor: 4,  botColor: 14, accId: 17, accColor: 1 },
+  { id: 'outfit_solar_phoenix', name: 'Solar Phoenix Armor',      rarity: 'Legendary', topId: 'top_dragon',  botId: 'bot_ruffle',   topColor: 1,  trimColor: 16, botColor: 10, accId: 8,  accColor: 16 },
+  { id: 'outfit_cyberpunk',     name: 'Neon Netrunner Suit',      rarity: 'Epic',      topId: 'top_cyber',   botId: 'bot_slacks',   topColor: 5,  trimColor: 8,  botColor: 5,  accId: 6,  accColor: 8 },
+  { id: 'outfit_labcoat',       name: 'Quantum Lab Scientist',    rarity: 'Rare',      topId: 'top_labcoat', botId: 'bot_mini',     topColor: 6,  trimColor: 8,  botColor: 2,  accId: 3,  accColor: 8 }
 ];
 
 const FACES_CATALOG = [
-  { id: 1,  name: 'Classic Determined',   rarity: 'Common', icon: '🙂', defaultUnlocked: true },
-  { id: 2,  name: 'Sweet Lashes & Blush', rarity: 'Common', icon: '😊', defaultUnlocked: true },
-  { id: 3,  name: 'Sparkle Eyes & Smile', rarity: 'Common', icon: '✨', defaultUnlocked: true },
-  { id: 6,  name: 'Confident Smirk',      rarity: 'Common', icon: '😏', defaultUnlocked: true },
-  { id: 8,  name: 'Playful Wink',         rarity: 'Common', icon: '😉', defaultUnlocked: true },
-  { id: 4,  name: 'Corsair Eyepatch',     rarity: 'Rare',   icon: '🏴‍☠️', defaultUnlocked: false },
-  { id: 5,  name: 'Bearded Captain',      rarity: 'Rare',   icon: '🧔', defaultUnlocked: false },
-  { id: 7,  name: 'Balerion :3 Whiskers', rarity: 'Epic',   icon: '🐱', defaultUnlocked: false },
-  { id: 9,  name: 'Einstein Mustache',    rarity: 'Epic',   icon: '👨‍🔬', defaultUnlocked: false },
-  { id: 10, name: 'Neon Laser Visor',     rarity: 'Epic',   icon: '🥽', defaultUnlocked: false },
-  { id: 11, name: 'Battle Roar Fangs',    rarity: 'Epic',   icon: '🧛', defaultUnlocked: false },
-  { id: 12, name: 'Heart Sunglasses',     rarity: 'Rare',   icon: '😍', defaultUnlocked: false }
+  { id: 1,  name: 'Classic Determined',   rarity: 'Common', defaultUnlocked: true },
+  { id: 2,  name: 'Sweet Lashes & Blush', rarity: 'Common', defaultUnlocked: true },
+  { id: 3,  name: 'Sparkle Eyes & Smile', rarity: 'Common', defaultUnlocked: true },
+  { id: 6,  name: 'Confident Smirk',      rarity: 'Common', defaultUnlocked: true },
+  { id: 8,  name: 'Playful Wink',         rarity: 'Common', defaultUnlocked: true },
+  { id: 4,  name: 'Corsair Eyepatch',     rarity: 'Rare',   defaultUnlocked: false },
+  { id: 5,  name: 'Bearded Captain',      rarity: 'Rare',   defaultUnlocked: false },
+  { id: 7,  name: 'Balerion :3 Whiskers', rarity: 'Epic',   defaultUnlocked: false },
+  { id: 9,  name: 'Einstein Mustache',    rarity: 'Epic',   defaultUnlocked: false },
+  { id: 10, name: 'Neon Laser Visor',     rarity: 'Epic',   defaultUnlocked: false },
+  { id: 11, name: 'Battle Roar Fangs',    rarity: 'Epic',   defaultUnlocked: false },
+  { id: 12, name: 'Heart Sunglasses',     rarity: 'Rare',   defaultUnlocked: false }
 ];
 
 const ACCESSORIES_CATALOG = [
-  { id: 1,  name: 'Gold Buckle Sash',         rarity: 'Common',    icon: '🎗️', defaultUnlocked: true },
-  { id: 2,  name: 'Flowing Hero Cape',        rarity: 'Common',    icon: '🦸', defaultUnlocked: true },
-  { id: 3,  name: 'Crossbody Bandolier',      rarity: 'Common',    icon: '🎒', defaultUnlocked: true },
-  { id: 7,  name: 'Shinobi Neck Scarf',       rarity: 'Common',    icon: '🧣', defaultUnlocked: true },
-  { id: 4,  name: 'Shoulder Parrot',          rarity: 'Epic',      icon: '🦜', defaultUnlocked: false },
-  { id: 5,  name: 'Armored Pauldrons',        rarity: 'Rare',      icon: '🛡️', defaultUnlocked: false },
-  { id: 6,  name: 'Floating Quantum Halo',    rarity: 'Mythic',    icon: '😇', defaultUnlocked: false },
-  { id: 8,  name: 'Butterfly Wings',          rarity: 'Legendary', icon: '🦋', defaultUnlocked: false },
-  { id: 9,  name: 'Brass Ritual Censer',      rarity: 'Rare',      icon: '🪔', defaultUnlocked: false },
-  { id: 10, name: 'Skull Reliquary Censer',   rarity: 'Epic',      icon: '💀', defaultUnlocked: false },
-  { id: 11, name: 'Golden Sanctuary Bell',    rarity: 'Rare',      icon: '🔔', defaultUnlocked: false },
-  { id: 12, name: 'Twin Hanging Censers',     rarity: 'Epic',      icon: '⛓️', defaultUnlocked: false },
-  { id: 13, name: 'Spiked Collar & Bells',    rarity: 'Epic',      icon: '📿', defaultUnlocked: false },
-  { id: 14, name: 'Flowing Grimoire & Censer',rarity: 'Legendary', icon: '📜', defaultUnlocked: false },
-  { id: 15, name: 'Triple-Skull Chain Censer',rarity: 'Legendary', icon: '☠️', defaultUnlocked: false },
-  { id: 16, name: 'Cathedral Bell-Censer',    rarity: 'Epic',      icon: '⛪', defaultUnlocked: false },
-  { id: 17, name: 'Crimson Necro Cloak',      rarity: 'Mythic',    icon: '🧛', defaultUnlocked: false }
+  { id: 1,  name: 'Gold Buckle Sash',          rarity: 'Common',    defaultUnlocked: true },
+  { id: 2,  name: 'Flowing Hero Cape',         rarity: 'Common',    defaultUnlocked: true },
+  { id: 3,  name: 'Crossbody Bandolier',       rarity: 'Common',    defaultUnlocked: true },
+  { id: 7,  name: 'Shinobi Neck Scarf',        rarity: 'Common',    defaultUnlocked: true },
+  { id: 4,  name: 'Shoulder Parrot',           rarity: 'Epic',      defaultUnlocked: false },
+  { id: 5,  name: 'Armored Pauldrons',         rarity: 'Rare',      defaultUnlocked: false },
+  { id: 6,  name: 'Floating Quantum Halo',     rarity: 'Mythic',    defaultUnlocked: false },
+  { id: 8,  name: 'Butterfly Wings',           rarity: 'Legendary', defaultUnlocked: false },
+  { id: 9,  name: 'Brass Ritual Censer',       rarity: 'Rare',      defaultUnlocked: false },
+  { id: 10, name: 'Skull Reliquary Censer',    rarity: 'Epic',      defaultUnlocked: false },
+  { id: 11, name: 'Golden Sanctuary Bell',     rarity: 'Rare',      defaultUnlocked: false },
+  { id: 12, name: 'Twin Hanging Censers',      rarity: 'Epic',      defaultUnlocked: false },
+  { id: 13, name: 'Spiked Collar & Bells',     rarity: 'Epic',      defaultUnlocked: false },
+  { id: 14, name: 'Flowing Grimoire & Censer', rarity: 'Legendary', defaultUnlocked: false },
+  { id: 15, name: 'Triple-Skull Chain Censer', rarity: 'Legendary', defaultUnlocked: false },
+  { id: 16, name: 'Cathedral Bell-Censer',     rarity: 'Epic',      defaultUnlocked: false },
+  { id: 17, name: 'Crimson Necro Cloak',       rarity: 'Mythic',    defaultUnlocked: false }
 ];
 
 const WARDROBE_PARTS = {
   body: [
-    { id: 1, name: 'Classic Balanced',     topW: 15.5, waistW: 10.5, hipW: 11,   sx: 1.00, sy: 1.00 },
-    { id: 2, name: 'Hourglass Curve',      topW: 14.5, waistW: 7.8,  hipW: 14,   sx: 0.98, sy: 1.02 },
-    { id: 3, name: 'Soft Petite',          topW: 13.5, waistW: 8.8,  hipW: 11.5, sx: 0.92, sy: 0.93 },
-    { id: 4, name: 'Broad Heroic',         topW: 19,   waistW: 13,   hipW: 12.5, sx: 1.10, sy: 1.04 },
-    { id: 5, name: 'Slender Tall',         topW: 14,   waistW: 8.5,  hipW: 10.5, sx: 0.94, sy: 1.08 },
-    { id: 6, name: 'Athletic Guardian',    topW: 17.5, waistW: 11,   hipW: 12,   sx: 1.05, sy: 1.02 }
+    { id: 1, name: 'Classic Balanced',  topW: 15.5, waistW: 10.5, hipW: 11,   sx: 1.00, sy: 1.00 },
+    { id: 2, name: 'Hourglass Curve',   topW: 14.5, waistW: 7.8,  hipW: 14,   sx: 0.98, sy: 1.02 },
+    { id: 3, name: 'Soft Petite',       topW: 13.5, waistW: 8.8,  hipW: 11.5, sx: 0.92, sy: 0.93 },
+    { id: 4, name: 'Broad Heroic',      topW: 19,   waistW: 13,   hipW: 12.5, sx: 1.10, sy: 1.04 },
+    { id: 5, name: 'Slender Tall',      topW: 14,   waistW: 8.5,  hipW: 10.5, sx: 0.94, sy: 1.08 },
+    { id: 6, name: 'Athletic Guardian', topW: 17.5, waistW: 11,   hipW: 12,   sx: 1.05, sy: 1.02 }
   ]
 };
 
@@ -290,25 +254,28 @@ function defaultWardrobeConfig() {
     outfitId: 'custom',
     topId: 'top_sailor',
     botId: 'bot_trousers',
-    helmetId: 'none', // Pirate bandana NOT equipped by default!
-    weaponId: 'default',
+    helmetId: 'none',
+    helmetMetal: 'iron',
+    weaponId: 'cutlass',
+    weaponMetal: 'iron',
     hairId: 'hair_short',
     hairColor: 2,
     body: 1,
     shirtColor: 2, shirtTrim: 6,
     pantsColor: 11, shoeColor: 9,
-    hatColor: 5, // Dye color for non-metal hats (including cat ears!)
+    hatColor: 5,
     accColor: 4,
     face: 1, skinTone: 1,
     accessory: 1,
     unlockedColors: [1, 2, 3, 4, 5, 6],
     unlockedHairColors: [1, 2, 3, 4, 5],
+    unlockedMaterials: ['bronze', 'iron'],
     unlockedHairs: HAIR_CATALOG.filter(h => h.defaultUnlocked).map(h => h.id),
     unlockedTops: TOP_CATALOG.filter(t => t.defaultUnlocked).map(t => t.id),
     unlockedBottoms: BOTTOM_CATALOG.filter(b => b.defaultUnlocked).map(b => b.id),
     unlockedOutfits: ['custom'],
-    unlockedHelmets: NON_METAL_HATS.filter(h => h.defaultUnlocked).map(h => h.id),
-    unlockedWeapons: ['default'],
+    unlockedHelmets: HELMET_CATALOG.filter(h => h.defaultUnlocked).map(h => h.id),
+    unlockedWeapons: ['cutlass'],
     unlockedFaces: FACES_CATALOG.filter(f => f.defaultUnlocked).map(f => f.id),
     unlockedAccessories: ACCESSORIES_CATALOG.filter(a => a.defaultUnlocked).map(a => a.id)
   };
@@ -318,8 +285,8 @@ function getWardrobeColorHex(list, id) {
   return (list.find(x => x.id === id) || list[0]).hex;
 }
 
-/* ==================== RENDER HAIRSTYLES ==================== */
-function drawHeroHair(ctx, hairId, hairHex, p) {
+/* ==================== HAIR LAYER 1: BACK HAIR (RENDERED BEHIND HEAD SO FACE IS NEVER BLOCKED) ==================== */
+function drawHeroBackHair(ctx, hairId, hairHex, p) {
   if (!hairId || hairId === 'hair_none') return;
   const wave = Math.sin(p * 1.4) * 2.2;
   ctx.save();
@@ -327,76 +294,125 @@ function drawHeroHair(ctx, hairId, hairHex, p) {
   ctx.strokeStyle = '#090d16';
   ctx.lineWidth = 1.6;
 
-  if (hairId === 'hair_short' || hairId === 'hair_parted') {
+  if (hairId === 'hair_long' || hairId === 'hair_mermaid' || hairId === 'hair_elven') {
     ctx.beginPath();
-    ctx.arc(0, -24, 10.2, Math.PI * 0.9, Math.PI * 2.1);
-    ctx.quadraticCurveTo(4, -27, -2, -26);
-    ctx.quadraticCurveTo(-7, -27, -10, -22);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (hairId === 'hair_fringe' || hairId === 'hair_pixie') {
-    ctx.beginPath();
-    ctx.arc(0, -23.5, 10.4, Math.PI * 0.85, Math.PI * 2.15);
-    ctx.lineTo(8, -24); ctx.lineTo(3, -27); ctx.lineTo(-1, -24); ctx.lineTo(-6, -27); ctx.lineTo(-10, -22);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (hairId === 'hair_spiky') {
-    ctx.beginPath();
-    ctx.moveTo(-10, -22); ctx.lineTo(-13, -31); ctx.lineTo(-6, -29); ctx.lineTo(-4, -37);
-    ctx.lineTo(1, -30); ctx.lineTo(6, -36); ctx.lineTo(8, -28); ctx.lineTo(13, -30); ctx.lineTo(10, -22);
-    ctx.quadraticCurveTo(0, -27, -10, -22);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (hairId === 'hair_long' || hairId === 'hair_mermaid' || hairId === 'hair_elven') {
-    // Back flowing hair curtain
-    ctx.beginPath();
-    ctx.moveTo(-10, -24); ctx.quadraticCurveTo(-14, -6, -12 + wave, 6);
-    ctx.lineTo(12 + wave, 6); ctx.quadraticCurveTo(14, -6, 10, -24);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Top crown bangs
-    ctx.beginPath(); ctx.arc(0, -24, 10.2, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.moveTo(-10.5, -23);
+    ctx.quadraticCurveTo(-15, -6, -12 + wave, 7);
+    ctx.lineTo(12 + wave, 7);
+    ctx.quadraticCurveTo(15, -6, 10.5, -23);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
   } else if (hairId === 'hair_bob') {
     ctx.beginPath();
-    ctx.arc(0, -23, 10.8, Math.PI * 0.8, Math.PI * 2.2);
-    ctx.lineTo(11, -13); ctx.lineTo(-11, -13);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.moveTo(-10.5, -24);
+    ctx.lineTo(-12.5, -12);
+    ctx.lineTo(12.5, -12);
+    ctx.lineTo(10.5, -24);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
   } else if (hairId === 'hair_ponytail') {
     ctx.beginPath();
-    ctx.moveTo(8, -26); ctx.quadraticCurveTo(19, -25 + wave, 16, -11 + wave); ctx.quadraticCurveTo(11, -14, 8, -22);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, -24, 10.2, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.moveTo(8, -26);
+    ctx.quadraticCurveTo(19, -24 + wave, 16, -9 + wave);
+    ctx.quadraticCurveTo(11, -13, 8, -21);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
   } else if (hairId === 'hair_pigtails' || hairId === 'hair_drills') {
     [-1, 1].forEach(dir => {
       ctx.beginPath();
-      ctx.moveTo(dir * 9, -24);
-      ctx.quadraticCurveTo(dir * 17, -20 + wave, dir * 14, -8 + wave);
-      ctx.quadraticCurveTo(dir * 9, -11, dir * 8, -20);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.moveTo(dir * 8.5, -23);
+      ctx.quadraticCurveTo(dir * 18, -19 + wave, dir * 14.5, -7 + wave);
+      ctx.quadraticCurveTo(dir * 9.5, -11, dir * 8, -19);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
     });
-    ctx.beginPath(); ctx.arc(0, -24, 10.2, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (hairId === 'hair_bun' || hairId === 'hair_topknot') {
-    ctx.beginPath(); ctx.arc(0, -34, hairId === 'hair_bun' ? 5 : 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, -24, 10.2, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (hairId === 'hair_afro') {
     ctx.beginPath();
-    ctx.arc(0, -27, 13.5, Math.PI * 0.85, Math.PI * 2.15);
-    ctx.arc(-9, -24, 6, 0, Math.PI * 2);
-    ctx.arc(9, -24, 6, 0, Math.PI * 2);
+    ctx.arc(0, -25, 13.5, Math.PI * 0.78, Math.PI * 2.22);
+    ctx.arc(-9.5, -22, 5.5, 0, Math.PI * 2);
+    ctx.arc(9.5, -22, 5.5, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
-  } else if (hairId === 'hair_braid') {
-    ctx.beginPath(); ctx.arc(0, -24, 10.6, Math.PI * 0.9, Math.PI * 2.1); ctx.fill(); ctx.stroke();
-    ctx.fillRect(-10.5, -27, 21, 3.5); ctx.strokeRect(-10.5, -27, 21, 3.5);
-  } else if (hairId === 'hair_mohawk') {
-    ctx.beginPath();
-    ctx.moveTo(-3, -29); ctx.lineTo(-2, -41); ctx.lineTo(3, -39); ctx.lineTo(4, -29);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   ctx.restore();
 }
 
-/* ==================== RENDER HATS & HELMETS (ALL STRICTLY ABOVE EYES, y <= -26) ==================== */
-function drawHatOrHelmet(ctx, helmObj, customHatHex, p) {
+/* ==================== HAIR LAYER 2: TOP CROWN & SIDE LOCKS (STRICTLY ABOVE EYES y <= -26.5 & OUTSIDE FACE) ==================== */
+function drawHeroFrontHair(ctx, hairId, hairHex, p) {
+  if (!hairId || hairId === 'hair_none') return;
+  ctx.save();
+  ctx.fillStyle = hairHex;
+  ctx.strokeStyle = '#090d16';
+  ctx.lineWidth = 1.6;
+
+  if (hairId === 'hair_short' || hairId === 'hair_parted' || hairId === 'hair_long' || hairId === 'hair_bob' || hairId === 'hair_ponytail' || hairId === 'hair_pigtails' || hairId === 'hair_mermaid' || hairId === 'hair_elven' || hairId === 'hair_drills') {
+    // High crown cap + side temple locks framing the sides of the face without covering eyes!
+    ctx.beginPath();
+    ctx.arc(0, -26.5, 9.6, Math.PI, 0);
+    ctx.lineTo(10.2, -20);
+    ctx.lineTo(8.5, -25.5);
+    ctx.lineTo(-8.5, -25.5);
+    ctx.lineTo(-10.2, -20);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  } else if (hairId === 'hair_fringe' || hairId === 'hair_pixie') {
+    ctx.beginPath();
+    ctx.arc(0, -26.5, 9.8, Math.PI, 0);
+    ctx.lineTo(10.2, -20.5);
+    ctx.lineTo(7, -26);
+    ctx.lineTo(2, -28);
+    ctx.lineTo(-3, -25.8);
+    ctx.lineTo(-7, -27.5);
+    ctx.lineTo(-10.2, -20.5);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  } else if (hairId === 'hair_spiky') {
+    ctx.beginPath();
+    ctx.moveTo(-9.8, -24.5);
+    ctx.lineTo(-13, -32);
+    ctx.lineTo(-6, -29.5);
+    ctx.lineTo(-4, -37.5);
+    ctx.lineTo(1, -30.5);
+    ctx.lineTo(6, -36.5);
+    ctx.lineTo(8, -29);
+    ctx.lineTo(13, -31.5);
+    ctx.lineTo(9.8, -24.5);
+    ctx.quadraticCurveTo(0, -28, -9.8, -24.5);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  } else if (hairId === 'hair_bun' || hairId === 'hair_topknot') {
+    ctx.beginPath();
+    ctx.arc(0, -35, hairId === 'hair_bun' ? 5 : 4, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, -26.5, 9.6, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  } else if (hairId === 'hair_braid') {
+    // Braided crown sits neatly on top of the forehead (y = -31 to -27.5), well above the eyes!
+    ctx.beginPath();
+    ctx.arc(0, -27.5, 9.8, Math.PI, 0);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(-9.5, -30.5, 19, 3.2, 1.5);
+    ctx.fill(); ctx.stroke();
+  } else if (hairId === 'hair_mohawk') {
+    ctx.beginPath();
+    ctx.moveTo(-3, -29.5);
+    ctx.lineTo(-2, -41.5);
+    ctx.lineTo(3, -39.5);
+    ctx.lineTo(4, -29.5);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ==================== RENDER HATS & HELMETS (ALL STRICTLY ABOVE EYES, y <= -26.5) ==================== */
+function drawHatOrHelmet(ctx, helmObj, customHatHex, helmMetalId, p) {
   if (!helmObj || helmObj.shape === 'none') return;
   const isMetal = Boolean(helmObj.isMetal);
   const mCol = isMetal
-    ? resolveMetalColors(helmObj.metal, p * 11)
+    ? resolveMetalColors(helmMetalId || 'iron', p * 11)
     : { primary: customHatHex, highlight: '#fde047', shadow: '#0f172a', accent: '#f472b6', glow: null };
 
   ctx.save();
@@ -409,7 +425,6 @@ function drawHatOrHelmet(ctx, helmObj, customHatHex, p) {
 
   const shape = helmObj.shape;
 
-  // Non-metal dyeable hats
   if (shape === 'cat_ears') {
     ctx.fillStyle = mCol.primary;
     ctx.beginPath();
@@ -438,7 +453,6 @@ function drawHatOrHelmet(ctx, helmObj, customHatHex, p) {
     ctx.moveTo(-10, -29); ctx.lineTo(0, -49); ctx.lineTo(10, -29); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = mCol.highlight; ctx.fillRect(-8, -32, 16, 2.5);
   } else if (shape === 'bandana') {
-    // Sits cleanly above the eyes (y <= -26.5)
     ctx.fillStyle = mCol.primary;
     ctx.beginPath(); ctx.arc(0, -26.5, 9.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
     const fl = Math.sin(p * 1.5) * 2.5;
@@ -459,9 +473,7 @@ function drawHatOrHelmet(ctx, helmObj, customHatHex, p) {
   } else if (shape === 'headband') {
     ctx.fillStyle = mCol.primary;
     ctx.fillRect(-9.5, -29.5, 19, 3.5); ctx.strokeRect(-9.5, -29.5, 19, 3.5);
-  }
-  // Metal half-helms — ALL positioned strictly ABOVE the eyes (rim at y = -26.5!)
-  else if (shape === 'viking_horned') {
+  } else if (shape === 'viking_horned') {
     ctx.fillStyle = mCol.primary;
     ctx.beginPath(); ctx.arc(0, -26.5, 9.8, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = mCol.highlight; ctx.fillRect(-10, -28.5, 20, 2.5);
@@ -491,7 +503,6 @@ function drawHatOrHelmet(ctx, helmObj, customHatHex, p) {
     ctx.fillStyle = mCol.highlight;
     ctx.fillRect(-10, -28.5, 20, 2.5);
     if (shape === 'armet_visor') {
-      // Raised visor peak above brow!
       ctx.beginPath(); ctx.moveTo(-8, -28); ctx.lineTo(0, -34); ctx.lineTo(8, -28); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
   } else if (shape === 'valkyrie_wing') {
@@ -503,7 +514,6 @@ function drawHatOrHelmet(ctx, helmObj, customHatHex, p) {
     ctx.moveTo(9, -28); ctx.lineTo(20, -39); ctx.lineTo(11, -33);
     ctx.fill(); ctx.stroke();
   } else if (shape === 'samurai_kabuto') {
-    // Kabuto dome & brow plate strictly above eyes (y = -27)!
     ctx.fillStyle = mCol.primary;
     ctx.beginPath(); ctx.arc(0, -27, 10.2, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillRect(-12, -28.5, 24, 2.5);
@@ -513,7 +523,6 @@ function drawHatOrHelmet(ctx, helmObj, customHatHex, p) {
     ctx.moveTo(0, -30); ctx.quadraticCurveTo(11, -36, 9, -44); ctx.lineTo(3, -33);
     ctx.fill(); ctx.stroke();
   } else if (shape === 'kitsune_anbu') {
-    // Fox mask worn tilted on top of forehead above eyes!
     ctx.fillStyle = mCol.highlight;
     ctx.beginPath();
     ctx.moveTo(-7, -31); ctx.lineTo(-8, -39); ctx.lineTo(-2, -33);
@@ -524,7 +533,6 @@ function drawHatOrHelmet(ctx, helmObj, customHatHex, p) {
     ctx.fillStyle = mCol.primary;
     ctx.beginPath(); ctx.moveTo(-9, -29); ctx.lineTo(-10, -39); ctx.lineTo(-4, -33); ctx.lineTo(0, -41); ctx.lineTo(4, -33); ctx.lineTo(10, -39); ctx.lineTo(9, -29); ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (shape === 'templar_cross' || shape === 'dread_horns') {
-    // Full great-helm (explicitly a full-face helm)
     ctx.fillStyle = mCol.primary;
     ctx.beginPath(); ctx.roundRect(-10.5, -34, 21, 20, [8, 8, 3, 3]); ctx.fill(); ctx.stroke();
     if (shape === 'templar_cross') {
@@ -545,7 +553,7 @@ function drawHatOrHelmet(ctx, helmObj, customHatHex, p) {
   ctx.restore();
 }
 
-/* ==================== RENDER WEAPON BY SHAPE & METAL ==================== */
+/* ==================== RENDER WEAPON BY SHAPE & MATERIAL ==================== */
 function drawMetalWeapon(ctx, shape, mCol, t) {
   ctx.save();
   ctx.lineWidth = 1.8;
@@ -680,7 +688,7 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
 
   const helmObj   = HELMET_CATALOG.find(h => h.id === cfg.helmetId) || HELMET_CATALOG[0];
   const wepObj    = WEAPON_CATALOG.find(w => w.id === cfg.weaponId) || WEAPON_CATALOG[0];
-  const wepCol    = resolveMetalColors(wepObj.metal, t);
+  const wepCol    = resolveMetalColors(cfg.weaponMetal || 'iron', t);
 
   const p = t * 0.09;
   const sway = Math.sin(p) * 0.045;
@@ -717,7 +725,7 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
     ctx.closePath(); ctx.fill(); ctx.stroke();
   }
 
-  // Bottoms (Pants, Skirts, Ballgown, Greaves)
+  // Bottoms
   const isSkirt = ['bot_mini', 'bot_maxi', 'bot_ruffle', 'bot_tutu', 'bot_ballgown', 'bot_necro'].includes(activeBotId);
   if (isSkirt) {
     const skH = (activeBotId === 'bot_maxi' || activeBotId === 'bot_ballgown') ? 19 : 13;
@@ -751,7 +759,7 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
     ctx.fill(); ctx.stroke();
   }
 
-  // Tops (Shirts, Tunics, Corset, Tabard, Cuirass, Lab Coat)
+  // Tops
   ctx.fillStyle = topCol;
   ctx.beginPath();
   ctx.moveTo(-topW, -14); ctx.lineTo(topW, -14);
@@ -804,7 +812,12 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
     ctx.beginPath(); ctx.ellipse(topW + 1, -19, 4.5, 6, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
 
-  // Head & Face
+  // BACK HAIR LAYER (Strictly BEHIND the head & face!)
+  if (helmObj.shape !== 'templar_cross' && helmObj.shape !== 'dread_horns') {
+    drawHeroBackHair(ctx, cfg.hairId || 'hair_short', hairCol, p);
+  }
+
+  // Head & Face (Rendered IN FRONT of back hair so face is never covered!)
   const faceId = cfg.face || 1;
   ctx.fillStyle = skinCol;
   ctx.beginPath(); ctx.arc(0, -22, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -844,13 +857,13 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
     ctx.beginPath(); ctx.arc(0, -18.5, 2.5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); ctx.lineWidth = 2;
   }
 
-  // Hair (rendered underneath open hats/helmets so hair peeks out naturally!)
+  // FRONT CROWN & SIDE LOCKS (Strictly above y = -26.5 & beside temples)
   if (helmObj.shape !== 'templar_cross' && helmObj.shape !== 'dread_horns') {
-    drawHeroHair(ctx, cfg.hairId || 'hair_short', hairCol, p);
+    drawHeroFrontHair(ctx, cfg.hairId || 'hair_short', hairCol, p);
   }
 
   // Hat or Metal Helmet (strictly above eyes!)
-  drawHatOrHelmet(ctx, helmObj, hatCol, p);
+  drawHatOrHelmet(ctx, helmObj, hatCol, cfg.helmetMetal || 'iron', p);
 
   // Halo (#6), Scarf (#7) & Censers/Bells (#9-#17)
   if (activeAccId === 6) {
@@ -891,4 +904,80 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
   ctx.restore();
 
   ctx.restore();
+}
+
+/* ==================== MINIATURIZED ITEM CANVAS RENDERER (REPLACES EMOJIS!) ==================== */
+function renderMiniItemThumbnail(canvasEl, slot, itemObj, stateRef) {
+  if (!canvasEl || !itemObj) return;
+  const g = canvasEl.getContext('2d');
+  const cw = canvasEl.width, ch = canvasEl.height;
+  g.clearRect(0, 0, cw, ch);
+
+  const wBase = (stateRef && stateRef.wardrobe) ? JSON.parse(JSON.stringify(stateRef.wardrobe)) : defaultWardrobeConfig();
+  const t = (typeof tick !== 'undefined') ? tick : 0;
+
+  if (slot === 'weapon') {
+    const mCol = resolveMetalColors(wBase.weaponMetal || 'iron', t);
+    g.save();
+    g.translate(cw * 0.54, ch * 0.56);
+    g.rotate(0.42);
+    g.scale(1.18, 1.18);
+    drawMetalWeapon(g, itemObj.shape || 'cutlass', mCol, t);
+    g.restore();
+    return;
+  }
+
+  if (slot === 'helmet') {
+    const hatHex = getWardrobeColorHex(WARDROBE_COLORS, wBase.hatColor || 5);
+    g.save();
+    g.translate(cw * 0.5, ch * 1.18);
+    g.scale(1.45, 1.45);
+    if (itemObj.shape === 'none') {
+      g.fillStyle = '#94a3b8';
+      g.font = 'bold 10px "JetBrains Mono", monospace';
+      g.textAlign = 'center';
+      g.fillText('NONE', 0, -26);
+    } else {
+      drawHatOrHelmet(g, itemObj, hatHex, wBase.helmetMetal || 'iron', t * 0.09);
+    }
+    g.restore();
+    return;
+  }
+
+  if (slot === 'hair') {
+    const hairHex = getWardrobeColorHex(HAIR_COLORS, wBase.hairColor || 2);
+    g.save();
+    g.translate(cw * 0.5, ch * 1.02);
+    g.scale(1.35, 1.35);
+    drawHeroBackHair(g, itemObj.id, hairHex, t * 0.09);
+    g.fillStyle = '#fed7aa';
+    g.strokeStyle = '#090d16';
+    g.lineWidth = 1.6;
+    g.beginPath(); g.arc(0, -22, 9.2, 0, Math.PI * 2); g.fill(); g.stroke();
+    drawHeroFrontHair(g, itemObj.id, hairHex, t * 0.09);
+    g.restore();
+    return;
+  }
+
+  if (slot === 'pet') {
+    if (typeof drawPetCompanion === 'function') {
+      drawPetCompanion(g, cw * 0.5, ch * 0.62, itemObj.id, (stateRef && stateRef.cosmetics?.petVariant) || 'classic', (stateRef && stateRef.cosmetics?.petPattern) || 'solid', t);
+    }
+    return;
+  }
+
+  // Miniaturized Hero wearing the Outfit, Top, Bottom, Face, or Accessory!
+  const previewCfg = JSON.parse(JSON.stringify(wBase));
+  previewCfg.helmetId = 'none';
+  if (slot === 'outfit') previewCfg.outfitId = itemObj.id;
+  else if (slot === 'top') { previewCfg.outfitId = 'custom'; previewCfg.topId = itemObj.id; }
+  else if (slot === 'bottom') { previewCfg.outfitId = 'custom'; previewCfg.botId = itemObj.id; }
+  else if (slot === 'face') previewCfg.face = Number(itemObj.id);
+  else if (slot === 'accessory') previewCfg.accessory = Number(itemObj.id);
+
+  g.save();
+  g.translate(cw * 0.5, ch * 0.60);
+  g.scale(0.86, 0.86);
+  drawWardrobeHero(g, 0, 0, t, previewCfg, false);
+  g.restore();
 }
