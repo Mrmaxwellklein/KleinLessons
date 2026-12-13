@@ -1294,7 +1294,7 @@ function drawBackgroundLayers(r) {
 
     // 2. Foreground multi-peak mountain chains (far fewer single peaks)
     const chains = [
-      { off: 0.14, peaks: [{ dx: -52, w: 72, h: 125 }, { dx: 0, w: 92, h: 185 }, { dx: 54, w: 68, h: 118 }], cavePeakIdx: 1 },
+      { off: 0.14, peaks: [{ dx: -52, w: 72, h: 125 }, { dx: 0, w: 92, h: 185 }, { dx: 54, w: 68, h: 118 }], cavePeakIdx: 1, hasSnowTrail: true },
       { off: 0.56, peaks: [{ dx: -64, w: 80, h: 140 }, { dx: -8, w: 105, h: 205 }, { dx: 48, w: 84, h: 155 }, { dx: 96, w: 62, h: 105 }], cavePeakIdx: -1 },
       { off: 0.92, peaks: [{ dx: -46, w: 68, h: 130 }, { dx: 6, w: 88, h: 170 }], cavePeakIdx: -1 }
     ];
@@ -1304,32 +1304,53 @@ function drawBackgroundLayers(r) {
         const mx = baseX + pk.dx;
         drawDetailedMountain(mx, groundY, pk.w, pk.h, 0.65, true);
 
-        // Tiny footsteps (2 offset rows of dots) winding up the snowy mountain slopes!
-        if (pIdx === 1) {
-          const trailPts = [
-            [mx - pk.w * 0.52, groundY - 2],
-            [mx + pk.w * 0.18, groundY - pk.h * 0.24],
-            [mx - pk.w * 0.22, groundY - pk.h * 0.48],
-            [mx + pk.w * 0.10, groundY - pk.h * 0.70],
-            [mx - pk.w * 0.04, groundY - pk.h * 0.86]
-          ];
-          ctx.fillStyle = '#334155';
-          for (let seg = 0; seg < trailPts.length - 1; seg++) {
-            const [x1, y1] = trailPts[seg];
-            const [x2, y2] = trailPts[seg + 1];
-            const segLen = Math.hypot(x2 - x1, y2 - y1);
-            const nx = -(y2 - y1) / segLen;
-            const ny = (x2 - x1) / segLen;
-            const steps = Math.floor(segLen / 5.0);
-            for (let st = 1; st < steps; st++) {
-              const f = st / steps;
-              const side = (st % 2 === 0) ? 1.6 : -1.6;
-              const fx = x1 + (x2 - x1) * f + nx * side;
-              const fy = y1 + (y2 - y1) * f + ny * side;
-              ctx.beginPath();
-              ctx.arc(fx, fy, 1.15, 0, Math.PI * 2);
-              ctx.fill();
+        // Tiny footsteps (2 offset rows of dots) ONLY over the white snow cap, and 3x rarer!
+        if (pIdx === 1 && ch.hasSnowTrail) {
+          const rareSpan = span * 3;
+          const rareMx = (((W * ch.off + pk.dx - tick * 0.16) % rareSpan) + rareSpan) % rareSpan - 190;
+          if (Math.abs(rareMx - mx) < 12) {
+            const snowLine = 0.65;
+            const sy = groundY - pk.h * (1 - snowLine);
+            const sw = pk.w * snowLine;
+
+            ctx.save();
+            // Clip strictly to the white snow cap polygon so dots NEVER appear on grey rock!
+            ctx.beginPath();
+            ctx.moveTo(mx, groundY - pk.h);
+            ctx.lineTo(mx - sw, sy);
+            ctx.lineTo(mx - sw * 0.45, sy + 9);
+            ctx.lineTo(mx, sy - 4);
+            ctx.lineTo(mx + sw * 0.45, sy + 10);
+            ctx.lineTo(mx + sw, sy);
+            ctx.closePath();
+            ctx.clip();
+
+            const trailPts = [
+              [mx - sw * 0.42, sy - 2],
+              [mx + sw * 0.24, groundY - pk.h * 0.52],
+              [mx - sw * 0.18, groundY - pk.h * 0.68],
+              [mx + sw * 0.08, groundY - pk.h * 0.82],
+              [mx - sw * 0.03, groundY - pk.h * 0.91]
+            ];
+            ctx.fillStyle = '#334155';
+            for (let seg = 0; seg < trailPts.length - 1; seg++) {
+              const [x1, y1] = trailPts[seg];
+              const [x2, y2] = trailPts[seg + 1];
+              const segLen = Math.hypot(x2 - x1, y2 - y1);
+              const nx = -(y2 - y1) / segLen;
+              const ny = (x2 - x1) / segLen;
+              const steps = Math.floor(segLen / 5.0);
+              for (let st = 1; st < steps; st++) {
+                const f = st / steps;
+                const side = (st % 2 === 0) ? 1.6 : -1.6;
+                const fx = x1 + (x2 - x1) * f + nx * side;
+                const fy = y1 + (y2 - y1) * f + ny * side;
+                ctx.beginPath();
+                ctx.arc(fx, fy, 1.15, 0, Math.PI * 2);
+                ctx.fill();
+              }
             }
+            ctx.restore();
           }
         }
 
