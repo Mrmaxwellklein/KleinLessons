@@ -562,6 +562,37 @@
           <input id="setting-auto-equip-chests" type="checkbox" onchange="toggleAutoEquipChests(this.checked)"
             class="w-5 h-5 accent-emerald-400 rounded cursor-pointer shrink-0" />
         </label>
+
+        <label class="flex items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3.5 cursor-pointer">
+          <div>
+            <div class="font-extrabold text-white text-sm">🐾 Auto-play Pet Room Music</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Automatically switch to the Pet Sanctuary soundtrack when opening the Pet Room.</div>
+          </div>
+          <input id="setting-auto-pet-music" type="checkbox" onchange="toggleAutoPlayPetRoomMusic(this.checked)"
+            class="w-5 h-5 accent-pink-400 rounded cursor-pointer shrink-0" />
+        </label>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+          <div class="font-extrabold text-white text-sm">🎚️ Volume Mixer</div>
+          <div class="space-y-1">
+            <div class="flex justify-between font-bold text-slate-300">
+              <span>🎵 Music Volume</span>
+              <span id="settings-music-vol-label" class="font-mono-tech text-violet-300">35%</span>
+            </div>
+            <input id="settings-music-vol-slider" type="range" min="0" max="100" value="35"
+              oninput="setMusicVolumeFromUI(this.value)"
+              class="w-full accent-violet-500" />
+          </div>
+          <div class="space-y-1 pt-1">
+            <div class="flex justify-between font-bold text-slate-300">
+              <span>🔊 Game SFX Volume</span>
+              <span id="settings-sfx-vol-label" class="font-mono-tech text-cyan-300">100%</span>
+            </div>
+            <input id="settings-sfx-vol-slider" type="range" min="0" max="100" value="100"
+              oninput="setSfxVolumeFromUI(this.value)"
+              class="w-full accent-cyan-400" />
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -617,13 +648,20 @@
     </div>
   </div>
 
-  <!-- COMPACT SOUNDTRACK SHOP MODAL -->
-  <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="rpg-card max-w-md w-full p-4 space-y-3 border-amber-400/50">
+  <!-- SHOP MODAL (COLORED CHESTS, SEASONAL CHEST, PET CRATES & JUKEBOX WITH SLOT REEL) -->
+  <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="rpg-card max-w-xl w-full p-4 space-y-3 max-h-[92vh] overflow-y-auto border-amber-400/50">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
-        <h2 id="shop-modal-title" class="text-base font-extrabold text-amber-300">🏪 Soundtrack Jukebox Shop</h2>
+        <h2 id="shop-modal-title" class="text-base font-extrabold text-amber-300">🏪 Royal Armory, Seasonal &amp; Jukebox Shop</h2>
         <button onclick="closeModal('shop-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
       </div>
+
+      <!-- Shared Shop Slot-Machine Reel Window & Reward Banner -->
+      <div id="shop-slot-section" class="hidden bg-slate-950/95 border-2 border-amber-400/60 rounded-2xl p-2.5 space-y-2">
+        <div id="shop-slot-window" class="relative w-full h-24 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden shadow-inner"></div>
+        <div id="shop-reward-banner" class="hidden w-full px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold text-xs text-center"></div>
+      </div>
+
       <div id="shop-items-grid" class="space-y-2.5"></div>
     </div>
   </div>
@@ -1280,7 +1318,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     const SAVE_KEY = 'physics_quest_modular_v3';
     const state = {
         enemyBleedStacks: 0,
-      coins: 0, chests: 1, level: 1, xp: 0, activeRealm: 1, autoEquipChests: false,
+      coins: 0, chests: 1, level: 1, xp: 0, activeRealm: 1, autoEquipChests: false, autoPlayPetRoomMusic: true,
       unlockedTracks: ['auto', 'realm1'],
       strawberries: 2,
       activePetRoom: 'meadow',
@@ -1572,6 +1610,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     xp: state.xp,
     activeRealm: state.activeRealm,
     autoEquipChests: Boolean(state.autoEquipChests),
+    autoPlayPetRoomMusic: state.autoPlayPetRoomMusic !== false,
     strawberries: state.strawberries,
     activePetRoom: state.activePetRoom,
     unlockedRooms: state.unlockedRooms,
@@ -1618,6 +1657,7 @@ function markBossDefeated(unitNum) {
           setChestCount(p.chests);
           state.level = Math.min(MAX_PLAYER_LEVEL, Math.max(0, state.level || 1));
           state.autoEquipChests = Boolean(p.autoEquipChests);
+          state.autoPlayPetRoomMusic = (p.autoPlayPetRoomMusic !== undefined) ? Boolean(p.autoPlayPetRoomMusic) : true;
           if (!isRealmUnlocked(state.activeRealm)) state.activeRealm = 1;
           state.upgrades = Object.assign({ atkLvl: 0, hpLvl: 0, coinLvl: 0, xpLvl: 0 }, p.upgrades || {});
           state.defeatedBossUnits = Array.isArray(p.defeatedBossUnits) ? p.defeatedBossUnits : [];
@@ -1970,7 +2010,9 @@ function markBossDefeated(unitNum) {
               state.chests++;
             }
             const petBonus = getHappyPetBonus();
-            const gold = Math.max(5, Math.round(enemy.reward * 0.45 * petBonus.mult));
+            const streakGoldMult = Math.min(2.0, 1 + Math.max(0, (state.streak || 0) - 1) * 0.10);
+            const baseUnitGold = enemy.isBoss ? 300 : Math.max(15, Math.round(enemy.reward * 0.45));
+            const gold = Math.max(5, Math.round(baseUnitGold * petBonus.mult * streakGoldMult));
             state.coins += gold;
             const boostedXp = Math.round(enemy.xp * xpBonusMult);
             const clearXp = grantXP(boostedXp);
@@ -2113,17 +2155,26 @@ function markBossDefeated(unitNum) {
     }
 
     function getUnifiedChestPool() {
-      const outfits   = COMPLETE_OUTFITS.filter(o => o.id !== 'custom').map(o => ({ ...o, slot: 'outfit' }));
-      const tops      = TOP_CATALOG.filter(t => !t.defaultUnlocked).map(t => ({ ...t, slot: 'top' }));
-      const bots      = BOTTOM_CATALOG.filter(b => !b.defaultUnlocked).map(b => ({ ...b, slot: 'bottom' }));
-      const helmets   = HELMET_CATALOG.filter(h => !h.defaultUnlocked && h.id !== 'none').map(h => ({ ...h, slot: 'helmet' }));
-      const weapons   = WEAPON_CATALOG.filter(w => !w.defaultUnlocked).map(w => ({ ...w, slot: 'weapon' }));
-      const materials = MATERIAL_LIST.filter(m => !m.defaultUnlocked).map(m => ({ ...m, name: `${m.name} Forging Ingot`, slot: 'material' }));
-      const hairs     = HAIR_CATALOG.filter(h => !h.defaultUnlocked).map(h => ({ ...h, slot: 'hair' }));
-      const faces     = FACES_CATALOG.filter(f => !f.defaultUnlocked).map(f => ({ ...f, slot: 'face' }));
-      const accs      = ACCESSORIES_CATALOG.filter(a => !a.defaultUnlocked).map(a => ({ ...a, slot: 'accessory' }));
-      const pets      = (COSMETIC_CATALOG.pets || []).filter(p => p.id !== 'none').map(p => ({ ...p, slot: 'pet' }));
+      const outfits   = COMPLETE_OUTFITS.filter(o => o.id !== 'custom' && !o.seasonal).map(o => ({ ...o, slot: 'outfit' }));
+      const tops      = TOP_CATALOG.filter(t => !t.defaultUnlocked && !t.seasonal).map(t => ({ ...t, slot: 'top' }));
+      const bots      = BOTTOM_CATALOG.filter(b => !b.defaultUnlocked && !b.seasonal).map(b => ({ ...b, slot: 'bottom' }));
+      const helmets   = HELMET_CATALOG.filter(h => !h.defaultUnlocked && h.id !== 'none' && !h.seasonal).map(h => ({ ...h, slot: 'helmet' }));
+      const weapons   = WEAPON_CATALOG.filter(w => !w.defaultUnlocked && !w.seasonal).map(w => ({ ...w, slot: 'weapon' }));
+      const materials = MATERIAL_LIST.filter(m => !m.defaultUnlocked && !m.seasonal).map(m => ({ ...m, name: `${m.name} Forging Ingot`, slot: 'material' }));
+      const hairs     = HAIR_CATALOG.filter(h => !h.defaultUnlocked && !h.seasonal).map(h => ({ ...h, slot: 'hair' }));
+      const faces     = FACES_CATALOG.filter(f => !f.defaultUnlocked && !f.seasonal).map(f => ({ ...f, slot: 'face' }));
+      const accs      = ACCESSORIES_CATALOG.filter(a => !a.defaultUnlocked && !a.seasonal).map(a => ({ ...a, slot: 'accessory' }));
+      const pets      = (COSMETIC_CATALOG.pets || []).filter(p => p.id !== 'none' && !p.seasonal).map(p => ({ ...p, slot: 'pet' }));
       return [...outfits, ...tops, ...bots, ...helmets, ...weapons, ...materials, ...hairs, ...faces, ...accs, ...pets];
+    }
+
+    function getSeasonalChestPool() {
+      const outfits = COMPLETE_OUTFITS.filter(o => o.seasonal === 'christmas').map(o => ({ ...o, slot: 'outfit' }));
+      const helmets = HELMET_CATALOG.filter(h => h.seasonal === 'christmas').map(h => ({ ...h, slot: 'helmet' }));
+      const weapons = WEAPON_CATALOG.filter(w => w.seasonal === 'christmas').map(w => ({ ...w, slot: 'weapon' }));
+      const accs    = ACCESSORIES_CATALOG.filter(a => a.seasonal === 'christmas').map(a => ({ ...a, slot: 'accessory' }));
+      const pets    = (COSMETIC_CATALOG.pets || []).filter(p => p.seasonal === 'christmas').map(p => ({ ...p, slot: 'pet' }));
+      return [...outfits, ...helmets, ...weapons, ...accs, ...pets];
     }
 
     function rollUnifiedChestItem() {
@@ -2755,6 +2806,18 @@ function markBossDefeated(unitNum) {
       if (id === 'settings-modal') {
         const cb = document.getElementById('setting-auto-equip-chests');
         if (cb) cb.checked = Boolean(state.autoEquipChests);
+        const petMusCb = document.getElementById('setting-auto-pet-music');
+        if (petMusCb) petMusCb.checked = state.autoPlayPetRoomMusic !== false;
+        const mPct = Math.round((typeof soundtrackEngine !== 'undefined' ? soundtrackEngine.volume : 0.35) * 100);
+        const sPct = Math.round((audio.sfxVolume ?? 1) * 100);
+        const mSl = document.getElementById('settings-music-vol-slider');
+        const mLb = document.getElementById('settings-music-vol-label');
+        const sSl = document.getElementById('settings-sfx-vol-slider');
+        const sLb = document.getElementById('settings-sfx-vol-label');
+        if (mSl) mSl.value = String(mPct);
+        if (mLb) mLb.textContent = mPct + '%';
+        if (sSl) sSl.value = String(sPct);
+        if (sLb) sLb.textContent = sPct + '%';
       }
       if (id === 'cheat-modal') {
         document.getElementById('cheat-feedback').classList.add('hidden');
@@ -2787,64 +2850,232 @@ function markBossDefeated(unitNum) {
       audio.tone(freq, 'triangle', 0.028, 0, 0.15);
     }
 
-    // Shop with Purchasable Relic Chests, Pet Crates & Soundtrack Jukebox
+    function toggleAutoPlayPetRoomMusic(val) {
+      state.autoPlayPetRoomMusic = Boolean(val);
+      saveQuest();
+      if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.syncTrack(true);
+    }
+
+    function setMusicVolumeFromUI(pctVal) {
+      const pct = Math.max(0, Math.min(100, Number(pctVal) || 0));
+      if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.setVolume(pct / 100);
+      ['music-vol-slider', 'settings-music-vol-slider'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = String(pct);
+      });
+      ['music-vol-label', 'settings-music-vol-label'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = pct + '%';
+      });
+    }
+
+    function setSfxVolumeFromUI(pctVal) {
+      const pct = Math.max(0, Math.min(100, Number(pctVal) || 0));
+      audio.sfxVolume = pct / 100;
+      ['sfx-vol-slider', 'settings-sfx-vol-slider'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = String(pct);
+      });
+      ['sfx-vol-label', 'settings-sfx-vol-label'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = pct + '%';
+      });
+    }
+
+    function rollTierTargetRarity(tierId) {
+      const r = Math.random() * 100;
+      if (tierId === 'legendary') return r < 10 ? 'Legendary' : r < 70 ? 'Epic' : 'Rare';
+      if (tierId === 'ultra')     return r < 1  ? 'Legendary' : r < 46 ? 'Epic' : 'Rare';
+      if (tierId === 'epic')      return r < 0.1? 'Legendary' : r < 35.1 ? 'Epic' : 'Rare';
+      if (tierId === 'rare')      return r < 45 ? 'Rare' : 'Common';
+      return 'Common';
+    }
+
+    let isOpeningShopChest = false;
+    function spinShopSlotReel(winner, pool, chestPalette, onComplete) {
+      const sec = document.getElementById('shop-slot-section');
+      const slotWin = document.getElementById('shop-slot-window');
+      const banner = document.getElementById('shop-reward-banner');
+      if (!sec || !slotWin || !banner) {
+        onComplete();
+        return;
+      }
+      isOpeningShopChest = true;
+      sec.classList.remove('hidden');
+      banner.classList.add('hidden');
+      slotWin.innerHTML = `
+        <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-1 bg-amber-400 z-20 shadow-[0_0_12px_#facc15]"></div>
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 text-[10px] text-amber-300 font-extrabold z-20 leading-none">▼</div>
+        <div class="absolute bottom-0 left-1/2 -translate-x-1/2 text-[10px] text-amber-300 font-extrabold z-20 leading-none">▲</div>
+        <div class="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-slate-950 to-transparent z-10"></div>
+        <div class="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-slate-950 to-transparent z-10"></div>
+      `;
+
+      const { rowWrap, track, WIN_INDEX, TILE_WIDTH } = buildReelRowElement(winner, pool, 92, 96);
+      slotWin.appendChild(rowWrap);
+
+      const windowWidth = slotWin.getBoundingClientRect().width || 440;
+      const targetOffset = (WIN_INDEX * TILE_WIDTH) + (TILE_WIDTH / 2) - (windowWidth / 2);
+      const durationMs = 1150;
+      const startTime = performance.now();
+      let lastTickIdx = Math.floor((windowWidth / 2) / TILE_WIDTH);
+      let finalized = false;
+
+      // Shake & open animation on all visible shop chest canvases
+      let animShake = 11;
+      let animOpen = 0;
+      const animateShopChestPreview = () => {
+        if (finalized && animOpen >= 0.98) return;
+        animShake *= 0.86;
+        if (finalized) animOpen += (1 - animOpen) * 0.18;
+        renderShopChestCanvases(animOpen, animShake);
+        requestAnimationFrame(animateShopChestPreview);
+      };
+      requestAnimationFrame(animateShopChestPreview);
+
+      const finalize = () => {
+        if (finalized) return;
+        finalized = true;
+        track.style.transform = `translateX(${-targetOffset}px)`;
+        const msg = grantUnifiedChestItem(winner);
+        playRarityFanfare(winner.rarity);
+        banner.textContent = msg;
+        banner.classList.remove('hidden');
+        isOpeningShopChest = false;
+        saveScores();
+        refreshUI();
+        renderShop();
+        if (onComplete) onComplete();
+      };
+
+      setTimeout(finalize, durationMs + 80);
+      const step = (now) => {
+        if (finalized) return;
+        const progress = Math.min(1, (now - startTime) / durationMs);
+        const eased = 1 - Math.pow(1 - progress, 3.2);
+        const currentX = eased * targetOffset;
+        track.style.transform = `translateX(${-currentX}px)`;
+        const idx = Math.floor((currentX + windowWidth / 2) / TILE_WIDTH);
+        if (idx > lastTickIdx) {
+          lastTickIdx = idx;
+          playSlotTick(1 - progress);
+        }
+        if (progress < 1) requestAnimationFrame(step);
+        else finalize();
+      };
+      requestAnimationFrame(step);
+    }
+
+    function renderShopChestCanvases(openProg = 0, shakeAmt = 0) {
+      if (typeof drawStyledTreasureChest !== 'function') return;
+      const relicTiers = typeof RELIC_CHEST_TIERS !== 'undefined' ? RELIC_CHEST_TIERS : [];
+      const curRelic = relicTiers.find(c => c.id === window._shopSelectedRelicId) || relicTiers[0];
+      const relicCv = document.getElementById('shop-relic-chest-canvas');
+      if (relicCv && curRelic) drawStyledTreasureChest(relicCv.getContext('2d'), curRelic.palette, openProg, shakeAmt, 0.56);
+
+      const petTiers = typeof PET_CHEST_TIERS !== 'undefined' ? PET_CHEST_TIERS : [];
+      const curPet = petTiers.find(c => c.id === window._shopSelectedCrateId) || petTiers[0];
+      const petCv = document.getElementById('shop-pet-chest-canvas');
+      if (petCv && curPet) drawStyledTreasureChest(petCv.getContext('2d'), curPet.palette, openProg, shakeAmt, 0.56);
+
+      const seasCv = document.getElementById('shop-seasonal-chest-canvas');
+      if (seasCv && typeof SEASONAL_CHEST_DEF !== 'undefined') {
+        drawStyledTreasureChest(seasCv.getContext('2d'), SEASONAL_CHEST_DEF.palette, openProg, shakeAmt, 0.58);
+      }
+    }
+
+    // Shop with Colored Chest Visuals, Slot Animation + Noise, Relic Variations, Seasonal Chest & Soundtrack Jukebox
     function renderShop() {
       const tracks = (typeof SOUNDTRACK_PLAYLIST !== 'undefined' ? SOUNDTRACK_PLAYLIST : []).filter(t => t.id !== 'auto');
       const selId = tracks.some(t => t.id === window._shopSelectedTrackId) ? window._shopSelectedTrackId : (tracks[0]?.id || 'realm1');
       window._shopSelectedTrackId = selId;
-      const curTrack = tracks.find(t => t.id === selId) || tracks[0];
       const unlocked = typeof soundtrackEngine !== 'undefined' && soundtrackEngine.isTrackUnlocked(selId);
       const isPlaying = typeof soundtrackEngine !== 'undefined' && soundtrackEngine.activeTrackId === selId;
       const trackCost = 150;
       const canAffordTrack = state.coins >= trackCost;
+
+      const relicTiers = (typeof RELIC_CHEST_TIERS !== 'undefined' ? RELIC_CHEST_TIERS : []);
+      const selRelicId = relicTiers.some(c => c.id === window._shopSelectedRelicId) ? window._shopSelectedRelicId : (relicTiers[0]?.id || 'basic');
+      window._shopSelectedRelicId = selRelicId;
+      const curRelic = relicTiers.find(c => c.id === selRelicId) || relicTiers[0];
+      const relicUnlocked = !curRelic || (state.defeatedBossUnits || []).includes(curRelic.bossReq) || state.debugMode;
+      const canAffordRelic = curRelic && state.coins >= curRelic.cost && !isOpeningShopChest;
 
       const crateTiers = (typeof PET_CHEST_TIERS !== 'undefined' ? PET_CHEST_TIERS : []);
       const selCrateId = crateTiers.some(c => c.id === window._shopSelectedCrateId) ? window._shopSelectedCrateId : (crateTiers[0]?.id || 'basic');
       window._shopSelectedCrateId = selCrateId;
       const curCrate = crateTiers.find(c => c.id === selCrateId) || crateTiers[0];
       const crateUnlocked = !curCrate || (state.defeatedBossUnits || []).includes(curCrate.bossReq) || state.debugMode;
-      const canAffordCrate = curCrate && state.coins >= curCrate.cost;
+      const canAffordCrate = curCrate && state.coins >= curCrate.cost && !isOpeningShopChest;
+
+      const seas = typeof SEASONAL_CHEST_DEF !== 'undefined' ? SEASONAL_CHEST_DEF : null;
+      const canAffordSeas = seas && state.coins >= seas.cost && !isOpeningShopChest;
 
       document.getElementById('shop-items-grid').innerHTML = `
-        <!-- 1. Purchasable Relic Armory Chests -->
-        <div class="bg-slate-950 border border-purple-500/40 rounded-xl p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-purple-300">🧰 Relic Armory Chests</span>
-            <span class="text-[10px] font-mono-tech text-slate-400">Owned: ${state.chests}</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="buyRelicChests(1, 120)" ${state.coins < 120 ? 'disabled' : ''}
-              class="rpg-btn py-2 px-2.5 rounded-xl font-extrabold text-xs ${state.coins >= 120 ? 'bg-purple-600 border-purple-900 text-white' : 'bg-slate-800 border-slate-950 text-slate-500 opacity-50 cursor-not-allowed'}">
-              +1 Chest (120 🪙)
+        <!-- 1. Seasonal Christmas Chest (200 Coins) -->
+        ${seas ? `
+        <div class="bg-gradient-to-r from-red-950/70 via-slate-950 to-emerald-950/70 border-2 border-emerald-400/60 rounded-xl p-3 flex items-center gap-3">
+          <canvas id="shop-seasonal-chest-canvas" width="96" height="72" class="rounded-xl bg-slate-900/90 border border-emerald-500/40 shrink-0"></canvas>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold text-emerald-300">🎄 ${seas.name} (Limited!)</span>
+              <span class="text-[10px] font-mono-tech text-rose-300">Holiday Exclusive</span>
+            </div>
+            <div class="text-[10px] text-slate-300 leading-tight">Snowball Pet &amp; Weapon, Snowman Pet &amp; Suit, Santa Hat &amp; Suit, Christmas Balerion, Holly, Max &amp; Grinch Suit, Present Box Pet!</div>
+            <button onclick="buyAndOpenSeasonalChest()" ${!canAffordSeas ? 'disabled' : ''}
+              class="rpg-btn w-full py-1.5 rounded-xl font-extrabold text-xs ${canAffordSeas ? 'bg-emerald-500 border-emerald-800 text-slate-950' : 'bg-slate-800 border-slate-950 text-slate-500 opacity-50 cursor-not-allowed'}">
+              🎁 Buy &amp; Open Seasonal Chest (${seas.cost} 🪙)
             </button>
-            <button onclick="buyRelicChests(10, 1100)" ${state.coins < 1100 ? 'disabled' : ''}
-              class="rpg-btn py-2 px-2.5 rounded-xl font-extrabold text-xs ${state.coins >= 1100 ? 'bg-indigo-600 border-indigo-900 text-white' : 'bg-slate-800 border-slate-950 text-slate-500 opacity-50 cursor-not-allowed'}">
-              +10 Chests (1,100 🪙)
-            </button>
           </div>
-        </div>
-
-        <!-- 2. Purchasable Pet Crates (Dropdown + Open) -->
-        ${curCrate ? `
-        <div class="bg-slate-950 border border-pink-500/40 rounded-xl p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-pink-300">🐾 Pet Companion Crates</span>
-            <span class="text-[10px] text-slate-400">${curCrate.desc}</span>
-          </div>
-          <select onchange="window._shopSelectedCrateId=this.value; renderShop();"
-            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
-            ${crateTiers.map(ct => {
-              const ok = (state.defeatedBossUnits || []).includes(ct.bossReq) || state.debugMode;
-              return `<option value="${ct.id}" ${ct.id === selCrateId ? 'selected' : ''}>${ok ? ct.icon : '🔒'} ${ct.name} (${ct.cost} 🪙)${ok ? '' : ` - Defeat Realm ${ct.bossReq} Boss`}</option>`;
-            }).join('')}
-          </select>
-          <button onclick="buyAndOpenPetCrate('${curCrate.id}')" ${(!crateUnlocked || !canAffordCrate) ? 'disabled' : ''}
-            class="rpg-btn w-full py-2 rounded-xl font-extrabold text-xs ${crateUnlocked && canAffordCrate ? 'bg-pink-600 border-pink-900 text-white' : 'bg-slate-800 border-slate-950 text-slate-500 opacity-50 cursor-not-allowed'}">
-            ${!crateUnlocked ? `🔒 Defeat Realm ${curCrate.bossReq} Boss` : `🐾 Buy & Open ${curCrate.name} (${curCrate.cost} 🪙)`}
-          </button>
         </div>` : ''}
 
-        <!-- 3. Soundtrack Jukebox -->
+        <!-- 2. Relic Armory Chests (5 Variations: 100, 200, 400, 600, 1000 Coins with Colored Chest Visuals) -->
+        ${curRelic ? `
+        <div class="bg-slate-950 border ${curRelic.border} rounded-xl p-3 flex items-center gap-3">
+          <canvas id="shop-relic-chest-canvas" width="96" height="72" class="rounded-xl bg-slate-900/90 border border-slate-800 shrink-0"></canvas>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold text-purple-300">🧰 Relic Armory Chests</span>
+              <span class="text-[10px] text-slate-400">${curRelic.desc}</span>
+            </div>
+            <select onchange="window._shopSelectedRelicId=this.value; renderShop();"
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+              ${relicTiers.map(rt => {
+                const ok = (state.defeatedBossUnits || []).includes(rt.bossReq) || state.debugMode;
+                return `<option value="${rt.id}" ${rt.id === selRelicId ? 'selected' : ''}>${ok ? rt.icon : '🔒'} ${rt.name} (${rt.cost} 🪙)${ok ? '' : ` - Defeat Realm ${rt.bossReq} Boss`}</option>`;
+              }).join('')}
+            </select>
+            <button onclick="buyAndOpenRelicChest('${curRelic.id}')" ${(!relicUnlocked || !canAffordRelic) ? 'disabled' : ''}
+              class="rpg-btn w-full py-1.5 rounded-xl font-extrabold text-xs ${relicUnlocked && canAffordRelic ? 'bg-purple-600 border-purple-900 text-white' : 'bg-slate-800 border-slate-950 text-slate-500 opacity-50 cursor-not-allowed'}">
+              ${!relicUnlocked ? `🔒 Defeat Realm ${curRelic.bossReq} Boss` : `🎰 Buy &amp; Open ${curRelic.name} (${curRelic.cost} 🪙)`}
+            </button>
+          </div>
+        </div>` : ''}
+
+        <!-- 3. Pet Companion Chests (5 Variations: 100, 200, 400, 600, 1000 Coins with Colored Chest Visuals) -->
+        ${curCrate ? `
+        <div class="bg-slate-950 border ${curCrate.border} rounded-xl p-3 flex items-center gap-3">
+          <canvas id="shop-pet-chest-canvas" width="96" height="72" class="rounded-xl bg-slate-900/90 border border-slate-800 shrink-0"></canvas>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold text-pink-300">🐾 Pet Companion Chests</span>
+              <span class="text-[10px] text-slate-400">${curCrate.desc}</span>
+            </div>
+            <select onchange="window._shopSelectedCrateId=this.value; renderShop();"
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+              ${crateTiers.map(ct => {
+                const ok = (state.defeatedBossUnits || []).includes(ct.bossReq) || state.debugMode;
+                return `<option value="${ct.id}" ${ct.id === selCrateId ? 'selected' : ''}>${ok ? ct.icon : '🔒'} ${ct.name} (${ct.cost} 🪙)${ok ? '' : ` - Defeat Realm ${ct.bossReq} Boss`}</option>`;
+              }).join('')}
+            </select>
+            <button onclick="buyAndOpenPetCrate('${curCrate.id}')" ${(!crateUnlocked || !canAffordCrate) ? 'disabled' : ''}
+              class="rpg-btn w-full py-1.5 rounded-xl font-extrabold text-xs ${crateUnlocked && canAffordCrate ? 'bg-pink-600 border-pink-900 text-white' : 'bg-slate-800 border-slate-950 text-slate-500 opacity-50 cursor-not-allowed'}">
+              ${!crateUnlocked ? `🔒 Defeat Realm ${curCrate.bossReq} Boss` : `🎰 Buy &amp; Open ${curCrate.name} (${curCrate.cost} 🪙)`}
+            </button>
+          </div>
+        </div>` : ''}
+
+        <!-- 4. Soundtrack Jukebox -->
         <div class="bg-slate-950 border border-amber-500/40 rounded-xl p-3 space-y-2">
           <label class="text-xs font-extrabold text-amber-300 block">🎵 Soundtrack Jukebox (150 🪙):</label>
           <select onchange="window._shopSelectedTrackId=this.value; renderShop();"
@@ -2868,42 +3099,71 @@ function markBossDefeated(unitNum) {
           </button>
         </div>
       `;
+
+      renderShopChestCanvases(0, 0);
     }
 
-    function buyRelicChests(count, cost) {
-      if (state.coins < cost) return;
-      state.coins -= cost;
-      state.chests += count;
-      audio.playChestOpen();
-      saveScores();
+    function buyAndOpenRelicChest(tierId) {
+      if (isOpeningShopChest) return;
+      const rt = (typeof RELIC_CHEST_TIERS !== 'undefined' ? RELIC_CHEST_TIERS : []).find(c => c.id === tierId);
+      if (!rt || state.coins < rt.cost) return;
+      state.coins -= rt.cost;
+      audio.tone(240, 'sawtooth', 0.12);
       refreshUI();
       renderShop();
-      toast(`🧰 +${count} Relic Chest${count > 1 ? 's' : ''}!`, window.innerWidth * 0.5, 110, '#c084fc');
+
+      const targetRarity = rollTierTargetRarity(rt.id);
+      const allRelics = getUnifiedChestPool().filter(it => it.slot !== 'pet');
+      const matching = allRelics.filter(it => it.rarity === targetRarity);
+      const pool = matching.length ? matching : allRelics;
+      const winner = pool[Math.floor(Math.random() * pool.length)];
+
+      spinShopSlotReel(winner, allRelics, rt.palette);
     }
 
     function buyAndOpenPetCrate(crateId) {
+      if (isOpeningShopChest) return;
       const ct = (typeof PET_CHEST_TIERS !== 'undefined' ? PET_CHEST_TIERS : []).find(c => c.id === crateId);
       if (!ct || state.coins < ct.cost) return;
       state.coins -= ct.cost;
-      const r = Math.random() * 100;
-      let targetRarity = 'Common';
-      if (ct.id === 'legendary') targetRarity = r < 10 ? 'Legendary' : r < 70 ? 'Epic' : 'Rare';
-      else if (ct.id === 'ultra') targetRarity = r < 1 ? 'Legendary' : r < 46 ? 'Epic' : 'Rare';
-      else if (ct.id === 'epic') targetRarity = r < 0.1 ? 'Legendary' : r < 35.1 ? 'Epic' : 'Rare';
-      else if (ct.id === 'rare') targetRarity = r < 45 ? 'Rare' : 'Common';
-
-      const allPets = (COSMETIC_CATALOG.pets || []).filter(p => p.id !== 'none');
-      const matching = allPets.filter(p => p.rarity === targetRarity);
-      const pool = matching.length ? matching : allPets;
-      const pet = pool[Math.floor(Math.random() * pool.length)];
-
-      if (!state.cosmetics.unlockedPets.includes(pet.id)) state.cosmetics.unlockedPets.push(pet.id);
-      state.cosmetics.pet = pet.id;
-      playRarityFanfare(pet.rarity);
-      saveScores();
+      audio.tone(240, 'sawtooth', 0.12);
       refreshUI();
       renderShop();
-      toast(`🐾 [${pet.rarity}] Unlocked ${pet.name}!`, window.innerWidth * 0.5, 110, '#f472b6');
+
+      const targetRarity = rollTierTargetRarity(ct.id);
+      const allPets = (COSMETIC_CATALOG.pets || []).filter(p => p.id !== 'none' && !p.seasonal).map(p => ({ ...p, slot: 'pet' }));
+      const matching = allPets.filter(p => p.rarity === targetRarity);
+      const pool = matching.length ? matching : allPets;
+      const winner = pool[Math.floor(Math.random() * pool.length)];
+
+      spinShopSlotReel(winner, allPets, ct.palette);
+    }
+
+    function buyAndOpenSeasonalChest() {
+      if (isOpeningShopChest) return;
+      const seas = typeof SEASONAL_CHEST_DEF !== 'undefined' ? SEASONAL_CHEST_DEF : null;
+      if (!seas || state.coins < seas.cost) return;
+      state.coins -= seas.cost;
+      audio.tone(280, 'sawtooth', 0.12);
+      refreshUI();
+      renderShop();
+
+      const pool = getSeasonalChestPool();
+      if (!pool.length) return;
+      // Weighted rarity roll across the 11 Christmas Seasonal items
+      const r = Math.random() * 100;
+      let targetRarity = 'Rare';
+      if (r < 6) targetRarity = 'Mythic';
+      else if (r < 24) targetRarity = 'Legendary';
+      else if (r < 52) targetRarity = 'Epic';
+      else if (r < 85) targetRarity = 'Rare';
+      else targetRarity = 'Common';
+
+      const matching = pool.filter(it => it.rarity === targetRarity);
+      const subPool = matching.length ? matching : pool;
+      const winner = subPool[Math.floor(Math.random() * subPool.length)];
+
+      spinShopSlotReel(winner, pool, seas.palette);
     }
 
     function unlockAndPlayShopTrack(trackId, cost) {
