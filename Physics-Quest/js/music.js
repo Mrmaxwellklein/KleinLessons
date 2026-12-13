@@ -260,8 +260,7 @@ const soundtrackEngine = {
     const petModal = document.getElementById('pet-room-modal');
     if (petModal && !petModal.classList.contains('hidden')) return 'petroom';
     if (typeof state !== 'undefined') {
-      const autoId = `realm${state.activeRealm || 1}`;
-      return this.isTrackUnlocked(autoId) ? autoId : 'realm1';
+      return `realm${state.activeRealm || 1}`;
     }
     return 'realm1';
   },
