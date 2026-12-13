@@ -1090,34 +1090,90 @@ function drawBackgroundLayers(r) {
       ctx.closePath();
       ctx.fill();
     });
-    // Gold mine shafts + background goblins and dwarves on the hills
-    for (let gm = 0; gm < 2; gm++) {
-      const gx = (((W * (0.28 + gm * 0.46) - tick * 0.22) % (W + 160)) + (W + 160)) % (W + 160) - 80;
-      const gy = groundY - 34;
-      ctx.fillStyle = '#292524';
-      ctx.beginPath(); ctx.arc(gx, gy, 11, Math.PI, 0); ctx.lineTo(gx + 11, gy + 4); ctx.lineTo(gx - 11, gy + 4); ctx.fill();
-      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.5;
-      ctx.strokeRect(gx - 11, gy - 11, 22, 15);
+    // Burning village cottages + multiple goblins and dwarves actively clashing in the background!
+    const villageSpan = W + 240;
+    for (let vIdx = 0; vIdx < 4; vIdx++) {
+      const vx = (((vIdx * (villageSpan / 4) + 55 - tick * 0.20) % villageSpan) + villageSpan) % villageSpan - 120;
+      const vy = groundY - 30;
+
+      // Wooden village cottage & pitched thatched roof
+      ctx.fillStyle = '#5c2d16';
+      ctx.fillRect(vx - 16, vy - 18, 32, 20);
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath();
+      ctx.moveTo(vx - 20, vy - 18); ctx.lineTo(vx, vy - 32); ctx.lineTo(vx + 20, vy - 18);
+      ctx.closePath(); ctx.fill();
+
+      // Flickering flames engulfing the cottage roof & rising smoke plumes
+      const fPulse = Math.sin(tick * 0.22 + vIdx * 1.7) * 3;
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.moveTo(vx - 12, vy - 18);
+      ctx.quadraticCurveTo(vx - 6, vy - 38 - fPulse, vx - 1, vy - 22);
+      ctx.quadraticCurveTo(vx + 5, vy - 41 + fPulse, vx + 12, vy - 18);
+      ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#fde047';
-      ctx.beginPath(); ctx.arc(gx + 15, gy + 2, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(vx - 6, vy - 19);
+      ctx.quadraticCurveTo(vx, vy - 33 + fPulse, vx + 6, vy - 19);
+      ctx.closePath(); ctx.fill();
 
-      const dwX = gx - 20 + Math.sin(tick * 0.05 + gm) * 5;
-      ctx.fillStyle = '#92400e';
-      ctx.fillRect(dwX - 3, gy - 7, 6, 8);
-      ctx.fillStyle = '#fde68a';
-      ctx.beginPath(); ctx.arc(dwX, gy - 10, 3, 0, Math.PI * 2); ctx.fill();
+      // Rising dark smoke puffs
+      for (let sm = 0; sm < 3; sm++) {
+        const smAge = ((tick * 0.45 + vIdx * 23 + sm * 18) % 54);
+        const smX = vx + Math.sin(tick * 0.04 + sm + vIdx) * 8 + smAge * 0.22;
+        const smY = vy - 32 - smAge;
+        ctx.fillStyle = `rgba(30, 41, 59, ${(0.55 * (1 - smAge / 54)).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(smX, smY, 5 + smAge * 0.16, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Clashing Dwarf (left) vs Goblin (right) skirmishing in front of the burning village!
+      const clash = Math.sin(tick * 0.16 + vIdx * 2.1);
+      const dwX = vx - 14 + clash * 3.5;
+      const gbX = vx + 14 - clash * 3.5;
+
+      // Armored Dwarf swinging battle-axe
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillRect(dwX - 4, vy - 10, 8, 11);
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath(); ctx.arc(dwX, vy - 14, 4, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(dwX - 3, gy - 9, 6, 4);
+      ctx.fillRect(dwX - 4, vy - 13, 8, 5); // Dwarf beard
       ctx.fillStyle = '#94a3b8';
-      ctx.fillRect(dwX - 3.5, gy - 13, 7, 2.5);
+      ctx.beginPath(); ctx.arc(dwX, vy - 16, 4.5, Math.PI, 0); ctx.fill(); // Steel helm
+      // Dwarf axe swing
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(dwX + 3, vy - 8);
+      ctx.lineTo(dwX + 11, vy - 15 + clash * 5);
+      ctx.stroke();
 
-      const gbX = gx + 26 + Math.cos(tick * 0.07 + gm) * 8;
+      // Green Goblin lunging with jagged club/spear
       ctx.fillStyle = '#4d7c0f';
-      ctx.fillRect(gbX - 2.5, gy - 6, 5, 7);
-      ctx.beginPath(); ctx.arc(gbX, gy - 9, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(gbX - 3.5, vy - 9, 7, 10);
+      ctx.beginPath(); ctx.arc(gbX, vy - 13, 3.8, 0, Math.PI * 2); ctx.fill();
+      // Pointy goblin ears
+      ctx.beginPath();
+      ctx.moveTo(gbX - 3, vy - 14); ctx.lineTo(gbX - 8, vy - 16); ctx.lineTo(gbX - 3, vy - 12);
+      ctx.moveTo(gbX + 3, vy - 14); ctx.lineTo(gbX + 8, vy - 16); ctx.lineTo(gbX + 3, vy - 12);
+      ctx.fill();
       ctx.fillStyle = '#ef4444';
-      ctx.fillRect(gbX - 1.5, gy - 10, 1.2, 1.2);
-      ctx.fillRect(gbX + 0.5, gy - 10, 1.2, 1.2);
+      ctx.fillRect(gbX - 2, vy - 14, 1.5, 1.5);
+      ctx.fillRect(gbX + 0.5, vy - 14, 1.5, 1.5);
+      // Goblin club swing
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(gbX - 3, vy - 7);
+      ctx.lineTo(gbX - 11, vy - 14 - clash * 5);
+      ctx.stroke();
+
+      // Clash sparks when weapons meet!
+      if (clash > 0.65) {
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc((dwX + gbX) * 0.5, vy - 12, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     drawWindStreams('rgba(224, 242, 254, 0.24)', 1.25);
   } else if (r.prop === 'icy_peaks') {
@@ -1141,6 +1197,34 @@ function drawBackgroundLayers(r) {
       ch.peaks.forEach((pk, pIdx) => {
         const mx = baseX + pk.dx;
         drawDetailedMountain(mx, groundY, pk.w, pk.h, 0.65, true);
+
+        // Rare distant campfire & rising smoke plume on the snowy slope (as rare as the ice-caves!)
+        if (pIdx === 0 && ch.cavePeakIdx === 1) {
+          const fireX = mx + 6;
+          const fireY = groundY - pk.h * 0.36;
+          const flick = Math.sin(tick * 0.25) * 2;
+          // Tiny distant campfire glow
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.moveTo(fireX - 4, fireY);
+          ctx.lineTo(fireX, fireY - 8 - flick);
+          ctx.lineTo(fireX + 4, fireY);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.moveTo(fireX - 2, fireY);
+          ctx.lineTo(fireX, fireY - 5 + flick * 0.5);
+          ctx.lineTo(fireX + 2, fireY);
+          ctx.closePath(); ctx.fill();
+          // Wispy smoke column rising into the cold mountain air
+          for (let sm = 0; sm < 4; sm++) {
+            const age = (tick * 0.35 + sm * 14) % 56;
+            ctx.fillStyle = `rgba(203, 213, 225, ${(0.45 * (1 - age / 56)).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(fireX + Math.sin(tick * 0.03 + sm) * 4 + age * 0.15, fireY - 8 - age, 2.5 + age * 0.08, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
 
         // Rare, small cave in the snowy upper slope with icicles clipped cleanly to the arch roof
         if (pIdx === ch.cavePeakIdx) {
@@ -1171,13 +1255,7 @@ function drawBackgroundLayers(r) {
       });
     });
 
-    // 3. Tiny footprints in the snow
-    ctx.fillStyle = '#94a3b8';
-    for (let fp = 0; fp < 18; fp++) {
-      const fx = (((fp * 48 - tick * 0.32) % (W + 60)) + (W + 60)) % (W + 60) - 30;
-      const fy = groundY + 4 + (fp % 2) * 3;
-      ctx.beginPath(); ctx.ellipse(fx, fy, 3.0, 1.4, 0, 0, Math.PI * 2); ctx.fill();
-    }
+
 
     // 4. Clear diagonal snow trajectory + occasional swirling motion
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
@@ -1239,6 +1317,110 @@ function drawBackgroundLayers(r) {
     drawDocksideScene(groundY);
     drawWindStreams('rgba(224, 242, 254, 0.22)', 1.1);
   } else if (r.prop === 'lava') {
+    // 1. Deep volcanic twilight-night upper sky with twinkling stars & shooting stars
+    const nightGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+    nightGrad.addColorStop(0, '#05030a');
+    nightGrad.addColorStop(0.55, '#1f0708');
+    nightGrad.addColorStop(1, '#7c2d12');
+    ctx.fillStyle = nightGrad;
+    ctx.fillRect(0, 0, W, groundY);
+
+    for (let st = 0; st < 42; st++) {
+      const sx = ((st * 137 + 19) % Math.max(20, W));
+      const sy = 10 + ((st * 53) % Math.max(30, Math.round(groundY * 0.55)));
+      const tw = 0.35 + 0.65 * Math.abs(Math.sin(tick * 0.05 + st * 1.9));
+      ctx.fillStyle = `rgba(254, 249, 195, ${tw.toFixed(2)})`;
+      ctx.fillRect(sx, sy, st % 4 === 0 ? 2 : 1.3, st % 4 === 0 ? 2 : 1.3);
+    }
+
+    // Shooting stars across the starry upper sky
+    for (let ss = 0; ss < 2; ss++) {
+      const cycle = (tick * 1.9 + ss * 230) % 420;
+      if (cycle < 75) {
+        const prog = cycle / 75;
+        const sx = W * (0.18 + ss * 0.45) + prog * 170;
+        const sy = 18 + ss * 22 + prog * 68;
+        const grad = ctx.createLinearGradient(sx, sy, sx - 36, sy - 14);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+        grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.strokeStyle = grad; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 36, sy - 14); ctx.stroke();
+      }
+    }
+
+    // 2. Blazing Meteors streaking down through the sky!
+    for (let mt = 0; mt < 3; mt++) {
+      const mCycle = (tick * 1.35 + mt * 155) % 360;
+      if (mCycle < 140) {
+        const p = mCycle / 140;
+        const mx = W * (0.15 + mt * 0.32) + p * 145;
+        const my = -10 + p * (groundY * 0.72);
+        const tailGrad = ctx.createLinearGradient(mx, my, mx - 48, my - 42);
+        tailGrad.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+        tailGrad.addColorStop(0.45, 'rgba(249, 115, 22, 0.65)');
+        tailGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+        ctx.strokeStyle = tailGrad; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx - 48, my - 42); ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(mx, my, 4.2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // 3. Multiple Erupting Volcanoes with glowing magma craters & lava streams
+    const volcanoes = [
+      { vx: W * 0.20, w: 125, h: 142, speed: 0.08 },
+      { vx: W * 0.54, w: 155, h: 175, speed: 0.11 },
+      { vx: W * 0.84, w: 118, h: 132, speed: 0.09 }
+    ];
+    const vSpan = W + 260;
+    volcanoes.forEach((vl, idx) => {
+      const cx = (((vl.vx - tick * vl.speed) % vSpan) + vSpan) % vSpan - 130;
+      const topY = groundY - vl.h;
+
+      // Smoke plume above crater
+      for (let sm = 0; sm < 3; sm++) {
+        const age = (tick * 0.4 + idx * 19 + sm * 20) % 60;
+        ctx.fillStyle = `rgba(41, 37, 36, ${(0.55 * (1 - age / 60)).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(cx + Math.sin(tick * 0.03 + sm) * 10, topY - 8 - age, 10 + age * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Volcano cone
+      ctx.fillStyle = idx === 1 ? '#1c1917' : '#0c0a09';
+      ctx.beginPath();
+      ctx.moveTo(cx - vl.w, groundY);
+      ctx.lineTo(cx - 22, topY);
+      ctx.lineTo(cx + 22, topY);
+      ctx.lineTo(cx + vl.w, groundY);
+      ctx.closePath(); ctx.fill();
+
+      // Glowing magma rim & flowing lava veins down the volcano slope
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.ellipse(cx, topY, 22, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.ellipse(cx, topY, 14, 3, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - 6, topY + 2);
+      ctx.quadraticCurveTo(cx - 24, topY + vl.h * 0.45, cx - 42, groundY);
+      ctx.moveTo(cx + 8, topY + 2);
+      ctx.quadraticCurveTo(cx + 28, topY + vl.h * 0.5, cx + 48, groundY);
+      ctx.stroke();
+    });
+
+    // 4. Jagged obsidian ridges in midground
+    ctx.fillStyle = '#18181b';
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    for (let rx = 0; rx <= W + 40; rx += 40) {
+      const wx = rx + tick * 0.18;
+      ctx.lineTo(rx, groundY - 26 - Math.abs(Math.sin(wx * 0.02)) * 22);
+    }
+    ctx.lineTo(W, groundY); ctx.closePath(); ctx.fill();
+
+    // 5. Bubbling molten lava river along base
     const lavaGrad = ctx.createLinearGradient(0, groundY - 6, 0, groundY + 14);
     lavaGrad.addColorStop(0, '#facc15');
     lavaGrad.addColorStop(0.5, '#f97316');
@@ -1256,15 +1438,7 @@ function drawBackgroundLayers(r) {
       ctx.stroke();
     }
 
-    // Second distant volcano + wider rolling black hills
-    const vx2 = W * 0.22;
-    ctx.fillStyle = '#0c0a09';
-    ctx.beginPath();
-    ctx.moveTo(vx2 - 120, groundY); ctx.lineTo(vx2 - 20, groundY - 135);
-    ctx.lineTo(vx2 + 20, groundY - 135); ctx.lineTo(vx2 + 120, groundY);
-    ctx.closePath(); ctx.fill();
-
-    // Far more random, spread-out embers
+    // 6. Rising glowing embers
     for (let em = 0; em < 34; em++) {
       const seedX = ((em * 197 + ((em * 89) % 73)) % Math.max(20, W - 10)) + 5;
       const driftX = Math.sin(tick * 0.03 + em * 2.7) * 28 + Math.cos(tick * 0.017 + em) * 14;
@@ -1673,6 +1847,67 @@ function drawBackgroundLayers(r) {
       ctx.beginPath(); ctx.arc(sx, sy, 1.8 + (sp % 2), 0, Math.PI * 2); ctx.fill();
     }
   } else if (r.prop === 'graveyard') {
+    // Deep pitch-black night sky with diagonal Milky Way star-band, twinkling stars & shooting stars!
+    ctx.fillStyle = '#020308';
+    ctx.fillRect(0, 0, W, groundY);
+
+    // Diagonal Milky Way galactic nebula band
+    ctx.save();
+    ctx.translate(W * 0.5, groundY * 0.42);
+    ctx.rotate(-0.32);
+    const mwGrad = ctx.createLinearGradient(0, -46, 0, 46);
+    mwGrad.addColorStop(0, 'rgba(99, 102, 241, 0)');
+    mwGrad.addColorStop(0.35, 'rgba(129, 140, 248, 0.14)');
+    mwGrad.addColorStop(0.5, 'rgba(224, 231, 255, 0.24)');
+    mwGrad.addColorStop(0.65, 'rgba(168, 85, 247, 0.14)');
+    mwGrad.addColorStop(1, 'rgba(99, 102, 241, 0)');
+    ctx.fillStyle = mwGrad;
+    ctx.fillRect(-W * 0.8, -46, W * 1.6, 92);
+
+    // Dense Milky Way star dust
+    for (let mw = 0; mw < 95; mw++) {
+      const mx = ((mw * 67) % Math.max(40, Math.round(W * 1.4))) - W * 0.7;
+      const my = (((mw * 29) % 64) - 32) * 0.85;
+      ctx.fillStyle = mw % 3 === 0 ? 'rgba(224, 242, 254, 0.75)' : 'rgba(255, 255, 255, 0.55)';
+      ctx.fillRect(mx, my, 1.3, 1.3);
+    }
+    ctx.restore();
+
+    // Twinkling stars across the entire night sky
+    for (let st = 0; st < 68; st++) {
+      const sx = (st * 113 + 29) % Math.max(20, W);
+      const sy = 8 + ((st * 47) % Math.max(25, groundY - 24));
+      const tw = 0.3 + 0.7 * Math.abs(Math.sin(tick * 0.045 + st * 1.7));
+      ctx.fillStyle = `rgba(248, 250, 252, ${tw.toFixed(2)})`;
+      const sz = st % 5 === 0 ? 2.1 : 1.3;
+      ctx.fillRect(sx, sy, sz, sz);
+    }
+
+    // Glowing Full Moon
+    const moonX = W * 0.82, moonY = 44;
+    const moonGlow = ctx.createRadialGradient(moonX, moonY, 6, moonX, moonY, 46);
+    moonGlow.addColorStop(0, 'rgba(254, 249, 195, 0.45)');
+    moonGlow.addColorStop(1, 'rgba(254, 249, 195, 0)');
+    ctx.fillStyle = moonGlow;
+    ctx.beginPath(); ctx.arc(moonX, moonY, 46, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fef9c3';
+    ctx.beginPath(); ctx.arc(moonX, moonY, 16, 0, Math.PI * 2); ctx.fill();
+
+    // Shooting stars streaking across the black night sky
+    for (let ss = 0; ss < 3; ss++) {
+      const cycle = (tick * 1.8 + ss * 150) % 390;
+      if (cycle < 70) {
+        const p = cycle / 70;
+        const sx = W * (0.12 + ss * 0.28) + p * 185;
+        const sy = 14 + ss * 24 + p * 74;
+        const sGrad = ctx.createLinearGradient(sx, sy, sx - 42, sy - 17);
+        sGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+        sGrad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+        ctx.strokeStyle = sGrad; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 42, sy - 17); ctx.stroke();
+      }
+    }
+
     const span = W + 320;
     const drawTombstoneShape = (tx, ty, kind, sc, shade) => {
       ctx.save();
@@ -1808,7 +2043,22 @@ function drawBackgroundGrassLayer(r) {
     drawGrassBlades('#22c55e', '#86efac', 6, 44, 15, UNIFIED_GRASS_SPEED);
   } else if (r.prop === 'fae') {
     drawGrassBlades('#c084fc', '#f472b6', 5.5, 52, 17, UNIFIED_GRASS_SPEED);
-  } else if (r.prop !== 'icy_peaks' && r.prop !== 'dockside' && r.prop !== 'lava' && r.prop !== 'cavern' && r.prop !== 'smaug_den') {
+  } else if (r.prop === 'icy_peaks') {
+    // Visible boot/paw footsteps pressed into the snow ground!
+    const fpSpan = W + 80;
+    for (let fp = 0; fp < 26; fp++) {
+      const fx = (((fp * 36 - tick * 0.28) % fpSpan) + fpSpan) % fpSpan - 40;
+      const fy = H - 31 + (fp % 2) * 7 + ((fp * 5) % 6);
+      ctx.fillStyle = 'rgba(71, 85, 105, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(fx, fy, 4.2, 2.0, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.beginPath();
+      ctx.ellipse(fx, fy + 1.2, 3.8, 1.2, 0, 0, Math.PI);
+      ctx.fill();
+    }
+  } else if (r.prop !== 'dockside' && r.prop !== 'lava' && r.prop !== 'cavern' && r.prop !== 'smaug_den') {
     drawGrassBlades(r.accent, '#94a3b8', 4.5, 40, 14, 0.25);
   }
 }
@@ -2641,6 +2891,117 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, patternId, t) {
     targetCtx.beginPath(); targetCtx.arc(9.5, -5.5, 1.5, 0, Math.PI * 2); targetCtx.fill();
     targetCtx.fillStyle = '#f472b6';
     targetCtx.beginPath(); targetCtx.arc(15.5, -4.5, 1.4, 0, Math.PI * 2); targetCtx.fill();
+    } else if (petId === 'scrat') {
+    // Ice Age Scrat forever chasing a constantly rolling acorn right in front of him!
+    const pal = resolvePetPalette(variantId, '#c27838', '#94a3b8', '#ffffff', t);
+    const scramble = Math.sin(t * 0.42);
+    const hop = Math.abs(Math.sin(t * 0.28)) * -4.5;
+    const acornRoll = t * 0.26;
+    const acornBob = Math.abs(Math.sin(t * 0.34)) * -2.2;
+
+    // 1. Constantly rolling acorn just in front of Scrat (x = +19)
+    targetCtx.save();
+    targetCtx.translate(19 + Math.sin(t * 0.12) * 2.5, 4 + acornBob);
+    targetCtx.rotate(acornRoll);
+    // Acorn nut body
+    targetCtx.fillStyle = '#d97706';
+    targetCtx.strokeStyle = '#451a03';
+    targetCtx.lineWidth = 1.2;
+    targetCtx.beginPath();
+    targetCtx.ellipse(0, 1, 5.2, 6.2, 0, 0, Math.PI * 2);
+    targetCtx.fill(); targetCtx.stroke();
+    // Textured acorn cap & stem
+    targetCtx.fillStyle = '#78350f';
+    targetCtx.beginPath();
+    targetCtx.ellipse(0, -3.5, 5.8, 3.2, 0, Math.PI, 0);
+    targetCtx.closePath();
+    targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillRect(-1, -7.8, 2, 2.5);
+    targetCtx.restore();
+
+    // 2. Scrat scrambling after the acorn
+    targetCtx.save();
+    targetCtx.translate(-2, hop);
+
+    // Huge bushy grey-brown squirrel tail curving up behind
+    targetCtx.fillStyle = pal.s;
+    targetCtx.strokeStyle = '#334155';
+    targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-7, 3);
+    targetCtx.bezierCurveTo(-19, 2, -23, -15, -13, -20);
+    targetCtx.bezierCurveTo(-6, -22, -5, -11, -10, -10);
+    targetCtx.bezierCurveTo(-12, -5, -7, -1, -5, 2);
+    targetCtx.closePath();
+    targetCtx.fill(); targetCtx.stroke();
+
+    // Scrambling hind & front legs
+    targetCtx.strokeStyle = '#78350f';
+    targetCtx.lineWidth = 2.4;
+    targetCtx.lineCap = 'round';
+    targetCtx.beginPath();
+    targetCtx.moveTo(-4, 5); targetCtx.lineTo(-7 - scramble * 3.5, 11);
+    targetCtx.moveTo(2, 5);  targetCtx.lineTo(5 + scramble * 3.5, 11);
+    targetCtx.moveTo(5, 0);  targetCtx.lineTo(11 + scramble * 2.5, 2);
+    targetCtx.stroke();
+
+    // Lean golden-brown fur body & cream belly
+    targetCtx.fillStyle = pal.p;
+    targetCtx.strokeStyle = '#451a03';
+    targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath();
+    targetCtx.ellipse(-1, 2, 7.5, 5.2, -0.25, 0, Math.PI * 2);
+    targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#fef3c7';
+    targetCtx.beginPath();
+    targetCtx.ellipse(0, 3.5, 5.2, 2.8, -0.2, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    // Long pointed snout & dark button nose
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath();
+    targetCtx.moveTo(3, -6);
+    targetCtx.lineTo(15, -5);
+    targetCtx.quadraticCurveTo(16.5, -3.5, 14.5, -2.2);
+    targetCtx.lineTo(4, -1.5);
+    targetCtx.closePath();
+    targetCtx.fill(); targetCtx.stroke();
+
+    targetCtx.fillStyle = '#1c1917';
+    targetCtx.beginPath();
+    targetCtx.arc(15.3, -4.3, 1.7, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    // Twin prominent white saber-tooth fangs!
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.strokeStyle = '#334155';
+    targetCtx.lineWidth = 0.9;
+    targetCtx.beginPath();
+    targetCtx.moveTo(10.5, -2.2); targetCtx.lineTo(11.3, 3.2); targetCtx.lineTo(12.6, -2.2);
+    targetCtx.moveTo(12.8, -2.2); targetCtx.lineTo(13.6, 2.8); targetCtx.lineTo(14.6, -2.2);
+    targetCtx.fill(); targetCtx.stroke();
+
+    // Huge expressive bulging eyes!
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.strokeStyle = '#1c1917';
+    targetCtx.lineWidth = 1.2;
+    targetCtx.beginPath();
+    targetCtx.arc(5.5, -6.5, 3.6, 0, Math.PI * 2);
+    targetCtx.arc(9.2, -6.2, 3.3, 0, Math.PI * 2);
+    targetCtx.fill(); targetCtx.stroke();
+
+    targetCtx.fillStyle = '#78350f';
+    targetCtx.beginPath();
+    targetCtx.arc(6.6, -6.3, 1.5, 0, Math.PI * 2);
+    targetCtx.arc(10.2, -6.0, 1.4, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.fillStyle = '#090d16';
+    targetCtx.beginPath();
+    targetCtx.arc(6.8, -6.3, 0.8, 0, Math.PI * 2);
+    targetCtx.arc(10.4, -6.0, 0.8, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    targetCtx.restore();
   } else if (petId === 'skull') {
     const pal = resolvePetPalette(variantId, '#f8fafc', '#334155', '#22d3ee', t);
     const hover = Math.sin(t * 0.1) * 4 - 6;
@@ -4340,50 +4701,152 @@ function drawEnemy(x, y, r, en) {
     ctx.beginPath(); ctx.moveTo(10, -22); ctx.lineTo(22, -26); ctx.lineTo(10, -16); ctx.fill();
     ctx.fillStyle = '#ef4444'; ctx.fillRect(-5, -22, 3, 3); ctx.fillRect(2, -22, 3, 3);
   } else if (type === 'bandit' || type === 'hill_clan') {
-    // Articulated boots & legs
+    // Upgraded Realm 5 Crag Bandit & Moon-Clan Berserker with articulated limbs, cloaks & weapons!
+    const isClan = type === 'hill_clan';
+    const stanceBob = Math.sin(tick * 0.14) * 2.5;
+    const slashAng = Math.sin(tick * 0.12) * 0.35 - atk * 0.8;
+    const skin = getEnemyHumanSkin(en);
+
+    ctx.save();
+    ctx.translate(0, stanceBob);
+    ctx.lineWidth = 1.8; ctx.strokeStyle = '#090d16';
+
+    // Flowing tattered canyon cloak
+    ctx.fillStyle = isClan ? '#451a03' : '#1e1b4b';
+    ctx.beginPath();
+    ctx.moveTo(-14, -13); ctx.lineTo(14, -13); ctx.lineTo(20, 23); ctx.lineTo(0, 19); ctx.lineTo(-20, 23);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Articulated legs & wrapped mountain boots
     ctx.fillStyle = '#1e293b';
-    ctx.fillRect(-10, 12, 7, 10); ctx.fillRect(3, 12, 7, 10);
-    ctx.fillStyle = '#451a03';
-    ctx.fillRect(-11, 22, 8, 6); ctx.fillRect(3, 22, 8, 6);
-    // Tapered tunic + belt
-    ctx.fillStyle = type === 'bandit' ? '#7f1d1d' : '#78350f';
+    ctx.beginPath(); ctx.roundRect(-11, 10, 7.5, 11, 3); ctx.roundRect(3.5, 10, 7.5, 11, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath(); ctx.roundRect(-12, 19, 8.5, 8, 2); ctx.roundRect(3, 19, 8.5, 8, 2); ctx.fill(); ctx.stroke();
+
+    // Muscular leather/fur-trimmed torso & studded bandolier
+    ctx.fillStyle = isClan ? '#7c2d12' : '#312e81';
     ctx.beginPath();
-    ctx.moveTo(-14, -12); ctx.lineTo(14, -12); ctx.lineTo(11, 13); ctx.lineTo(-11, 13);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(-12, 4, 24, 3);
-    ctx.fillStyle = getEnemyHumanSkin(en);
-    ctx.beginPath(); ctx.arc(0, -21, 10, 0, Math.PI * 2); ctx.fill();
-    if (type === 'bandit') {
-      ctx.fillStyle = '#090d16'; ctx.fillRect(-10, -23, 20, 5);
+    ctx.moveTo(-16, -13); ctx.lineTo(16, -13); ctx.lineTo(12, 11); ctx.lineTo(-12, 11);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Fur shoulder mantle for Hill-Clan or leather straps for Bandit
+    if (isClan) {
+      ctx.fillStyle = '#d6d3d1';
+      ctx.beginPath(); ctx.ellipse(0, -13, 18, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     } else {
-      ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.arc(0, -24, 11, Math.PI, 0); ctx.fill();
+      ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-14, -12); ctx.lineTo(11, 9); ctx.stroke();
+      ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.8;
     }
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillRect(-20, -24, 3, 34);
-    ctx.beginPath(); ctx.arc(-20, -22, 7, Math.PI * 0.5, Math.PI * 1.5); ctx.fill();
+
+    // Head, hood/horned helm & glowing eyes
+    ctx.fillStyle = skin;
+    ctx.beginPath(); ctx.arc(0, -22, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (isClan) {
+      // Horned iron skullcap + braided beard
+      ctx.fillStyle = '#57534e';
+      ctx.beginPath(); ctx.arc(0, -24, 10.2, Math.PI, 0); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath();
+      ctx.moveTo(-9, -25); ctx.quadraticCurveTo(-18, -32, -15, -40); ctx.lineTo(-7, -28);
+      ctx.moveTo(9, -25); ctx.quadraticCurveTo(18, -32, 15, -40); ctx.lineTo(7, -28);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#92400e';
+      ctx.beginPath(); ctx.moveTo(-7, -18); ctx.lineTo(7, -18); ctx.lineTo(4, -6); ctx.lineTo(-4, -6); ctx.closePath(); ctx.fill();
+    } else {
+      // Pointed shadow assassin hood & crimson mask
+      ctx.fillStyle = '#1e1b4b';
+      ctx.beginPath();
+      ctx.moveTo(-11, -20); ctx.quadraticCurveTo(0, -39, 12, -20); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-8, -21, 16, 5);
+    }
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(-5, -24, 3, 2.5); ctx.fillRect(2, -24, 3, 2.5);
+
+    // Front weapon arm (Heavy Cleaver Axe for Hill-Clan, Jagged Twin Blade for Bandit)
+    ctx.save();
+    ctx.translate(-15, -10);
+    ctx.rotate(slashAng);
+    ctx.fillStyle = skin;
+    ctx.beginPath(); ctx.roundRect(-4, 0, 6.5, 13, 3); ctx.fill(); ctx.stroke();
+    if (isClan) {
+      ctx.fillStyle = '#78350f'; ctx.fillRect(-2, -22, 3.5, 36);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.arc(-2, -16, 11, Math.PI * 0.5, Math.PI * 1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.moveTo(-2, 11); ctx.lineTo(-6, -16); ctx.lineTo(2, -10); ctx.lineTo(1, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.restore();
   } else if (type === 'knight' || type === 'warden') {
-    // Greaves & segmented armored legs
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(-10, 12, 7, 9); ctx.fillRect(3, 12, 7, 9);
-    ctx.fillStyle = '#64748b';
-    ctx.fillRect(-11, 21, 8, 7); ctx.fillRect(3, 21, 8, 7);
-    // Cuirass torso with pauldrons
-    ctx.fillStyle = type === 'warden' ? '#e2e8f0' : '#94a3b8';
+    // Upgraded Falcon-Crest Vale Knight & High Warden of the Eyrie!
+    const isWarden = type === 'warden';
+    const march = Math.sin(tick * 0.1) * 2;
+    const swordSwing = Math.sin(tick * 0.09) * 0.25 - atk * 0.85;
+
+    ctx.save();
+    ctx.translate(0, march);
+    ctx.lineWidth = 1.8; ctx.strokeStyle = '#090d16';
+
+    // Royal Arryn sky-blue & silver flowing cape
+    ctx.fillStyle = isWarden ? '#0369a1' : '#1d4ed8';
     ctx.beginPath();
-    ctx.moveTo(-16, -13); ctx.lineTo(16, -13); ctx.lineTo(12, 13); ctx.lineTo(-12, 13);
+    ctx.moveTo(-16, -14); ctx.lineTo(16, -14); ctx.lineTo(24, 25); ctx.lineTo(-24, 25);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Fluted steel greaves & sabatons
+    ctx.fillStyle = '#475569';
+    ctx.beginPath(); ctx.roundRect(-11, 10, 8, 11, 3); ctx.roundRect(3, 10, 8, 11, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#94a3b8';
+    ctx.beginPath(); ctx.roundRect(-12, 19, 9, 8, 2); ctx.roundRect(3, 19, 9, 8, 2); ctx.fill(); ctx.stroke();
+
+    // Gleaming breastplate with sky-blue & gold falcon crest
+    ctx.fillStyle = isWarden ? '#f8fafc' : '#cbd5e1';
+    ctx.beginPath();
+    ctx.moveTo(-18, -14); ctx.lineTo(18, -14); ctx.lineTo(13, 12); ctx.lineTo(-13, 12);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = isWarden ? '#f59e0b' : '#0284c7';
+    ctx.beginPath();
+    ctx.moveTo(0, -9); ctx.lineTo(8, -3); ctx.lineTo(0, 6); ctx.lineTo(-8, -3);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = type === 'warden' ? '#38bdf8' : '#facc15'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#cbd5e1';
-    ctx.beginPath(); ctx.roundRect(-10, -32, 20, 18, 5); ctx.fill();
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-7, -25, 14, 3);
-    ctx.fillStyle = type === 'warden' ? '#38bdf8' : '#ef4444';
-    ctx.beginPath(); ctx.ellipse(4, -36, 9, 4, -0.3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = type === 'warden' ? '#0284c7' : '#1d4ed8';
-    ctx.beginPath(); ctx.moveTo(-22, -10); ctx.lineTo(-10, -10); ctx.lineTo(-10, 8); ctx.lineTo(-16, 15); ctx.lineTo(-22, 8); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(17, -28, 4, 34);
+
+    // Winged pauldrons
+    ctx.fillStyle = isWarden ? '#fbbf24' : '#94a3b8';
+    ctx.beginPath(); ctx.arc(-18, -12, 7.5, 0, Math.PI * 2); ctx.arc(18, -12, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Falcon-winged knight helm with glowing visor slit
+    ctx.fillStyle = isWarden ? '#f8fafc' : '#cbd5e1';
+    ctx.beginPath(); ctx.roundRect(-10.5, -33, 21, 19, [8, 8, 3, 3]); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(-8, -25, 16, 3.2);
+    // Falcon wings on helm sides
+    ctx.fillStyle = isWarden ? '#facc15' : '#38bdf8';
+    ctx.beginPath();
+    ctx.moveTo(-10, -27); ctx.lineTo(-22, -39); ctx.lineTo(-12, -32);
+    ctx.moveTo(10, -27); ctx.lineTo(22, -39); ctx.lineTo(12, -32);
+    ctx.fill(); ctx.stroke();
+
+    // Kite Shield with white falcon emblem on right arm
+    ctx.fillStyle = '#0284c7';
+    ctx.beginPath();
+    ctx.moveTo(12, -11); ctx.lineTo(26, -11); ctx.lineTo(26, 7); ctx.lineTo(19, 16); ctx.lineTo(12, 7);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(19, 1, 4, 0, Math.PI * 2); ctx.fill();
+
+    // Radiant Broadsword on left arm
+    ctx.save();
+    ctx.translate(-18, -9);
+    ctx.rotate(swordSwing);
+    ctx.fillStyle = '#facc15'; ctx.fillRect(-7, 8, 12, 3.5);
+    ctx.fillStyle = isWarden ? '#38bdf8' : '#f8fafc';
+    ctx.beginPath(); ctx.moveTo(-3.5, 8); ctx.lineTo(-3.5, -24); ctx.lineTo(-1, -30); ctx.lineTo(1.5, -24); ctx.lineTo(1.5, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
   } else if (type === 'pirate' || type === 'pirate_captain') {
     const pirateVariant = type === 'pirate_captain'
       ? 'captain'
@@ -5163,7 +5626,20 @@ async function loadNextReviewQuestion() {
         audio.tone(150, 'sawtooth', 0.16);
         btn.classList.add('border-rose-500', 'bg-rose-950', 'opacity-60');
         btn.disabled = true;
-        showPetRoomToast('❌ Try another choice!');
+        // Consequence: all pets lose 5% happiness per wrong answer picked!
+        const allPetIds = new Set([
+          ...(state.cosmetics.unlockedPets || []).filter(id => id && id !== 'none'),
+          ...Object.keys(state.petStats || {})
+        ]);
+        allPetIds.forEach(pid => {
+          const ps = getPetState(pid);
+          ps.happiness = Math.max(0, (ps.happiness || 0) - 5);
+          if (ps.happiness < 70) ps.heartsRemainingRealms = 0;
+        });
+        saveQuest();
+        refreshUI();
+        updatePetRoomUI();
+        showPetRoomToast('💔 Wrong! All pets lost -5% happiness!');
       }
     };
     optsEl.appendChild(btn);
