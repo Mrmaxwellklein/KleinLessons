@@ -3253,6 +3253,118 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, patternId, t) {
     targetCtx.beginPath(); targetCtx.arc(1, -6, 1.9, 0, Math.PI * 2); targetCtx.arc(7, -6, 1.9, 0, Math.PI * 2); targetCtx.fill();
     targetCtx.fillStyle = pal.s;
     targetCtx.fillRect(3.5, -4, 2, 1.5);
+  } else if (petId === 'christmas_balerion') {
+    const pal = resolvePetPalette(variantId, '#090d16', '#f472b6', '#4ade80', t);
+    const pounce = Math.abs(Math.sin(t * 0.15)) * -6;
+    const tailSwish = Math.sin(t * 0.2) * 5;
+    targetCtx.translate(0, pounce);
+    targetCtx.strokeStyle = pal.p; targetCtx.lineWidth = 2.8; targetCtx.lineCap = 'round';
+    targetCtx.beginPath(); targetCtx.moveTo(-9, 4); targetCtx.quadraticCurveTo(-16, -2, -13 + tailSwish * 0.5, -9); targetCtx.stroke();
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#475569'; targetCtx.lineWidth = 1.2;
+    targetCtx.beginPath(); targetCtx.ellipse(0, 4, 9, 7, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillRect(-6, 8, 3.5, 4); targetCtx.fillRect(3, 8, 3.5, 4);
+    targetCtx.beginPath(); targetCtx.arc(3, -6, 7.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath();
+    targetCtx.moveTo(-3, -10); targetCtx.lineTo(-4, -17); targetCtx.lineTo(1, -12);
+    targetCtx.moveTo(8, -10); targetCtx.lineTo(10, -17); targetCtx.lineTo(5, -12);
+    targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(1, -6, 1.9, 0, Math.PI * 2); targetCtx.arc(7, -6, 1.9, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = pal.s;
+    targetCtx.fillRect(3.5, -4, 2, 1.5);
+    // Festive Santa hat perched atop Balerion's head!
+    targetCtx.fillStyle = '#dc2626'; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.2;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-3, -12); targetCtx.quadraticCurveTo(2, -24, 12, -19); targetCtx.lineTo(9, -12);
+    ctx.closePath();
+    targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.beginPath(); targetCtx.roundRect(-4, -13.5, 14, 3.2, 1.5); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.arc(13, -18, 2.4, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+
+  } else if (petId === 'snowball_pet') {
+    const hop = Math.abs(Math.sin(t * 0.18)) * -7;
+    targetCtx.translate(0, hop);
+    targetCtx.fillStyle = '#f8fafc'; targetCtx.strokeStyle = '#38bdf8'; targetCtx.lineWidth = 1.6;
+    targetCtx.beginPath(); targetCtx.arc(0, 1, 9.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#bae6fd';
+    targetCtx.beginPath(); targetCtx.arc(-3.5, -3, 2.3, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#fb7185';
+    targetCtx.beginPath(); targetCtx.arc(0, 2.5, 1.7, 0, Math.PI * 2); targetCtx.arc(6.5, 2.5, 1.7, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#0f172a';
+    targetCtx.beginPath(); targetCtx.arc(1.5, -0.5, 1.5, 0, Math.PI * 2); targetCtx.arc(5.5, -0.5, 1.5, 0, Math.PI * 2); targetCtx.fill();
+
+  } else if (petId === 'snowman_pet') {
+    const wobble = Math.sin(t * 0.14) * 0.10;
+    targetCtx.rotate(wobble);
+    targetCtx.fillStyle = '#f8fafc'; targetCtx.strokeStyle = '#64748b'; targetCtx.lineWidth = 1.4;
+    // Bottom, middle & head snow spheres
+    targetCtx.beginPath(); targetCtx.arc(0, 4, 7.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.arc(0, -4.5, 5.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.arc(0, -12, 4.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    // Red scarf & carrot nose
+    targetCtx.fillStyle = '#dc2626';
+    targetCtx.fillRect(-5, -8.5, 10, 2.4);
+    targetCtx.fillStyle = '#f97316';
+    targetCtx.beginPath(); targetCtx.moveTo(2, -12); targetCtx.lineTo(8.5, -11); targetCtx.lineTo(2, -10); targetCtx.closePath(); targetCtx.fill();
+    // Black top hat & coal eyes/buttons
+    targetCtx.fillStyle = '#0f172a';
+    targetCtx.fillRect(-6, -16.5, 12, 2);
+    targetCtx.fillRect(-3.8, -22, 7.6, 6);
+    targetCtx.beginPath();
+    targetCtx.arc(1.5, -13, 1.1, 0, Math.PI * 2);
+    targetCtx.arc(0, -5.5, 1.1, 0, Math.PI * 2);
+    targetCtx.arc(0, -2.5, 1.1, 0, Math.PI * 2);
+    targetCtx.fill();
+
+  } else if (petId === 'present_pet') {
+    const hop = Math.abs(Math.sin(t * 0.18)) * -8;
+    targetCtx.translate(0, hop);
+    targetCtx.fillStyle = '#dc2626'; targetCtx.strokeStyle = '#7f1d1d'; targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.roundRect(-8.5, -6, 17, 15, 2.5); targetCtx.fill(); targetCtx.stroke();
+    // Lid
+    targetCtx.fillStyle = '#ef4444';
+    targetCtx.beginPath(); targetCtx.roundRect(-9.5, -9, 19, 4, 2); targetCtx.fill(); targetCtx.stroke();
+    // Golden ribbons & bow
+    targetCtx.fillStyle = '#facc15';
+    targetCtx.fillRect(-2, -9, 4, 18);
+    targetCtx.fillRect(-8.5, 0, 17, 3.2);
+    targetCtx.beginPath();
+    targetCtx.ellipse(-3.5, -11, 3.5, 2, -0.35, 0, Math.PI * 2);
+    targetCtx.ellipse(3.5, -11, 3.5, 2, 0.35, 0, Math.PI * 2);
+    targetCtx.fill();
+    // Cute eyes peeking above horizontal ribbon
+    targetCtx.fillStyle = '#0f172a';
+    targetCtx.beginPath(); targetCtx.arc(-3.5, -2.5, 1.3, 0, Math.PI * 2); targetCtx.arc(3.5, -2.5, 1.3, 0, Math.PI * 2); targetCtx.fill();
+
+  } else if (petId === 'max_grinch_dog') {
+    // Max from The Grinch: scruffy warm-brown pup with floppy ears, red ribbon & single tied-on reindeer antler!
+    const hop = Math.abs(Math.sin(t * 0.18)) * -6;
+    const tailWag = Math.sin(t * 0.34) * 5;
+    targetCtx.translate(0, hop);
+    targetCtx.strokeStyle = '#78350f'; targetCtx.lineWidth = 2.6; targetCtx.lineCap = 'round';
+    targetCtx.beginPath(); targetCtx.moveTo(-9, 3); targetCtx.lineTo(-15, -2 + tailWag); targetCtx.stroke();
+    targetCtx.fillStyle = '#92400e'; targetCtx.strokeStyle = '#451a03'; targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath(); targetCtx.roundRect(-9, -1, 18, 10, 4.5); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillRect(-7, 7, 3.8, 4); targetCtx.fillRect(4, 7, 3.8, 4);
+    targetCtx.beginPath(); targetCtx.arc(7, -6, 7, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    // Floppy brown ear
+    targetCtx.fillStyle = '#78350f';
+    targetCtx.beginPath(); targetCtx.ellipse(2.5, -4.5, 2.5, 5.8, 0.25, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    // Bright red ribbon tied around head + single crooked reindeer antler!
+    targetCtx.strokeStyle = '#dc2626'; targetCtx.lineWidth = 2.2;
+    targetCtx.beginPath(); targetCtx.moveTo(2, -11); targetCtx.lineTo(11, -10); targetCtx.stroke();
+    targetCtx.strokeStyle = '#d97706'; targetCtx.lineWidth = 2.4;
+    targetCtx.beginPath();
+    targetCtx.moveTo(6.5, -11); targetCtx.lineTo(7, -21);
+    targetCtx.moveTo(6.8, -16); targetCtx.lineTo(11, -19);
+    targetCtx.moveTo(6.8, -18); targetCtx.lineTo(3, -21);
+    targetCtx.stroke();
+    // Red nose & happy dark eyes
+    targetCtx.fillStyle = '#0f172a';
+    targetCtx.beginPath(); targetCtx.arc(8.5, -7, 1.5, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#dc2626';
+    targetCtx.beginPath(); targetCtx.arc(13.5, -5.5, 1.8, 0, Math.PI * 2); targetCtx.fill();
 
   } else if (petId === 'crab') {
     const pal = resolvePetPalette(variantId, '#ef4444', '#fca5a5', '#0f172a', t);
@@ -6916,4 +7028,78 @@ function renderPetRoomLoop() {
   }
 
   petRoomAnimId = requestAnimationFrame(renderPetRoomLoop);
+}
+
+
+/* ==================== 12. COLORED SHOP & SEASONAL CHEST RENDERER ==================== */
+function drawStyledTreasureChest(targetCtx, palette = null, openProgress = 0, shake = 0, scale = 0.62) {
+  if (!targetCtx) return;
+  const pal = palette || { body: '#78350f', lid: '#92400e', trim: '#f59e0b', glow: 'rgba(168, 85, 247, 0.24)' };
+  const cw = targetCtx.canvas.width, ch = targetCtx.canvas.height;
+  targetCtx.clearRect(0, 0, cw, ch);
+  const cx = cw * 0.5, cy = ch * 0.64;
+
+  const bgGlow = targetCtx.createRadialGradient(cx, cy, 4, cx, cy, Math.min(cw, ch) * 0.52);
+  bgGlow.addColorStop(0, pal.glow || 'rgba(168, 85, 247, 0.25)');
+  bgGlow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+  targetCtx.fillStyle = bgGlow;
+  targetCtx.fillRect(0, 0, cw, ch);
+
+  const sx = Math.sin((typeof tick !== 'undefined' ? tick : 0) * 0.85) * shake;
+  targetCtx.save();
+  targetCtx.translate(cx + sx, cy);
+  targetCtx.scale(scale, scale);
+
+  // Shadow
+  targetCtx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+  targetCtx.beginPath(); targetCtx.ellipse(0, 44, 68, 12, 0, 0, Math.PI * 2); targetCtx.fill();
+
+  // Base
+  targetCtx.fillStyle = pal.body; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 3;
+  targetCtx.beginPath(); targetCtx.roundRect(-56, -12, 112, 54, [4, 4, 10, 10]); targetCtx.fill(); targetCtx.stroke();
+
+  // Vertical straps
+  targetCtx.fillStyle = pal.trim;
+  targetCtx.fillRect(-52, -12, 12, 53);
+  targetCtx.fillRect(40, -12, 12, 53);
+
+  // Lid
+  const lidLift = openProgress * 26;
+  const lidScaleY = 1 - openProgress * 0.42;
+  targetCtx.save();
+  targetCtx.translate(0, -12 - lidLift);
+  targetCtx.scale(1, lidScaleY);
+  targetCtx.fillStyle = pal.lid; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 3;
+  targetCtx.beginPath();
+  targetCtx.moveTo(-58, 0); targetCtx.lineTo(-58, -22);
+  targetCtx.quadraticCurveTo(0, -46, 58, -22); targetCtx.lineTo(58, 0);
+  targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+  targetCtx.fillStyle = pal.trim;
+  targetCtx.fillRect(-52, -26, 12, 26);
+  targetCtx.fillRect(40, -26, 12, 26);
+  targetCtx.fillRect(-58, -5, 116, 6);
+  targetCtx.restore();
+
+  // Lock clasp
+  const lockY = -12 - lidLift * 0.55;
+  targetCtx.fillStyle = '#fbbf24'; targetCtx.strokeStyle = '#78350f'; targetCtx.lineWidth = 2.2;
+  targetCtx.beginPath(); targetCtx.roundRect(-13, lockY - 10, 26, 24, 5); targetCtx.fill(); targetCtx.stroke();
+
+  // Christmas Holly Sprig & Berries for Seasonal Chest!
+  if (pal.holly) {
+    targetCtx.save();
+    targetCtx.translate(0, -24 - lidLift * 0.8);
+    targetCtx.fillStyle = '#16a34a'; targetCtx.strokeStyle = '#052e16'; targetCtx.lineWidth = 2;
+    targetCtx.beginPath(); targetCtx.ellipse(-14, -2, 13, 6.5, -0.35, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.ellipse(14, -2, 13, 6.5, 0.35, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#ef4444';
+    targetCtx.beginPath();
+    targetCtx.arc(-4.5, 2, 4.8, 0, Math.PI * 2);
+    targetCtx.arc(4.5, 2, 4.8, 0, Math.PI * 2);
+    targetCtx.arc(0, -4, 4.8, 0, Math.PI * 2);
+    targetCtx.fill(); targetCtx.stroke();
+    targetCtx.restore();
+  }
+
+  targetCtx.restore();
 }
