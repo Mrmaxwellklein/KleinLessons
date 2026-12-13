@@ -1,4 +1,4 @@
-// js/wardrobe.js — Modular Custom Character Builder (12 Categories, 20 Skin Tones, 16 Colors)
+// js/wardrobe.js — Unified Modular Player Model, Metal-Tiered Weapons & Helmets, and Complete Outfits
 
 const WARDROBE_COLORS = [
   { id: 1,  name: 'Crimson Red',     hex: '#dc2626' },
@@ -42,227 +42,274 @@ const WARDROBE_SKIN_TONES = [
   { id: 20, name: 'Goblin Sage',      hex: '#84cc16' }
 ];
 
+/* ==================== METAL & RARITY SYSTEM ==================== */
+const METAL_TIERS = {
+  bronze:     { id: 'bronze',     name: 'Bronze',     rarity: 'Common',    primary: '#b45309', highlight: '#fbbf24', shadow: '#78350f', accent: '#fde68a', glow: null },
+  iron:       { id: 'iron',       name: 'Forged Iron',rarity: 'Common',    primary: '#64748b', highlight: '#cbd5e1', shadow: '#334155', accent: '#e2e8f0', glow: null },
+  steel:      { id: 'steel',      name: 'Tempered Steel',rarity: 'Rare',   primary: '#94a3b8', highlight: '#f8fafc', shadow: '#475569', accent: '#38bdf8', glow: 'rgba(56,189,248,0.35)' },
+  mithril:    { id: 'mithril',    name: 'Mithril',    rarity: 'Rare',      primary: '#38bdf8', highlight: '#e0f2fe', shadow: '#0369a1', accent: '#bae6fd', glow: 'rgba(56,189,248,0.55)' },
+  gold:       { id: 'gold',       name: 'Imperial Gold',rarity: 'Epic',    primary: '#f59e0b', highlight: '#fef08a', shadow: '#92400e', accent: '#ffffff', glow: 'rgba(250,204,21,0.55)' },
+  obsidian:   { id: 'obsidian',   name: 'Void Obsidian',rarity: 'Epic',    primary: '#312e81', highlight: '#c084fc', shadow: '#090d16', accent: '#e879f9', glow: 'rgba(168,85,247,0.6)' },
+  dragonfire: { id: 'dragonfire', name: 'Dragonfire', rarity: 'Legendary', primary: '#dc2626', highlight: '#fde047', shadow: '#7f1d1d', accent: '#fb923c', glow: 'rgba(244,63,94,0.7)' },
+  celestial:  { id: 'celestial',  name: 'Celestial',  rarity: 'Mythic',    primary: 'RAINBOW', highlight: '#ffffff', shadow: '#1e1b4b', accent: '#fde047', glow: 'rgba(253,224,71,0.85)' }
+};
+
+function resolveMetalColors(metalId, t = 0) {
+  const m = METAL_TIERS[metalId] || METAL_TIERS.iron;
+  if (m.primary === 'RAINBOW') {
+    const hue = (t * 4) % 360;
+    return {
+      ...m,
+      primary: `hsl(${hue}, 88%, 58%)`,
+      accent: `hsl(${(hue + 60) % 360}, 95%, 72%)`
+    };
+  }
+  return m;
+}
+
+/* ==================== HELMET ARCHETYPES (20 SILHOUETTES) ==================== */
+const HELMET_ARCHETYPES = [
+  { shape: 'bandana',       name: 'Corsair Bandana',       icon: '🏴‍☠️', metals: ['iron', 'steel', 'gold'] },
+  { shape: 'viking_horned', name: 'Viking Horned Helm',    icon: '🪓', metals: ['bronze', 'iron', 'steel', 'mithril', 'gold', 'dragonfire'] },
+  { shape: 'templar_cross', name: 'Templar Cross Helm',    icon: '✝️', metals: ['iron', 'steel', 'mithril', 'gold', 'celestial'] },
+  { shape: 'spartan_crest', name: 'Spartan Plumed Helm',   icon: '🏛️', metals: ['bronze', 'iron', 'steel', 'gold', 'dragonfire'] },
+  { shape: 'lion_visor',    name: 'Lion-Face Royal Helm',  icon: '🦁', metals: ['bronze', 'steel', 'gold', 'dragonfire', 'celestial'] },
+  { shape: 'armet_visor',   name: 'Slotted Knight Armet',  icon: '🛡️', metals: ['iron', 'steel', 'mithril', 'gold', 'obsidian'] },
+  { shape: 'plumed_paladin',name: 'Plumed Paladin Helm',   icon: '🪶', metals: ['steel', 'mithril', 'gold', 'dragonfire', 'celestial'] },
+  { shape: 'crusader_bucket',name:'Crusader Great-Helm',   icon: '⚔️', metals: ['bronze', 'iron', 'steel', 'gold', 'obsidian'] },
+  { shape: 'barbute_t',     name: 'T-Visor Barbute Helm',  icon: '🪖', metals: ['bronze', 'iron', 'steel', 'mithril', 'obsidian'] },
+  { shape: 'spangenhelm',   name: 'Nasal Spangenhelm',     icon: '🗡️', metals: ['bronze', 'iron', 'steel', 'mithril'] },
+  { shape: 'dread_horns',   name: 'Dread Horned Visor',    icon: '😈', metals: ['iron', 'obsidian', 'dragonfire', 'celestial'] },
+  { shape: 'valkyrie_wing', name: 'Valkyrie Winged Helm',  icon: '🪽', metals: ['steel', 'mithril', 'gold', 'celestial'] },
+  { shape: 'samurai_kabuto',name: 'Samurai Kabuto Helm',   icon: '👹', metals: ['iron', 'steel', 'gold', 'dragonfire', 'celestial'] },
+  { shape: 'kitsune_anbu',  name: 'Kitsune ANBU Mask',     icon: '🦊', metals: ['steel', 'mithril', 'obsidian', 'dragonfire', 'celestial'] },
+  { shape: 'shinobi_cowl',  name: 'Shinobi Plate Cowl',    icon: '🥷', metals: ['iron', 'steel', 'mithril', 'obsidian', 'dragonfire'] },
+  { shape: 'oni_mask',      name: 'Oni Demon Half-Mask',   icon: '👺', metals: ['bronze', 'obsidian', 'dragonfire', 'celestial'] },
+  { shape: 'necro_hood',    name: 'Spiked Iron Necro-Hood',icon: '💀', metals: ['iron', 'obsidian', 'dragonfire', 'celestial'] },
+  { shape: 'royal_crown',   name: 'Sovereign Crown',       icon: '👑', metals: ['bronze', 'gold', 'mithril', 'dragonfire', 'celestial'] },
+  { shape: 'wizard_hat',    name: 'Archmage Pointed Hat',  icon: '🧙', metals: ['mithril', 'obsidian', 'gold', 'celestial'] },
+  { shape: 'cat_ears',      name: 'Balerion Cat-Ear Hood', icon: '🐱', metals: ['obsidian', 'mithril', 'gold', 'celestial'] }
+];
+
+const HELMET_CATALOG = [
+  { id: 'default', shape: 'bandana', metal: 'iron', name: 'Starter Bandana', rarity: 'Common', icon: '🏴‍☠️', desc: 'Classic adventurer headwear.' }
+];
+HELMET_ARCHETYPES.forEach(arch => {
+  arch.metals.forEach(mKey => {
+    const m = METAL_TIERS[mKey];
+    HELMET_CATALOG.push({
+      id: `helm_${arch.shape}_${mKey}`,
+      shape: arch.shape,
+      metal: mKey,
+      name: `${m.name} ${arch.name}`,
+      rarity: m.rarity,
+      icon: arch.icon,
+      desc: `${m.rarity}-tier ${m.name.toLowerCase()} forged ${arch.name.toLowerCase()}.`
+    });
+  });
+});
+
+/* ==================== WEAPON ARCHETYPES (22 SILHOUETTES) ==================== */
+const WEAPON_ARCHETYPES = [
+  { shape: 'greatsword',   name: 'Greatsword',         icon: '🗡️', metals: ['bronze', 'iron', 'steel', 'mithril', 'gold', 'obsidian', 'dragonfire', 'celestial'] },
+  { shape: 'cutlass',      name: 'Corsair Cutlass',    icon: '🏴‍☠️', metals: ['bronze', 'iron', 'steel', 'mithril', 'gold', 'dragonfire'] },
+  { shape: 'claymore',     name: 'Templar Claymore',   icon: '⚔️', metals: ['iron', 'steel', 'mithril', 'gold', 'dragonfire', 'celestial'] },
+  { shape: 'katana',       name: 'Forged Katana',      icon: '🗾', metals: ['iron', 'steel', 'mithril', 'obsidian', 'dragonfire', 'celestial'] },
+  { shape: 'rapier',       name: 'Duelist Rapier',     icon: '🤺', metals: ['bronze', 'steel', 'mithril', 'gold', 'celestial'] },
+  { shape: 'battle_axe',   name: 'Viking Battle Axe',  icon: '🪓', metals: ['bronze', 'iron', 'steel', 'mithril', 'gold', 'dragonfire'] },
+  { shape: 'exec_axe',     name: 'Double-Bit Greataxe',icon: '🪓', metals: ['iron', 'steel', 'obsidian', 'dragonfire', 'celestial'] },
+  { shape: 'halberd',      name: 'Royal Halberd',      icon: '🔱', metals: ['bronze', 'iron', 'steel', 'mithril', 'gold', 'celestial'] },
+  { shape: 'warhammer',    name: 'Siege Warhammer',    icon: '🔨', metals: ['bronze', 'iron', 'steel', 'gold', 'dragonfire', 'celestial'] },
+  { shape: 'morning_star', name: 'Morning Star Flail', icon: '⛓️', metals: ['iron', 'steel', 'obsidian', 'dragonfire', 'celestial'] },
+  { shape: 'mace',         name: 'Flanged Mace',       icon: '🏏', metals: ['bronze', 'iron', 'steel', 'mithril', 'gold', 'celestial'] },
+  { shape: 'trident',      name: 'Tidal Trident',      icon: '🔱', metals: ['bronze', 'steel', 'mithril', 'gold', 'celestial'] },
+  { shape: 'glaive',       name: 'Crescent Glaive',    icon: '🌙', metals: ['iron', 'steel', 'mithril', 'obsidian', 'dragonfire', 'celestial'] },
+  { shape: 'scythe',       name: 'Reaper Scythe',      icon: '🌾', metals: ['iron', 'steel', 'obsidian', 'dragonfire', 'celestial'] },
+  { shape: 'sai',          name: 'Shinobi Sai',        icon: '🥷', metals: ['iron', 'steel', 'mithril', 'obsidian', 'dragonfire'] },
+  { shape: 'kusarigama',   name: 'Kusarigama Sickle',  icon: '⛓️', metals: ['iron', 'steel', 'mithril', 'obsidian', 'dragonfire', 'celestial'] },
+  { shape: 'kunai',        name: 'Shadow Kunai',       icon: '🔪', metals: ['bronze', 'iron', 'mithril', 'obsidian', 'dragonfire', 'celestial'] },
+  { shape: 'shuriken',     name: 'Giant Shuriken',     icon: '✴️', metals: ['iron', 'steel', 'mithril', 'obsidian', 'dragonfire', 'celestial'] },
+  { shape: 'star_wand',    name: 'Starlight Wand',     icon: '🪄', metals: ['bronze', 'mithril', 'gold', 'obsidian', 'celestial'] },
+  { shape: 'orb_staff',    name: 'Vector Orb Staff',   icon: '🔮', metals: ['bronze', 'steel', 'mithril', 'gold', 'obsidian', 'celestial'] },
+  { shape: 'tesla_coil',   name: 'Tesla Plasma Spire', icon: '⚡', metals: ['steel', 'mithril', 'gold', 'obsidian', 'celestial'] },
+  { shape: 'necro_scroll', name: 'Eldritch Scroll',    icon: '📜', metals: ['bronze', 'obsidian', 'dragonfire', 'celestial'] }
+];
+
+const WEAPON_CATALOG = [
+  { id: 'default', shape: 'cutlass', metal: 'iron', name: 'Iron Cutlass', rarity: 'Common', icon: '🗡️', desc: 'Reliable forged iron blade.' }
+];
+WEAPON_ARCHETYPES.forEach(arch => {
+  arch.metals.forEach(mKey => {
+    const m = METAL_TIERS[mKey];
+    WEAPON_CATALOG.push({
+      id: `wep_${arch.shape}_${mKey}`,
+      shape: arch.shape,
+      metal: mKey,
+      name: `${m.name} ${arch.name}`,
+      rarity: m.rarity,
+      icon: arch.icon,
+      desc: `${m.rarity}-tier ${m.name.toLowerCase()} forged ${arch.name.toLowerCase()}.`
+    });
+  });
+});
+
+/* ==================== COMPLETE OUTFITS (FITTED ONTO NEW PLAYER MODEL) ==================== */
+const COMPLETE_OUTFITS = [
+  {
+    id: 'default', name: 'Corsair Adventurer', rarity: 'Common', icon: '🏴‍☠️',
+    desc: 'Classic striped sailor shirt, sash & leather boots.',
+    preset: { body: 1, dress: 1, shirt: 1, shirtColor: 1, shirtTrim: 6, pants: 1, pantsColor: 15, shoes: 1, shoeColor: 9, accessory: 1, accColor: 4 }
+  },
+  {
+    id: 'outfit_paladin', name: 'Lionheart Royal Paladin', rarity: 'Legendary', icon: '🦁',
+    desc: 'Gilded royal plate armor, chivalric tassets, sabatons & flowing cape.',
+    preset: { body: 6, dress: 1, shirt: 22, shirtColor: 2, shirtTrim: 4, pants: 11, pantsColor: 11, shoes: 11, shoeColor: 4, accessory: 2, accColor: 4 }
+  },
+  {
+    id: 'outfit_crusader', name: 'Templar Crusader', rarity: 'Epic', icon: '✝️',
+    desc: 'Ivory Templar cross surcoat, steel greaves & crimson war-cape.',
+    preset: { body: 4, dress: 1, shirt: 15, shirtColor: 6, shirtTrim: 1, pants: 5, pantsColor: 11, shoes: 6, shoeColor: 11, accessory: 2, accColor: 1 }
+  },
+  {
+    id: 'outfit_griffin', name: 'Silver Griffin Knight', rarity: 'Rare', icon: '🛡️',
+    desc: 'Slate & silver griffin tabard with armored pauldrons.',
+    preset: { body: 6, dress: 1, shirt: 23, shirtColor: 11, shirtTrim: 8, pants: 5, pantsColor: 11, shoes: 6, shoeColor: 11, accessory: 5, accColor: 8 }
+  },
+  {
+    id: 'outfit_shinobi_viper', name: 'Phantom Viper Shinobi', rarity: 'Legendary', icon: '🥷',
+    desc: 'Shadow-black shinobi gi, flowing hakama, split-toe tabi & violet scarf.',
+    preset: { body: 5, dress: 1, shirt: 24, shirtColor: 5, shirtTrim: 7, pants: 12, pantsColor: 5, shoes: 12, shoeColor: 5, accessory: 7, accColor: 7 }
+  },
+  {
+    id: 'outfit_shinobi_dragon', name: 'Dragon-Clan Jonin', rarity: 'Epic', icon: '🐉',
+    desc: 'Royal navy & gold Jonin vest with shinobi leg-wraps.',
+    preset: { body: 11, dress: 1, shirt: 25, shirtColor: 2, shirtTrim: 4, pants: 8, pantsColor: 5, shoes: 12, shoeColor: 5, accessory: 3, accColor: 9 }
+  },
+  {
+    id: 'outfit_kunoichi', name: 'Crimson Kunoichi', rarity: 'Epic', icon: '🌸',
+    desc: 'Agile crimson & obsidian kunoichi wrap with flowing scarf.',
+    preset: { body: 3, dress: 1, shirt: 20, shirtColor: 1, shirtTrim: 5, pants: 8, pantsColor: 5, shoes: 12, shoeColor: 1, accessory: 7, accColor: 1 }
+  },
+  {
+    id: 'outfit_ballgown', name: 'Royal Hoop Ballgown', rarity: 'Legendary', icon: '👗',
+    desc: 'Tiered bubblegum-pink & gold hoop ballgown with sanctuary bell.',
+    preset: { body: 2, dress: 9, dressColor: 12, dressTrim: 4, accessory: 11, accColor: 4 }
+  },
+  {
+    id: 'outfit_rose_gown', name: 'Enchanted Rose-Vine Gown', rarity: 'Epic', icon: '🌹',
+    desc: 'Flowing rose gown embroidered with living emerald vines.',
+    preset: { body: 10, dress: 17, dressColor: 12, dressTrim: 3, accessory: 16, accColor: 4 }
+  },
+  {
+    id: 'outfit_swan_tutu', name: 'Swan Feather Tutu Gown', rarity: 'Epic', icon: '🦢',
+    desc: 'Ivory feathered tutu gown with butterfly wings.',
+    preset: { body: 2, dress: 16, dressColor: 6, dressTrim: 12, accessory: 8, accColor: 13 }
+  },
+  {
+    id: 'outfit_celestial_dress', name: 'Celestial Star Dress', rarity: 'Mythic', icon: '🌌',
+    desc: 'Starlight indigo gown with floating quantum halo.',
+    preset: { body: 12, dress: 8, dressColor: 2, dressTrim: 16, accessory: 6, accColor: 16 }
+  },
+  {
+    id: 'outfit_necromancer', name: 'Crimson Bone Necromancer', rarity: 'Mythic', icon: '💀',
+    desc: 'Tattered crimson necro-robes, triple-skull chain censer & flowing grimoire.',
+    preset: { body: 8, dress: 15, dressColor: 1, dressTrim: 5, accessory: 15, accColor: 4 }
+  },
+  {
+    id: 'outfit_priestess', name: 'Sanctuary High Priestess', rarity: 'Legendary', icon: '🕯️',
+    desc: 'Ivory & gold flowing priestess robe with crimson cloak.',
+    preset: { body: 3, dress: 20, dressColor: 6, dressTrim: 4, accessory: 17, accColor: 1 }
+  },
+  {
+    id: 'outfit_solar_phoenix', name: 'Solar Phoenix Armor', rarity: 'Legendary', icon: '🔥',
+    desc: 'Blazing sunburst & crimson dragonscale plate with phoenix wings.',
+    preset: { body: 6, dress: 1, shirt: 18, shirtColor: 1, shirtTrim: 16, pants: 11, pantsColor: 10, shoes: 11, shoeColor: 16, accessory: 8, accColor: 16 }
+  },
+  {
+    id: 'outfit_cyberpunk', name: 'Neon Netrunner Suit', rarity: 'Epic', icon: '🌆',
+    desc: 'Obsidian & cyan plasma cyber-jacket with quantum halo.',
+    preset: { body: 5, dress: 1, shirt: 14, shirtColor: 5, shirtTrim: 8, pants: 6, pantsColor: 5, shoes: 9, shoeColor: 8, accessory: 6, accColor: 8 }
+  },
+  {
+    id: 'outfit_labcoat', name: 'Quantum Lab Scientist', rarity: 'Rare', icon: '🥼',
+    desc: 'Crisp white physics lab coat, slacks & potion satchel.',
+    preset: { body: 9, dress: 1, shirt: 8, shirtColor: 6, shirtTrim: 8, pants: 6, pantsColor: 11, shoes: 1, shoeColor: 5, accessory: 3, accColor: 8 }
+  }
+];
+
+const FACES_CATALOG = [
+  { id: 1,  name: 'Classic Determined',   rarity: 'Common', icon: '🙂', desc: 'Focused adventurer expression.' },
+  { id: 2,  name: 'Sweet Lashes & Blush', rarity: 'Common', icon: '😊', desc: 'Rosy cheeks and bright eyes.' },
+  { id: 3,  name: 'Sparkle Eyes & Smile', rarity: 'Rare',   icon: '✨', desc: 'Starry-eyed heroic grin.' },
+  { id: 4,  name: 'Corsair Eyepatch',     rarity: 'Rare',   icon: '🏴‍☠️', desc: 'Battle-tested eyepatch & scar.' },
+  { id: 5,  name: 'Bearded Captain',      rarity: 'Rare',   icon: '🧔', desc: 'Full captain beard.' },
+  { id: 6,  name: 'Confident Smirk',      rarity: 'Common', icon: '😏', desc: 'Cool tactical smirk.' },
+  { id: 7,  name: 'Balerion :3 Whiskers', rarity: 'Epic',   icon: '🐱', desc: 'Cute feline whiskers & :3 smile.' },
+  { id: 8,  name: 'Playful Wink',         rarity: 'Rare',   icon: '😉', desc: 'Cheerful wink & rosy blush.' },
+  { id: 9,  name: 'Einstein Mustache',    rarity: 'Epic',   icon: '👨‍🔬', desc: 'Iconic physicist mustache.' },
+  { id: 10, name: 'Neon Laser Visor',     rarity: 'Epic',   icon: '🥽', desc: 'Glowing cyan tactical HUD visor.' },
+  { id: 11, name: 'Battle Roar Fangs',    rarity: 'Epic',   icon: '🧛', desc: 'Fierce fanged battle cry.' },
+  { id: 12, name: 'Heart Sunglasses',     rarity: 'Rare',   icon: '😍', desc: 'Rose-tinted heart frames.' }
+];
+
+const ACCESSORIES_CATALOG = [
+  { id: 1,  name: 'Gold Buckle Sash',         rarity: 'Common',    icon: '🎗️', desc: 'Classic buckled waist sash.' },
+  { id: 2,  name: 'Flowing Hero Cape',        rarity: 'Rare',      icon: '🦸', desc: 'Billowing royal fabric cape.' },
+  { id: 3,  name: 'Crossbody Bandolier',      rarity: 'Common',    icon: '🎒', desc: 'Leather adventure strap.' },
+  { id: 4,  name: 'Shoulder Parrot',          rarity: 'Epic',      icon: '🦜', desc: 'Loyal feathered companion.' },
+  { id: 5,  name: 'Armored Pauldrons',        rarity: 'Rare',      icon: '🛡️', desc: 'Heavy forged shoulder guards.' },
+  { id: 6,  name: 'Floating Quantum Halo',    rarity: 'Mythic',    icon: '😇', desc: 'Radiant levitating energy ring.' },
+  { id: 7,  name: 'Shinobi Neck Scarf',       rarity: 'Rare',      icon: '🧣', desc: 'Flowing wind-swept scarf.' },
+  { id: 8,  name: 'Butterfly Wings',          rarity: 'Legendary', icon: '🦋', desc: 'Animated fluttering fae wings.' },
+  { id: 9,  name: 'Brass Ritual Censer',      rarity: 'Rare',      icon: '🪔', desc: 'Swinging incense censer with smoke.' },
+  { id: 10, name: 'Skull Reliquary Censer',   rarity: 'Epic',      icon: '💀', desc: 'Bone-carved swinging censer.' },
+  { id: 11, name: 'Golden Sanctuary Bell',    rarity: 'Rare',      icon: '🔔', desc: 'Chiming golden bell charm.' },
+  { id: 12, name: 'Twin Hanging Censers',     rarity: 'Epic',      icon: '⛓️', desc: 'Dual chained ritual censers.' },
+  { id: 13, name: 'Spiked Collar & Bells',    rarity: 'Epic',      icon: '📿', desc: 'Gothic spiked bell chime.' },
+  { id: 14, name: 'Flowing Grimoire & Censer',rarity: 'Legendary', icon: '📜', desc: 'Unfurling rune scroll & censer.' },
+  { id: 15, name: 'Triple-Skull Chain Censer',rarity: 'Legendary', icon: '☠️', desc: 'Necromantic skull reliquary & scroll.' },
+  { id: 16, name: 'Cathedral Bell-Censer',    rarity: 'Epic',      icon: '⛪', desc: 'Ornate sanctuary bell & incense.' },
+  { id: 17, name: 'Crimson Necro Cloak',      rarity: 'Mythic',    icon: '🧛', desc: 'Tattered crimson cloak & rune scroll.' }
+];
+
 const WARDROBE_PARTS = {
   body: [
-    { id: 1,  name: 'Pirate V-Taper',      topW: 16,   waistW: 10,  hipW: 11,   sx: 1.00, sy: 1.00, cost: 0 },
-    { id: 2,  name: 'Hourglass Corset',    topW: 15,   waistW: 7.5, hipW: 14.5, sx: 0.98, sy: 1.02, cost: 180 },
-    { id: 3,  name: 'Soft Feminine Curve', topW: 14.5, waistW: 9,   hipW: 13.5, sx: 0.96, sy: 1.00, cost: 150 },
-    { id: 4,  name: 'Heavy Bruiser',       topW: 20,   waistW: 14,  hipW: 13,   sx: 1.14, sy: 1.05, cost: 250 },
-    { id: 5,  name: 'Agile Swashbuckler',  topW: 14,   waistW: 8.5, hipW: 10,   sx: 0.94, sy: 1.04, cost: 200 },
-    { id: 6,  name: 'Heroic Paladin',      topW: 18,   waistW: 11,  hipW: 12,   sx: 1.06, sy: 1.02, cost: 350 },
-    { id: 7,  name: 'Petite Cutie',        topW: 13.5, waistW: 8.5, hipW: 11.5, sx: 0.90, sy: 0.90, cost: 220 },
-    { id: 8,  name: 'Tall & Slender',      topW: 14,   waistW: 8,   hipW: 10.5, sx: 0.92, sy: 1.10, cost: 320 },
-    { id: 9,  name: 'Arcane Scholar',      topW: 15,   waistW: 11,  hipW: 11,   sx: 0.98, sy: 1.00, cost: 150 },
-    { id: 10, name: 'Curvy Valkyrie',      topW: 17.5, waistW: 9,   hipW: 15,   sx: 1.04, sy: 1.04, cost: 450 },
-    { id: 11, name: 'Compact Rogue',       topW: 15,   waistW: 10,  hipW: 10,   sx: 0.96, sy: 0.88, cost: 260 },
-    { id: 12, name: 'Royal Sovereign',     topW: 17,   waistW: 9.5, hipW: 13,   sx: 1.02, sy: 1.05, cost: 500 }
-  ],
-  shirt: [
-    { id: 1,  name: 'Sailor Striped Tee',     cost: 0 },
-    { id: 2,  name: 'Captain Coat-Tails',     cost: 400 },
-    { id: 3,  name: 'Ruffle Frill Blouse',    cost: 180 },
-    { id: 4,  name: 'Sweetheart Crop Top',    cost: 220 },
-    { id: 5,  name: 'Laced Corset Top',       cost: 300 },
-    { id: 6,  name: 'Open Vest & Shirt',      cost: 120 },
-    { id: 7,  name: 'Cross-Strap Brigand',    cost: 180 },
-    { id: 8,  name: 'Physics Lab Coat',       cost: 150 },
-    { id: 9,  name: 'Plate Cuirass',          cost: 500 },
-    { id: 10, name: 'Puff-Sleeve Cardig.',    cost: 260 },
-    { id: 11, name: 'Arcane Tunic',           cost: 300 },
-    { id: 12, name: 'Shinobi Wrap',           cost: 450 },
-    { id: 13, name: 'Royal Doublet',          cost: 600 },
-    { id: 14, name: 'Cozy Star Hoodie',       cost: 240 },
-    { id: 15, name: 'Templar Cross Surcoat',  cost: 540 },
-    { id: 16, name: 'Crusader Chain-Tabard',  cost: 580 },
-    { id: 17, name: 'Gilded Paladin Hauberk', cost: 680 },
-    { id: 18, name: 'Dragonscale Brigandine', cost: 720 },
-    { id: 19, name: 'Shadow Jonin Vest',      cost: 520 },
-    { id: 20, name: 'Kunoichi Mesh & Gi',     cost: 560 },
-    { id: 21, name: 'Crimson Shinobi Robe',   cost: 640 }
-  ],
-  dress: [
-    { id: 1,  name: 'None (Use Shirt/Pants)', cost: 0 },
-    { id: 2,  name: 'Ruffled Tea Dress',      cost: 260 },
-    { id: 3,  name: 'A-Line Ribbon Dress',    cost: 320 },
-    { id: 4,  name: 'Tiered Princess Gown',   cost: 650 },
-    { id: 5,  name: 'Belted Wrap Dress',      cost: 380 },
-    { id: 6,  name: 'Off-Shoulder Sundress',  cost: 280 },
-    { id: 7,  name: 'Corset Gothic Dress',    cost: 550 },
-    { id: 8,  name: 'Celestial Star Dress',   cost: 750 },
-    { id: 9,  name: 'Royal Hoop Ballgown',    cost: 820 },
-    { id: 10, name: 'Victorian Lace Bustle',  cost: 680 },
-    { id: 11, name: 'Velvet Empress Gown',    cost: 780 },
-    { id: 12, name: 'Valkyrie Battle-Gown',   cost: 740 },
-    { id: 13, name: 'Moonlit Silk Slip',      cost: 490 },
-    { id: 14, name: 'Sakura Kimono Dress',    cost: 710 },
-    { id: 15, name: 'Tattered Necro Robes',   cost: 880 }
-  ],
-  pants: [
-    { id: 1,  name: 'Cuffed Pirate Boots',    cost: 0 },
-    { id: 2,  name: 'Pleated School Skirt',   cost: 160 },
-    { id: 3,  name: 'Ruffled Tier Skirt',     cost: 240 },
-    { id: 4,  name: 'Baggy Pantaloons',       cost: 140 },
-    { id: 5,  name: 'Armored Greaves',        cost: 380 },
-    { id: 6,  name: 'Tailored Slacks',        cost: 120 },
-    { id: 7,  name: 'High-Slit Maxi Skirt',   cost: 340 },
-    { id: 8,  name: 'Shinobi Leg-Wraps',      cost: 320 },
-    { id: 9,  name: 'Pastel Bloomers',        cost: 210 },
-    { id: 10, name: 'Ragged Deck Shorts',     cost: 80 },
-    { id: 11, name: 'Chivalric Plate Tassets',cost: 440 },
-    { id: 12, name: 'Flowing Ninja Hakama',   cost: 420 }
-  ],
-  shoes: [
-    { id: 1,  name: 'Leather Boots',          cost: 0 },
-    { id: 2,  name: 'Ribbon Mary Janes',      cost: 180 },
-    { id: 3,  name: 'Sparkle Platform Heels', cost: 360 },
-    { id: 4,  name: 'Thigh-High Boots',       cost: 450 },
-    { id: 5,  name: 'Winged Boots',           cost: 520 },
-    { id: 6,  name: 'Steel Greave Boots',     cost: 400 },
-    { id: 7,  name: 'Strap Sandals',          cost: 140 },
-    { id: 8,  name: 'Velvet Slippers',        cost: 220 },
-    { id: 9,  name: 'Roller Skates',          cost: 480 },
-    { id: 10, name: 'Barefoot / Anklets',     cost: 90 },
-    { id: 11, name: 'Gilded Knight Sabatons', cost: 490 },
-    { id: 12, name: 'Split-Toe Ninja Tabi',   cost: 360 }
-  ],
-  hat: [
-    { id: 1,  name: 'Pirate Bandana',         cost: 0 },
-    { id: 2,  name: 'Captain Tricorn',        cost: 450 },
-    { id: 3,  name: 'Giant Bow & Headband',   cost: 220 },
-    { id: 4,  name: 'French Beret',           cost: 200 },
-    { id: 5,  name: 'Wizard Pointed Hat',     cost: 250 },
-    { id: 6,  name: 'Knight Plumed Helm',     cost: 500 },
-    { id: 7,  name: 'Royal Tiara / Crown',    cost: 850 },
-    { id: 8,  name: 'Inventor Goggles',       cost: 220 },
-    { id: 9,  name: 'Balerion Cat Ears',      cost: 750 },
-    { id: 10, name: 'Long Pigtails',          cost: 240 },
-    { id: 11, name: 'Viking Horned Helm',     cost: 480 },
-    { id: 12, name: 'Spiky Hero Hair',        cost: 100 },
-    { id: 13, name: 'Crusader Great-Helm',    cost: 580 },
-    { id: 14, name: 'Winged Paladin Visor',   cost: 690 },
-    { id: 15, name: 'Shinobi Cowl & Crest',   cost: 520 },
-    { id: 16, name: 'Kitsune ANBU Mask',      cost: 660 },
-    { id: 17, name: 'Woven Ronin Kasa',       cost: 480 },
-    { id: 18, name: 'Spiked Iron Necro-Hood', cost: 890 }
-  ],
-  face: [
-    { id: 1,  name: 'Classic Determined',    cost: 0 },
-    { id: 2,  name: 'Sweet Lashes & Blush',  cost: 160 },
-    { id: 3,  name: 'Sparkle Eyes & Smile',  cost: 260 },
-    { id: 4,  name: 'Eyepatch & Scar',       cost: 200 },
-    { id: 5,  name: 'Bearded Captain',       cost: 300 },
-    { id: 6,  name: 'Confident Smirk',       cost: 120 },
-    { id: 7,  name: 'Feline :3 Whiskers',    cost: 420 },
-    { id: 8,  name: 'Wink & Lip Gloss',      cost: 240 },
-    { id: 9,  name: 'Einstein Mustache',     cost: 400 },
-    { id: 10, name: 'Neon Laser Visor',      cost: 550 },
-    { id: 11, name: 'Battle Roar Fangs',     cost: 320 },
-    { id: 12, name: 'Heart Sunglasses',      cost: 340 }
-  ],
-  handbag: [
-    { id: 1,  name: 'None',                  cost: 0 },
-    { id: 2,  name: 'Quilted Chain Purse',   cost: 320 },
-    { id: 3,  name: 'Heart Crossbody Bag',   cost: 280 },
-    { id: 4,  name: 'Leather Satchel',       cost: 220 },
-    { id: 5,  name: 'Bow Tote Bag',          cost: 260 },
-    { id: 6,  name: 'Mini Backpack',         cost: 240 },
-    { id: 7,  name: 'Treasure Pouch',        cost: 180 },
-    { id: 8,  name: 'Starlight Clutch',      cost: 420 },
-    { id: 9,  name: 'Cat-Ear Handbag',       cost: 540 },
-    { id: 10, name: 'Potion Flask Bag',      cost: 360 },
-    { id: 11, name: 'Pearl Evening Bag',     cost: 620 },
-    { id: 12, name: 'Boombox Sling Bag',     cost: 480 }
-  ],
-  necklace: [
-    { id: 1,  name: 'None',                  cost: 0 },
-    { id: 2,  name: 'Gold Link Chain',       cost: 200 },
-    { id: 3,  name: 'Pearl Strand',          cost: 280 },
-    { id: 4,  name: 'Heart Locket Pendant',  cost: 260 },
-    { id: 5,  name: 'Ribbon Choker',         cost: 180 },
-    { id: 6,  name: 'Crystal Gem Choker',    cost: 380 },
-    { id: 7,  name: 'Heavy Cuban Chain',     cost: 440 },
-    { id: 8,  name: 'Star Charm Chain',      cost: 340 },
-    { id: 9,  name: 'Skull Medallion',       cost: 320 },
-    { id: 10, name: 'Royal Collar',          cost: 700 }
-  ],
-  earrings: [
-    { id: 1,  name: 'None',                  cost: 0 },
-    { id: 2,  name: 'Gold Hoop Earrings',    cost: 180 },
-    { id: 3,  name: 'Pearl Studs',           cost: 160 },
-    { id: 4,  name: 'Heart Dangle Drops',    cost: 240 },
-    { id: 5,  name: 'Star Drop Earrings',    cost: 260 },
-    { id: 6,  name: 'Crystal Chandeliers',   cost: 460 },
-    { id: 7,  name: 'Cross Drop Earrings',   cost: 220 },
-    { id: 8,  name: 'Feather Dangles',       cost: 250 },
-    { id: 9,  name: 'Crescent Moon Drops',   cost: 320 },
-    { id: 10, name: 'Diamond Solitaires',    cost: 680 }
-  ],
-  weapon: [
-    { id: 1,  name: 'Curved Cutlass',         cost: 0 },
-    { id: 2,  name: 'Starlight Wand',         cost: 220 },
-    { id: 3,  name: 'Vector Orb Staff',       cost: 150 },
-    { id: 4,  name: 'Broad Greatsword',       cost: 300 },
-    { id: 5,  name: 'Neon Laser Katana',      cost: 650 },
-    { id: 6,  name: 'Heart Ribbon Scythe',    cost: 580 },
-    { id: 7,  name: 'Viking Battle Axe',      cost: 400 },
-    { id: 8,  name: 'Volcanic Warhammer',     cost: 550 },
-    { id: 9,  name: 'Void Energy Kunai',      cost: 350 },
-    { id: 10, name: 'Noble Rapier',           cost: 280 },
-    { id: 11, name: 'Tesla Plasma Coil',      cost: 600 },
-    { id: 12, name: 'Singularity Mace',       cost: 850 },
-    { id: 13, name: 'Holy Templar Claymore',  cost: 620 },
-    { id: 14, name: 'Spiked Morning Star',    cost: 590 },
-    { id: 15, name: 'Kusarigama Chain-Sickle',cost: 670 },
-    { id: 16, name: 'Twin Shinobi Sai',       cost: 540 },
-    { id: 17, name: 'Flowing Necro Scroll',   cost: 780 }
-  ],
-  accessory: [
-    { id: 1,  name: 'Gold Buckle Sash',         cost: 0 },
-    { id: 2,  name: 'Flowing Hero Cape',        cost: 350 },
-    { id: 3,  name: 'Crossbody Bandolier',      cost: 240 },
-    { id: 4,  name: 'Shoulder Parrot',          cost: 700 },
-    { id: 5,  name: 'Armored Pauldrons',        cost: 420 },
-    { id: 6,  name: 'Floating Quantum Halo',    cost: 950 },
-    { id: 7,  name: 'Heroic Neck Scarf',        cost: 180 },
-    { id: 8,  name: 'Butterfly Wing Back',      cost: 640 },
-    { id: 9,  name: 'Brass Ritual Censer',      cost: 460 },
-    { id: 10, name: 'Skull Reliquary Censer',   cost: 680 },
-    { id: 11, name: 'Golden Sanctuary Bell',    cost: 520 },
-    { id: 12, name: 'Twin Hanging Censers',     cost: 760 },
-    { id: 13, name: 'Spiked Iron Collar & Bells',cost: 720 },
-    { id: 14, name: 'Flowing Grimoire & Censer',cost: 840 }
+    { id: 1,  name: 'Pirate V-Taper',      topW: 16,   waistW: 10,  hipW: 11,   sx: 1.00, sy: 1.00 },
+    { id: 2,  name: 'Hourglass Corset',    topW: 15,   waistW: 7.5, hipW: 14.5, sx: 0.98, sy: 1.02 },
+    { id: 3,  name: 'Soft Feminine Curve', topW: 14.5, waistW: 9,   hipW: 13.5, sx: 0.96, sy: 1.00 },
+    { id: 4,  name: 'Heavy Bruiser',       topW: 20,   waistW: 14,  hipW: 13,   sx: 1.14, sy: 1.05 },
+    { id: 5,  name: 'Agile Swashbuckler',  topW: 14,   waistW: 8.5, hipW: 10,   sx: 0.94, sy: 1.04 },
+    { id: 6,  name: 'Heroic Paladin',      topW: 18,   waistW: 11,  hipW: 12,   sx: 1.06, sy: 1.02 },
+    { id: 7,  name: 'Petite Cutie',        topW: 13.5, waistW: 8.5, hipW: 11.5, sx: 0.90, sy: 0.90 },
+    { id: 8,  name: 'Tall & Slender',      topW: 14,   waistW: 8,   hipW: 10.5, sx: 0.92, sy: 1.10 },
+    { id: 9,  name: 'Arcane Scholar',      topW: 15,   waistW: 11,  hipW: 11,   sx: 0.98, sy: 1.00 },
+    { id: 10, name: 'Curvy Valkyrie',      topW: 17.5, waistW: 9,   hipW: 15,   sx: 1.04, sy: 1.04 },
+    { id: 11, name: 'Compact Rogue',       topW: 15,   waistW: 10,  hipW: 10,   sx: 0.96, sy: 0.88 },
+    { id: 12, name: 'Royal Sovereign',     topW: 17,   waistW: 9.5, hipW: 13,   sx: 1.02, sy: 1.05 }
   ]
 };
 
 function defaultWardrobeConfig() {
   return {
     enabled: true,
+    outfitId: 'default',
+    helmetId: 'default',
+    weaponId: 'default',
     body: 1,
     shirt: 1, shirtColor: 1, shirtTrim: 6,
     dress: 1, dressColor: 12, dressTrim: 6,
     pants: 1, pantsColor: 15,
     shoes: 1, shoeColor: 9,
-    hat: 1, hatColor: 1,
     face: 1, skinTone: 1,
     handbag: 1, bagColor: 12,
     necklace: 1, chainColor: 4,
     earrings: 1, earringColor: 4,
-    weapon: 1, weaponColor: 6,
     accessory: 1, accColor: 4,
-    unlocked: {
-      body: [1],
-      shirt: [1],
-      dress: [1],
-      pants: [1],
-      shoes: [1],
-      hat: [1],
-      face: [1],
-      handbag: [1],
-      necklace: [1],
-      earrings: [1],
-      weapon: [1],
-      accessory: [1]
-    }
+    unlockedOutfits: ['default'],
+    unlockedHelmets: ['default'],
+    unlockedWeapons: ['default'],
+    unlockedFaces: [1],
+    unlockedAccessories: [1]
   };
 }
 
@@ -270,21 +317,282 @@ function getWardrobeColorHex(list, id) {
   return (list.find(x => x.id === id) || list[0]).hex;
 }
 
+/* ==================== RENDER HELMET BY SHAPE & METAL ==================== */
+function drawMetalHelmet(ctx, shape, mCol, skinCol, p) {
+  ctx.save();
+  ctx.lineWidth = 1.9;
+  ctx.strokeStyle = '#090d16';
+  if (mCol.glow) {
+    ctx.shadowColor = mCol.glow;
+    ctx.shadowBlur = 8;
+  }
+
+  if (shape === 'bandana') {
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.arc(0, -24, 10, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    const fl = Math.sin(p * 1.5) * 2.5;
+    ctx.beginPath(); ctx.moveTo(9, -25); ctx.lineTo(16, -27 + fl); ctx.lineTo(14, -22 + fl); ctx.closePath(); ctx.fill();
+  } else if (shape === 'viking_horned') {
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.arc(0, -24, 10.5, Math.PI, 0); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = mCol.highlight;
+    ctx.fillRect(-10.5, -26, 21, 3);
+    ctx.fillRect(-1.5, -24, 3, 5);
+    ctx.fillStyle = mCol.accent;
+    ctx.beginPath();
+    ctx.moveTo(-9, -26); ctx.quadraticCurveTo(-19, -32, -16, -42); ctx.lineTo(-8, -31);
+    ctx.moveTo(9, -26); ctx.quadraticCurveTo(19, -32, 16, -42); ctx.lineTo(8, -31);
+    ctx.fill(); ctx.stroke();
+  } else if (shape === 'templar_cross' || shape === 'crusader_bucket') {
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.roundRect(-10.5, -34, 21, 20, shape === 'templar_cross' ? [8, 8, 3, 3] : 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = mCol.highlight;
+    ctx.fillRect(-1.8, -33, 3.6, 18);
+    ctx.fillRect(-9, -25, 18, 3);
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(-7, -24.5, 5, 2); ctx.fillRect(2, -24.5, 5, 2);
+  } else if (shape === 'spartan_crest' || shape === 'plumed_paladin') {
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.arc(0, -23, 10.8, Math.PI * 0.85, Math.PI * 2.15); ctx.fill(); ctx.stroke();
+    // Sweeping plume crest
+    ctx.fillStyle = mCol.accent;
+    ctx.beginPath();
+    ctx.moveTo(-4, -33); ctx.quadraticCurveTo(4, -45, 16, -34); ctx.quadraticCurveTo(8, -31, 3, -33);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (shape === 'plumed_paladin') {
+      ctx.fillStyle = mCol.highlight;
+      ctx.beginPath(); ctx.moveTo(-10, -24); ctx.lineTo(6, -22); ctx.lineTo(2, -16); ctx.lineTo(-10, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  } else if (shape === 'lion_visor') {
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.arc(0, -23, 11, Math.PI * 0.8, Math.PI * 2.2); ctx.fill(); ctx.stroke();
+    // Lion mane spikes & golden brow
+    ctx.fillStyle = mCol.highlight;
+    ctx.beginPath();
+    ctx.moveTo(-11, -26); ctx.lineTo(-14, -32); ctx.lineTo(-6, -31); ctx.lineTo(0, -36); ctx.lineTo(6, -31); ctx.lineTo(14, -32); ctx.lineTo(11, -26);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (shape === 'armet_visor' || shape === 'barbute_t' || shape === 'spangenhelm') {
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.arc(0, -23, 10.6, Math.PI * 0.85, Math.PI * 2.15); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = mCol.highlight;
+    if (shape === 'spangenhelm') {
+      ctx.fillRect(-10.5, -25, 21, 3);
+      ctx.fillRect(-1.6, -25, 3.2, 7);
+    } else if (shape === 'barbute_t') {
+      ctx.fillRect(-9, -24, 18, 8);
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(-7, -23, 14, 2.5);
+      ctx.fillRect(-1.5, -23, 3, 7);
+    } else {
+      ctx.beginPath(); ctx.moveTo(-10, -24); ctx.lineTo(2, -21); ctx.lineTo(-10, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  } else if (shape === 'dread_horns') {
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.roundRect(-10.5, -33, 21, 19, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = mCol.highlight;
+    ctx.beginPath();
+    ctx.moveTo(-9, -31); ctx.quadraticCurveTo(-18, -38, -14, -46); ctx.lineTo(-6, -33);
+    ctx.moveTo(9, -31); ctx.quadraticCurveTo(18, -38, 14, -46); ctx.lineTo(6, -33);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(-6, -24, 4, 2.2); ctx.fillRect(2, -24, 4, 2.2);
+  } else if (shape === 'valkyrie_wing') {
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.arc(0, -24, 10.5, Math.PI, 0); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = mCol.highlight;
+    ctx.beginPath();
+    ctx.moveTo(-10, -25); ctx.lineTo(-21, -37); ctx.lineTo(-12, -32);
+    ctx.moveTo(10, -25); ctx.lineTo(21, -37); ctx.lineTo(12, -32);
+    ctx.fill(); ctx.stroke();
+  } else if (shape === 'samurai_kabuto') {
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.arc(0, -24, 11, Math.PI, 0); ctx.fill(); ctx.stroke();
+    ctx.fillRect(-13, -25, 26, 3.5);
+    // Golden crescent kuwagata horns
+    ctx.fillStyle = mCol.highlight;
+    ctx.beginPath();
+    ctx.moveTo(0, -28); ctx.quadraticCurveTo(-12, -34, -10, -43); ctx.lineTo(-3, -31);
+    ctx.moveTo(0, -28); ctx.quadraticCurveTo(12, -34, 10, -43); ctx.lineTo(3, -31);
+    ctx.fill(); ctx.stroke();
+  } else if (shape === 'kitsune_anbu') {
+    ctx.fillStyle = mCol.highlight;
+    ctx.beginPath();
+    ctx.moveTo(-9, -29); ctx.lineTo(-10, -38); ctx.lineTo(-3, -31);
+    ctx.moveTo(9, -29); ctx.lineTo(10, -38); ctx.lineTo(3, -31);
+    ctx.arc(0, -22, 9.8, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = mCol.primary; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(-6, -24); ctx.lineTo(-2, -22); ctx.moveTo(6, -24); ctx.lineTo(2, -22); ctx.stroke();
+  } else if (shape === 'shinobi_cowl') {
+    ctx.fillStyle = mCol.shadow;
+    ctx.beginPath(); ctx.arc(0, -22, 10.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = skinCol;
+    ctx.fillRect(-6.5, -25, 13, 4.5);
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(-4.5, -23.8, 2.5, 2.2); ctx.fillRect(2, -23.8, 2.5, 2.2);
+    ctx.fillStyle = mCol.primary;
+    ctx.fillRect(-7, -29, 14, 3.8);
+  } else if (shape === 'oni_mask') {
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.arc(0, -20, 9.8, 0, Math.PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = mCol.highlight;
+    ctx.beginPath(); ctx.moveTo(-5, -20); ctx.lineTo(-7, -26); ctx.lineTo(-3, -21); ctx.moveTo(5, -20); ctx.lineTo(7, -26); ctx.lineTo(3, -21); ctx.fill();
+  } else if (shape === 'necro_hood') {
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.arc(0, -22, 11, Math.PI * 0.85, Math.PI * 2.15); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#090d16';
+    ctx.beginPath(); ctx.arc(0, -21, 7.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = mCol.highlight; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(0, -21, 12.5, Math.PI * 0.85, Math.PI * 2.15); ctx.stroke();
+  } else if (shape === 'royal_crown') {
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.moveTo(-9, -29); ctx.lineTo(-10, -39); ctx.lineTo(-4, -33); ctx.lineTo(0, -41); ctx.lineTo(4, -33); ctx.lineTo(10, -39); ctx.lineTo(9, -29); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = mCol.accent;
+    ctx.beginPath(); ctx.arc(0, -33, 2, 0, Math.PI * 2); ctx.fill();
+  } else if (shape === 'wizard_hat') {
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.ellipse(0, -28, 16, 3.5, 0, 0, Math.PI * 2); ctx.moveTo(-10, -28); ctx.lineTo(0, -48); ctx.lineTo(10, -28); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = mCol.highlight;
+    ctx.fillRect(-8, -31, 16, 2.5);
+  } else if (shape === 'cat_ears') {
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.moveTo(-9, -28); ctx.lineTo(-11, -39); ctx.lineTo(-2, -31); ctx.moveTo(9, -28); ctx.lineTo(11, -39); ctx.lineTo(2, -31); ctx.fill(); ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+/* ==================== RENDER WEAPON BY SHAPE & METAL ==================== */
+function drawMetalWeapon(ctx, shape, mCol, t) {
+  ctx.save();
+  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = '#090d16';
+  if (mCol.glow) {
+    ctx.shadowColor = mCol.glow;
+    ctx.shadowBlur = 9;
+  }
+
+  // Crossguard / hilt
+  ctx.fillStyle = mCol.highlight;
+  ctx.fillRect(-6.5, 10, 11, 3);
+
+  if (shape === 'cutlass') {
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.moveTo(-3, 10); ctx.quadraticCurveTo(-11, -4, -5, -20); ctx.quadraticCurveTo(-1, -5, 1.5, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (shape === 'greatsword' || shape === 'claymore') {
+    const w = shape === 'claymore' ? 5.5 : 4.5;
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.moveTo(-w/2 - 1, 10); ctx.lineTo(-w/2 - 1, -24); ctx.lineTo(-1, -30); ctx.lineTo(w/2 - 1, -24); ctx.lineTo(w/2 - 1, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = mCol.highlight;
+    ctx.fillRect(-1.5, -22, 1.4, 30);
+  } else if (shape === 'katana' || shape === 'rapier') {
+    const w = shape === 'rapier' ? 2 : 3;
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.moveTo(-w/2 - 1, 10); ctx.quadraticCurveTo(-4, -8, -2, -26); ctx.lineTo(0.5, -26); ctx.quadraticCurveTo(-1.5, -8, w/2 - 1, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (shape === 'battle_axe' || shape === 'exec_axe') {
+    ctx.fillStyle = '#78350f'; ctx.fillRect(-2.5, -18, 3.2, 32);
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.arc(-2, -14, 9, Math.PI * 0.5, Math.PI * 1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (shape === 'exec_axe') {
+      ctx.beginPath(); ctx.arc(0, -14, 9, -Math.PI * 0.5, Math.PI * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  } else if (shape === 'halberd' || shape === 'glaive') {
+    ctx.fillStyle = '#78350f'; ctx.fillRect(-2.5, -24, 3, 40);
+    ctx.fillStyle = mCol.primary;
+    if (shape === 'halberd') {
+      ctx.beginPath(); ctx.moveTo(-1, -29); ctx.lineTo(2, -18); ctx.lineTo(-1, -10); ctx.lineTo(-12, -14); ctx.lineTo(-12, -23); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(-2, -10); ctx.quadraticCurveTo(-12, -20, -3, -30); ctx.quadraticCurveTo(-4, -20, 1, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  } else if (shape === 'warhammer' || shape === 'mace') {
+    ctx.fillStyle = '#78350f'; ctx.fillRect(-2.5, -18, 3.2, 32);
+    ctx.fillStyle = mCol.primary;
+    if (shape === 'warhammer') {
+      ctx.fillRect(-9, -23, 16, 9); ctx.strokeRect(-9, -23, 16, 9);
+      ctx.fillStyle = mCol.highlight; ctx.fillRect(-9, -23, 3, 9); ctx.fillRect(4, -23, 3, 9);
+    } else {
+      ctx.beginPath(); ctx.arc(-1, -19, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  } else if (shape === 'morning_star') {
+    ctx.fillStyle = '#78350f'; ctx.fillRect(-2.5, -10, 3, 24);
+    ctx.strokeStyle = mCol.highlight; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-1, -10); ctx.quadraticCurveTo(5, -17, 2, -22); ctx.stroke();
+    ctx.fillStyle = mCol.primary; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(2, -22, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (shape === 'trident') {
+    ctx.fillStyle = '#78350f'; ctx.fillRect(-2.5, -16, 3, 32);
+    ctx.strokeStyle = mCol.primary; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-6, -15); ctx.lineTo(4, -15);
+    ctx.moveTo(-6, -15); ctx.lineTo(-6, -25);
+    ctx.moveTo(-1, -15); ctx.lineTo(-1, -28);
+    ctx.moveTo(4, -15); ctx.lineTo(4, -25);
+    ctx.stroke();
+  } else if (shape === 'scythe') {
+    ctx.fillStyle = '#78350f'; ctx.fillRect(-2.5, -18, 3, 34);
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.moveTo(-1, -18); ctx.quadraticCurveTo(-18, -24, -17, -10); ctx.quadraticCurveTo(-11, -16, -1, -13); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (shape === 'sai' || shape === 'kunai') {
+    ctx.fillStyle = mCol.primary;
+    if (shape === 'sai') {
+      ctx.fillRect(-2, -19, 2.6, 30);
+      ctx.strokeStyle = mCol.highlight; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-0.7, 7, 5.5, Math.PI, 0); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(-1, -17); ctx.lineTo(-5.5, -4); ctx.lineTo(-1, 10); ctx.lineTo(3.5, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  } else if (shape === 'kusarigama') {
+    ctx.fillStyle = '#78350f'; ctx.fillRect(-2.5, -12, 3, 26);
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.moveTo(-2, -12); ctx.quadraticCurveTo(-16, -16, -16, -6); ctx.quadraticCurveTo(-10, -11, -2, -8); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = mCol.highlight; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-1, 14); ctx.quadraticCurveTo(7, 20, 10, 12); ctx.stroke();
+  } else if (shape === 'shuriken') {
+    ctx.save(); ctx.translate(-2, -11); ctx.rotate(t * 0.14);
+    ctx.fillStyle = mCol.primary;
+    for (let b = 0; b < 4; b++) {
+      ctx.rotate(Math.PI / 2);
+      ctx.beginPath(); ctx.moveTo(0, -3); ctx.lineTo(13, 0); ctx.lineTo(0, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = mCol.highlight; ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  } else if (shape === 'star_wand' || shape === 'orb_staff' || shape === 'tesla_coil') {
+    ctx.fillStyle = '#78350f'; ctx.fillRect(-2.5, -18, 3.2, 34);
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.arc(-1, -21, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = mCol.highlight;
+    ctx.beginPath(); ctx.arc(-1, -21, 2.5, 0, Math.PI * 2); ctx.fill();
+  } else if (shape === 'necro_scroll') {
+    const sw = Math.sin(t * 0.14) * 4;
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath(); ctx.roundRect(-8, -14, 14, 24, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = mCol.primary;
+    ctx.beginPath(); ctx.moveTo(-6, 10); ctx.quadraticCurveTo(-2, 18 + sw, 6, 22 + sw); ctx.lineTo(11, 18 + sw); ctx.lineTo(4, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+/* ==================== UNIFIED NEW PLAYER MODEL RENDERER ==================== */
 function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
-  const body = WARDROBE_PARTS.body.find(b => b.id === cfg.body) || WARDROBE_PARTS.body[0];
-  const shirtCol   = getWardrobeColorHex(WARDROBE_COLORS, cfg.shirtColor);
-  const trimCol    = getWardrobeColorHex(WARDROBE_COLORS, cfg.shirtTrim);
-  const dressCol   = getWardrobeColorHex(WARDROBE_COLORS, cfg.dressColor);
-  const dressTrim  = getWardrobeColorHex(WARDROBE_COLORS, cfg.dressTrim);
-  const pantsCol   = getWardrobeColorHex(WARDROBE_COLORS, cfg.pantsColor);
-  const shoeCol    = getWardrobeColorHex(WARDROBE_COLORS, cfg.shoeColor);
-  const hatCol     = getWardrobeColorHex(WARDROBE_COLORS, cfg.hatColor);
-  const bagCol     = getWardrobeColorHex(WARDROBE_COLORS, cfg.bagColor);
-  const chainCol   = getWardrobeColorHex(WARDROBE_COLORS, cfg.chainColor);
-  const earringCol = getWardrobeColorHex(WARDROBE_COLORS, cfg.earringColor);
-  const wepCol     = getWardrobeColorHex(WARDROBE_COLORS, cfg.weaponColor);
-  const accCol     = getWardrobeColorHex(WARDROBE_COLORS, cfg.accColor);
-  const skinCol    = getWardrobeColorHex(WARDROBE_SKIN_TONES, cfg.skinTone);
+  const outfitObj = COMPLETE_OUTFITS.find(o => o.id === cfg.outfitId) || COMPLETE_OUTFITS[0];
+  const merged = Object.assign({}, cfg, outfitObj.preset || {});
+
+  const body = WARDROBE_PARTS.body.find(b => b.id === merged.body) || WARDROBE_PARTS.body[0];
+  const shirtCol   = getWardrobeColorHex(WARDROBE_COLORS, merged.shirtColor);
+  const trimCol    = getWardrobeColorHex(WARDROBE_COLORS, merged.shirtTrim);
+  const dressCol   = getWardrobeColorHex(WARDROBE_COLORS, merged.dressColor);
+  const dressTrim  = getWardrobeColorHex(WARDROBE_COLORS, merged.dressTrim);
+  const pantsCol   = getWardrobeColorHex(WARDROBE_COLORS, merged.pantsColor);
+  const shoeCol    = getWardrobeColorHex(WARDROBE_COLORS, merged.shoeColor);
+  const accCol     = getWardrobeColorHex(WARDROBE_COLORS, merged.accColor);
+  const skinCol    = getWardrobeColorHex(WARDROBE_SKIN_TONES, cfg.skinTone || 1);
+
+  const helmObj    = HELMET_CATALOG.find(h => h.id === cfg.helmetId) || HELMET_CATALOG[0];
+  const helmCol    = resolveMetalColors(helmObj.metal, t);
+
+  const wepObj     = WEAPON_CATALOG.find(w => w.id === cfg.weaponId) || WEAPON_CATALOG[0];
+  const wepCol     = resolveMetalColors(wepObj.metal, t);
 
   const p = t * 0.09;
   const sway = Math.sin(p) * 0.045;
@@ -303,91 +611,48 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
   const waistW = body.waistW;
   const hipW = body.hipW;
 
-  // Back Pigtails (Hat #10)
-  if (cfg.hat === 10) {
-    const wag = Math.sin(p * 1.4) * 3;
-    ctx.fillStyle = hatCol;
-    ctx.beginPath();
-    ctx.ellipse(-topW - 3, -14 + wag * 0.5, 4.5, 11, 0.2, 0, Math.PI * 2);
-    ctx.ellipse(topW + 3, -14 - wag * 0.5, 4.5, 11, -0.2, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-  }
-
-  // Back Wings (Accessory #8) or Cape (Accessory #2)
-  if (cfg.accessory === 8) {
+  // Back Wings (Accessory #8) or Cape (Accessory #2 or #17)
+  if (merged.accessory === 8) {
     const flap = Math.sin(p * 1.6) * 4;
     ctx.fillStyle = accCol;
     ctx.beginPath();
     ctx.moveTo(-4, -8); ctx.quadraticCurveTo(-24, -24 + flap, -18, 4); ctx.quadraticCurveTo(-10, 6, -4, 0);
     ctx.moveTo(4, -8);  ctx.quadraticCurveTo(24, -24 + flap, 18, 4);  ctx.quadraticCurveTo(10, 6, 4, 0);
     ctx.fill(); ctx.stroke();
-  } else if (cfg.accessory === 2) {
-    const wave = Math.sin(p * 1.3) * 3;
-    ctx.fillStyle = accCol;
+  } else if (merged.accessory === 2 || merged.accessory === 17) {
+    const wave = Math.sin(p * 1.3) * 4;
+    ctx.fillStyle = merged.accessory === 17 ? '#7f1d1d' : accCol;
     ctx.beginPath();
-    ctx.moveTo(-topW + 2, -13); ctx.lineTo(topW - 2, -13);
-    ctx.lineTo(topW + 7 + wave, 19); ctx.lineTo(-topW - 7 + wave, 19);
+    ctx.moveTo(-topW + 1, -14); ctx.lineTo(topW - 1, -14);
+    ctx.lineTo(topW + 9 + wave, 22);
+    if (merged.accessory === 17) {
+      ctx.lineTo(4 + wave * 0.5, 17);
+      ctx.lineTo(-4 + wave * 0.5, 23);
+    }
+    ctx.lineTo(-topW - 9 + wave, 22);
     ctx.closePath(); ctx.fill(); ctx.stroke();
   }
 
-  // Coat-Tails if Dress is off & Shirt #2
-  if (cfg.dress === 1 && cfg.shirt === 2) {
-    ctx.fillStyle = shirtCol;
-    ctx.beginPath();
-    ctx.moveTo(-waistW, 3); ctx.lineTo(-waistW - 7, 18); ctx.lineTo(-4, 15);
-    ctx.lineTo(0, 8); ctx.lineTo(4, 15); ctx.lineTo(waistW + 7, 18); ctx.lineTo(waistW, 3);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  }
-
-  // Legs & Shoes (when no full-length dress)
-  if (cfg.dress !== 4 && cfg.dress !== 8) {
+  // Legs & Shoes (when no full-length gown)
+  if (merged.dress !== 4 && merged.dress !== 8 && merged.dress !== 9) {
     ctx.fillStyle = pantsCol;
     ctx.beginPath();
     ctx.roundRect(-hipW * 0.78 + stride * 0.35, 4, 7.5, 11, 3);
     ctx.roundRect(hipW * 0.78 - 7.5 - stride * 0.35, 4, 7.5, 11, 3);
     ctx.fill(); ctx.stroke();
 
-    // Skirts (#2, #3, #7)
-    if (cfg.pants === 2 || cfg.pants === 3 || cfg.pants === 7) {
-      const flare = cfg.pants === 3 ? 19 : cfg.pants === 7 ? 17 : 16;
-      const skH = cfg.pants === 7 ? 17 : 11;
-      ctx.fillStyle = pantsCol;
-      ctx.beginPath();
-      ctx.moveTo(-waistW, 3); ctx.lineTo(waistW, 3);
-      ctx.lineTo(flare, 3 + skH); ctx.lineTo(-flare, 3 + skH);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      if (cfg.pants === 3) {
-        ctx.strokeStyle = trimCol; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-flare + 2, 10); ctx.lineTo(flare - 2, 10); ctx.stroke();
-        ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
-      }
-    }
-
-    // Shoes (#1-#10)
-    if (cfg.shoes !== 10) {
-      const lx = -hipW * 0.78 + stride * 0.35 - 0.5;
-      const rx = hipW * 0.78 - 7.5 - stride * 0.35 + 0.5;
-      const heelLift = cfg.shoes === 3 ? -3 : 0;
-      ctx.fillStyle = shoeCol;
-      ctx.beginPath();
-      ctx.roundRect(lx, 11 + heelLift, 8.5, 8 - heelLift, 2);
-      ctx.roundRect(rx, 11 + heelLift, 8.5, 8 - heelLift, 2);
-      ctx.fill(); ctx.stroke();
-
-      if (cfg.shoes === 1 || cfg.shoes === 4) {
-        ctx.fillStyle = trimCol;
-        ctx.fillRect(lx - 0.5, 10, 9.5, 2.5);
-        ctx.fillRect(rx - 0.5, 10, 9.5, 2.5);
-      } else if (cfg.shoes === 2) {
-        ctx.fillStyle = '#f472b6';
-        ctx.beginPath(); ctx.arc(lx + 4, 13, 2, 0, Math.PI * 2); ctx.arc(rx + 4, 13, 2, 0, Math.PI * 2); ctx.fill();
-      }
-    }
+    const lx = -hipW * 0.78 + stride * 0.35 - 0.5;
+    const rx = hipW * 0.78 - 7.5 - stride * 0.35 + 0.5;
+    ctx.fillStyle = shoeCol;
+    ctx.beginPath();
+    ctx.roundRect(lx, 11, 8.5, 8, 2);
+    ctx.roundRect(rx, 11, 8.5, 8, 2);
+    ctx.fill(); ctx.stroke();
   }
 
-  // Torso (or Dress Bodice + Skirt)
-  if (cfg.dress > 1) {
-    const skSpread = cfg.dress === 4 ? 22 : cfg.dress === 2 || cfg.dress === 3 ? 18 : 15;
+  // Torso (Dress or Shirt)
+  if (merged.dress > 1) {
+    const skSpread = merged.dress === 9 || merged.dress === 4 ? 22 : 18;
     ctx.fillStyle = dressCol;
     ctx.beginPath();
     ctx.moveTo(-topW + 1, -14); ctx.lineTo(topW - 1, -14);
@@ -399,6 +664,23 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
     ctx.fillStyle = dressTrim;
     ctx.fillRect(-waistW, 0.5, waistW * 2, 3);
     ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
+
+    if (merged.dress === 15) {
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.moveTo(-16, 19); ctx.lineTo(-12, 14); ctx.lineTo(-7, 19); ctx.lineTo(-1, 13); ctx.lineTo(5, 19); ctx.lineTo(11, 14); ctx.lineTo(16, 19);
+      ctx.closePath(); ctx.fill();
+    } else if (merged.dress === 16) {
+      ctx.fillStyle = '#ffffff';
+      for (let f = -16; f <= 16; f += 6) {
+        ctx.beginPath(); ctx.arc(f, 17, 4, 0, Math.PI); ctx.fill();
+      }
+    } else if (merged.dress === 17) {
+      ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-8, -10); ctx.quadraticCurveTo(4, 2, -12, 16); ctx.stroke();
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath(); ctx.arc(-4, -2, 2.3, 0, Math.PI * 2); ctx.arc(-9, 11, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
   } else {
     ctx.fillStyle = shirtCol;
     ctx.beginPath();
@@ -406,103 +688,32 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
     ctx.lineTo(hipW, 5); ctx.lineTo(-hipW, 5);
     ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    if (cfg.shirt === 1) {
+    if (merged.shirt === 1) {
       ctx.fillStyle = trimCol;
       ctx.fillRect(-topW + 3, -9, (topW - 3) * 2, 2.5);
       ctx.fillRect(-topW + 5, -3, (topW - 5) * 2, 2.5);
-    } else if (cfg.shirt === 2 || cfg.shirt === 3 || cfg.shirt === 6 || cfg.shirt === 8) {
+    } else if (merged.shirt === 15) {
       ctx.fillStyle = trimCol;
-      ctx.beginPath(); ctx.moveTo(-4.5, -14); ctx.lineTo(4.5, -14); ctx.lineTo(2.5, 4); ctx.lineTo(-2.5, 4); ctx.closePath(); ctx.fill();
-    } else if (cfg.shirt === 5) {
-      ctx.strokeStyle = trimCol; ctx.lineWidth = 1.6;
-      for (let ly = -10; ly <= 1; ly += 4) {
-        ctx.beginPath(); ctx.moveTo(-3, ly); ctx.lineTo(3, ly + 2); ctx.moveTo(3, ly); ctx.lineTo(-3, ly + 2); ctx.stroke();
-      }
+      ctx.fillRect(-2, -13, 4, 17);
+      ctx.fillRect(-8, -7, 16, 3.5);
+    } else if (merged.shirt >= 19) {
+      ctx.strokeStyle = trimCol; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-topW + 2, -13); ctx.lineTo(waistW, 3);
+      ctx.moveTo(topW - 2, -13); ctx.lineTo(-waistW, 3);
+      ctx.stroke();
       ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
     }
 
-    // Belt / Sash
-    ctx.fillStyle = cfg.accessory === 1 ? accCol : trimCol;
+    ctx.fillStyle = merged.accessory === 1 ? accCol : trimCol;
     ctx.fillRect(-hipW + 1, 1, (hipW - 1) * 2, 4);
     ctx.strokeRect(-hipW + 1, 1, (hipW - 1) * 2, 4);
     ctx.fillStyle = '#fde047';
     ctx.fillRect(-3, 0.5, 6, 5);
   }
 
-
-  // Extended Dress Details (#9-#15)
-  if (cfg.dress >= 9) {
-    if (cfg.dress === 9 || cfg.dress === 10 || cfg.dress === 11) {
-      // Tiered ruffles & corset lacing on Royal Hoop / Victorian Bustle / Velvet Empress
-      ctx.strokeStyle = dressTrim; ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(-14, 9); ctx.quadraticCurveTo(0, 13, 14, 9);
-      ctx.moveTo(-18, 14); ctx.quadraticCurveTo(0, 18, 18, 14);
-      ctx.stroke();
-      ctx.fillStyle = dressTrim;
-      ctx.beginPath(); ctx.arc(0, 2, 2.3, 0, Math.PI * 2); ctx.fill();
-    } else if (cfg.dress === 12) {
-      // Valkyrie Battle-Gown breastplate & gold trim
-      ctx.fillStyle = '#cbd5e1';
-      ctx.beginPath(); ctx.moveTo(-topW + 2, -13); ctx.lineTo(topW - 2, -13); ctx.lineTo(waistW, 0); ctx.lineTo(-waistW, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else if (cfg.dress === 14) {
-      // Sakura Kimono Obi sash & floral dots
-      ctx.fillStyle = dressTrim;
-      ctx.fillRect(-waistW - 1, -2, (waistW + 1) * 2, 5.5);
-      ctx.fillStyle = '#fbcfe8';
-      ctx.beginPath(); ctx.arc(-6, 11, 1.8, 0, Math.PI * 2); ctx.arc(7, 13, 1.8, 0, Math.PI * 2); ctx.fill();
-    } else if (cfg.dress === 15) {
-      // Tattered Necro Robes with stitched seams & jagged hem
-      ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.4;
-      for (let st = -10; st <= 12; st += 5) {
-        ctx.beginPath(); ctx.moveTo(-6, st); ctx.lineTo(-2, st + 1); ctx.stroke();
-      }
-      ctx.fillStyle = '#090d16';
-      ctx.beginPath();
-      ctx.moveTo(-16, 19); ctx.lineTo(-12, 14); ctx.lineTo(-7, 19); ctx.lineTo(-1, 13); ctx.lineTo(5, 19); ctx.lineTo(11, 14); ctx.lineTo(16, 19);
-      ctx.closePath(); ctx.fill();
-    }
-    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
-  }
-
-  // Extended Shirt Details (#15-#21: Knighthood & Ninja)
-  if (cfg.dress === 1 && cfg.shirt >= 15) {
-    if (cfg.shirt === 15 || cfg.shirt === 16) {
-      // Templar Cross / Crusader Tabard
-      ctx.fillStyle = trimCol;
-      ctx.fillRect(-2, -13, 4, 17);
-      ctx.fillRect(-8, -7, 16, 3.5);
-    } else if (cfg.shirt === 17 || cfg.shirt === 18) {
-      // Gilded Paladin Hauberk / Dragonscale Brigandine
-      ctx.strokeStyle = trimCol; ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(-topW + 2, -12); ctx.lineTo(0, -3); ctx.lineTo(topW - 2, -12);
-      ctx.moveTo(-waistW, 0); ctx.lineTo(waistW, 0);
-      ctx.stroke();
-    } else if (cfg.shirt >= 19) {
-      // Shadow Jonin / Kunoichi / Crimson Shinobi cross-wrap & scarf
-      ctx.strokeStyle = trimCol; ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(-topW + 2, -13); ctx.lineTo(waistW, 3);
-      ctx.moveTo(topW - 2, -13); ctx.lineTo(-waistW, 3);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
-  }
-
-  // Necklace / Chain (#2-#10)
-  if (cfg.necklace > 1) {
-    ctx.strokeStyle = chainCol; ctx.lineWidth = cfg.necklace === 7 ? 2.6 : 1.7;
-    ctx.beginPath(); ctx.arc(0, -13, 6.5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-    if (cfg.necklace === 4 || cfg.necklace === 6 || cfg.necklace === 8 || cfg.necklace === 9) {
-      ctx.fillStyle = cfg.necklace === 6 ? '#38bdf8' : chainCol;
-      ctx.beginPath(); ctx.arc(0, -6, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    }
-    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
-  }
-
   // Back Arm
-  const activeTopCol = cfg.dress > 1 ? dressCol : shirtCol;
+  const activeTopCol = merged.dress > 1 ? dressCol : shirtCol;
   ctx.save();
   ctx.translate(topW - 1, -11);
   ctx.rotate(-slash * 0.35);
@@ -513,250 +724,85 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
   ctx.restore();
 
   // Shoulder Pauldrons (#5) or Parrot (#4)
-  if (cfg.accessory === 5) {
+  if (merged.accessory === 5) {
     ctx.fillStyle = accCol;
     ctx.beginPath(); ctx.arc(-topW, -12, 6, 0, Math.PI * 2); ctx.arc(topW, -12, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  } else if (cfg.accessory === 4) {
+  } else if (merged.accessory === 4) {
     ctx.fillStyle = accCol;
     ctx.beginPath(); ctx.ellipse(topW + 1, -19, 4.5, 6, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#facc15';
-    ctx.beginPath(); ctx.moveTo(topW - 3, -21); ctx.lineTo(topW - 7, -19); ctx.lineTo(topW - 3, -18); ctx.fill();
   }
 
-  // Head & Detailed Faces (#1-#12)
+  // Head & Face
+  const faceId = cfg.face || 1;
   ctx.fillStyle = skinCol;
   ctx.beginPath(); ctx.arc(0, -22, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-  if (cfg.face === 5) {
+  if (faceId === 5) {
     ctx.fillStyle = '#1e1b4b';
     ctx.beginPath(); ctx.arc(0, -20, 9.5, 0.12 * Math.PI, 0.88 * Math.PI); ctx.fill();
   }
-
-  // Blush (#2, #3, #7, #8)
-  if ([2, 3, 7, 8].includes(cfg.face)) {
+  if ([2, 3, 7, 8].includes(faceId)) {
     ctx.fillStyle = 'rgba(244, 114, 182, 0.55)';
     ctx.beginPath(); ctx.ellipse(-6.5, -20, 2.3, 1.3, 0, 0, Math.PI * 2); ctx.ellipse(6.5, -20, 2.3, 1.3, 0, 0, Math.PI * 2); ctx.fill();
   }
-
-  // Eyes & Eyewear
-  if (cfg.face === 10) {
+  if (faceId === 10) {
     ctx.fillStyle = '#22d3ee'; ctx.fillRect(-8, -25, 16, 4.5);
-  } else if (cfg.face === 12) {
+  } else if (faceId === 12) {
     ctx.fillStyle = '#f43f5e';
     ctx.beginPath(); ctx.arc(-4.5, -23, 3.3, 0, Math.PI * 2); ctx.arc(4.5, -23, 3.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   } else {
     ctx.fillStyle = '#0f172a';
-    ctx.beginPath(); ctx.arc(-4, -23, cfg.face === 3 ? 2.1 : 1.7, 0, Math.PI * 2); ctx.fill();
-    if ([2, 3, 7, 8].includes(cfg.face)) {
-      ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.moveTo(-6, -24); ctx.lineTo(-7.5, -25.5); ctx.moveTo(6, -24); ctx.lineTo(7.5, -25.5); ctx.stroke();
-      ctx.lineWidth = 2;
-    }
-    if (cfg.face === 4) {
+    ctx.beginPath(); ctx.arc(-4, -23, 1.8, 0, Math.PI * 2); ctx.fill();
+    if (faceId === 4) {
       ctx.beginPath(); ctx.arc(3.5, -22.5, 2.7, 0, Math.PI * 2); ctx.fill();
       ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-8, -26); ctx.lineTo(8, -20); ctx.stroke(); ctx.lineWidth = 2;
-    } else if (cfg.face === 8) {
+    } else if (faceId === 8) {
       ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(4, -23, 2, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke(); ctx.lineWidth = 2;
     } else {
-      ctx.beginPath(); ctx.arc(4, -23, cfg.face === 3 ? 2.1 : 1.7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(4, -23, 1.8, 0, Math.PI * 2); ctx.fill();
     }
   }
-
-  // Mouths (#1-#12)
-  if (cfg.face === 7) {
+  if (faceId === 7) {
     ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.3;
     ctx.beginPath(); ctx.arc(-1.8, -18, 1.8, 0, Math.PI); ctx.arc(1.8, -18, 1.8, 0, Math.PI); ctx.stroke(); ctx.lineWidth = 2;
-  } else if (cfg.face === 9) {
+  } else if (faceId === 9) {
     ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.ellipse(0, -18, 6.5, 2.3, 0, 0, Math.PI * 2); ctx.fill();
-  } else if (cfg.face === 11) {
-    ctx.fillStyle = '#7f1d1d'; ctx.fillRect(-4, -19, 8, 4);
-  } else if ([2, 3, 8].includes(cfg.face)) {
-    ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(0, -18, 2.2, 0, 0.9 * Math.PI); ctx.fill();
   } else {
     ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.arc(0, -18.5, 2.5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); ctx.lineWidth = 2;
   }
 
-  // Earrings (#2-#10)
-  if (cfg.earrings > 1) {
-    ctx.fillStyle = earringCol; ctx.strokeStyle = earringCol; ctx.lineWidth = 1.5;
-    if (cfg.earrings === 2) {
-      ctx.beginPath(); ctx.arc(-9.8, -19, 2.6, 0, Math.PI * 2); ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.arc(-9.8, -19, 2, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(-9.8, -17); ctx.lineTo(-10.5, -13); ctx.stroke();
-    }
-    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
-  }
+  // Metal-Tiered Helmet
+  drawMetalHelmet(ctx, helmObj.shape, helmCol, skinCol, p);
 
-  // Neck Scarf (#7)
-  if (cfg.accessory === 7) {
-    ctx.fillStyle = accCol;
-    ctx.fillRect(-8, -14, 16, 4);
-    ctx.beginPath(); ctx.moveTo(6, -12); ctx.lineTo(14, -6); ctx.lineTo(10, -4); ctx.closePath(); ctx.fill();
-  }
-
-  // Hats (#1-#12)
-  if (cfg.hat === 1) {
-    ctx.fillStyle = hatCol;
-    ctx.beginPath(); ctx.arc(0, -24, 10, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-    const fl = Math.sin(p * 1.5) * 2.5;
-    ctx.beginPath(); ctx.moveTo(9, -25); ctx.lineTo(16, -27 + fl); ctx.lineTo(14, -22 + fl); ctx.closePath(); ctx.fill();
-  } else if (cfg.hat === 2) {
-    ctx.fillStyle = hatCol;
-    ctx.beginPath(); ctx.moveTo(-19, -27); ctx.quadraticCurveTo(0, -24, 19, -27); ctx.lineTo(11, -37); ctx.quadraticCurveTo(0, -33, -11, -37); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#facc15'; ctx.fillRect(-3, -33, 6, 3);
-  } else if (cfg.hat === 3) {
-    ctx.fillStyle = hatCol;
-    ctx.beginPath(); ctx.arc(0, -24, 10, Math.PI, 0); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, -31); ctx.lineTo(-11, -37); ctx.lineTo(-10, -27); ctx.moveTo(0, -31); ctx.lineTo(11, -37); ctx.lineTo(10, -27); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, -31, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  } else if (cfg.hat === 4) {
-    ctx.fillStyle = hatCol;
-    ctx.beginPath(); ctx.ellipse(0, -30, 11, 5.5, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  } else if (cfg.hat === 5) {
-    ctx.fillStyle = hatCol;
-    ctx.beginPath(); ctx.ellipse(0, -28, 16, 3.5, 0, 0, Math.PI * 2); ctx.moveTo(-10, -28); ctx.lineTo(0, -47); ctx.lineTo(10, -28); ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (cfg.hat === 6) {
-    ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(0, -24, 10.5, Math.PI, 0); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = hatCol; ctx.beginPath(); ctx.ellipse(3, -35, 8, 4, -0.3, 0, Math.PI * 2); ctx.fill();
-  } else if (cfg.hat === 7) {
-    ctx.fillStyle = hatCol;
-    ctx.beginPath(); ctx.moveTo(-9, -29); ctx.lineTo(-10, -38); ctx.lineTo(-4, -33); ctx.lineTo(0, -40); ctx.lineTo(4, -33); ctx.lineTo(10, -38); ctx.lineTo(9, -29); ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (cfg.hat === 8) {
-    ctx.fillStyle = '#78350f'; ctx.fillRect(-10, -30, 20, 4);
-    ctx.fillStyle = hatCol; ctx.beginPath(); ctx.arc(-4, -28, 3.5, 0, Math.PI * 2); ctx.arc(4, -28, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  } else if (cfg.hat === 9) {
-    ctx.fillStyle = hatCol;
-    ctx.beginPath(); ctx.moveTo(-9, -28); ctx.lineTo(-11, -39); ctx.lineTo(-2, -31); ctx.moveTo(9, -28); ctx.lineTo(11, -39); ctx.lineTo(2, -31); ctx.fill(); ctx.stroke();
-  } else if (cfg.hat === 11) {
-    ctx.fillStyle = hatCol; ctx.beginPath(); ctx.arc(0, -24, 10.2, Math.PI, 0); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(-9, -26); ctx.quadraticCurveTo(-18, -32, -15, -40); ctx.lineTo(-8, -30); ctx.moveTo(9, -26); ctx.quadraticCurveTo(18, -32, 15, -40); ctx.lineTo(8, -30); ctx.fill(); ctx.stroke();
-  } else if (cfg.hat === 13) {
-    // Crusader Great-Helm with brass cross visor
-    ctx.fillStyle = '#94a3b8';
-    ctx.beginPath(); ctx.roundRect(-10.5, -33, 21, 19, 3); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(-1.8, -32, 3.6, 17);
-    ctx.fillRect(-9, -24, 18, 3);
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-7, -23.5, 5, 1.8); ctx.fillRect(2, -23.5, 5, 1.8);
-  } else if (cfg.hat === 14) {
-    // Winged Paladin Visor
-    ctx.fillStyle = hatCol;
-    ctx.beginPath(); ctx.arc(0, -24, 10.5, Math.PI, 0); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fef08a';
-    ctx.beginPath();
-    ctx.moveTo(-10, -25); ctx.lineTo(-19, -35); ctx.lineTo(-11, -31);
-    ctx.moveTo(10, -25); ctx.lineTo(19, -35); ctx.lineTo(11, -31);
-    ctx.fill(); ctx.stroke();
-  } else if (cfg.hat === 15) {
-    // Shinobi Cowl & Metal Forehead Plate
-    ctx.fillStyle = hatCol;
-    ctx.beginPath(); ctx.arc(0, -22, 10.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = skinCol;
-    ctx.fillRect(-6.5, -25, 13, 4.5);
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-4.5, -23.8, 2.5, 2.2); ctx.fillRect(2, -23.8, 2.5, 2.2);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillRect(-7, -29, 14, 3.5);
-  } else if (cfg.hat === 16) {
-    // Kitsune ANBU Fox Mask
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.moveTo(-9, -29); ctx.lineTo(-10, -37); ctx.lineTo(-3, -31);
-    ctx.moveTo(9, -29); ctx.lineTo(10, -37); ctx.lineTo(3, -31);
-    ctx.arc(0, -22, 9.8, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(-6, -24); ctx.lineTo(-2, -22); ctx.moveTo(6, -24); ctx.lineTo(2, -22); ctx.stroke();
-    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
-  } else if (cfg.hat === 17) {
-    // Woven Ronin Kasa Hat
-    ctx.fillStyle = hatCol;
-    ctx.beginPath();
-    ctx.moveTo(-21, -26); ctx.lineTo(0, -38); ctx.lineTo(21, -26); ctx.quadraticCurveTo(0, -22, -21, -26);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (cfg.hat === 18) {
-    // Spiked Iron Collar & Crimson Necro Hood
-    ctx.fillStyle = '#991b1b';
-    ctx.beginPath(); ctx.arc(0, -22, 11, Math.PI * 0.85, Math.PI * 2.15); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#090d16';
-    ctx.beginPath(); ctx.arc(0, -21, 7.5, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.arc(0, -21, 12.5, Math.PI * 0.85, Math.PI * 2.15); ctx.stroke();
-    ctx.fillStyle = '#cbd5e1';
-    [-13, -8, 0, 8, 13].forEach(sx => {
-      ctx.beginPath(); ctx.arc(sx, -28 + Math.abs(sx) * 0.45, 2.2, 0, Math.PI * 2); ctx.fill();
-    });
-    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
-  } else {
-    ctx.fillStyle = hatCol;
-    ctx.beginPath(); ctx.moveTo(-10, -26); ctx.lineTo(-12, -36); ctx.lineTo(-5, -32); ctx.lineTo(0, -39); ctx.lineTo(5, -32); ctx.lineTo(12, -36); ctx.lineTo(10, -26); ctx.closePath(); ctx.fill(); ctx.stroke();
-  }
-
-  // Halo (#6)
-  if (cfg.accessory === 6) {
+  // Halo (#6) & Scarf (#7) & Censers (#9-#17)
+  if (merged.accessory === 6) {
     ctx.strokeStyle = accCol; ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.ellipse(0, -43, 11, 3, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
-  }
-
-
-  // Hanging Censers, Skulls, Bells & Flowing Tome Accessories (#9-#14)
-  if (cfg.accessory >= 9 && cfg.accessory <= 14) {
-    const swingC = Math.sin(t * 0.11) * 4;
+  } else if (merged.accessory === 7) {
+    ctx.fillStyle = accCol;
+    ctx.fillRect(-8, -14, 16, 4);
+    ctx.beginPath(); ctx.moveTo(6, -12); ctx.lineTo(14, -6); ctx.lineTo(10, -4); ctx.closePath(); ctx.fill();
+  } else if (merged.accessory >= 9 && merged.accessory <= 17) {
+    const swingC = Math.sin(t * 0.08) * 2.2;
     const cx = topW + 5 + swingC;
     const cy = 6;
     ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(topW - 1, -2); ctx.lineTo(cx, cy - 5); ctx.stroke();
-
-    if (cfg.accessory === 10) {
-      // Skull Reliquary Censer
+    if (merged.accessory === 10 || merged.accessory === 15) {
       ctx.fillStyle = '#e2e8f0';
       ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(cx - 2.2, cy - 1, 1.5, 1.5); ctx.fillRect(cx + 0.8, cy - 1, 1.5, 1.5);
-    } else if (cfg.accessory === 11 || cfg.accessory === 13) {
-      // Golden Sanctuary Bell / Spiked Collar & Bells
+    } else if (merged.accessory === 11 || merged.accessory === 13 || merged.accessory === 16) {
       ctx.fillStyle = '#facc15';
       ctx.beginPath(); ctx.moveTo(cx - 4, cy + 4); ctx.quadraticCurveTo(cx - 4, cy - 4, cx, cy - 4); ctx.quadraticCurveTo(cx + 4, cy - 4, cx + 4, cy + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
     } else {
-      // Brass / Twin / Flowing Grimoire Censer with rising incense smoke
       ctx.fillStyle = accCol;
       ctx.beginPath(); ctx.roundRect(cx - 4, cy - 4, 8, 9, 2); ctx.fill(); ctx.stroke();
-      if (cfg.accessory === 12) {
-        ctx.beginPath(); ctx.roundRect(cx - 10, cy - 2, 6, 8, 2); ctx.fill(); ctx.stroke();
-      }
-      ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
-      ctx.beginPath(); ctx.arc(cx + Math.sin(t * 0.15) * 2, cy - 9, 2.2, 0, Math.PI * 2); ctx.fill();
-    }
-    if (cfg.accessory === 14) {
-      // Flowing Grimoire Scroll trailing down
-      const waveS = Math.sin(t * 0.12) * 3;
-      ctx.fillStyle = '#fef3c7';
-      ctx.beginPath(); ctx.moveTo(-4, -2); ctx.quadraticCurveTo(8, 8, 16 + waveS, 20); ctx.lineTo(10 + waveS, 22); ctx.quadraticCurveTo(3, 10, -7, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
-    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
-  }
-
-  // Handbag / Purse (#2-#12)
-  if (cfg.handbag > 1) {
-    const bx = topW + 5;
-    const by = 6 + Math.sin(p) * 1.5;
-    ctx.strokeStyle = bagCol; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(topW - 2, -10); ctx.lineTo(bx, by - 4); ctx.stroke();
-    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
-    ctx.fillStyle = bagCol;
-    if (cfg.handbag === 3) {
-      ctx.beginPath(); ctx.moveTo(bx, by + 6); ctx.bezierCurveTo(bx - 7, by - 1, bx - 7, by - 6, bx, by - 2); ctx.bezierCurveTo(bx + 7, by - 6, bx + 7, by - 1, bx, by + 6); ctx.fill(); ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.roundRect(bx - 5, by - 4, 10, 10, 2.5); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fde047'; ctx.fillRect(bx - 1.5, by - 1, 3, 2.5);
     }
   }
 
-  // Front Weapon Arm + Weapons (#1-#12)
+  // Front Weapon Arm + Metal-Tiered Weapon
   ctx.save();
   ctx.translate(-topW + 1, -11);
   ctx.rotate(slash);
@@ -764,42 +810,7 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
   ctx.beginPath(); ctx.roundRect(-4, 0, 6, 8, 2.5); ctx.fill(); ctx.stroke();
   ctx.fillStyle = skinCol;
   ctx.beginPath(); ctx.roundRect(-4, 6, 6, 7, 2.5); ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#facc15';
-  ctx.fillRect(-6.5, 11, 10.5, 3);
-
-  if (cfg.weapon === 1) {
-    ctx.fillStyle = wepCol;
-    ctx.beginPath(); ctx.moveTo(-3, 11); ctx.quadraticCurveTo(-11, -4, -5, -19); ctx.quadraticCurveTo(-2, -5, 1, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (cfg.weapon === 2 || cfg.weapon === 3 || cfg.weapon === 11) {
-    ctx.fillStyle = '#78350f'; ctx.fillRect(-3, -18, 3.5, 34);
-    ctx.fillStyle = wepCol;
-    ctx.beginPath(); ctx.arc(-1.2, -21, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    if (cfg.weapon === 2) {
-      ctx.fillStyle = '#fde047';
-      ctx.beginPath(); ctx.moveTo(-1.2, -28); ctx.lineTo(1, -22); ctx.lineTo(6, -21); ctx.lineTo(1, -19); ctx.lineTo(-1.2, -14); ctx.lineTo(-3.5, -19); ctx.lineTo(-8, -21); ctx.lineTo(-3.5, -22); ctx.closePath(); ctx.fill();
-    }
-  } else if (cfg.weapon === 4 || cfg.weapon === 5 || cfg.weapon === 10) {
-    const bw = cfg.weapon === 4 ? 5 : 3;
-    ctx.fillStyle = wepCol;
-    ctx.fillRect(-1 - bw / 2, -22, bw, 33); ctx.strokeRect(-1 - bw / 2, -22, bw, 33);
-  } else if (cfg.weapon === 6) {
-    ctx.fillStyle = '#78350f'; ctx.fillRect(-2.5, -16, 3, 30);
-    ctx.strokeStyle = wepCol; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(-6, -14, 10, Math.PI * 0.9, Math.PI * 1.9); ctx.stroke();
-    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2;
-  } else if (cfg.weapon === 7) {
-    ctx.fillStyle = '#78350f'; ctx.fillRect(-2.5, -16, 3, 30);
-    ctx.fillStyle = wepCol; ctx.beginPath(); ctx.arc(-2, -13, 8, Math.PI * 0.5, Math.PI * 1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (cfg.weapon === 8 || cfg.weapon === 12) {
-    ctx.fillStyle = '#78350f'; ctx.fillRect(-2.5, -16, 3, 30);
-    ctx.fillStyle = wepCol;
-    if (cfg.weapon === 8) { ctx.fillRect(-8, -21, 14, 8); ctx.strokeRect(-8, -21, 14, 8); }
-    else { ctx.beginPath(); ctx.arc(-1, -18, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-  } else {
-    ctx.fillStyle = wepCol;
-    ctx.beginPath(); ctx.moveTo(-1, -14); ctx.lineTo(-5, -4); ctx.lineTo(-1, 11); ctx.lineTo(3, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
-  }
+  drawMetalWeapon(ctx, wepObj.shape, wepCol, t);
   ctx.restore();
 
   ctx.restore();
