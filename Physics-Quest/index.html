@@ -1366,6 +1366,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
         state.wardrobe.unlockedBottoms = BOTTOM_CATALOG.map(x => x.id);
         state.wardrobe.unlockedHelmets = HELMET_CATALOG.map(x => x.id);
         state.wardrobe.unlockedWeapons = WEAPON_CATALOG.map(x => x.id);
+        state.wardrobe.unlockedMaterials = MATERIAL_LIST.map(x => x.id);
         state.wardrobe.unlockedHairs = HAIR_CATALOG.map(x => x.id);
         state.wardrobe.unlockedFaces = FACES_CATALOG.map(x => x.id);
         state.wardrobe.unlockedAccessories = ACCESSORIES_CATALOG.map(x => x.id);
@@ -2044,16 +2045,17 @@ function markBossDefeated(unitNum) {
     }
 
     function getUnifiedChestPool() {
-      const outfits = COMPLETE_OUTFITS.filter(o => o.id !== 'custom').map(o => ({ ...o, slot: 'outfit' }));
-      const tops    = TOP_CATALOG.filter(t => !t.defaultUnlocked).map(t => ({ ...t, slot: 'top' }));
-      const bots    = BOTTOM_CATALOG.filter(b => !b.defaultUnlocked).map(b => ({ ...b, slot: 'bottom' }));
-      const helmets = HELMET_CATALOG.filter(h => !h.defaultUnlocked && h.id !== 'none').map(h => ({ ...h, slot: 'helmet' }));
-      const weapons = WEAPON_CATALOG.filter(w => w.id !== 'default').map(w => ({ ...w, slot: 'weapon' }));
-      const hairs   = HAIR_CATALOG.filter(h => !h.defaultUnlocked).map(h => ({ ...h, slot: 'hair' }));
-      const faces   = FACES_CATALOG.filter(f => !f.defaultUnlocked).map(f => ({ ...f, slot: 'face' }));
-      const accs    = ACCESSORIES_CATALOG.filter(a => !a.defaultUnlocked).map(a => ({ ...a, slot: 'accessory' }));
-      const pets    = (COSMETIC_CATALOG.pets || []).filter(p => p.id !== 'none').map(p => ({ ...p, slot: 'pet' }));
-      return [...outfits, ...tops, ...bots, ...helmets, ...weapons, ...hairs, ...faces, ...accs, ...pets];
+      const outfits   = COMPLETE_OUTFITS.filter(o => o.id !== 'custom').map(o => ({ ...o, slot: 'outfit' }));
+      const tops      = TOP_CATALOG.filter(t => !t.defaultUnlocked).map(t => ({ ...t, slot: 'top' }));
+      const bots      = BOTTOM_CATALOG.filter(b => !b.defaultUnlocked).map(b => ({ ...b, slot: 'bottom' }));
+      const helmets   = HELMET_CATALOG.filter(h => !h.defaultUnlocked && h.id !== 'none').map(h => ({ ...h, slot: 'helmet' }));
+      const weapons   = WEAPON_CATALOG.filter(w => !w.defaultUnlocked).map(w => ({ ...w, slot: 'weapon' }));
+      const materials = MATERIAL_LIST.filter(m => !m.defaultUnlocked).map(m => ({ ...m, name: `${m.name} Forging Ingot`, slot: 'material' }));
+      const hairs     = HAIR_CATALOG.filter(h => !h.defaultUnlocked).map(h => ({ ...h, slot: 'hair' }));
+      const faces     = FACES_CATALOG.filter(f => !f.defaultUnlocked).map(f => ({ ...f, slot: 'face' }));
+      const accs      = ACCESSORIES_CATALOG.filter(a => !a.defaultUnlocked).map(a => ({ ...a, slot: 'accessory' }));
+      const pets      = (COSMETIC_CATALOG.pets || []).filter(p => p.id !== 'none').map(p => ({ ...p, slot: 'pet' }));
+      return [...outfits, ...tops, ...bots, ...helmets, ...weapons, ...materials, ...hairs, ...faces, ...accs, ...pets];
     }
 
     function rollUnifiedChestItem() {
@@ -2075,8 +2077,9 @@ function markBossDefeated(unitNum) {
       if (!Array.isArray(w.unlockedOutfits)) w.unlockedOutfits = ['custom'];
       if (!Array.isArray(w.unlockedTops)) w.unlockedTops = TOP_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
       if (!Array.isArray(w.unlockedBottoms)) w.unlockedBottoms = BOTTOM_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
-      if (!Array.isArray(w.unlockedHelmets)) w.unlockedHelmets = NON_METAL_HATS.filter(x => x.defaultUnlocked).map(x => x.id);
-      if (!Array.isArray(w.unlockedWeapons)) w.unlockedWeapons = ['default'];
+      if (!Array.isArray(w.unlockedHelmets)) w.unlockedHelmets = HELMET_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
+      if (!Array.isArray(w.unlockedWeapons)) w.unlockedWeapons = ['cutlass'];
+      if (!Array.isArray(w.unlockedMaterials)) w.unlockedMaterials = ['bronze', 'iron'];
       if (!Array.isArray(w.unlockedHairs)) w.unlockedHairs = HAIR_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
       if (!Array.isArray(w.unlockedFaces)) w.unlockedFaces = FACES_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
       if (!Array.isArray(w.unlockedAccessories)) w.unlockedAccessories = ACCESSORIES_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
@@ -2102,6 +2105,11 @@ function markBossDefeated(unitNum) {
         isNew = !w.unlockedWeapons.includes(item.id);
         if (isNew) w.unlockedWeapons.push(item.id);
         w.weaponId = item.id;
+      } else if (item.slot === 'material') {
+        isNew = !w.unlockedMaterials.includes(item.id);
+        if (isNew) w.unlockedMaterials.push(item.id);
+        w.weaponMetal = item.id;
+        w.helmetMetal = item.id;
       } else if (item.slot === 'hair') {
         isNew = !w.unlockedHairs.includes(item.id);
         if (isNew) w.unlockedHairs.push(item.id);
@@ -2120,8 +2128,8 @@ function markBossDefeated(unitNum) {
         state.cosmetics.pet = item.id;
       }
       return isNew
-        ? `${item.icon} [${item.rarity.toUpperCase()}] Unlocked & Equipped: ${item.name}!`
-        : `${item.icon} [${item.rarity.toUpperCase()}] Equipped: ${item.name}!`;
+        ? `[${item.rarity.toUpperCase()}] Unlocked & Equipped: ${item.name}!`
+        : `[${item.rarity.toUpperCase()}] Equipped: ${item.name}!`;
     }
 
     function goToNextUnlockedRegion() {
@@ -2190,6 +2198,7 @@ function markBossDefeated(unitNum) {
       else if (slot === 'bottom') { wCopy.outfitId = 'custom'; wCopy.botId = id; }
       else if (slot === 'helmet') wCopy.helmetId = id;
       else if (slot === 'weapon') wCopy.weaponId = id;
+      else if (slot === 'material') { wCopy.weaponMetal = id; wCopy.helmetMetal = id; }
       else if (slot === 'hair') wCopy.hairId = id;
       else if (slot === 'face') wCopy.face = Number(id);
       else if (slot === 'accessory') wCopy.accessory = Number(id);
@@ -2202,23 +2211,27 @@ function markBossDefeated(unitNum) {
       if (slot === 'outfit') {
         item = COMPLETE_OUTFITS.find(x => x.id === id);
         unlocked = (state.wardrobe.unlockedOutfits || ['custom']).includes(id);
-        catLabel = 'COMPLETE OUTFIT';
+        catLabel = 'OUTFIT';
       } else if (slot === 'top') {
         item = TOP_CATALOG.find(x => x.id === id);
         unlocked = (state.wardrobe.unlockedTops || []).includes(id);
-        catLabel = 'TOP / SHIRT';
+        catLabel = 'TOP';
       } else if (slot === 'bottom') {
         item = BOTTOM_CATALOG.find(x => x.id === id);
         unlocked = (state.wardrobe.unlockedBottoms || []).includes(id);
-        catLabel = 'BOTTOM / SKIRT';
+        catLabel = 'BOTTOM';
       } else if (slot === 'helmet') {
         item = HELMET_CATALOG.find(x => x.id === id);
         unlocked = (state.wardrobe.unlockedHelmets || ['none']).includes(id);
-        catLabel = item && item.isMetal ? 'METAL HELMET' : 'HAT (DYEABLE)';
+        catLabel = item && item.isMetal ? 'METAL HELMET' : 'HAT';
       } else if (slot === 'weapon') {
         item = WEAPON_CATALOG.find(x => x.id === id);
-        unlocked = (state.wardrobe.unlockedWeapons || ['default']).includes(id);
-        catLabel = 'METAL WEAPON';
+        unlocked = (state.wardrobe.unlockedWeapons || ['cutlass']).includes(id);
+        catLabel = 'WEAPON';
+      } else if (slot === 'material') {
+        item = METAL_TIERS[id];
+        unlocked = (state.wardrobe.unlockedMaterials || ['bronze', 'iron']).includes(id);
+        catLabel = 'FORGED MATERIAL';
       } else if (slot === 'hair') {
         item = HAIR_CATALOG.find(x => x.id === id);
         unlocked = (state.wardrobe.unlockedHairs || []).includes(id);
@@ -2230,7 +2243,7 @@ function markBossDefeated(unitNum) {
       } else if (slot === 'accessory') {
         item = ACCESSORIES_CATALOG.find(x => x.id === Number(id));
         unlocked = (state.wardrobe.unlockedAccessories || [1]).includes(Number(id));
-        catLabel = 'ACCESSORY / CENSER';
+        catLabel = 'ACCESSORY';
       } else if (slot === 'pet') {
         item = COSMETIC_CATALOG.pets.find(x => x.id === id);
         unlocked = state.cosmetics.unlockedPets.includes(id);
@@ -2243,21 +2256,21 @@ function markBossDefeated(unitNum) {
       rBadge.textContent = (item.rarity || 'Common').toUpperCase();
       rBadge.className = `text-[10px] font-mono-tech font-extrabold px-2 py-0.5 rounded border ${rStyle.badge}`;
 
-      document.getElementById('qv-item-title').textContent = `${item.icon || ''} ${item.name}`;
-      document.getElementById('qv-item-desc').textContent = (item.desc || '');
+      document.getElementById('qv-item-title').textContent = item.name;
+      document.getElementById('qv-item-desc').textContent = '';
 
       const statusEl = document.getElementById('qv-item-status');
       const actionBtn = document.getElementById('qv-action-btn');
 
       if (unlocked) {
-        statusEl.textContent = '✓ Unlocked in your Wardrobe';
+        statusEl.textContent = '✓ Unlocked in your Inventory';
         statusEl.className = 'text-[11px] font-bold text-emerald-300 mt-1.5';
         actionBtn.textContent = 'Equip Now';
         actionBtn.className = 'rpg-btn flex-1 py-2 rounded-xl bg-emerald-500 border-emerald-800 text-slate-950 font-extrabold text-xs';
       } else {
         statusEl.textContent = '🔒 Found in Relic Loot Chests';
         statusEl.className = 'text-[11px] font-bold text-amber-300 mt-1.5';
-        actionBtn.textContent = '🧪 Preview on Hero';
+        actionBtn.textContent = 'Preview on Hero';
         actionBtn.className = 'rpg-btn flex-1 py-2 rounded-xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs';
       }
 
@@ -2268,21 +2281,22 @@ function markBossDefeated(unitNum) {
     function applyQuickViewItem() {
       const { slot, itemId } = quickViewState;
       equipUnifiedCosmetic(slot, itemId, true);
-      toast('✨ Applied to Hero!', window.innerWidth * 0.5, 110, '#f472b6');
+      toast('Applied to Hero!', window.innerWidth * 0.5, 110, '#f472b6');
     }
 
     function renderQuickViewCatalog() {
       const w = state.wardrobe;
       const sections = [
-        { title: '🌟 Complete Outfits', slot: 'outfit', items: COMPLETE_OUTFITS, unlockedList: w.unlockedOutfits || ['custom'] },
-        { title: '👕 Tops & Shirts', slot: 'top', items: TOP_CATALOG, unlockedList: w.unlockedTops || [] },
-        { title: '👖 Bottoms & Skirts', slot: 'bottom', items: BOTTOM_CATALOG, unlockedList: w.unlockedBottoms || [] },
-        { title: '🪖 Hats & Metal-Forged Helmets', slot: 'helmet', items: HELMET_CATALOG, unlockedList: w.unlockedHelmets || ['none'] },
-        { title: '💇 Hairstyles', slot: 'hair', items: HAIR_CATALOG, unlockedList: w.unlockedHairs || [] },
-        { title: '🗡️ Metal-Forged Weapons', slot: 'weapon', items: WEAPON_CATALOG, unlockedList: w.unlockedWeapons || ['default'] },
-        { title: '😎 Expressions & Faces', slot: 'face', items: FACES_CATALOG, unlockedList: w.unlockedFaces || [1] },
-        { title: '🪔 Censers, Bells, Skulls & Capes', slot: 'accessory', items: ACCESSORIES_CATALOG, unlockedList: w.unlockedAccessories || [1] },
-        { title: '🐾 Companion Pets', slot: 'pet', items: COSMETIC_CATALOG.pets, unlockedList: state.cosmetics.unlockedPets }
+        { title: 'Outfits', slot: 'outfit', items: COMPLETE_OUTFITS, unlockedList: w.unlockedOutfits || ['custom'] },
+        { title: 'Tops', slot: 'top', items: TOP_CATALOG, unlockedList: w.unlockedTops || [] },
+        { title: 'Bottoms', slot: 'bottom', items: BOTTOM_CATALOG, unlockedList: w.unlockedBottoms || [] },
+        { title: 'Hats & Helmets', slot: 'helmet', items: HELMET_CATALOG, unlockedList: w.unlockedHelmets || ['none'] },
+        { title: 'Forged Materials (For Weapons & Metal Helms)', slot: 'material', items: MATERIAL_LIST, unlockedList: w.unlockedMaterials || ['bronze', 'iron'] },
+        { title: 'Hairstyles', slot: 'hair', items: HAIR_CATALOG, unlockedList: w.unlockedHairs || [] },
+        { title: 'Weapons', slot: 'weapon', items: WEAPON_CATALOG, unlockedList: w.unlockedWeapons || ['cutlass'] },
+        { title: 'Faces', slot: 'face', items: FACES_CATALOG, unlockedList: w.unlockedFaces || [1] },
+        { title: 'Accessories', slot: 'accessory', items: ACCESSORIES_CATALOG, unlockedList: w.unlockedAccessories || [1] },
+        { title: 'Pets', slot: 'pet', items: COSMETIC_CATALOG.pets, unlockedList: state.cosmetics.unlockedPets }
       ];
 
       document.getElementById('quickview-catalog-list').innerHTML = sections.map(sec => `
@@ -2296,20 +2310,39 @@ function markBossDefeated(unitNum) {
               const isUnlocked = sec.unlockedList.includes(it.id);
               return `
                 <button onclick="selectQuickViewItem('${sec.slot}', '${it.id}')"
-                  class="p-2 rounded-xl border-2 text-left transition ${isSelected ? 'ring-2 ring-pink-400 bg-slate-900 ' + st.border : 'bg-slate-950/90 hover:bg-slate-900 ' + st.border}">
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="text-base">${it.icon || '✨'}</span>
-                    <span class="text-[9px] font-mono-tech font-extrabold px-1 py-0.5 rounded border ${st.badge}">${r}</span>
+                  class="p-2 rounded-xl border-2 text-left transition flex flex-col items-center ${isSelected ? 'ring-2 ring-pink-400 bg-slate-900 ' + st.border : 'bg-slate-950/90 hover:bg-slate-900 ' + st.border}">
+                  <div class="flex items-center justify-between w-full mb-1">
+                    <span class="text-[8px] font-mono-tech font-extrabold px-1 py-0.5 rounded border ${st.badge}">${r}</span>
+                    <span class="text-[9px] font-bold ${isUnlocked ? 'text-emerald-400' : 'text-slate-500'}">${isUnlocked ? '✓' : '🔒'}</span>
                   </div>
-                  <div class="font-bold text-[11px] text-white mt-1 truncate">${it.name}</div>
-                  <div class="text-[9px] font-bold mt-0.5 ${isUnlocked ? 'text-emerald-400' : 'text-slate-500'}">
-                    ${isUnlocked ? '✓ Owned' : '🔒 Chest Drop'}
-                  </div>
+                  ${sec.slot === 'material'
+                    ? `<div class="w-9 h-9 rounded-lg border border-white/30 my-0.5" style="background:${it.primary === 'RAINBOW' ? 'linear-gradient(135deg,#f43f5e,#facc15,#38bdf8,#a855f7)' : it.primary}"></div>`
+                    : `<canvas width="46" height="44" data-mini-slot="${sec.slot}" data-mini-id="${it.id}" class="rounded bg-slate-900/90"></canvas>`
+                  }
+                  <div class="font-bold text-[10px] text-white mt-1 truncate w-full text-center">${it.name}</div>
                 </button>`;
             }).join('')}
           </div>
         </div>
       `).join('');
+
+      document.querySelectorAll('#quickview-catalog-list canvas[data-mini-slot]').forEach(cv => {
+        const sl = cv.dataset.miniSlot;
+        const id = cv.dataset.miniId;
+        const list = sl === 'outfit' ? COMPLETE_OUTFITS
+                   : sl === 'top' ? TOP_CATALOG
+                   : sl === 'bottom' ? BOTTOM_CATALOG
+                   : sl === 'helmet' ? HELMET_CATALOG
+                   : sl === 'hair' ? HAIR_CATALOG
+                   : sl === 'weapon' ? WEAPON_CATALOG
+                   : sl === 'face' ? FACES_CATALOG
+                   : sl === 'accessory' ? ACCESSORIES_CATALOG
+                   : COSMETIC_CATALOG.pets;
+        const obj = list.find(x => String(x.id) === String(id));
+        if (obj && typeof renderMiniItemThumbnail === 'function') {
+          renderMiniItemThumbnail(cv, sl, obj, state);
+        }
+      });
     }
 
     /* ==================== PLAYER & REALM STATS ENGINE (DAY / WEEK / ALL-TIME) ==================== */
@@ -2767,10 +2800,17 @@ function markBossDefeated(unitNum) {
         tile.style.margin = '0 4px';
         tile.className = `h-20 shrink-0 rounded-xl border-2 ${borderColors[item.rarity] || borderColors.Common} flex flex-col items-center justify-center p-1 text-center`;
         tile.innerHTML = `
-          <span class="text-2xl leading-none">${item.icon || '✨'}</span>
+          ${item.slot === 'material'
+            ? `<div class="w-8 h-8 rounded-lg border border-white/30" style="background:${item.primary === 'RAINBOW' ? 'linear-gradient(135deg,#f43f5e,#facc15,#38bdf8,#a855f7)' : item.primary}"></div>`
+            : `<canvas width="44" height="40" class="rounded bg-slate-900/90"></canvas>`
+          }
           <span class="text-[9px] font-bold text-slate-200 truncate w-full mt-1">${item.name}</span>
           <span class="text-[8px] font-mono-tech text-amber-300">${item.rarity}</span>
         `;
+        const miniCv = tile.querySelector('canvas');
+        if (miniCv && typeof renderMiniItemThumbnail === 'function') {
+          renderMiniItemThumbnail(miniCv, item.slot, item, state);
+        }
         track.appendChild(tile);
       });
 
@@ -2847,9 +2887,19 @@ function markBossDefeated(unitNum) {
       } else if (slot === 'helmet') {
         if (!allowPreview && !(w.unlockedHelmets || ['none']).includes(id)) return;
         w.helmetId = id;
+      } else if (slot === 'helmetMetal') {
+        if (!allowPreview && !(w.unlockedMaterials || ['bronze', 'iron']).includes(id)) return;
+        w.helmetMetal = id;
       } else if (slot === 'weapon') {
-        if (!allowPreview && !(w.unlockedWeapons || ['default']).includes(id)) return;
+        if (!allowPreview && !(w.unlockedWeapons || ['cutlass']).includes(id)) return;
         w.weaponId = id;
+      } else if (slot === 'weaponMetal') {
+        if (!allowPreview && !(w.unlockedMaterials || ['bronze', 'iron']).includes(id)) return;
+        w.weaponMetal = id;
+      } else if (slot === 'material') {
+        if (!allowPreview && !(w.unlockedMaterials || ['bronze', 'iron']).includes(id)) return;
+        w.weaponMetal = id;
+        w.helmetMetal = id;
       } else if (slot === 'hair') {
         if (!allowPreview && !(w.unlockedHairs || []).includes(id)) return;
         w.hairId = id;
@@ -2895,7 +2945,7 @@ function markBossDefeated(unitNum) {
         if (isHair) w.unlockedHairColors = unlockedArr;
         else w.unlockedColors = unlockedArr;
         audio.playLevelUp();
-        toast(`🎨 Unlocked ${swatch.name} Swatch!`, window.innerWidth * 0.5, 110, '#34d399');
+        toast(`Unlocked ${swatch.name} Swatch!`, window.innerWidth * 0.5, 110, '#34d399');
       }
       w[propKey] = colorId;
       saveScores();
@@ -2931,17 +2981,38 @@ function markBossDefeated(unitNum) {
       `;
     }
 
-    function buildDropdownSelectHtml(label, slotName, items, unlockedList, activeId) {
+    function buildDropdownWithMiniPreviewHtml(label, slotName, items, unlockedList, activeId) {
       return `
         <div class="space-y-1">
           <label class="text-[11px] font-bold text-indigo-300 block">${label}</label>
+          <div class="flex items-center gap-2">
+            <canvas id="armory-item-mini-canvas" width="46" height="44" class="rounded-lg bg-slate-900 border border-slate-700 shrink-0"></canvas>
+            <select onchange="equipUnifiedCosmetic('${slotName}', this.value)"
+              class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-white">
+              ${items.map(it => {
+                const owned = unlockedList.includes(it.id) || state.debugMode;
+                const sel = String(activeId) === String(it.id) ? 'selected' : '';
+                return `<option value="${it.id}" ${!owned ? 'disabled' : ''} ${sel}>
+                  ${owned ? '✓ ' : '🔒 '}${it.name} [${it.rarity || 'Common'}]
+                </option>`;
+              }).join('')}
+            </select>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildMaterialDropdownHtml(label, slotName, activeMatId) {
+      const unlockedMats = state.wardrobe.unlockedMaterials || ['bronze', 'iron'];
+      return `
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-amber-300 block">${label}</label>
           <select onchange="equipUnifiedCosmetic('${slotName}', this.value)"
             class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
-            ${items.map(it => {
-              const owned = unlockedList.includes(it.id);
-              const sel = String(activeId) === String(it.id) ? 'selected' : '';
-              return `<option value="${it.id}" ${!owned ? 'disabled' : ''} ${sel}>
-                ${owned ? '✓ ' : '🔒 '}${it.icon || ''} ${it.name} [${it.rarity || 'Common'}]
+            ${MATERIAL_LIST.map(m => {
+              const owned = unlockedMats.includes(m.id) || state.debugMode;
+              return `<option value="${m.id}" ${!owned ? 'disabled' : ''} ${activeMatId === m.id ? 'selected' : ''}>
+                ${owned ? '✓ ' : '🔒 '}${m.name} [${m.rarity}]
               </option>`;
             }).join('')}
           </select>
@@ -2954,31 +3025,45 @@ function markBossDefeated(unitNum) {
       if (!panel) return;
       const w = state.wardrobe;
       const tab = currentArmoryTab;
+      let miniSlot = null;
+      let miniObj = null;
 
       if (tab === 'outfits') {
-        panel.innerHTML = buildDropdownSelectHtml('Complete Outfit Preset:', 'outfit', COMPLETE_OUTFITS, w.unlockedOutfits || ['custom'], w.outfitId) +
-          `<p class="text-[11px] text-slate-400">Pick <strong>Custom Mix &amp; Match</strong> to wear your individual Top &amp; Bottom selections.</p>`;
+        miniSlot = 'outfit';
+        miniObj = COMPLETE_OUTFITS.find(x => x.id === w.outfitId) || COMPLETE_OUTFITS[0];
+        panel.innerHTML = buildDropdownWithMiniPreviewHtml('Outfit:', 'outfit', COMPLETE_OUTFITS, w.unlockedOutfits || ['custom'], w.outfitId) +
+          `<p class="text-[11px] text-slate-400">Select <strong>Custom Mix &amp; Match</strong> to combine individual Tops &amp; Bottoms.</p>`;
       } else if (tab === 'tops') {
+        miniSlot = 'top';
+        miniObj = TOP_CATALOG.find(x => x.id === w.topId) || TOP_CATALOG[0];
         panel.innerHTML =
-          buildDropdownSelectHtml('Select Top / Shirt / Armor:', 'top', TOP_CATALOG, w.unlockedTops || [], w.topId) +
+          buildDropdownWithMiniPreviewHtml('Top:', 'top', TOP_CATALOG, w.unlockedTops || [], w.topId) +
           renderPurchasableSwatchesHtml('Top Primary Color:', 'shirtColor', w.shirtColor, false) +
           renderPurchasableSwatchesHtml('Top Trim / Belt Color:', 'shirtTrim', w.shirtTrim, false);
       } else if (tab === 'bottoms') {
+        miniSlot = 'bottom';
+        miniObj = BOTTOM_CATALOG.find(x => x.id === w.botId) || BOTTOM_CATALOG[0];
         panel.innerHTML =
-          buildDropdownSelectHtml('Select Bottom / Pants / Skirt:', 'bottom', BOTTOM_CATALOG, w.unlockedBottoms || [], w.botId) +
+          buildDropdownWithMiniPreviewHtml('Bottom:', 'bottom', BOTTOM_CATALOG, w.unlockedBottoms || [], w.botId) +
           renderPurchasableSwatchesHtml('Bottom Color:', 'pantsColor', w.pantsColor, false) +
           renderPurchasableSwatchesHtml('Boots / Shoes Color:', 'shoeColor', w.shoeColor, false);
       } else if (tab === 'hats') {
         const curHelm = HELMET_CATALOG.find(h => h.id === w.helmetId) || HELMET_CATALOG[0];
-        const dyeHtml = !curHelm.isMetal && curHelm.shape !== 'none'
-          ? renderPurchasableSwatchesHtml('Non-Metal Hat / Cat Ears Color:', 'hatColor', w.hatColor, false)
-          : `<p class="text-[10px] text-slate-400">${curHelm.isMetal ? 'Forged metal helmets keep their metal rarity finish.' : 'Equip a non-metal hat (like Cat Ears) to dye its color!'}</p>`;
+        miniSlot = 'helmet';
+        miniObj = curHelm;
+        const secondControl = curHelm.isMetal
+          ? buildMaterialDropdownHtml('Choose Forged Metal Material:', 'helmetMetal', w.helmetMetal || 'iron')
+          : curHelm.shape !== 'none'
+            ? renderPurchasableSwatchesHtml('Non-Metal Hat / Cat Ears Color:', 'hatColor', w.hatColor, false)
+            : `<p class="text-[10px] text-slate-400">Select a hat or metal helmet above to customize its material or dye color.</p>`;
         panel.innerHTML =
-          buildDropdownSelectHtml('Select Hat or Metal Helmet:', 'helmet', HELMET_CATALOG, w.unlockedHelmets || ['none'], w.helmetId) +
-          dyeHtml;
+          buildDropdownWithMiniPreviewHtml('Hat or Helmet Type:', 'helmet', HELMET_CATALOG, w.unlockedHelmets || ['none'], w.helmetId) +
+          secondControl;
       } else if (tab === 'hair') {
+        miniSlot = 'hair';
+        miniObj = HAIR_CATALOG.find(x => x.id === w.hairId) || HAIR_CATALOG[1];
         panel.innerHTML =
-          buildDropdownSelectHtml('Select Hairstyle (12 Unlocked by Default!):', 'hair', HAIR_CATALOG, w.unlockedHairs || [], w.hairId) +
+          buildDropdownWithMiniPreviewHtml('Hairstyle (12 Unlocked by Default):', 'hair', HAIR_CATALOG, w.unlockedHairs || [], w.hairId) +
           renderPurchasableSwatchesHtml('Hair Color:', 'hairColor', w.hairColor, true) +
           `<div class="space-y-1">
             <label class="text-[11px] font-bold text-pink-300 block">Body Type (All Unlocked by Default):</label>
@@ -2988,8 +3073,10 @@ function markBossDefeated(unitNum) {
             </select>
           </div>`;
       } else if (tab === 'face') {
+        miniSlot = 'face';
+        miniObj = FACES_CATALOG.find(x => x.id === w.face) || FACES_CATALOG[0];
         panel.innerHTML =
-          buildDropdownSelectHtml('Select Expression / Face:', 'face', FACES_CATALOG, w.unlockedFaces || [1], w.face) +
+          buildDropdownWithMiniPreviewHtml('Expression / Face:', 'face', FACES_CATALOG, w.unlockedFaces || [1], w.face) +
           `<div class="space-y-1">
             <label class="text-[11px] font-bold text-amber-300 block">Skin Tone (20):</label>
             <div class="flex flex-wrap gap-1.5">
@@ -3000,8 +3087,11 @@ function markBossDefeated(unitNum) {
             </div>
           </div>`;
       } else if (tab === 'weapons') {
+        miniSlot = 'weapon';
+        miniObj = WEAPON_CATALOG.find(x => x.id === w.weaponId) || WEAPON_CATALOG[0];
         panel.innerHTML =
-          buildDropdownSelectHtml('Select Metal-Forged Weapon:', 'weapon', WEAPON_CATALOG, w.unlockedWeapons || ['default'], w.weaponId) +
+          buildDropdownWithMiniPreviewHtml('Weapon Type:', 'weapon', WEAPON_CATALOG, w.unlockedWeapons || ['cutlass'], w.weaponId) +
+          buildMaterialDropdownHtml('Choose Forged Metal Material:', 'weaponMetal', w.weaponMetal || 'iron') +
           `<div class="space-y-1">
             <label class="text-[11px] font-bold text-cyan-300 block">Combat Class:</label>
             <select onchange="selectClass(this.value)"
@@ -3010,12 +3100,16 @@ function markBossDefeated(unitNum) {
             </select>
           </div>`;
       } else if (tab === 'accessories') {
+        miniSlot = 'accessory';
+        miniObj = ACCESSORIES_CATALOG.find(x => x.id === w.accessory) || ACCESSORIES_CATALOG[0];
         panel.innerHTML =
-          buildDropdownSelectHtml('Select Accessory / Censer / Cape:', 'accessory', ACCESSORIES_CATALOG, w.unlockedAccessories || [1], w.accessory) +
+          buildDropdownWithMiniPreviewHtml('Accessory:', 'accessory', ACCESSORIES_CATALOG, w.unlockedAccessories || [1], w.accessory) +
           renderPurchasableSwatchesHtml('Accessory Color:', 'accColor', w.accColor, false);
       } else if (tab === 'pets') {
+        miniSlot = 'pet';
+        miniObj = COSMETIC_CATALOG.pets.find(x => x.id === state.cosmetics.pet) || COSMETIC_CATALOG.pets[0];
         panel.innerHTML =
-          buildDropdownSelectHtml('Active Companion Pet:', 'pet', COSMETIC_CATALOG.pets, state.cosmetics.unlockedPets, state.cosmetics.pet) +
+          buildDropdownWithMiniPreviewHtml('Companion Pet:', 'pet', COSMETIC_CATALOG.pets, state.cosmetics.unlockedPets, state.cosmetics.pet) +
           `<div class="grid grid-cols-2 gap-2">
             <div>
               <label class="text-[10px] font-bold text-amber-300 block mb-1">Coat Color:</label>
@@ -3033,6 +3127,11 @@ function markBossDefeated(unitNum) {
             </div>
           </div>`;
       }
+
+      const miniCanvas = document.getElementById('armory-item-mini-canvas');
+      if (miniCanvas && miniSlot && miniObj && typeof renderMiniItemThumbnail === 'function') {
+        renderMiniItemThumbnail(miniCanvas, miniSlot, miniObj, state);
+      }
     }
 
     function resetToDefaultSkin() {
@@ -3040,7 +3139,8 @@ function markBossDefeated(unitNum) {
       state.wardrobe.topId = 'top_sailor';
       state.wardrobe.botId = 'bot_trousers';
       state.wardrobe.helmetId = 'none';
-      state.wardrobe.weaponId = 'default';
+      state.wardrobe.weaponId = 'cutlass';
+      state.wardrobe.weaponMetal = 'iron';
       state.wardrobe.hairId = 'hair_short';
       state.wardrobe.face = 1;
       state.wardrobe.accessory = 1;
