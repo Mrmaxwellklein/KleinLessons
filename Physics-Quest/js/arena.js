@@ -245,63 +245,17 @@ function drawEyrieCastle(cx, baseY) {
   ctx.closePath();
   ctx.fill();
 
-  // Winding mountain switchback path
-  const pathPts = [
-    [cx - 72, baseY - 2],
-    [cx + 44, baseY - 34],
-    [cx - 38, baseY - 68],
-    [cx + 30, baseY - 98],
-    [cx - 8,  baseY - 124]
-  ];
   ctx.strokeStyle = '#d6d3d1';
-  ctx.lineWidth = 6.5;
+  ctx.lineWidth = 5;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.moveTo(pathPts[0][0], pathPts[0][1]);
-  for (let i = 1; i < pathPts.length; i++) ctx.lineTo(pathPts[i][0], pathPts[i][1]);
+  ctx.moveTo(cx - 72, baseY - 2);
+  ctx.lineTo(cx + 44, baseY - 34);
+  ctx.lineTo(cx - 38, baseY - 68);
+  ctx.lineTo(cx + 30, baseY - 98);
+  ctx.lineTo(cx - 8, baseY - 124);
   ctx.stroke();
-
-  // Tiny footsteps (2 offset rows of dots) winding all the way up the mountain trail!
-  ctx.fillStyle = '#1c1917';
-  for (let seg = 0; seg < pathPts.length - 1; seg++) {
-    const [x1, y1] = pathPts[seg];
-    const [x2, y2] = pathPts[seg + 1];
-    const segLen = Math.hypot(x2 - x1, y2 - y1);
-    const nx = -(y2 - y1) / segLen;
-    const ny = (x2 - x1) / segLen;
-    const steps = Math.floor(segLen / 5.5);
-    for (let st = 1; st < steps; st++) {
-      const f = st / steps;
-      const side = (st % 2 === 0) ? 1.6 : -1.6;
-      const fx = x1 + (x2 - x1) * f + nx * side;
-      const fy = y1 + (y2 - y1) * f + ny * side;
-      ctx.beginPath();
-      ctx.arc(fx, fy, 1.15, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  // Distant signal fires & rising smoke plumes on the Eyrie mountain slopes!
-  [[cx - 52, baseY - 26], [cx + 48, baseY - 46]].forEach(([fx, fy], fIdx) => {
-    const fl = Math.sin(tick * 0.24 + fIdx * 2) * 2.5;
-    ctx.fillStyle = '#f97316';
-    ctx.beginPath();
-    ctx.moveTo(fx - 4.5, fy); ctx.lineTo(fx, fy - 10 - fl); ctx.lineTo(fx + 4.5, fy);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath();
-    ctx.moveTo(fx - 2.2, fy); ctx.lineTo(fx, fy - 6 + fl * 0.5); ctx.lineTo(fx + 2.2, fy);
-    ctx.closePath(); ctx.fill();
-
-    for (let sm = 0; sm < 4; sm++) {
-      const age = (tick * 0.4 + fIdx * 17 + sm * 15) % 58;
-      ctx.fillStyle = `rgba(226, 232, 240, ${(0.52 * (1 - age / 58)).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(fx + Math.sin(tick * 0.03 + sm) * 5 + age * 0.18, fy - 10 - age, 3 + age * 0.09, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  });
 
   const wallY = baseY - 125;
   ctx.fillStyle = '#e7e5e4';
@@ -360,10 +314,23 @@ function drawStripedPavilion(ctx, px, baseY, w, h, c1, c2) {
 function drawDocksideScene(groundY) {
   const townSpan = W + 340;
 
-  // 1. Back row of houses & striped market pavilions
+  // 1a. Wooden boardwalk ground directly beneath the 1st row of houses, scrolling at the EXACT SAME speed (-tick * 0.16)!
+  const baseY1 = groundY - 68;
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(0, baseY1, W, 10);
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(0, baseY1 + 8, W, 4);
+  const plankSpan1 = W + 64;
+  ctx.strokeStyle = '#451a03';
+  ctx.lineWidth = 1.5;
+  for (let pk = 0; pk < Math.ceil(plankSpan1 / 22); pk++) {
+    const px = (((pk * 22 - tick * 0.16) % plankSpan1) + plankSpan1) % plankSpan1 - 32;
+    ctx.beginPath(); ctx.moveTo(px, baseY1); ctx.lineTo(px, baseY1 + 10); ctx.stroke();
+  }
+
+  // 1b. Back row of houses & striped market pavilions standing on that wooden boardwalk
   for (let b = 0; b < 11; b++) {
     const bx = (((b * 105 - tick * 0.16) % townSpan) + townSpan) % townSpan - 170;
-    const baseY1 = groundY - 68;
     if (b % 3 === 2) {
       drawStripedPavilion(ctx, bx + 30, baseY1, 56, 26, b % 6 === 2 ? '#ef4444' : '#0284c7', '#f8fafc');
     } else {
@@ -383,10 +350,10 @@ function drawDocksideScene(groundY) {
     }
   }
 
-  // 1b. Boxes & barrels at the EXACT SAME height level as the 1st level of houses (baseY1 = groundY - 68)!
+  // 1c. Boxes & barrels at the EXACT SAME height level & scroll speed (-tick * 0.16) as the 1st level of houses!
   for (let pr = 0; pr < 14; pr++) {
     const px = (((pr * 82 + 68 - tick * 0.16) % townSpan) + townSpan) % townSpan - 170;
-    const py = groundY - 68;
+    const py = baseY1;
     ctx.fillStyle = '#b45309';
     ctx.strokeStyle = '#451a03';
     ctx.lineWidth = 1.4;
@@ -399,27 +366,29 @@ function drawDocksideScene(groundY) {
     ctx.fill(); ctx.stroke();
   }
 
-  // 2. Rolling green hills & upper cobblestone terrace behind the 2nd row of houses
+  // 2. Rolling green hills & upper stone terrace moving at the EXACT SAME speed (-tick * 0.25) as the 2nd row of houses!
   ctx.fillStyle = '#15803d';
   ctx.beginPath();
-  ctx.moveTo(0, groundY - 48);
+  ctx.moveTo(0, groundY - 42);
   for (let hx = 0; hx <= W + 36; hx += 36) {
-    const worldX = hx + tick * 0.22;
-    ctx.lineTo(hx, groundY - 66 - Math.sin(worldX * 0.015) * 12);
+    const worldX = hx + tick * 0.25;
+    ctx.lineTo(hx, groundY - 58 - Math.sin(worldX * 0.015) * 10);
   }
-  ctx.lineTo(W, groundY - 48);
+  ctx.lineTo(W, groundY - 42);
   ctx.closePath();
   ctx.fill();
 
-  // Solid ground & stone seawall terrace directly beneath the 2nd layer of houses (baseY2 = groundY - 42)
+  // Solid wooden & stone seawall terrace directly beneath the 2nd layer of houses (baseY2 = groundY - 42), scrolling at -tick * 0.25!
+  ctx.fillStyle = '#5c2d16';
+  ctx.fillRect(0, groundY - 46, W, 10);
   ctx.fillStyle = '#475569';
-  ctx.fillRect(0, groundY - 68, W, 30);
-  ctx.fillStyle = '#64748b';
-  ctx.fillRect(0, groundY - 46, W, 8);
-  ctx.strokeStyle = '#334155';
+  ctx.fillRect(0, groundY - 42, W, 6);
+  ctx.strokeStyle = '#291205';
   ctx.lineWidth = 1.5;
-  for (let sx = 0; sx < W; sx += 24) {
-    ctx.strokeRect(sx, groundY - 46, 24, 8);
+  const plankSpan2 = W + 72;
+  for (let sx = 0; sx < Math.ceil(plankSpan2 / 24); sx++) {
+    const px2 = (((sx * 24 - tick * 0.25) % plankSpan2) + plankSpan2) % plankSpan2 - 36;
+    ctx.strokeRect(px2, groundY - 46, 24, 9);
   }
 
   // 3. Front row (2nd layer) of houses & striped market pavilions standing on that stone ground terrace
@@ -1145,75 +1114,91 @@ function drawBackgroundLayers(r) {
       ctx.closePath();
       ctx.fill();
     });
-    // Whole golden wheat fields (some catching fire!) + clumped, varied burning village clusters & fighting dwarves/goblins!
-    const villageSpan = W + 340;
-    // 1. Whole swaying golden wheat fields across the lower slopes (with spreading fire patches!)
-    for (let wf = 0; wf < 3; wf++) {
-      const fx0 = (((wf * (villageSpan / 3) + 20 - tick * 0.21) % villageSpan) + villageSpan) % villageSpan - 170;
-      const fw = 92 + (wf % 2) * 34;
-      const fy = groundY - 24;
-      // Rich tilled soil strip under wheat field
+    // Unified world-scroll loop where wide 2-layer wheat fields & clumped burning towns are strictly separated!
+    const villageSpan = Math.max(1280, W + 620);
+
+    // 1. Wide 2-Layer Golden Wheat Fields (placed at offsets 0.25 and 0.78, far away from towns at 0.04, 0.50, 0.96!)
+    const wheatFields = [
+      { centerFrac: 0.26, width: 195, burning: true },
+      { centerFrac: 0.75, width: 210, burning: true }
+    ];
+    wheatFields.forEach((fld, wf) => {
+      const fx0 = (((villageSpan * fld.centerFrac - fld.width * 0.5 - tick * 0.20) % villageSpan) + villageSpan) % villageSpan - 180;
+      const fw = fld.width;
+      const backY = groundY - 31;
+      const frontY = groundY - 23;
+
+      // Back Layer of Wheat Field (darker warm gold, slightly higher on slope for depth)
+      ctx.fillStyle = '#5c2d16';
+      ctx.fillRect(fx0 + 6, backY - 2, fw - 12, 5);
+      for (let st = 6; st < fw - 6; st += 4.2) {
+        const sx = fx0 + st;
+        const sway = Math.sin(tick * 0.07 + sx * 0.08) * 2.6;
+        const stalkH = 11 + ((Math.round(st) * 5) % 5);
+        const onFire = fld.burning && (st > fw * 0.30 && st < fw * 0.72);
+        ctx.strokeStyle = onFire ? '#92400e' : '#ca8a04';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(sx, backY); ctx.quadraticCurveTo(sx + sway * 0.5, backY - stalkH * 0.6, sx + sway, backY - stalkH); ctx.stroke();
+        ctx.fillStyle = onFire ? '#78350f' : '#fde047';
+        ctx.beginPath(); ctx.ellipse(sx + sway, backY - stalkH, 1.3, 2.7, 0.2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Front Layer of Wheat Field (bright golden stalks + catching fire!)
       ctx.fillStyle = '#713f12';
-      ctx.fillRect(fx0, fy - 2, fw, 6);
-      // Dense swaying golden wheat stalks
+      ctx.fillRect(fx0, frontY - 2, fw, 6);
       for (let st = 0; st < fw; st += 3.5) {
         const sx = fx0 + st;
-        const sway = Math.sin(tick * 0.08 + sx * 0.09) * 3.2;
-        const stalkH = 12 + ((Math.round(st) * 7) % 6);
-        const onFire = (wf !== 1) && (st > fw * 0.35 && st < fw * 0.78);
+        const sway = Math.sin(tick * 0.085 + sx * 0.09 + 1.1) * 3.4;
+        const stalkH = 13 + ((Math.round(st) * 7) % 6);
+        const onFire = fld.burning && (st > fw * 0.28 && st < fw * 0.74);
         ctx.strokeStyle = onFire ? '#b45309' : '#eab308';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(sx, fy);
-        ctx.quadraticCurveTo(sx + sway * 0.5, fy - stalkH * 0.6, sx + sway, fy - stalkH);
-        ctx.stroke();
-        // Golden wheat head
+        ctx.lineWidth = 1.7;
+        ctx.beginPath(); ctx.moveTo(sx, frontY); ctx.quadraticCurveTo(sx + sway * 0.5, frontY - stalkH * 0.6, sx + sway, frontY - stalkH); ctx.stroke();
         ctx.fillStyle = onFire ? '#78350f' : '#fef08a';
-        ctx.beginPath();
-        ctx.ellipse(sx + sway, fy - stalkH, 1.4, 3.0, 0.2, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(sx + sway, frontY - stalkH, 1.5, 3.2, 0.2, 0, Math.PI * 2); ctx.fill();
 
-        // Catching fire on portions of the wheat field!
-        if (onFire && Math.round(st) % 7 === 0) {
-          const flH = 10 + Math.sin(tick * 0.25 + st) * 4;
+        if (onFire && Math.round(st) % 8 === 0) {
+          const flH = 11 + Math.sin(tick * 0.25 + st) * 4;
           ctx.fillStyle = '#f97316';
-          ctx.beginPath();
-          ctx.moveTo(sx - 4, fy);
-          ctx.quadraticCurveTo(sx, fy - flH - 5, sx + 4, fy);
-          ctx.fill();
+          ctx.beginPath(); ctx.moveTo(sx - 4.5, frontY); ctx.quadraticCurveTo(sx, frontY - flH - 5, sx + 4.5, frontY); ctx.fill();
           ctx.fillStyle = '#fde047';
-          ctx.beginPath();
-          ctx.moveTo(sx - 2, fy);
-          ctx.quadraticCurveTo(sx, fy - flH * 0.65, sx + 2, fy);
-          ctx.fill();
+          ctx.beginPath(); ctx.moveTo(sx - 2.2, frontY); ctx.quadraticCurveTo(sx, frontY - flH * 0.65, sx + 2.2, frontY); ctx.fill();
         }
       }
-    }
+    });
 
-    // 2. Clumped village clusters with high variance (tall towers, wide barns, small huts)
+    // 2. Clumped village clusters (more common: 3 clusters at 0.03, 0.50, 0.96, strictly separated from the fields!)
     const villageClusters = [
       {
-        cx: 0.18,
+        cx: 0.04,
         houses: [
           { dx: -26, w: 22, h: 16, roofH: 11, wall: '#5c2d16', roof: '#92400e', burning: true },
           { dx: -6,  w: 30, h: 28, roofH: 16, wall: '#451a03', roof: '#78350f', burning: true },
           { dx: 20,  w: 18, h: 14, roofH: 10, wall: '#713f12', roof: '#9a3412', burning: false },
-          { dx: 36,  w: 14, h: 34, roofH: 14, wall: '#57534e', roof: '#1e3a8a', burning: true } // Watchtower
+          { dx: 36,  w: 14, h: 34, roofH: 14, wall: '#57534e', roof: '#1e3a8a', burning: true }
         ]
       },
       {
-        cx: 0.66,
+        cx: 0.50,
         houses: [
-          { dx: -32, w: 34, h: 20, roofH: 13, wall: '#78350f', roof: '#991b1b', burning: true }, // Barn
+          { dx: -32, w: 34, h: 20, roofH: 13, wall: '#78350f', roof: '#991b1b', burning: true },
           { dx: -4,  w: 20, h: 24, roofH: 14, wall: '#5c2d16', roof: '#713f12', burning: true },
           { dx: 16,  w: 24, h: 15, roofH: 11, wall: '#451a03', roof: '#92400e', burning: false },
           { dx: 36,  w: 19, h: 21, roofH: 13, wall: '#5c2d16', roof: '#78350f', burning: true }
+        ]
+      },
+      {
+        cx: 0.95,
+        houses: [
+          { dx: -24, w: 26, h: 22, roofH: 14, wall: '#451a03', roof: '#78350f', burning: true },
+          { dx: 2,   w: 18, h: 30, roofH: 15, wall: '#57534e', roof: '#991b1b', burning: true },
+          { dx: 24,  w: 24, h: 16, roofH: 11, wall: '#713f12', roof: '#92400e', burning: false }
         ]
       }
     ];
 
     villageClusters.forEach((cl, cIdx) => {
-      const baseClX = (((W * cl.cx - tick * 0.20) % villageSpan) + villageSpan) % villageSpan - 170;
+      const baseClX = (((villageSpan * cl.cx - tick * 0.20) % villageSpan) + villageSpan) % villageSpan - 180;
       const vy = groundY - 28;
 
       cl.houses.forEach((hs, hIdx) => {
@@ -1319,30 +1304,66 @@ function drawBackgroundLayers(r) {
         const mx = baseX + pk.dx;
         drawDetailedMountain(mx, groundY, pk.w, pk.h, 0.65, true);
 
-        // Rare distant campfire & rising smoke plume on the snowy slope (as rare as the ice-caves!)
-        if (pIdx === 0 && ch.cavePeakIdx === 1) {
-          const fireX = mx + 6;
-          const fireY = groundY - pk.h * 0.36;
-          const flick = Math.sin(tick * 0.25) * 2;
-          // Tiny distant campfire glow
+        // Tiny footsteps (2 offset rows of dots) winding up the snowy mountain slopes!
+        if (pIdx === 1) {
+          const trailPts = [
+            [mx - pk.w * 0.52, groundY - 2],
+            [mx + pk.w * 0.18, groundY - pk.h * 0.24],
+            [mx - pk.w * 0.22, groundY - pk.h * 0.48],
+            [mx + pk.w * 0.10, groundY - pk.h * 0.70],
+            [mx - pk.w * 0.04, groundY - pk.h * 0.86]
+          ];
+          ctx.fillStyle = '#334155';
+          for (let seg = 0; seg < trailPts.length - 1; seg++) {
+            const [x1, y1] = trailPts[seg];
+            const [x2, y2] = trailPts[seg + 1];
+            const segLen = Math.hypot(x2 - x1, y2 - y1);
+            const nx = -(y2 - y1) / segLen;
+            const ny = (x2 - x1) / segLen;
+            const steps = Math.floor(segLen / 5.0);
+            for (let st = 1; st < steps; st++) {
+              const f = st / steps;
+              const side = (st % 2 === 0) ? 1.6 : -1.6;
+              const fx = x1 + (x2 - x1) * f + nx * side;
+              const fy = y1 + (y2 - y1) * f + ny * side;
+              ctx.beginPath();
+              ctx.arc(fx, fy, 1.15, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // Rare distant campfire & rising smoke plume on the snowy slope (exactly as rare as the ice-caves: 1 per chain set!)
+        if (pIdx === 2 && ch.cavePeakIdx === 1) {
+          const fireX = mx - 4;
+          const fireY = groundY - pk.h * 0.34;
+          const flick = Math.sin(tick * 0.25) * 2.2;
+          // Warm firelight halo on the snow
+          const fGlow = ctx.createRadialGradient(fireX, fireY - 3, 1, fireX, fireY - 3, 18);
+          fGlow.addColorStop(0, 'rgba(251, 146, 60, 0.55)');
+          fGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+          ctx.fillStyle = fGlow;
+          ctx.beginPath(); ctx.arc(fireX, fireY - 3, 18, 0, Math.PI * 2); ctx.fill();
+
           ctx.fillStyle = '#f97316';
           ctx.beginPath();
-          ctx.moveTo(fireX - 4, fireY);
-          ctx.lineTo(fireX, fireY - 8 - flick);
-          ctx.lineTo(fireX + 4, fireY);
+          ctx.moveTo(fireX - 4.5, fireY);
+          ctx.lineTo(fireX, fireY - 9 - flick);
+          ctx.lineTo(fireX + 4.5, fireY);
           ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#fde047';
           ctx.beginPath();
-          ctx.moveTo(fireX - 2, fireY);
-          ctx.lineTo(fireX, fireY - 5 + flick * 0.5);
-          ctx.lineTo(fireX + 2, fireY);
+          ctx.moveTo(fireX - 2.2, fireY);
+          ctx.lineTo(fireX, fireY - 5.5 + flick * 0.5);
+          ctx.lineTo(fireX + 2.2, fireY);
           ctx.closePath(); ctx.fill();
-          // Wispy smoke column rising into the cold mountain air
-          for (let sm = 0; sm < 4; sm++) {
-            const age = (tick * 0.35 + sm * 14) % 56;
-            ctx.fillStyle = `rgba(203, 213, 225, ${(0.45 * (1 - age / 56)).toFixed(2)})`;
+
+          // Wispy smoke column rising high above the snowy peak
+          for (let sm = 0; sm < 5; sm++) {
+            const age = (tick * 0.38 + sm * 13) % 64;
+            ctx.fillStyle = `rgba(226, 232, 240, ${(0.55 * (1 - age / 64)).toFixed(2)})`;
             ctx.beginPath();
-            ctx.arc(fireX + Math.sin(tick * 0.03 + sm) * 4 + age * 0.15, fireY - 8 - age, 2.5 + age * 0.08, 0, Math.PI * 2);
+            ctx.arc(fireX + Math.sin(tick * 0.03 + sm) * 5 + age * 0.16, fireY - 9 - age, 2.8 + age * 0.09, 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -1573,44 +1594,42 @@ function drawBackgroundLayers(r) {
     }
     drawWindStreams('rgba(253, 186, 116, 0.2)', 1.15);
   } else if (r.prop === 'cavern') {
-    // Multi-layered deep gemstone cavern with distant abyssal arches, misty depth, glowing crystal clusters,
-    // deep black tunnels with blinking eyes, detailed stalactites & water drips!
+    // Pitch-black terrifying subterranean cavern where ONLY a rare flickering wall torch provides real light,
+    // and gemstones are physically embedded ON stalagmites, stalactites, and cavern rock pillars!
     const gemColors = ['#38bdf8', '#f472b6', '#34d399', '#fde047', '#c084fc'];
     const span = W + 220;
 
-    // Layer 0: Deep distant cavern arches & bioluminescent crystal clusters (slowest parallax)
+    // Pitch-black cavern darkness base
+    ctx.fillStyle = '#010204';
+    ctx.fillRect(0, 0, W, groundY);
+
+    // Rare wall torch (1 per wide cycle) casting a warm radial glow across the dark cavern!
+    const torchSpan = W + 760;
+    const torchX = (((W * 0.52 - tick * 0.14) % torchSpan) + torchSpan) % torchSpan - 380;
+    const torchY = groundY - 54;
+    const torchFlick = Math.sin(tick * 0.28) * 3;
+    const torchGlow = ctx.createRadialGradient(torchX, torchY - 8, 4, torchX, torchY - 8, 175 + torchFlick * 3);
+    torchGlow.addColorStop(0, 'rgba(251, 146, 60, 0.42)');
+    torchGlow.addColorStop(0.45, 'rgba(217, 119, 6, 0.16)');
+    torchGlow.addColorStop(1, 'rgba(1, 2, 4, 0)');
+    ctx.fillStyle = torchGlow;
+    ctx.fillRect(0, 0, W, groundY);
+
+    // Layer 0: Deep distant dark cavern pillars & arches (slowest parallax)
     for (let d = 0; d < 7; d++) {
       const dx = (((d * (span / 7) - tick * 0.05) % span) + span) % span - 110;
-      const dTop = 64 + (d % 3) * 24;
-      const dBot = 48 + ((d + 2) % 3) * 20;
-      ctx.fillStyle = '#031516';
-      ctx.beginPath(); ctx.moveTo(dx - 28, 0); ctx.lineTo(dx, dTop); ctx.lineTo(dx + 28, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(dx - 30, groundY); ctx.lineTo(dx, groundY - dBot); ctx.lineTo(dx + 30, groundY); ctx.closePath(); ctx.fill();
-
-      // Distant glowing crystal cluster on the deep cavern floor
-      const cCol = gemColors[(d * 2) % gemColors.length];
-      ctx.save();
-      ctx.globalAlpha = 0.35;
-      ctx.fillStyle = cCol;
-      ctx.beginPath();
-      ctx.moveTo(dx - 8, groundY); ctx.lineTo(dx - 4, groundY - 18); ctx.lineTo(dx, groundY);
-      ctx.moveTo(dx - 2, groundY); ctx.lineTo(dx + 3, groundY - 24); ctx.lineTo(dx + 8, groundY);
-      ctx.fill();
-      ctx.restore();
+      const dTop = 68 + (d % 3) * 26;
+      const dBot = 52 + ((d + 2) % 3) * 22;
+      ctx.fillStyle = '#04090c';
+      ctx.beginPath(); ctx.moveTo(dx - 30, 0); ctx.lineTo(dx, dTop); ctx.lineTo(dx + 30, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(dx - 32, groundY); ctx.lineTo(dx, groundY - dBot); ctx.lineTo(dx + 32, groundY); ctx.closePath(); ctx.fill();
     }
 
-    // Subtle subterranean mist band for depth separation
-    const mistGrad = ctx.createLinearGradient(0, groundY - 85, 0, groundY);
-    mistGrad.addColorStop(0, 'rgba(45, 212, 191, 0)');
-    mistGrad.addColorStop(1, 'rgba(45, 212, 191, 0.14)');
-    ctx.fillStyle = mistGrad;
-    ctx.fillRect(0, groundY - 85, W, 85);
-
-    // Much larger deep black background cave holes & slower blinking eyes
+    // Deep pitch-black cavern tunnels with ominous blinking eyes inside
     for (let tn = 0; tn < 3; tn++) {
       const tx = (((tn * 265 + 115 - tick * 0.10) % span) + span) % span - 90;
       const ty = groundY - 76;
-      ctx.fillStyle = '#020408';
+      ctx.fillStyle = '#000000';
       ctx.beginPath();
       ctx.arc(tx, ty, 44, Math.PI, 0);
       ctx.lineTo(tx + 44, groundY);
@@ -1622,7 +1641,7 @@ function drawBackgroundLayers(r) {
       if (blink > 0.25) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, (blink - 0.25) * 3.0);
-        ctx.fillStyle = tn % 2 === 0 ? '#fde047' : '#f43f5e';
+        ctx.fillStyle = tn % 2 === 0 ? '#ef4444' : '#fde047';
         ctx.beginPath();
         ctx.ellipse(tx - 8, ty - 10, 3.0, 1.9, 0, 0, Math.PI * 2);
         ctx.ellipse(tx + 8, ty - 10, 3.0, 1.9, 0, 0, Math.PI * 2);
@@ -1631,68 +1650,86 @@ function drawBackgroundLayers(r) {
       }
     }
 
-    // Sparse wall gems (1/10th frequency compared to stalactites)
-    for (let wg = 0; wg < 2; wg++) {
-      const wgx = (((wg * 380 + 190 - tick * 0.14) % span) + span) % span - 90;
-      const wgy = groundY - 26 - (wg % 2) * 14;
-      const rareTwinkle = Math.sin(tick * 0.02 + wg * 5.1) > 0.96 ? 1.0 : 0.45;
-      ctx.save();
-      ctx.globalAlpha = rareTwinkle;
-      ctx.fillStyle = gemColors[wg % gemColors.length];
-      ctx.beginPath();
-      ctx.arc(wgx, wgy, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
+    // Draw the rare wall torch sconce & flame on the cavern wall
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(torchX - 2, torchY - 4, 4, 16);
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.moveTo(torchX - 5, torchY - 4);
+    ctx.quadraticCurveTo(torchX, torchY - 18 - torchFlick, torchX + 5, torchY - 4);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.moveTo(torchX - 2.5, torchY - 4);
+    ctx.quadraticCurveTo(torchX, torchY - 12 + torchFlick * 0.5, torchX + 2.5, torchY - 4);
+    ctx.closePath(); ctx.fill();
 
-    // Detailed stalactites & stalagmites
+    // Detailed dark stalactites & stalagmites with gemstones attached directly ON them!
     for (let i = 0; i < 8; i++) {
       const sx = (((i * (span / 8) - tick * 0.16) % span) + span) % span - 90;
-      const topH = 54 + (i % 3) * 22;
-      const botH = 42 + ((i + 1) % 3) * 18;
+      const topH = 56 + (i % 3) * 22;
+      const botH = 46 + ((i + 1) % 3) * 18;
 
-      // 3D two-tone shaded stalactite
-      ctx.fillStyle = '#134e4a';
+      // Dark shadowy stalactite
+      ctx.fillStyle = '#09191a';
       ctx.beginPath();
       ctx.moveTo(sx - 20, 0); ctx.lineTo(sx, topH); ctx.lineTo(sx, 0);
       ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#042f2e';
+      ctx.fillStyle = '#030a0b';
       ctx.beginPath();
       ctx.moveTo(sx, 0); ctx.lineTo(sx, topH); ctx.lineTo(sx + 20, 0);
       ctx.closePath(); ctx.fill();
 
-      // 3D two-tone shaded stalagmite
-      ctx.fillStyle = '#115e59';
+      // Dark shadowy stalagmite
+      ctx.fillStyle = '#0b1f20';
       ctx.beginPath();
       ctx.moveTo(sx - 20, groundY); ctx.lineTo(sx, groundY - botH); ctx.lineTo(sx, groundY);
       ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#042f2e';
+      ctx.fillStyle = '#030a0b';
       ctx.beginPath();
       ctx.moveTo(sx, groundY); ctx.lineTo(sx, groundY - botH); ctx.lineTo(sx + 20, groundY);
       ctx.closePath(); ctx.fill();
 
-      // Smaller gems at random spots on stalactites, very rarely twinkling
-      const g1x = sx + (((i * 7) % 9) - 4);
-      const g1y = topH * (0.28 + ((i * 13) % 5) * 0.12);
-      const twinkle1 = Math.sin(tick * 0.022 + i * 3.7) > 0.965 ? 1.0 : 0.42;
+      // Gemstone physically attached ON the stalactite body (guaranteed inside triangle width!)
+      const frac1 = 0.35 + ((i * 7) % 3) * 0.12;
+      const maxHalfW1 = 15 * (1 - frac1);
+      const g1x = sx + (((i % 2 === 0) ? -1 : 1) * maxHalfW1 * 0.45);
+      const g1y = topH * frac1;
+      const twinkle1 = Math.sin(tick * 0.022 + i * 3.7) > 0.96 ? 0.95 : 0.35;
       ctx.save();
       ctx.globalAlpha = twinkle1;
       ctx.fillStyle = gemColors[i % gemColors.length];
       ctx.beginPath();
-      ctx.moveTo(g1x, g1y - 3.6); ctx.lineTo(g1x + 3.2, g1y);
-      ctx.lineTo(g1x, g1y + 3.6); ctx.lineTo(g1x - 3.2, g1y);
+      ctx.moveTo(g1x, g1y - 3.4); ctx.lineTo(g1x + 3.0, g1y);
+      ctx.lineTo(g1x, g1y + 3.4); ctx.lineTo(g1x - 3.0, g1y);
       ctx.closePath(); ctx.fill();
       ctx.restore();
 
-      // Slower water drips falling from hanging stalactite tips
+      // Gemstone physically attached ON the stalagmite body!
+      if (i % 2 === 0) {
+        const frac2 = 0.38;
+        const maxHalfW2 = 15 * (1 - frac2);
+        const g2x = sx + (i % 4 === 0 ? -maxHalfW2 * 0.45 : maxHalfW2 * 0.45);
+        const g2y = groundY - botH * frac2;
+        ctx.save();
+        ctx.globalAlpha = 0.42;
+        ctx.fillStyle = gemColors[(i + 2) % gemColors.length];
+        ctx.beginPath();
+        ctx.moveTo(g2x, g2y - 3.5); ctx.lineTo(g2x + 3.0, g2y);
+        ctx.lineTo(g2x, g2y + 3.5); ctx.lineTo(g2x - 3.0, g2y);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      // Water drips falling from hanging stalactite tips
       const dropCycle = (tick * 0.75 + i * 47) % (groundY - topH);
       const dropY = topH + dropCycle;
-      ctx.fillStyle = 'rgba(125, 211, 252, 0.78)';
+      ctx.fillStyle = 'rgba(125, 211, 252, 0.55)';
       ctx.beginPath();
-      ctx.arc(sx, dropY, 2.0, 0, Math.PI * 2);
-      ctx.moveTo(sx - 2.0, dropY);
-      ctx.lineTo(sx, dropY - 5.2);
-      ctx.lineTo(sx + 2.0, dropY);
+      ctx.arc(sx, dropY, 1.8, 0, Math.PI * 2);
+      ctx.moveTo(sx - 1.8, dropY);
+      ctx.lineTo(sx, dropY - 4.8);
+      ctx.lineTo(sx + 1.8, dropY);
       ctx.fill();
     }
   } else if (r.prop === 'fae') {
@@ -1989,36 +2026,84 @@ function drawBackgroundLayers(r) {
       ctx.fill();
     }
 
-    // Big group rushes of monkeys swinging hand-over-hand on vines across the jungle canopy!
-    const rushCycle = tick % 420;
-    if (rushCycle < 260) {
-      const rushProg = rushCycle / 260;
+    // Long hanging vines anchored from the upper jungle canopy with pendulum angular motion + monkeys swinging ON them!
+    const vineCount = 7;
+    const vineAnchors = [];
+    for (let vn = 0; vn < vineCount; vn++) {
+      const anchorX = (((vn * (jSpan / vineCount) + 45 - tick * 0.14) % jSpan) + jSpan) % jSpan - 130;
+      const vineLen = 92 + (vn % 3) * 26;
+      const theta = Math.sin(tick * 0.055 + vn * 1.35) * 0.42; // Pendulum angular motion (radians)
+      const tipX = anchorX + Math.sin(theta) * vineLen;
+      const tipY = Math.cos(theta) * vineLen;
+      vineAnchors.push({ anchorX, vineLen, theta, tipX, tipY });
+
+      // Draw long hanging vine with leafy nodes
+      ctx.strokeStyle = '#365314';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(anchorX, 0);
+      ctx.quadraticCurveTo(
+        anchorX + Math.sin(theta * 0.7) * (vineLen * 0.52),
+        Math.cos(theta * 0.7) * (vineLen * 0.52),
+        tipX,
+        tipY
+      );
+      ctx.stroke();
+
+      // Small leaves along the hanging vine
+      ctx.fillStyle = '#22c55e';
+      [0.35, 0.68].forEach((frac, lIdx) => {
+        const lx = anchorX + Math.sin(theta * frac) * (vineLen * frac);
+        const ly = Math.cos(theta * frac) * (vineLen * frac);
+        ctx.beginPath();
+        ctx.ellipse(lx + (lIdx === 0 ? 4 : -4), ly, 4.5, 2.0, theta + (lIdx === 0 ? 0.5 : -0.5), 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // Group rushes of monkeys swinging directly on those hanging vines with angular momentum!
+    const rushCycle = tick % 440;
+    if (rushCycle < 300) {
+      const rushProg = rushCycle / 300;
       for (let mk = 0; mk < 6; mk++) {
-        const mx = -40 + rushProg * (W + 180) - mk * 38;
-        const swingPhase = tick * 0.14 + mk * 0.95;
-        const arcY = 58 + (mk % 3) * 16 + Math.abs(Math.sin(swingPhase)) * 18;
-        const vineTopX = mx + Math.cos(swingPhase) * 14;
+        const groupX = -60 + rushProg * (W + 220) - mk * 44;
+        // Find the nearest hanging vine and cling to it, or leap mid-air between vines!
+        let bestVine = null;
+        let bestDist = 999;
+        for (const v of vineAnchors) {
+          const d = Math.abs(v.tipX - groupX);
+          if (d < bestDist) { bestDist = d; bestVine = v; }
+        }
 
-        // Hanging jungle vine attached to monkey's outstretched hand
-        ctx.strokeStyle = '#365314';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(vineTopX, 0);
-        ctx.quadraticCurveTo((vineTopX + mx) * 0.5, arcY * 0.5, mx + 3, arcY - 9);
-        ctx.stroke();
+        let mx = groupX;
+        let my = 76 + (mk % 3) * 14 - Math.abs(Math.sin(groupX * 0.045)) * 22;
+        let bodyRot = 0.35;
 
-        // Monkey body, curling tail, head & swinging limbs
+        if (bestVine && bestDist < 38) {
+          const gripFrac = 0.72 + (mk % 3) * 0.11;
+          mx = bestVine.anchorX + Math.sin(bestVine.theta) * (bestVine.vineLen * gripFrac);
+          my = Math.cos(bestVine.theta) * (bestVine.vineLen * gripFrac) + 8;
+          bodyRot = -bestVine.theta * 1.15;
+        }
+
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(bodyRot);
+
+        // Raised arm gripping the hanging vine
+        ctx.strokeStyle = '#5c2d16'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(2, -13); ctx.stroke();
+
+        // Monkey body, head, face & curling tail
         ctx.fillStyle = '#5c2d16';
-        ctx.beginPath(); ctx.ellipse(mx, arcY, 5.5, 7, 0.25, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(mx + 2, arcY - 8, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 1, 5.2, 6.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(2, -7, 4.3, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#fed7aa';
-        ctx.beginPath(); ctx.arc(mx + 3.5, arcY - 7.5, 2.6, 0, Math.PI * 2); ctx.fill();
-        // Curling monkey tail
-        ctx.strokeStyle = '#5c2d16'; ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(mx - 4, arcY + 4);
-        ctx.quadraticCurveTo(mx - 14, arcY + 2, mx - 12, arcY - 6);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(3.5, -6.5, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#5c2d16'; ctx.lineWidth = 1.9;
+        ctx.beginPath(); ctx.moveTo(-4, 5); ctx.quadraticCurveTo(-13, 3, -11, -5); ctx.stroke();
+
+        ctx.restore();
       }
     }
 
@@ -5461,15 +5546,114 @@ function drawEnemy(x, y, r, en) {
     ctx.beginPath(); ctx.arc(0, -4, 11, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#f43f5e'; ctx.fillRect(-4, -6, 3, 3); ctx.fillRect(2, -6, 3, 3);
   } else if (type === 'cavedweller') {
-    // Cave dweller on all fours
-    ctx.fillStyle = '#57534e';
-    ctx.fillRect(-15, 12, 5, 16); ctx.fillRect(-7, 12, 5, 16);
-    ctx.fillRect(6, 12, 5, 16); ctx.fillRect(14, 12, 5, 16);
-    ctx.beginPath(); ctx.roundRect(-20, -2, 38, 16, 8); ctx.fill();
-    ctx.fillStyle = '#a8a29e';
-    ctx.beginPath(); ctx.arc(-18, -6, 9.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#2dd4bf';
-    ctx.fillRect(-23, -8, 3, 3); ctx.fillRect(-17, -8, 3, 3);
+    // Primally terrifying hunched prehistoric man-like Cave Dweller (inspired by reference painting):
+    // stooped muscular hominid posture, long knuckle-dragging arms, matted wild hair, heavy brow ridge,
+    // sunken feral eyes, snarling fangs, and a jagged bone/wood club!
+    const hunchBob = Math.sin(tick * 0.13) * 2.5;
+    const lunge = atk > 0 ? Math.sin(atk * Math.PI) : 0;
+    const clubSwing = Math.sin(tick * 0.10) * 0.25 - lunge * 1.15;
+
+    ctx.save();
+    ctx.translate(-lunge * 14, hunchBob);
+    ctx.scale(1.18, 1.18);
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = '#090705';
+
+    // Bent muscular prehistoric legs & bare clawed feet
+    ctx.fillStyle = '#7c4a2d';
+    ctx.beginPath();
+    ctx.moveTo(-6, 6); ctx.lineTo(-12, 16); ctx.lineTo(-9, 27); ctx.lineTo(-3, 27); ctx.lineTo(-5, 16); ctx.lineTo(1, 7);
+    ctx.moveTo(5, 6);  ctx.lineTo(11, 16);  ctx.lineTo(9, 27);  ctx.lineTo(15, 27); ctx.lineTo(16, 16); ctx.lineTo(11, 7);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Tattered animal-pelt loincloth
+    ctx.fillStyle = '#451a03';
+    ctx.beginPath();
+    ctx.moveTo(-9, 3); ctx.lineTo(12, 3); ctx.lineTo(10, 13); ctx.lineTo(2, 10); ctx.lineTo(-7, 14);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Deeply hunched, barrel-chested muscular hominid torso leaning forward
+    ctx.fillStyle = '#8d5524';
+    ctx.beginPath();
+    ctx.moveTo(-16, -12);
+    ctx.quadraticCurveTo(-2, -21, 14, -10);
+    ctx.lineTo(11, 6);
+    ctx.lineTo(-10, 6);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Rib/muscle shading & matted body hair
+    ctx.strokeStyle = '#4a2c11'; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-8, -6); ctx.lineTo(-2, -4);
+    ctx.moveTo(-7, -1); ctx.lineTo(-1, 1);
+    ctx.stroke();
+    ctx.strokeStyle = '#090705'; ctx.lineWidth = 1.8;
+
+    // Long knuckle-dragging rear arm reaching down toward the ground
+    ctx.fillStyle = '#7c4a2d';
+    ctx.beginPath();
+    ctx.moveTo(6, -9); ctx.lineTo(13, 8); ctx.lineTo(10, 21); ctx.lineTo(5, 20); ctx.lineTo(7, 8); ctx.lineTo(1, -7);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Jutting forward hominid head with heavy Neanderthal brow ridge, wild matted hair & snarling fangs!
+    ctx.save();
+    ctx.translate(-15, -13);
+    ctx.rotate(-0.12 - lunge * 0.15);
+
+    // Wild matted reddish-brown hair & beard
+    ctx.fillStyle = '#5c2d16';
+    ctx.beginPath();
+    ctx.arc(0, -3, 11.5, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // Spiky wild hair locks
+    ctx.beginPath();
+    ctx.moveTo(-8, -11); ctx.lineTo(-11, -17); ctx.lineTo(-4, -13);
+    ctx.moveTo(0, -13);  ctx.lineTo(1, -19);   ctx.lineTo(5, -12);
+    ctx.moveTo(6, -10);  ctx.lineTo(11, -15);  ctx.lineTo(9, -7);
+    ctx.fill(); ctx.stroke();
+
+    // Gaunted prehistoric face & heavy jutting brow
+    ctx.fillStyle = '#8d5524';
+    ctx.beginPath(); ctx.ellipse(-1, -1, 8.5, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#4a2c11';
+    ctx.fillRect(-9, -6, 14, 3.5); // Heavy brow ridge
+
+    // Sunken glowing feral eyes
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.arc(-5.5, -2.5, 1.8, 0, Math.PI * 2); ctx.arc(0.5, -2.5, 1.8, 0, Math.PI * 2); ctx.fill();
+
+    // Snarling open mouth with sharp primal teeth!
+    ctx.fillStyle = '#1c1917';
+    ctx.beginPath(); ctx.ellipse(-3, 4, 5.2, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath();
+    ctx.moveTo(-6.5, 1.5); ctx.lineTo(-5.2, 4.5); ctx.lineTo(-4, 1.5);
+    ctx.moveTo(-1.5, 1.5); ctx.lineTo(-0.2, 4.5); ctx.lineTo(1, 1.5);
+    ctx.moveTo(-5.5, 6.5); ctx.lineTo(-4.2, 4.0); ctx.lineTo(-3, 6.5);
+    ctx.fill();
+    ctx.restore();
+
+    // Front muscular arm wielding a jagged prehistoric bone/wood club!
+    ctx.save();
+    ctx.translate(-12, -8);
+    ctx.rotate(clubSwing);
+    ctx.fillStyle = '#8d5524';
+    ctx.beginPath(); ctx.roundRect(-4, 0, 7, 17, 3); ctx.fill(); ctx.stroke();
+    // Heavy knotted prehistoric club
+    ctx.fillStyle = '#451a03';
+    ctx.beginPath();
+    ctx.moveTo(-2, 14); ctx.lineTo(-5, -18); ctx.lineTo(3, -22); ctx.lineTo(2, 14);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Bone/flint spikes embedded in club head
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.moveTo(-4, -14); ctx.lineTo(-10, -17); ctx.lineTo(-4, -10);
+    ctx.moveTo(2, -16);  ctx.lineTo(8, -19);   ctx.lineTo(2, -12);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
   } else if (type === 'fae_dryad') {
     drawSylvanDryad(atk);
   } else if (type === 'thorn_sprite') {
@@ -5634,6 +5818,81 @@ function animate() {
       ctx.filter = `brightness(${brightVal.toFixed(3)}) grayscale(1)`;
       drawEnemy(ex, ey, r, en);
     }
+    ctx.restore();
+  }
+
+  // 4b. In-arena Boss Victory Chest spawned where the boss died (opens & floats revealed treasure above it!)
+  if (state.bossStageChest && state.bossStageChest.realm === state.activeRealm) {
+    const bc = state.bossStageChest;
+    bc.openProg = Math.min(1, bc.openProg + 0.045);
+    bc.floatY = Math.min(34, bc.floatY + 0.85);
+    const cx = bc.x;
+    const cy = groundY - 12;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Golden aura behind open chest
+    const aura = ctx.createRadialGradient(0, -14, 4, 0, -14, 58);
+    aura.addColorStop(0, 'rgba(250, 204, 21, 0.48)');
+    aura.addColorStop(1, 'rgba(250, 204, 21, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath(); ctx.arc(0, -14, 58, 0, Math.PI * 2); ctx.fill();
+
+    // Chest shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+    ctx.beginPath(); ctx.ellipse(0, 15, 28, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Chest base
+    ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-22, -4, 44, 20, [2, 2, 5, 5]); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(-20, -4, 5, 19); ctx.fillRect(15, -4, 5, 19);
+
+    // Animated opening lid
+    const lidLift = bc.openProg * 12;
+    const lidScaleY = 1 - bc.openProg * 0.45;
+    ctx.save();
+    ctx.translate(0, -4 - lidLift);
+    ctx.scale(1, lidScaleY);
+    ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-23, 0); ctx.lineTo(-23, -9); ctx.quadraticCurveTo(0, -18, 23, -9); ctx.lineTo(23, 0);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(-20, -10, 5, 10); ctx.fillRect(15, -10, 5, 10);
+    ctx.restore();
+
+    // Revealed treasure floating above the open chest!
+    if (bc.openProg > 0.35 && bc.item) {
+      const itemY = -18 - bc.floatY + Math.sin(tick * 0.1) * 3;
+      const rCols = {
+        Common: '#cbd5e1',
+        Rare: '#38bdf8',
+        Epic: '#c084fc',
+        Legendary: '#fbbf24',
+        Mythic: '#fb7185'
+      };
+      const badgeCol = rCols[bc.item.rarity] || '#fde047';
+
+      // Glowing treasure orb / badge
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = badgeCol;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-64, itemY - 24, 128, 28, 8);
+      ctx.fill(); ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = badgeCol;
+      ctx.font = 'bold 9px "JetBrains Mono", monospace';
+      ctx.fillText(`★ ${String(bc.item.rarity || 'RARE').toUpperCase()} TREASURE ★`, 0, itemY - 13);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px "Fredoka", sans-serif';
+      ctx.fillText(bc.item.name, 0, itemY - 2);
+    }
+
     ctx.restore();
   }
 
