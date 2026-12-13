@@ -201,7 +201,35 @@ const soundtrackEngine = {
     this.updateUI();
   },
 
+  isTrackUnlocked(trackId) {
+    if (trackId === 'auto' || trackId === 'realm1' || String(trackId).startsWith('custom_')) return true;
+    if (typeof state !== 'undefined' && state.debugMode) return true;
+    const list = (typeof state !== 'undefined' && Array.isArray(state.unlockedTracks)) ? state.unlockedTracks : ['auto', 'realm1'];
+    return list.includes(trackId);
+  },
+
+  unlockOrPlayTrack(trackId, cost = 150) {
+    if (!this.isTrackUnlocked(trackId)) {
+      if (typeof state === 'undefined' || state.coins < cost) {
+        if (typeof toast === 'function') toast(`Need ${cost} 🪙 to unlock this soundtrack!`, window.innerWidth * 0.5, 110, '#fb7185');
+        return false;
+      }
+      state.coins -= cost;
+      if (!Array.isArray(state.unlockedTracks)) state.unlockedTracks = ['auto', 'realm1'];
+      state.unlockedTracks.push(trackId);
+      if (typeof saveQuest === 'function') saveQuest();
+      if (typeof refreshUI === 'function') refreshUI();
+      if (typeof toast === 'function') toast('🎵 Soundtrack Unlocked!', window.innerWidth * 0.5, 110, '#34d399');
+    }
+    this.selectTrack(trackId);
+    return true;
+  },
+
   selectTrack(trackId) {
+    if (!this.isTrackUnlocked(trackId)) {
+      if (typeof openModal === 'function') openModal('shop-modal');
+      return;
+    }
     this.selectedTrack = trackId;
     this.savePrefs();
     this.syncTrack(true);
@@ -232,7 +260,8 @@ const soundtrackEngine = {
     const petModal = document.getElementById('pet-room-modal');
     if (petModal && !petModal.classList.contains('hidden')) return 'petroom';
     if (typeof state !== 'undefined') {
-      return `realm${state.activeRealm || 1}`;
+      const autoId = `realm${state.activeRealm || 1}`;
+      return this.isTrackUnlocked(autoId) ? autoId : 'realm1';
     }
     return 'realm1';
   },
@@ -407,9 +436,10 @@ const soundtrackEngine = {
     const sel = document.getElementById('music-track-select');
     if (sel) {
       const allTracks = [...SOUNDTRACK_PLAYLIST, ...this.customTracks];
-      sel.innerHTML = allTracks.map(t =>
-        `<option value="${t.id}" ${this.selectedTrack === t.id ? 'selected' : ''}>${t.name}</option>`
-      ).join('');
+      sel.innerHTML = allTracks.map(t => {
+        const ok = this.isTrackUnlocked(t.id);
+        return `<option value="${t.id}" ${!ok ? 'disabled' : ''} ${this.selectedTrack === t.id ? 'selected' : ''}>${t.name}${ok ? '' : ' (🔒 Unlock in Shop - 150 🪙)'}</option>`;
+      }).join('');
     }
     const volSlider = document.getElementById('music-vol-slider');
     if (volSlider) volSlider.value = String(Math.round(this.volume * 100));
