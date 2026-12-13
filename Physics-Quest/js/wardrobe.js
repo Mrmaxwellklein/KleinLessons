@@ -116,6 +116,7 @@ const HELMET_CATALOG = [
   { id: 'hat_tricorn',    shape: 'tricorn',       name: 'Captain Tricorn Hat',    rarity: 'Rare',      isMetal: false, defaultUnlocked: false },
   { id: 'hat_flower',     shape: 'flower_crown',  name: 'Fae Blossom Wreath',     rarity: 'Rare',      isMetal: false, defaultUnlocked: false },
   { id: 'hat_headband',   shape: 'headband',      name: 'Shinobi Cloth Headband', rarity: 'Common',    isMetal: false, defaultUnlocked: true },
+  { id: 'hat_christmas',  shape: 'christmas_hat', name: 'Christmas Santa Hat',    rarity: 'Rare',      isMetal: false, seasonal: 'christmas', defaultUnlocked: false },
   { id: 'viking_horned',  shape: 'viking_horned', name: 'Viking Horned Helm',     rarity: 'Rare',      isMetal: true,  defaultUnlocked: false },
   { id: 'spartan_crest',  shape: 'spartan_crest', name: 'Spartan Plumed Helm',    rarity: 'Rare',      isMetal: true,  defaultUnlocked: false },
   { id: 'lion_visor',     shape: 'lion_visor',    name: 'Lion-Crest Open Helm',   rarity: 'Epic',      isMetal: true,  defaultUnlocked: false },
@@ -183,7 +184,8 @@ const WEAPON_CATALOG = [
   { id: 'star_wand',    shape: 'star_wand',    name: 'Starlight Wand',      rarity: 'Rare',      defaultUnlocked: false },
   { id: 'orb_staff',    shape: 'orb_staff',    name: 'Vector Orb Staff',    rarity: 'Epic',      defaultUnlocked: false },
   { id: 'tesla_coil',   shape: 'tesla_coil',   name: 'Tesla Plasma Spire',  rarity: 'Legendary', defaultUnlocked: false },
-  { id: 'necro_scroll', name: 'Eldritch Scroll',     rarity: 'Mythic',    defaultUnlocked: false }
+  { id: 'necro_scroll', name: 'Eldritch Scroll',     rarity: 'Mythic',    defaultUnlocked: false },
+  { id: 'snowball',     shape: 'snowball',     name: 'Frosty Snowball',     rarity: 'Rare',      seasonal: 'christmas', defaultUnlocked: false }
 ];
 
 /* ==================== DISTINCT COMPLETE OUTFITS (NO DUPLICATES) ==================== */
@@ -199,7 +201,10 @@ const COMPLETE_OUTFITS = [
   { id: 'outfit_priestess',     name: 'Sanctuary High Priestess', rarity: 'Legendary', topId: 'top_tunic',   botId: 'bot_maxi',     topColor: 6,  trimColor: 4,  botColor: 14, accId: 17, accColor: 1 },
   { id: 'outfit_solar_phoenix', name: 'Solar Phoenix Armor',      rarity: 'Legendary', topId: 'top_dragon',  botId: 'bot_ruffle',   topColor: 1,  trimColor: 16, botColor: 10, accId: 8,  accColor: 16 },
   { id: 'outfit_cyberpunk',     name: 'Neon Netrunner Suit',      rarity: 'Epic',      topId: 'top_cyber',   botId: 'bot_slacks',   topColor: 5,  trimColor: 8,  botColor: 5,  accId: 6,  accColor: 8 },
-  { id: 'outfit_labcoat',       name: 'Quantum Lab Scientist',    rarity: 'Rare',      topId: 'top_labcoat', botId: 'bot_mini',     topColor: 6,  trimColor: 8,  botColor: 2,  accId: 3,  accColor: 8 }
+  { id: 'outfit_labcoat',       name: 'Quantum Lab Scientist',    rarity: 'Rare',      topId: 'top_labcoat', botId: 'bot_mini',     topColor: 6,  trimColor: 8,  botColor: 2,  accId: 3,  accColor: 8 },
+  { id: 'outfit_snowman',       name: 'Frosty Snowman Suit',      rarity: 'Epic',      seasonal: 'christmas', topId: 'top_tunic',   botId: 'bot_trousers', topColor: 6,  trimColor: 1,  botColor: 6,  accId: 7,  accColor: 1 },
+  { id: 'outfit_santa',         name: 'Santa Claus Costume',      rarity: 'Legendary', seasonal: 'christmas', topId: 'top_tunic',   botId: 'bot_trousers', topColor: 1,  trimColor: 6,  botColor: 1,  accId: 1,  accColor: 4 },
+  { id: 'outfit_grinch',        name: 'Grinch Holiday Suit',      rarity: 'Legendary', seasonal: 'christmas', topId: 'top_tunic',   botId: 'bot_trousers', topColor: 1,  trimColor: 6,  botColor: 3,  accId: 18, accColor: 3 }
 ];
 
 const FACES_CATALOG = [
@@ -234,7 +239,8 @@ const ACCESSORIES_CATALOG = [
   { id: 14, name: 'Flowing Grimoire & Censer', rarity: 'Legendary', defaultUnlocked: false },
   { id: 15, name: 'Triple-Skull Chain Censer', rarity: 'Legendary', defaultUnlocked: false },
   { id: 16, name: 'Cathedral Bell-Censer',     rarity: 'Epic',      defaultUnlocked: false },
-  { id: 17, name: 'Crimson Necro Cloak',       rarity: 'Mythic',    defaultUnlocked: false }
+  { id: 17, name: 'Crimson Necro Cloak',       rarity: 'Mythic',    defaultUnlocked: false },
+  { id: 18, name: 'Holly Sprig',               rarity: 'Rare',      seasonal: 'christmas', defaultUnlocked: false }
 ];
 
 const WARDROBE_PARTS = {
@@ -470,6 +476,25 @@ function drawHatOrHelmet(ctx, helmObj, customHatHex, helmMetalId, p) {
       ctx.fillStyle = cols[(i + 2) % cols.length];
       ctx.beginPath(); ctx.arc(i * 4, -29.5 + Math.abs(i) * 0.6, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
+  } else if (shape === 'christmas_hat') {
+    // Plush red Santa cap with fluffy white brim & drooping pom-pom
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.moveTo(-10, -28);
+    ctx.quadraticCurveTo(-3, -46, 13, -38);
+    ctx.quadraticCurveTo(16, -33, 14, -29);
+    ctx.lineTo(10, -28);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // White fur trim band
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.roundRect(-11, -30.5, 22, 4.5, 2.2);
+    ctx.fill(); ctx.stroke();
+    // Fluffy pom-pom at tip
+    ctx.beginPath();
+    ctx.arc(15, -31, 3.2, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
   } else if (shape === 'headband') {
     ctx.fillStyle = mCol.primary;
     ctx.fillRect(-9.5, -29.5, 19, 3.5); ctx.strokeRect(-9.5, -29.5, 19, 3.5);
@@ -658,6 +683,19 @@ function drawMetalWeapon(ctx, shape, mCol, t) {
     ctx.beginPath(); ctx.roundRect(-8, -14, 14, 24, 3); ctx.fill(); ctx.stroke();
     ctx.fillStyle = mCol.primary;
     ctx.beginPath(); ctx.moveTo(-6, 10); ctx.quadraticCurveTo(-2, 18 + sw, 6, 22 + sw); ctx.lineTo(11, 18 + sw); ctx.lineTo(4, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (shape === 'snowball') {
+    const bob = Math.sin(t * 0.16) * 1.5;
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(-1, -4 + bob, 7.5, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#bae6fd';
+    ctx.beginPath();
+    ctx.arc(-3.2, -6 + bob, 2.2, 0, Math.PI * 2);
+    ctx.arc(2.5, -2 + bob, 1.5, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   ctx.restore();
@@ -684,7 +722,9 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
   const hatCol    = getWardrobeColorHex(WARDROBE_COLORS, cfg.hatColor || 5);
   const accCol    = getWardrobeColorHex(WARDROBE_COLORS, accColorId);
   const hairCol   = getWardrobeColorHex(HAIR_COLORS, cfg.hairColor || 2);
-  const skinCol   = getWardrobeColorHex(WARDROBE_SKIN_TONES, cfg.skinTone || 1);
+  const skinCol   = outfitObj.id === 'outfit_snowman' ? '#f8fafc'
+                  : outfitObj.id === 'outfit_grinch'  ? '#65a30d'
+                  : getWardrobeColorHex(WARDROBE_SKIN_TONES, cfg.skinTone || 1);
 
   const helmObj   = HELMET_CATALOG.find(h => h.id === cfg.helmetId) || HELMET_CATALOG[0];
   const wepObj    = WEAPON_CATALOG.find(w => w.id === cfg.weaponId) || WEAPON_CATALOG[0];
@@ -785,6 +825,18 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
     ctx.fillStyle = trimCol;
     ctx.fillRect(-2.5, -13, 5, 17);
   }
+  if (outfitObj.id === 'outfit_snowman') {
+    // Three coal buttons down front of snowman torso
+    ctx.fillStyle = '#0f172a';
+    [-9, -4, 0.5].forEach(by => {
+      ctx.beginPath(); ctx.arc(0, by, 1.6, 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (outfitObj.id === 'outfit_santa' || outfitObj.id === 'outfit_grinch') {
+    // Plush white fur vertical trim & hem on Santa/Grinch coat
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(-2.2, -13, 4.4, 17);
+    ctx.fillRect(-hipW, 2.5, hipW * 2, 3);
+  }
 
   // Waist Sash / Belt
   ctx.fillStyle = activeAccId === 1 ? accCol : trimCol;
@@ -865,7 +917,34 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
   // Hat or Metal Helmet (strictly above eyes!)
   drawHatOrHelmet(ctx, helmObj, hatCol, cfg.helmetMetal || 'iron', p);
 
-  // Halo (#6), Scarf (#7) & Censers/Bells (#9-#17)
+  if (outfitObj.id === 'outfit_snowman') {
+    // Orange carrot nose pointing forward
+    ctx.fillStyle = '#f97316';
+    ctx.strokeStyle = '#9a3412';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(0, -21.5); ctx.lineTo(-7.5, -19.5); ctx.lineTo(0, -18.5);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+
+  // Halo (#6), Scarf (#7), Censers/Bells (#9-#17) & Holly Sprig (#18)
+  if (activeAccId === 18) {
+    // Holly Sprig accessory (two glossy serrated green leaves + 3 bright red berries)
+    ctx.save();
+    ctx.translate(-5, -9);
+    ctx.fillStyle = '#15803d';
+    ctx.strokeStyle = '#052e16';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.ellipse(-3.5, -1.5, 4.2, 2.1, -0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(3.5, -1.5, 4.2, 2.1, 0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(-1.4, 0.6, 1.7, 0, Math.PI * 2);
+    ctx.arc(1.5, 0.6, 1.7, 0, Math.PI * 2);
+    ctx.arc(0, -1.2, 1.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
   if (activeAccId === 6) {
     ctx.strokeStyle = accCol; ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.ellipse(0, -43, 11, 3, 0, 0, Math.PI * 2); ctx.stroke();
