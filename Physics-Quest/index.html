@@ -55,6 +55,7 @@
 
         try {
           const lbRef = doc(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard', uid);
+          const summary = (typeof buildFullStatsSummary === 'function') ? buildFullStatsSummary() : null;
           await setDoc(lbRef, {
             uid,
             displayName,
@@ -63,6 +64,7 @@
             score,
             selectedClass: s.selectedClass || 'mage',
             activeRealm: s.activeRealm || 1,
+            statsSummary: summary,
             updatedAt: Date.now()
           }, { merge: true });
 
@@ -163,7 +165,8 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="hud-quickview-btn" onclick="openModal('quickview-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">👁️ Quick View</button>
+        <button id="hud-inventory-btn" onclick="openModal('armory-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">🎒 Inventory</button>
+        <button id="hud-stats-btn" onclick="openModal('stats-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-cyan-600 border-cyan-900 text-white font-extrabold text-xs">📊 Player Stats</button>
         <button id="hud-cheats-btn" onclick="openModal('cheat-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-amber-300 font-extrabold text-xs">🎟️ Cheats</button>
         <button id="hud-leaderboard-btn" onclick="openModal('leaderboard-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-500/20 border-amber-700 text-amber-200 font-extrabold text-xs">🏆 Leaderboard</button>
         <button id="desmos-toggle-btn" onclick="toggleDesmos()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-teal-500 border-teal-800 text-slate-950 font-extrabold text-xs">🧮 Desmos</button>
@@ -173,6 +176,7 @@
         <button id="pet-room-btn" onclick="openPetRoom()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-pink-600 border-pink-900 text-white font-bold text-xs flex items-center gap-1.5">
           <span>🐾 Pet Room</span>
           <span id="hud-strawberries" class="bg-pink-950/80 px-1.5 py-0.5 rounded text-pink-200 font-mono-tech">🍓 0</span>
+          <span id="hud-pet-bonus" class="hidden bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded font-mono-tech font-extrabold">+0%</span>
         </button>
         <button id="hud-shop-btn" onclick="openModal('shop-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-400 border-amber-600 text-slate-950 font-bold text-xs">🏪 Shop</button>
         <div class="relative group flex items-center gap-1.5">
@@ -187,33 +191,115 @@
     </div>
   </header>
 
-  <!-- GLOBAL LEADERBOARD MODAL -->
+  <!-- GLOBAL LEADERBOARD MODAL (WITH REGION, STAT & TIMEFRAME CONTROLS) -->
   <div id="leaderboard-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="rpg-card max-w-2xl w-full p-5 space-y-4 max-h-[88vh] overflow-y-auto border-amber-400/60">
+    <div class="rpg-card max-w-2xl w-full p-4 space-y-3 max-h-[88vh] overflow-y-auto border-amber-400/60">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
         <div>
-          <h2 id="lb-modal-title" class="text-lg font-extrabold text-amber-300">🏆 Global Physics Quest Leaderboard</h2>
-          <p id="lb-modal-sub" class="text-xs text-slate-400">Synced live via Firebase Firestore (Top 25 players)</p>
+          <h2 id="lb-modal-title" class="text-base font-extrabold text-amber-300">🏆 Global Physics Quest Leaderboard</h2>
+          <p id="lb-modal-sub" class="text-[11px] text-slate-400">Filter rankings by Region, Stat Metric &amp; Rolling Timeframe</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="loadLeaderboard()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold">↻ Refresh</button>
-          <button type="button" onclick="closeModal('leaderboard-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
-        </div>
-      </div>
-
-      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div>
-          <span class="text-slate-400">Your Quest Score:</span>
-          <strong id="lb-my-score" class="font-mono-tech text-amber-300 text-sm ml-1">0 PTS</strong>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="lb-post-status" class="text-[11px] text-slate-400"></span>
-          <button type="button" onclick="postScoreNow()" class="rpg-btn px-3.5 py-1.5 rounded-xl bg-cyan-400 border-cyan-700 text-slate-950 font-extrabold text-xs">Post to Leaderboard</button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="loadLeaderboard()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold">↻</button>
+          <button type="button" onclick="closeModal('leaderboard-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
         </div>
       </div>
 
-      <div id="leaderboard-rows" class="space-y-2 text-xs">
+      <!-- Toggleable Timeframe Pills + Region & Metric Dropdowns -->
+      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 space-y-2 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex gap-1">
+            <button type="button" id="lb-tf-day" onclick="setLeaderboardTimeframe('day')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">Rolling Day</button>
+            <button type="button" id="lb-tf-week" onclick="setLeaderboardTimeframe('week')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">Rolling Week</button>
+            <button type="button" id="lb-tf-all" onclick="setLeaderboardTimeframe('all')" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px]">All Time</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="lb-post-status" class="text-[10px] text-slate-400"></span>
+            <button type="button" onclick="postScoreNow()" class="rpg-btn px-3 py-1 rounded-lg bg-cyan-400 border-cyan-700 text-slate-950 font-extrabold text-[11px]">Post Stats</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 block mb-0.5">Region / Realm:</label>
+            <select id="lb-region-select" onchange="loadLeaderboard()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white">
+              <option value="all">🌍 All Regions (Overall)</option>
+              <option value="1">🌲 Realm 1: Whispering Forest</option>
+              <option value="2">🐸 Realm 2: Toxic Dusk Swamp</option>
+              <option value="3">🏔️ Realm 3: Parabolic Peaks</option>
+              <option value="4">❄️ Realm 4: Frostbite Summit</option>
+              <option value="5">🏰 Realm 5: Vale of the Arryns</option>
+              <option value="6">🏴‍☠️ Realm 6: Portside Corsair Deck</option>
+              <option value="7">🌋 Realm 7: Magma Joule Foundry</option>
+              <option value="8">💎 Realm 8: Gemstone Impulse Cavern</option>
+              <option value="9">🧚 Realm 9: Twilight Fae Forest</option>
+              <option value="10">🪦 Realm 10: Moonlit Boneyard</option>
+              <option value="11">🕷️ Realm 11: Overgrown Optic Jungle</option>
+              <option value="12">🐱 Realm 12: Balerion’s Lair</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 block mb-0.5">Rank By Stat:</label>
+            <select id="lb-metric-select" onchange="loadLeaderboard()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white">
+              <option value="score">🏆 Quest Score</option>
+              <option value="accuracy">🎯 Highest Accuracy (%)</option>
+              <option value="answered">📚 Questions Answered</option>
+              <option value="streak">🔥 Highest Correct Streak</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="leaderboard-rows" class="space-y-1.5 text-xs">
         <div class="text-center text-slate-400 py-6">Loading global rankings...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYER STATS MODAL -->
+  <div id="stats-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-xl w-full p-4 space-y-3 max-h-[90vh] overflow-y-auto border-cyan-400/60">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <div>
+          <h2 class="text-base font-extrabold text-cyan-300">📊 Player &amp; Realm Performance Stats</h2>
+          <p class="text-[11px] text-slate-400">Streaks &amp; stats persist across logouts and breaks.</p>
+        </div>
+        <button type="button" onclick="closeModal('stats-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+
+      <!-- Region Dropdown + Rolling Timeframe Toggle Pills -->
+      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <select id="stats-region-select" onchange="renderPlayerStatsModal()" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+          <option value="all">🌍 All Realms (Overall)</option>
+          <option value="1">🌲 Realm 1: Whispering Forest</option>
+          <option value="2">🐸 Realm 2: Toxic Dusk Swamp</option>
+          <option value="3">🏔️ Realm 3: Parabolic Peaks</option>
+          <option value="4">❄️ Realm 4: Frostbite Summit</option>
+          <option value="5">🏰 Realm 5: Vale of the Arryns</option>
+          <option value="6">🏴‍☠️ Realm 6: Portside Corsair Deck</option>
+          <option value="7">🌋 Realm 7: Magma Joule Foundry</option>
+          <option value="8">💎 Realm 8: Gemstone Impulse Cavern</option>
+          <option value="9">🧚 Realm 9: Twilight Fae Forest</option>
+          <option value="10">🪦 Realm 10: Moonlit Boneyard</option>
+          <option value="11">🕷️ Realm 11: Overgrown Optic Jungle</option>
+          <option value="12">🐱 Realm 12: Balerion’s Lair</option>
+        </select>
+        <div class="flex gap-1">
+          <button type="button" id="stats-tf-day" onclick="setPlayerStatsTimeframe('day')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">Rolling Day</button>
+          <button type="button" id="stats-tf-week" onclick="setPlayerStatsTimeframe('week')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">Rolling Week</button>
+          <button type="button" id="stats-tf-all" onclick="setPlayerStatsTimeframe('all')" class="px-2.5 py-1 rounded-lg bg-cyan-400 text-slate-950 font-extrabold text-[11px]">All Time</button>
+        </div>
+      </div>
+
+      <!-- 3 Headline Stat Cards -->
+      <div id="player-stats-cards" class="grid grid-cols-3 gap-2 text-center"></div>
+
+      <!-- Active Streak & Happy Pet Bonus Strip -->
+      <div id="player-stats-banners" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+
+      <!-- Per-Realm Summary Table -->
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+        <div class="text-[11px] font-bold text-slate-300 mb-1.5">Per-Region Breakdown (<span id="stats-table-tf-label">All Time</span>)</div>
+        <div id="player-stats-realm-table" class="max-h-44 overflow-y-auto divide-y divide-slate-800/80 text-[11px]"></div>
       </div>
     </div>
   </div>
@@ -536,7 +622,7 @@
       </div>
       <div class="flex flex-wrap gap-2 justify-center">
         <button id="open-chest-btn" onclick="openTreasureChest()" class="rpg-btn px-5 py-2.5 rounded-xl bg-purple-500 border-purple-800 text-white font-extrabold text-xs">🎰 Spin &amp; Open Chest</button>
-        <button onclick="closeModal('loot-modal'); openModal('quickview-modal');" class="rpg-btn px-4 py-2.5 rounded-xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">👁️ Quick View</button>
+        <button onclick="closeModal('loot-modal'); openModal('armory-modal');" class="rpg-btn px-4 py-2.5 rounded-xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">🎒 Inventory</button>
       </div>
       <p class="text-[11px] text-slate-400">Earn more chests by clearing Wave 3 and defeating Realm Bosses!</p>
     </div>
@@ -548,7 +634,7 @@
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
         <h2 id="armory-modal-title" class="text-base font-extrabold text-indigo-300">⚔️ Character Customizer &amp; Armory</h2>
         <div class="flex items-center gap-1.5">
-          <button onclick="closeModal('armory-modal'); openModal('quickview-modal');" class="px-2.5 py-1 rounded-lg bg-pink-600 text-white text-xs font-bold">👁️ Quick View</button>
+          <button onclick="closeModal('armory-modal'); openModal('quickview-modal');" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-pink-300 text-xs font-bold">📖 Full Catalog</button>
           <button onclick="closeModal('armory-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
         </div>
       </div>
@@ -1186,7 +1272,13 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
         unlockedPetVariants: ['classic', 'golden', 'chocolate', 'snow_frost', 'dalmatian', 'calico']
       },
       encounterIdx: 0, heroHp: 100, heroMaxHp: 100, enemyHp: 55, enemyMaxHp: 55,
-      streak: 0, runCorrect: 0, runTotal: 0, skillCharges: 1, critPrimed: false,
+      streak: 0, persistentStreak: 0, realmCurrentStreak: {},
+      answerHistory: [], // [{ t: ms, r: realmNum, ok: 1|0 }] kept for 7 days
+      allTimeStats: {
+        overall: { answered: 0, correct: 0, highestAccuracy: 0, highestStreak: 0 },
+        realms: {}
+      },
+      runCorrect: 0, runTotal: 0, skillCharges: 1, critPrimed: false,
       currentQuestion: null, turnLocked: false, debugMode: false,
       heroDash: 0, enemyShake: 0, heroShake: 0, levelUpAnim: 0,
       effects: [], particles: []
@@ -1373,13 +1465,37 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
       }
     }
 
+    function getHappyPetBonus() {
+      const petId = state.cosmetics && state.cosmetics.pet;
+      if (!petId || petId === 'none') return { active: false, pct: 0, mult: 1, name: '', rarity: '' };
+      const petMeta = (typeof COSMETIC_CATALOG !== 'undefined' && Array.isArray(COSMETIC_CATALOG.pets))
+        ? COSMETIC_CATALOG.pets.find(p => p.id === petId)
+        : null;
+      if (!petMeta) return { active: false, pct: 0, mult: 1, name: '', rarity: '' };
+      const ps = (state.petStats && state.petStats[petId]) || { happiness: 0, heartsRemainingRealms: 0 };
+      const isHappy = (ps.happiness || 0) >= 70 || (ps.heartsRemainingRealms || 0) > 0;
+      if (!isHappy) return { active: false, pct: 0, mult: 1, name: petMeta.name, rarity: petMeta.rarity || 'Common' };
+
+      const rarityBonusMap = {
+        Common: 5,
+        Rare: 10,
+        Epic: 15,
+        Legendary: 20,
+        Mythic: 25
+      };
+      const rarity = petMeta.rarity || 'Common';
+      const pct = rarityBonusMap[rarity] || 5;
+      return { active: true, pct, mult: 1 + pct / 100, name: petMeta.name, rarity };
+    }
+
     function grantXP(baseAmt) {
       const cap = getRealmMaxLevel();
       if (state.level >= cap || state.level >= MAX_PLAYER_LEVEL) {
         state.xp = 0;
         return 0;
       }
-      const scaledAmt = Math.round(baseAmt * getXpMultiplier());
+      const petBonus = getHappyPetBonus();
+      const scaledAmt = Math.round(baseAmt * getXpMultiplier() * petBonus.mult);
       state.xp += scaledAmt;
       let leveled = false;
       while (state.level < cap && state.level < MAX_PLAYER_LEVEL && state.xp >= getXpNeeded(state.level)) {
@@ -1411,6 +1527,10 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     petRoomRoster: state.petRoomRoster,
     petsUsedThisRealm: state.petsUsedThisRealm,
     unlockedTracks: state.unlockedTracks,
+    persistentStreak: state.persistentStreak,
+    realmCurrentStreak: state.realmCurrentStreak,
+    answerHistory: state.answerHistory,
+    allTimeStats: state.allTimeStats,
     selectedClass: state.selectedClass,
     equippedArmor: state.equippedArmor,
     unlockedClasses: state.unlockedClasses,
@@ -1568,7 +1688,7 @@ function markBossDefeated(unitNum) {
     function startNewRun() {
       const st = getStats();
       state.encounterIdx = 0; state.heroMaxHp = st.maxHp; state.heroHp = st.maxHp;
-      state.streak = 0; state.runCorrect = 0; state.runTotal = 0;
+      state.streak = state.persistentStreak || 0; state.runCorrect = 0; state.runTotal = 0;
       resetRealmPettingCounts();
       loadEncounter(0);
     }
@@ -1736,9 +1856,10 @@ function markBossDefeated(unitNum) {
 
       let extraHazardNote = '';
 
+      recordAnswerStat(state.activeRealm, isCorrect);
       if (isCorrect) {
         state.runCorrect++;
-        state.streak++;
+        state.streak = state.persistentStreak || (state.streak + 1);
         state.correctXpStacks = Math.min(3, (state.correctXpStacks || 0) + 1);
         const xpBonusMult = 1 + state.correctXpStacks * 0.05; // up to 1.15x after 3 correct
 
@@ -1778,7 +1899,8 @@ function markBossDefeated(unitNum) {
             state.enemyDeathStart = performance.now();
             state.enemyBleedStacks = 0;
             if (enemy.isBoss) markBossDefeated(state.activeRealm);
-            const gold = Math.max(5, Math.round(enemy.reward * 0.45));
+            const petBonus = getHappyPetBonus();
+            const gold = Math.max(5, Math.round(enemy.reward * 0.45 * petBonus.mult));
             state.coins += gold;
             const boostedXp = Math.round(enemy.xp * xpBonusMult);
             const clearXp = grantXP(boostedXp);
@@ -2190,15 +2312,220 @@ function markBossDefeated(unitNum) {
       `).join('');
     }
 
+    /* ==================== PLAYER & REALM STATS ENGINE (DAY / WEEK / ALL-TIME) ==================== */
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const WEEK_MS = 7 * DAY_MS;
+
+    function ensureAllTimeBucket(realmKey) {
+      if (!state.allTimeStats || typeof state.allTimeStats !== 'object') {
+        state.allTimeStats = { overall: { answered: 0, correct: 0, highestAccuracy: 0, highestStreak: 0 }, realms: {} };
+      }
+      if (!state.allTimeStats.overall) {
+        state.allTimeStats.overall = { answered: 0, correct: 0, highestAccuracy: 0, highestStreak: 0 };
+      }
+      if (!state.allTimeStats.realms) state.allTimeStats.realms = {};
+      if (realmKey === 'all') return state.allTimeStats.overall;
+      const rk = String(realmKey);
+      if (!state.allTimeStats.realms[rk]) {
+        state.allTimeStats.realms[rk] = { answered: 0, correct: 0, highestAccuracy: 0, highestStreak: 0 };
+      }
+      return state.allTimeStats.realms[rk];
+    }
+
+    function recordAnswerStat(realmNum, isCorrect) {
+      const now = Date.now();
+      const rk = String(realmNum || state.activeRealm || 1);
+      if (!Array.isArray(state.answerHistory)) state.answerHistory = [];
+      if (!state.realmCurrentStreak || typeof state.realmCurrentStreak !== 'object') state.realmCurrentStreak = {};
+
+      // Prune events older than 7 days (all-time totals stay permanently in allTimeStats!)
+      state.answerHistory = state.answerHistory.filter(ev => ev && (now - ev.t) <= WEEK_MS);
+      state.answerHistory.push({ t: now, r: Number(rk), ok: isCorrect ? 1 : 0 });
+
+      const overallAll = ensureAllTimeBucket('all');
+      const realmAll = ensureAllTimeBucket(rk);
+
+      overallAll.answered++;
+      realmAll.answered++;
+
+      if (isCorrect) {
+        overallAll.correct++;
+        realmAll.correct++;
+        state.persistentStreak = (state.persistentStreak || 0) + 1;
+        state.realmCurrentStreak[rk] = (state.realmCurrentStreak[rk] || 0) + 1;
+        if (state.persistentStreak > overallAll.highestStreak) overallAll.highestStreak = state.persistentStreak;
+        if (state.realmCurrentStreak[rk] > realmAll.highestStreak) realmAll.highestStreak = state.realmCurrentStreak[rk];
+      } else {
+        state.persistentStreak = 0;
+        state.realmCurrentStreak[rk] = 0;
+      }
+
+      const ovAcc = overallAll.answered > 0 ? Math.round((overallAll.correct / overallAll.answered) * 100) : 0;
+      const rmAcc = realmAll.answered > 0 ? Math.round((realmAll.correct / realmAll.answered) * 100) : 0;
+      if (ovAcc > overallAll.highestAccuracy) overallAll.highestAccuracy = ovAcc;
+      if (rmAcc > realmAll.highestAccuracy) realmAll.highestAccuracy = rmAcc;
+    }
+
+    function computeWindowStats(regionKey = 'all', timeframe = 'all') {
+      const now = Date.now();
+      if (timeframe === 'all') {
+        const b = ensureAllTimeBucket(regionKey);
+        const curAcc = b.answered > 0 ? Math.round((b.correct / b.answered) * 100) : 0;
+        return {
+          answered: b.answered || 0,
+          correct: b.correct || 0,
+          accuracy: Math.max(b.highestAccuracy || 0, curAcc),
+          highestStreak: b.highestStreak || 0
+        };
+      }
+
+      const cutoff = now - (timeframe === 'day' ? DAY_MS : WEEK_MS);
+      const events = (state.answerHistory || []).filter(ev =>
+        ev && ev.t >= cutoff && (regionKey === 'all' || String(ev.r) === String(regionKey))
+      );
+
+      let answered = 0;
+      let correct = 0;
+      let runStreak = 0;
+      let highestStreak = 0;
+      let highestAccuracy = 0;
+
+      for (const ev of events) {
+        answered++;
+        if (ev.ok) {
+          correct++;
+          runStreak++;
+          if (runStreak > highestStreak) highestStreak = runStreak;
+        } else {
+          runStreak = 0;
+        }
+        const pct = Math.round((correct / answered) * 100);
+        if (pct > highestAccuracy) highestAccuracy = pct;
+      }
+
+      return { answered, correct, accuracy: highestAccuracy, highestStreak };
+    }
+
+    function buildFullStatsSummary() {
+      const realms = {};
+      for (let u = 1; u <= 12; u++) {
+        realms[u] = {
+          day: computeWindowStats(u, 'day'),
+          week: computeWindowStats(u, 'week'),
+          all: computeWindowStats(u, 'all')
+        };
+      }
+      return {
+        overall: {
+          day: computeWindowStats('all', 'day'),
+          week: computeWindowStats('all', 'week'),
+          all: computeWindowStats('all', 'all')
+        },
+        realms
+      };
+    }
+
+    let currentStatsTimeframe = 'all';
+    function setPlayerStatsTimeframe(tf) {
+      currentStatsTimeframe = tf;
+      ['day', 'week', 'all'].forEach(k => {
+        const btn = document.getElementById(`stats-tf-${k}`);
+        if (btn) {
+          btn.className = k === tf
+            ? 'px-2.5 py-1 rounded-lg bg-cyan-400 text-slate-950 font-extrabold text-[11px]'
+            : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]';
+        }
+      });
+      renderPlayerStatsModal();
+    }
+
+    function renderPlayerStatsModal() {
+      const regionSel = document.getElementById('stats-region-select');
+      const regionKey = regionSel ? regionSel.value : 'all';
+      const tf = currentStatsTimeframe;
+      const st = computeWindowStats(regionKey, tf);
+
+      const cardsEl = document.getElementById('player-stats-cards');
+      if (cardsEl) {
+        cardsEl.innerHTML = `
+          <div class="bg-slate-950 border border-emerald-500/40 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Highest Accuracy</div>
+            <div class="text-xl font-mono-tech font-extrabold text-emerald-300 mt-0.5">${st.accuracy}%</div>
+            <div class="text-[10px] text-slate-500">${st.correct}/${st.answered} correct</div>
+          </div>
+          <div class="bg-slate-950 border border-cyan-500/40 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Questions Answered</div>
+            <div class="text-xl font-mono-tech font-extrabold text-cyan-300 mt-0.5">${st.answered.toLocaleString()}</div>
+            <div class="text-[10px] text-slate-500">${tf === 'day' ? 'Last 24h' : tf === 'week' ? 'Last 7d' : 'Lifetime'}</div>
+          </div>
+          <div class="bg-slate-950 border border-amber-500/40 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Highest Streak</div>
+            <div class="text-xl font-mono-tech font-extrabold text-amber-300 mt-0.5">🔥 ${st.highestStreak}</div>
+            <div class="text-[10px] text-slate-500">In-a-row</div>
+          </div>
+        `;
+      }
+
+      const bannersEl = document.getElementById('player-stats-banners');
+      if (bannersEl) {
+        const activeStr = regionKey === 'all'
+          ? (state.persistentStreak || 0)
+          : ((state.realmCurrentStreak && state.realmCurrentStreak[regionKey]) || 0);
+        const petB = getHappyPetBonus();
+        bannersEl.innerHTML = `
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+            <span class="text-slate-400">Active Unbroken Streak:</span>
+            <strong class="font-mono-tech text-amber-300">🔥 ${activeStr} in a row</strong>
+          </div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+            <span class="text-slate-400">Happy Pet Bonus:</span>
+            <strong class="font-mono-tech ${petB.active ? 'text-pink-300' : 'text-slate-500'}">
+              ${petB.active ? `🐾 +${petB.pct}% XP & Gold (${petB.rarity})` : 'None (Pet in Pet Room)'}
+            </strong>
+          </div>
+        `;
+      }
+
+      const tfLabel = document.getElementById('stats-table-tf-label');
+      if (tfLabel) tfLabel.textContent = tf === 'day' ? 'Rolling Day (24h)' : tf === 'week' ? 'Rolling Week (7d)' : 'All Time';
+
+      const tableEl = document.getElementById('player-stats-realm-table');
+      if (tableEl) {
+        tableEl.innerHTML = REALMS.map(rm => {
+          const rs = computeWindowStats(rm.unit, tf);
+          return `
+            <div class="py-1.5 px-2 flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-200 truncate">${rm.icon} Realm ${rm.unit}: ${rm.zone}</span>
+              <span class="font-mono-tech text-[10px] text-slate-300 shrink-0">
+                🎯 ${rs.accuracy}% • 📚 ${rs.answered} • 🔥 ${rs.highestStreak}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
     function getQuestScore() {
       return Math.min(50000000, Math.max(0, (state.level || 0) * 1000 + (state.coins || 0) + (state.runCorrect || 0) * 25));
     }
 
+    let currentLeaderboardTimeframe = 'all';
+    function setLeaderboardTimeframe(tf) {
+      currentLeaderboardTimeframe = tf;
+      ['day', 'week', 'all'].forEach(k => {
+        const btn = document.getElementById(`lb-tf-${k}`);
+        if (btn) {
+          btn.className = k === tf
+            ? 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px]'
+            : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]';
+        }
+      });
+      loadLeaderboard();
+    }
+
     async function postScoreNow() {
       const statusEl = document.getElementById('lb-post-status');
-      const scoreEl = document.getElementById('lb-my-score');
       const score = getQuestScore();
-      if (scoreEl) scoreEl.textContent = `${score.toLocaleString()} PTS`;
       if (statusEl) statusEl.textContent = 'Posting...';
 
       try {
@@ -2208,13 +2535,13 @@ function markBossDefeated(unitNum) {
         await window.__questCloud.syncCloudQuest({ ...state, score });
         if (statusEl) {
           statusEl.textContent = '✓ Posted!';
-          statusEl.className = 'text-[11px] text-emerald-300 font-bold';
+          statusEl.className = 'text-[10px] text-emerald-300 font-bold';
         }
         await loadLeaderboard();
       } catch (err) {
         if (statusEl) {
           statusEl.textContent = `✕ ${err.message}`;
-          statusEl.className = 'text-[11px] text-rose-300 font-bold';
+          statusEl.className = 'text-[10px] text-rose-300 font-bold';
         }
       }
     }
@@ -2225,32 +2552,65 @@ function markBossDefeated(unitNum) {
       if (!container) return;
       container.innerHTML = `<div class="text-center text-slate-400 py-6">Loading global rankings...</div>`;
 
+      const regionKey = document.getElementById('lb-region-select')?.value || 'all';
+      const metric = document.getElementById('lb-metric-select')?.value || 'score';
+      const tf = currentLeaderboardTimeframe;
+
       try {
         if (!cloud || typeof cloud.fetchLeaderboardRows !== 'function') {
           throw new Error('Cloud leaderboard helper not ready yet');
         }
-        const rows = await cloud.fetchLeaderboardRows();
+        const rawRows = await cloud.fetchLeaderboardRows();
+        const myUid = cloud.user ? cloud.user.uid : null;
+
+        // Ensure local player's latest stats summary is reflected immediately on their row
+        const mySummary = buildFullStatsSummary();
+        const rows = rawRows.map(row => {
+          const sum = (myUid && row.uid === myUid) ? mySummary : (row.statsSummary || null);
+          const bucket = sum
+            ? (regionKey === 'all' ? sum.overall?.[tf] : sum.realms?.[regionKey]?.[tf])
+            : null;
+          const val = metric === 'score'
+            ? (row.score || 0)
+            : metric === 'accuracy'
+              ? (bucket?.accuracy || 0)
+              : metric === 'answered'
+                ? (bucket?.answered || 0)
+                : (bucket?.highestStreak || 0);
+          return { ...row, _metricVal: val, _bucket: bucket };
+        }).sort((a, b) => b._metricVal - a._metricVal);
+
         if (!rows.length) {
           container.innerHTML = `<div class="text-center text-slate-400 py-6">No leaderboard scores recorded yet.</div>`;
           return;
         }
 
-        const myUid = cloud.user ? cloud.user.uid : null;
         container.innerHTML = rows.map((row, idx) => {
           const rank = idx + 1;
           const isMe = myUid && row.uid === myUid;
           const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+          const formattedVal = metric === 'score'
+            ? `${row._metricVal.toLocaleString()} PTS`
+            : metric === 'accuracy'
+              ? `${row._metricVal}% ACC`
+              : metric === 'answered'
+                ? `${row._metricVal.toLocaleString()} Qs`
+                : `🔥 ${row._metricVal} Streak`;
+          const subDetail = row._bucket
+            ? `🎯 ${row._bucket.accuracy}% • 📚 ${row._bucket.answered} • 🔥 ${row._bucket.highestStreak}`
+            : `Realm ${row.activeRealm || 1} • Lv. ${row.level || 0}`;
+
           return `
-            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border ${isMe ? 'bg-emerald-950/60 border-emerald-400' : 'bg-slate-950/85 border-slate-800'}">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="font-mono-tech font-extrabold text-sm w-8 text-amber-300">${medal}</span>
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${isMe ? 'bg-emerald-950/60 border-emerald-400' : 'bg-slate-950/85 border-slate-800'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-mono-tech font-extrabold text-sm w-7 text-amber-300">${medal}</span>
                 <div class="truncate">
                   <div class="font-extrabold text-white truncate">${row.displayName || 'Player'} ${isMe ? `<span class="text-[10px] text-emerald-300">(You)</span>` : ''}</div>
-                  <div class="text-[10px] text-slate-400">Realm ${row.activeRealm || 1} • ${row.selectedClass || 'mage'}</div>
+                  <div class="text-[10px] text-slate-400">${subDetail}</div>
                 </div>
               </div>
               <div class="text-right font-mono-tech shrink-0">
-                <div class="font-extrabold text-amber-300">${(row.score || 0).toLocaleString()} PTS</div>
+                <div class="font-extrabold text-amber-300">${formattedVal}</div>
                 <div class="text-[10px] text-cyan-300">Lv. ${row.level || 0} • 🪙 ${(row.coins || 0).toLocaleString()}</div>
               </div>
             </div>`;
@@ -2263,9 +2623,10 @@ function markBossDefeated(unitNum) {
     /* ==================== 9. COMPACT DROPDOWN SOUNDTRACK SHOP, SLOT CHESTS & SUBMENU WARDROBE ==================== */
     function openModal(id) {
       if (id === 'leaderboard-modal') {
-        const scoreEl = document.getElementById('lb-my-score');
-        if (scoreEl) scoreEl.textContent = `${getQuestScore().toLocaleString()} PTS`;
         loadLeaderboard();
+      }
+      if (id === 'stats-modal') {
+        renderPlayerStatsModal();
       }
       if (id === 'shop-modal') renderShop();
       if (id === 'armory-modal') {
@@ -2739,6 +3100,12 @@ function markBossDefeated(unitNum) {
       document.getElementById('hud-coins').textContent = state.coins;
       const hudStraw = document.getElementById('hud-strawberries');
       if (hudStraw) hudStraw.textContent = `🍓 ${state.strawberries || 0}`;
+      const hudPetB = document.getElementById('hud-pet-bonus');
+      if (hudPetB) {
+        const pb = getHappyPetBonus();
+        hudPetB.classList.toggle('hidden', !pb.active);
+        if (pb.active) hudPetB.textContent = `+${pb.pct}% XP/🪙`;
+      }
       document.getElementById('hud-realm-icon').textContent = r.icon;
       document.getElementById('hud-realm-label').textContent = `Realm ${r.unit}: ${r.zone}`;
       document.getElementById('hud-class-name').textContent = st.cls.name;
