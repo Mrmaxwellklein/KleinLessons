@@ -14,7 +14,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const app = initializeApp({
       apiKey: "AIzaSyD9crMTHqdO30LV1DBEk60YFCaIjCcC1RM",
@@ -91,6 +91,16 @@
         const q = query(lbCol, orderBy('score', 'desc'), limit(25));
         const snap = await getDocs(q);
         return snap.docs.map(d => d.data());
+      },
+      async resetLeaderboardAll() {
+        const lbCol = collection(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard');
+        const snap = await getDocs(lbCol);
+        let deleted = 0;
+        for (const d of snap.docs) {
+          await deleteDoc(d.ref);
+          deleted++;
+        }
+        return deleted;
       },
       async loadCloudQuest() {
         if (!this.isSignedIn()) return;
@@ -1458,6 +1468,17 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
         if (!document.getElementById('quickview-modal').classList.contains('hidden')) renderQuickViewCatalog();
         showFeedback('🔒 ResetUnlocks67 activated! All unlocks reset to default starter gear.', true);
         toast('🔒 All Unlocks Reset', window.innerWidth * 0.5, 95, '#fb7185');
+        inputEl.value = '';
+      } else if (code.toLowerCase() === 'resetleaderboardklein67') {
+        try {
+          const count = window.__questCloud?.resetLeaderboardAll ? await window.__questCloud.resetLeaderboardAll() : 0;
+          audio.tone(240, 'triangle', 0.18);
+          if (!document.getElementById('leaderboard-modal').classList.contains('hidden')) loadLeaderboard();
+          showFeedback(`🧹 Leaderboard reset! Removed ${count} leaderboard entr${count === 1 ? 'y' : 'ies'}.`, true);
+          toast('🧹 Leaderboard Reset!', window.innerWidth * 0.5, 95, '#38bdf8');
+        } catch (err) {
+          showFeedback(`❌ Could not reset leaderboard: ${err.message}`, false);
+        }
         inputEl.value = '';
       } else if (code === 'InfiniteMoneyGlich67') {
         state.coins += 100000;
