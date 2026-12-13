@@ -83,7 +83,7 @@ const REALMS = [
       {
         unit: 10, title: 'Waves and Sound', titleEs: 'Ondas y Sonido',
         zone: 'Moonlit Boneyard', zoneEs: 'Cementerio de Huesos', icon: '🪦',
-        sky: ['#090d16', '#1e293b'], ground: '#1c1917', accent: '#94a3b8', prop: 'graveyard',
+        sky: ['#010206', '#090d1a'], ground: '#1c1917', accent: '#94a3b8', prop: 'graveyard',
         boss: 'Colossal Bone Necromancer',
         bossType: 'necromancer',
         minions: ['Bone Militia', 'Bone Courtier', 'Boneyard Wraith', 'Bone Captain Juggernaut'],
@@ -225,6 +225,7 @@ const REALMS = [
         { id: 'cute_ladybug',    name: 'Lucky Ladybug',        rarity: 'Rare',      icon: '🐞', desc: 'Polka-dotted scarlet beetle.' },
         { id: 'penguin',         name: 'Tuxedo Penguin',       rarity: 'Rare',      icon: '🐧', desc: 'Waddling Antarctic friend.' },
         { id: 'otter',           name: 'River Otter',          rarity: 'Rare',      icon: '🦦', desc: 'Playful sleek-furred swimmer.' },
+                { id: 'scrat',           name: 'Scrat & Acorn',        rarity: 'Legendary', icon: '🌰', desc: 'Saber-toothed Ice Age squirrel forever chasing a rolling acorn.' },
         { id: 'squirrel',        name: 'Acorn Squirrel',       rarity: 'Rare',      icon: '🐿️', desc: 'Bushy-tailed woodland scrambler.' },
         { id: 'skunk',           name: 'Stripey Skunk',        rarity: 'Rare',      icon: '🦨', desc: 'Fluffy black-and-white critter.' },
         { id: 'raccoon',         name: 'Bandit Raccoon',       rarity: 'Rare',      icon: '🦝', desc: 'Masked nocturnal tinkerer.' },
