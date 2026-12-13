@@ -179,6 +179,7 @@
           <span id="hud-pet-bonus" class="hidden bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded font-mono-tech font-extrabold">+0%</span>
         </button>
         <button id="hud-shop-btn" onclick="openModal('shop-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-400 border-amber-600 text-slate-950 font-bold text-xs">🏪 Shop</button>
+        <button id="hud-settings-btn" onclick="openModal('settings-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">⚙️ Settings</button>
         <div class="relative group flex items-center gap-1.5">
           <button id="music-toggle-btn" onclick="openModal('music-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-violet-600 border-violet-900 text-white font-extrabold text-xs">🎵 Music: ON</button>
           <button onclick="audio.muted=!audio.muted; soundtrackEngine.syncTrack(true); this.textContent=audio.muted?'🔇':'🔊'" class="rpg-btn w-8 h-8 rounded-xl bg-slate-800 border-slate-950 text-xs">🔊</button>
@@ -535,6 +536,26 @@
     </div>
   </div>
 
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-md w-full p-5 space-y-4 border-slate-400/60">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <h2 class="text-lg font-extrabold text-slate-100">⚙️ Game Settings</h2>
+        <button onclick="closeModal('settings-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <label class="flex items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3.5 cursor-pointer">
+          <div>
+            <div class="font-extrabold text-white text-sm">🧰 Auto-Equip Chest Loot</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">When OFF, items opened from chests go straight to your Inventory without replacing your current outfit.</div>
+          </div>
+          <input id="setting-auto-equip-chests" type="checkbox" onchange="toggleAutoEquipChests(this.checked)"
+            class="w-5 h-5 accent-emerald-400 rounded cursor-pointer shrink-0" />
+        </label>
+      </div>
+    </div>
+  </div>
+
   <!-- CHEAT CODE MODAL -->
   <div id="cheat-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="rpg-card max-w-md w-full p-5 space-y-4 border-amber-400/60">
@@ -626,7 +647,13 @@
         <button id="open-100-chest-btn" onclick="openHundredChests()" class="rpg-btn px-4 py-2 rounded-xl bg-amber-400 border-amber-700 text-slate-950 font-extrabold text-xs">⚡ Open 100</button>
         <button onclick="closeModal('loot-modal'); openModal('armory-modal');" class="rpg-btn px-3.5 py-2 rounded-xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">🎒 Inventory</button>
       </div>
-      <p class="text-[11px] text-slate-400">Earn chests in battle or buy more in the <strong>🏪 Shop</strong>!</p>
+      <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80 text-[11px] text-slate-300">
+        <label class="flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="loot-auto-equip-toggle" type="checkbox" onchange="toggleAutoEquipChests(this.checked)" class="w-3.5 h-3.5 accent-emerald-400 rounded" />
+          <span>Auto-equip loot</span>
+        </label>
+        <span>Buy more chests in the <strong>🏪 Shop</strong></span>
+      </div>
     </div>
   </div>
 
@@ -1243,7 +1270,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     const SAVE_KEY = 'physics_quest_modular_v3';
     const state = {
         enemyBleedStacks: 0,
-      coins: 0, chests: 1, level: 1, xp: 0, activeRealm: 1,
+      coins: 0, chests: 1, level: 1, xp: 0, activeRealm: 1, autoEquipChests: false,
       unlockedTracks: ['auto', 'realm1'],
       strawberries: 2,
       activePetRoom: 'meadow',
@@ -1523,6 +1550,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     level: state.level,
     xp: state.xp,
     activeRealm: state.activeRealm,
+    autoEquipChests: Boolean(state.autoEquipChests),
     strawberries: state.strawberries,
     activePetRoom: state.activePetRoom,
     unlockedRooms: state.unlockedRooms,
@@ -1568,6 +1596,7 @@ function markBossDefeated(unitNum) {
           Object.assign(state, p);
           setChestCount(p.chests);
           state.level = Math.min(MAX_PLAYER_LEVEL, Math.max(0, state.level || 1));
+          state.autoEquipChests = Boolean(p.autoEquipChests);
           if (!isRealmUnlocked(state.activeRealm)) state.activeRealm = 1;
           state.upgrades = Object.assign({ atkLvl: 0, hpLvl: 0, coinLvl: 0, xpLvl: 0 }, p.upgrades || {});
           state.defeatedBossUnits = Array.isArray(p.defeatedBossUnits) ? p.defeatedBossUnits : [];
@@ -2090,8 +2119,18 @@ function markBossDefeated(unitNum) {
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
+    function toggleAutoEquipChests(val) {
+      state.autoEquipChests = Boolean(val);
+      const cb1 = document.getElementById('setting-auto-equip-chests');
+      const cb2 = document.getElementById('loot-auto-equip-toggle');
+      if (cb1) cb1.checked = state.autoEquipChests;
+      if (cb2) cb2.checked = state.autoEquipChests;
+      saveQuest();
+    }
+
     function grantUnifiedChestItem(item) {
       const w = state.wardrobe;
+      const autoEquip = Boolean(state.autoEquipChests);
       if (!Array.isArray(w.unlockedOutfits)) w.unlockedOutfits = ['custom'];
       if (!Array.isArray(w.unlockedTops)) w.unlockedTops = TOP_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
       if (!Array.isArray(w.unlockedBottoms)) w.unlockedBottoms = BOTTOM_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
@@ -2106,48 +2145,53 @@ function markBossDefeated(unitNum) {
       if (item.slot === 'outfit') {
         isNew = !w.unlockedOutfits.includes(item.id);
         if (isNew) w.unlockedOutfits.push(item.id);
-        w.outfitId = item.id;
+        if (autoEquip) w.outfitId = item.id;
       } else if (item.slot === 'top') {
         isNew = !w.unlockedTops.includes(item.id);
         if (isNew) w.unlockedTops.push(item.id);
-        w.outfitId = 'custom'; w.topId = item.id;
+        if (autoEquip) { w.outfitId = 'custom'; w.topId = item.id; }
       } else if (item.slot === 'bottom') {
         isNew = !w.unlockedBottoms.includes(item.id);
         if (isNew) w.unlockedBottoms.push(item.id);
-        w.outfitId = 'custom'; w.botId = item.id;
+        if (autoEquip) { w.outfitId = 'custom'; w.botId = item.id; }
       } else if (item.slot === 'helmet') {
         isNew = !w.unlockedHelmets.includes(item.id);
         if (isNew) w.unlockedHelmets.push(item.id);
-        w.helmetId = item.id;
+        if (autoEquip) w.helmetId = item.id;
       } else if (item.slot === 'weapon') {
         isNew = !w.unlockedWeapons.includes(item.id);
         if (isNew) w.unlockedWeapons.push(item.id);
-        w.weaponId = item.id;
+        if (autoEquip) w.weaponId = item.id;
       } else if (item.slot === 'material') {
         isNew = !w.unlockedMaterials.includes(item.id);
         if (isNew) w.unlockedMaterials.push(item.id);
-        w.weaponMetal = item.id;
-        w.helmetMetal = item.id;
+        if (autoEquip) { w.weaponMetal = item.id; w.helmetMetal = item.id; }
       } else if (item.slot === 'hair') {
         isNew = !w.unlockedHairs.includes(item.id);
         if (isNew) w.unlockedHairs.push(item.id);
-        w.hairId = item.id;
+        if (autoEquip) w.hairId = item.id;
       } else if (item.slot === 'face') {
         isNew = !w.unlockedFaces.includes(item.id);
         if (isNew) w.unlockedFaces.push(item.id);
-        w.face = item.id;
+        if (autoEquip) w.face = item.id;
       } else if (item.slot === 'accessory') {
         isNew = !w.unlockedAccessories.includes(item.id);
         if (isNew) w.unlockedAccessories.push(item.id);
-        w.accessory = item.id;
+        if (autoEquip) w.accessory = item.id;
       } else if (item.slot === 'pet') {
         isNew = !state.cosmetics.unlockedPets.includes(item.id);
         if (isNew) state.cosmetics.unlockedPets.push(item.id);
-        state.cosmetics.pet = item.id;
+        if (autoEquip) state.cosmetics.pet = item.id;
+      }
+
+      if (autoEquip) {
+        return isNew
+          ? `[${item.rarity.toUpperCase()}] Unlocked & Equipped: ${item.name}!`
+          : `[${item.rarity.toUpperCase()}] Equipped: ${item.name}!`;
       }
       return isNew
-        ? `[${item.rarity.toUpperCase()}] Unlocked & Equipped: ${item.name}!`
-        : `[${item.rarity.toUpperCase()}] Equipped: ${item.name}!`;
+        ? `[${item.rarity.toUpperCase()}] Unlocked: ${item.name}! (Added to Inventory)`
+        : `[${item.rarity.toUpperCase()}] Duplicate: ${item.name}`;
     }
 
     function goToNextUnlockedRegion() {
@@ -2687,12 +2731,18 @@ function markBossDefeated(unitNum) {
       if (id === 'quickview-modal') {
         selectQuickViewItem(quickViewState.slot, quickViewState.itemId);
       }
+      if (id === 'settings-modal') {
+        const cb = document.getElementById('setting-auto-equip-chests');
+        if (cb) cb.checked = Boolean(state.autoEquipChests);
+      }
       if (id === 'cheat-modal') {
         document.getElementById('cheat-feedback').classList.add('hidden');
         setTimeout(() => document.getElementById('cheat-code-input').focus(), 40);
       }
       if (id === 'realms-modal') renderRealms();
       if (id === 'loot-modal') {
+        const lootCb = document.getElementById('loot-auto-equip-toggle');
+        if (lootCb) lootCb.checked = Boolean(state.autoEquipChests);
         setChestCount(state.chests);
         document.getElementById('chest-reward-banner').classList.add('hidden');
         document.getElementById('chest-slot-window').classList.add('hidden');
