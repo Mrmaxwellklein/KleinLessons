@@ -68,11 +68,11 @@ const SOUNDTRACK_PLAYLIST = [
   },
   {
     id: 'realm9',
-    name: '🧚 Realm 9: Twilight Fae (Synth)',
-    title: 'Twilight Fae Forest (Synth)',
+    name: '🧚 Realm 9: 001 Fight Theme',
+    title: '001 Fight Theme',
     intro: null,
-    loop:  null,
-    tempo: 126, scale: [349.23, 440.00, 523.25, 659.25, 698.46, 880.00]
+    loop:  './audio/001 Fight Theme (Loop).wav',
+    tempo: 136, scale: [349.23, 440.00, 523.25, 659.25, 698.46, 880.00]
   },
   {
     id: 'realm10',
@@ -121,6 +121,30 @@ const SOUNDTRACK_PLAYLIST = [
     intro: null,
     loop:  './audio/12 - Frozen Abyss.wav',
     tempo: 116, scale: [220.00, 261.63, 311.13, 349.23, 415.30, 466.16]
+  },
+  {
+    id: 'bonus_abandoned_hopes',
+    name: '🕯️ Bonus: Abandoned Hopes (Jonathan So)',
+    title: 'Abandoned Hopes - Jonathan So',
+    intro: null,
+    loop:  './audio/Abandoned Hopes - Jonathan So.wav',
+    tempo: 112, scale: [220.00, 246.94, 261.63, 329.63, 349.23, 440.00]
+  },
+  {
+    id: 'bonus_crimson_drive',
+    name: '🔥 Bonus: Crimson Drive (Jonathan So)',
+    title: 'Crimson Drive - Jonathan So',
+    intro: null,
+    loop:  './audio/Crimson Drive - Jonathan So.wav',
+    tempo: 148, scale: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00]
+  },
+  {
+    id: 'bonus_fields_of_ice',
+    name: '❄️ Bonus: Fields of Ice (Jonathan So)',
+    title: 'Fields of Ice - Jonathan So',
+    intro: null,
+    loop:  './audio/Fields of Ice - Jonathan So.wav',
+    tempo: 120, scale: [261.63, 311.13, 349.23, 392.00, 466.16, 523.25]
   }
 ];
 
