@@ -1,0 +1,2687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 4 Lesson 4: Wave Speed, Frequency &amp; Wavelength Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <!-- KaTeX for Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" onload="if(window.renderMathSafe) renderMathSafe()"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="if(window.renderMathSafe) renderMathSafe()"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Handwritten Notebook Paper Styling */
+    .notebook-card {
+      background-color: #fffef7;
+      background-image: linear-gradient(to bottom, transparent 27px, #e2e8f0 28px);
+      background-size: 100% 28px;
+      border-left: 4px solid #f43f5e;
+      box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Reward Animations for Correct Answers */
+    @keyframes correctCardPop {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+      40% { transform: scale(1.015); box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+      100% { transform: scale(1); box-shadow: 0 4px 14px -2px rgba(16, 185, 129, 0.25); }
+    }
+    .reward-pulse {
+      animation: correctCardPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatBadgeUp {
+      0% { opacity: 0; transform: translateY(8px) scale(0.85); }
+      25% { opacity: 1; transform: translateY(-6px) scale(1.08); }
+      80% { opacity: 1; transform: translateY(-18px) scale(1); }
+      100% { opacity: 0; transform: translateY(-28px) scale(0.95); }
+    }
+    .floating-reward-badge {
+      position: fixed;
+      z-index: 9998;
+      pointer-events: none;
+      animation: floatBadgeUp 1.15s ease-out forwards;
+    }
+
+    /* Hoverable / Tappable Vocabulary Terms */
+    .vocab-term {
+      border-bottom: 2px dashed #0d9488;
+      background-color: rgba(20, 184, 166, 0.08);
+      color: #0f766e;
+      font-weight: 600;
+      padding: 0 3px;
+      border-radius: 4px;
+      cursor: help;
+      transition: all 0.15s ease;
+      display: inline-block;
+    }
+    .vocab-term:hover, .vocab-term:focus {
+      background-color: #0d9488;
+      color: #ffffff;
+      outline: none;
+    }
+
+    /* Chunk Panel Transitions */
+    .chunk-panel {
+      display: none;
+      animation: fadeSlideIn 0.28s ease-out;
+    }
+    .chunk-panel.active {
+      display: block;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom Sliders */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      background: #0d9488;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+      margin-top: -6px;
+      cursor: pointer;
+    }
+
+    /* Print Handout Preview vs Actual Browser Print */
+    #print-studio-container {
+      display: none;
+    }
+
+    /* Collapsible Top Header Transitions */
+    #main-header {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    #main-header.header-minimized {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+    }
+    #minimized-header-pill {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    /* Print Handout Preview vs Actual Browser Print */
+    #print-studio-container {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0;
+        padding: 0;
+      }
+      #interactive-app, #vocab-tooltip, #print-modal-controls, #checkin-modal, #confetti-canvas, #minimized-header-pill {
+        display: none !important;
+      }
+      #print-studio-container {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .print-page-break {
+        page-break-before: always;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Confetti Overlay Canvas -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[9990]"></canvas>
+
+  <!-- ===================================================================== -->
+  <!-- STUDENT SIGN-IN MODAL (Persists in localStorage)                      -->
+  <!-- ===================================================================== -->
+  <div id="checkin-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-indigo-600 flex items-center justify-center text-white text-2xl shadow-md">
+          🌊
+        </div>
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Unit 4 • Lesson 4 Studio</span>
+          <h2 class="text-xl font-extrabold text-slate-900">Student Check-In</h2>
+        </div>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        Enter your name and class period to save your progress and log your Exit Ticket score for your teacher. Have your <strong>science notebook and pencil</strong> ready!
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label for="checkin-name" class="block text-xs font-bold text-slate-800 mb-1">First &amp; Last Name *</label>
+          <input type="text" id="checkin-name" onkeydown="if(event.key==='Enter') completeStudentCheckIn()" placeholder="e.g., Jordan Rivera" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+        </div>
+        <div>
+          <label for="checkin-period" class="block text-xs font-bold text-slate-800 mb-1">Class Period *</label>
+          <select id="checkin-period" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+            <option value="">Select your class period...</option>
+            <option value="Period 1">Period 1</option>
+            <option value="Period 2">Period 2</option>
+            <option value="Period 3">Period 3</option>
+            <option value="Period 4">Period 4</option>
+            <option value="Period 5">Period 5</option>
+            <option value="Period 6">Period 6</option>
+            <option value="Period 7">Period 7</option>
+            <option value="Period 8">Period 8</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="checkin-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+        Please enter both your full name and class period to start.
+      </div>
+
+      <button onclick="completeStudentCheckIn()" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-md transition">
+        Start Lesson 4 Studio →
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING VOCABULARY DEFINITION TOOLTIP                                -->
+  <!-- ===================================================================== -->
+  <div id="vocab-tooltip" role="tooltip" class="hidden fixed z-50 max-w-xs bg-slate-900 text-white text-xs rounded-xl shadow-2xl border border-teal-500/40 p-3.5 pointer-events-none transition-opacity duration-150">
+    <div class="flex items-center justify-between gap-2 mb-1">
+      <span id="vocab-title" class="font-bold text-teal-300 text-sm">Term</span>
+      <span id="vocab-symbol" class="font-mono text-[11px] bg-slate-800 px-1.5 py-0.5 rounded text-amber-300">Symbol</span>
+    </div>
+    <p id="vocab-def" class="text-slate-200 leading-relaxed"></p>
+    <div id="vocab-unit" class="mt-1.5 text-[11px] text-slate-400 font-mono"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING MINIMIZED TOP BAR RESTORE PILL                               -->
+  <!-- ===================================================================== -->
+  <div id="minimized-header-pill" class="hidden fixed top-2.5 right-3 z-40 flex items-center gap-1.5 bg-slate-900/95 backdrop-blur-md text-white px-3 py-1.5 rounded-full shadow-xl border border-slate-700/90">
+    <span id="mini-pill-step" class="text-[11px] font-bold text-teal-300 pl-1">Step 1/5</span>
+    <span class="text-slate-600">•</span>
+    <button onclick="toggleFormulaDrawer(true)" class="px-2 py-1 rounded-full hover:bg-slate-800 text-xs font-semibold text-slate-200 transition" title="Show Bar & Formula Card">
+      📐
+    </button>
+    <button onclick="toggleHeaderMinimize(false)" class="px-2.5 py-1 rounded-full bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold transition flex items-center gap-1 shadow-sm" title="Expand Top Navigation Bar">
+      <span>Show Bar</span>
+      <span>▾</span>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN INTERACTIVE STUDENT LESSON SHELL                                 -->
+  <!-- ===================================================================== -->
+  <div id="interactive-app" class="flex-1 flex flex-col">
+
+    <!-- Top Navigation & Utility Bar -->
+    <header id="main-header" class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow-md">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Lesson Identity -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-indigo-500 flex items-center justify-center font-extrabold text-slate-950 text-lg shadow-inner">
+            v
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider font-bold text-teal-300">Unit 4: Pendulums, Waves &amp; Sound • Lesson 4</div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Wave Problem Studio: Speed, Frequency &amp; Wavelength</h1>
+          </div>
+        </div>
+
+        <!-- Student Badge, Sound Toggle, Formula Card & Print Notes -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openCheckInModal()" title="Click to update your name or period" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="header-student-badge">Guest Student</span>
+            <span class="text-slate-400 text-[10px]">✎</span>
+          </button>
+
+          <button id="sound-toggle-btn" onclick="toggleSoundFX()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-700 transition flex items-center gap-1" title="Toggle sound effects">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-label" class="hidden sm:inline">Sound On</span>
+          </button>
+
+          <button onclick="toggleFormulaDrawer()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition flex items-center gap-1.5">
+            <span>📐</span>
+            <span class="hidden md:inline">Formula Card</span>
+          </button>
+
+          <button onclick="openPrintStudio('all')" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+            <span>🖨️</span>
+            <span class="hidden sm:inline">Print Notes &amp; Organizers</span>
+            <span class="sm:hidden">PDF</span>
+          </button>
+
+          <button onclick="toggleHeaderMinimize(true)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold border border-slate-700 transition flex items-center gap-1" title="Slide top bar up for extra workspace room">
+            <span>▴</span>
+            <span class="hidden lg:inline">Hide Bar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Formula Reference Drawer -->
+      <div id="formula-drawer" class="hidden bg-slate-800/95 border-t border-slate-700 px-4 py-3">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700">
+            <div class="text-teal-300 font-bold mb-1">Wave Speed Equation ($v$)</div>
+            <div class="text-base font-mono text-white">$v = f \cdot \lambda$</div>
+            <div class="text-slate-400 mt-1">Rearranged: $f = \frac{v}{\lambda}$ &nbsp;|&nbsp; $\lambda = \frac{v}{f}$</div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700">
+            <div class="text-indigo-300 font-bold mb-1">Frequency ($f$) &amp; Period ($T$)</div>
+            <div class="text-base font-mono text-white">$f = \frac{1}{T}$ &nbsp;and&nbsp; $T = \frac{1}{f}$</div>
+            <div class="text-slate-400 mt-1">$f = \frac{\text{waves}}{\text{seconds}}$ ($\text{Hz}$) &nbsp;|&nbsp; $T = \frac{\text{seconds}}{\text{waves}}$ ($\text{s}$)</div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700">
+            <div class="text-amber-300 font-bold mb-1">Medium Speeds &amp; Unit Rules</div>
+            <div class="text-slate-200">Sound in Air: $\approx 343\text{ m/s}$ | Light: $3.0 \times 10^8\text{ m/s}$</div>
+            <div class="text-teal-300 mt-1">Units: $\lambda$ in <strong>m</strong> ($\div 100$ from cm), $f$ in <strong>Hz</strong> ($\times 1000$ from kHz)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chunked Stepper Navigation -->
+      <nav aria-label="Lesson Steps" class="bg-slate-950/60 border-t border-slate-800/80 overflow-x-auto">
+        <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-1.5 min-w-max">
+          <button onclick="goToChunk(1)" id="tab-1" class="step-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition">
+            1. Anchor &amp; Do Now
+          </button>
+          <button onclick="goToChunk(2)" id="tab-2" class="step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
+            2. Wave Tank &amp; Inverse Curves
+          </button>
+          <button onclick="goToChunk(3)" id="tab-3" class="step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
+            3. Strategy &amp; Common Traps
+          </button>
+          <button onclick="goToChunk(4)" id="tab-4" class="step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
+            4. Design &amp; Practice Studio
+          </button>
+          <button onclick="goToChunk(5)" id="tab-5" class="step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
+            5. Exit Ticket
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Chunked Content Area -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+      <!-- Learning Targets & Vocab Banner -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Today's Learning Targets</div>
+          <ul class="text-xs sm:text-sm text-slate-700 space-y-0.5">
+            <li>🎯 <strong>Target 1:</strong> Explain why <span class="vocab-term" tabindex="0" data-vocab="wavespeed">wave speed ($v$)</span> depends on the <span class="vocab-term" tabindex="0" data-vocab="medium">medium</span>, whereas <span class="vocab-term" tabindex="0" data-vocab="frequency">frequency ($f$)</span> and <span class="vocab-term" tabindex="0" data-vocab="wavelength">wavelength ($\lambda$)</span> trade off inversely.</li>
+            <li>🎯 <strong>Target 2:</strong> Solve multi-step problems using $v = f\lambda$, $f = 1/T$, and $v = d/t$, and verify intersections on a $f\text{ vs. }\lambda$ curve.</li>
+          </ul>
+        </div>
+        <div class="shrink-0 bg-teal-50 border border-teal-200 rounded-xl px-3.5 py-2.5 text-xs text-teal-900">
+          <span class="font-bold">💡 Tip:</span> Hover or tap any <span class="vocab-term" tabindex="0" data-vocab="wavelength">dashed term</span> for its definition, or print <button onclick="openPrintStudio('cornell')" class="underline font-bold text-teal-700 hover:text-teal-900">Cornell Notes</button> anytime.
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- CHUNK 1: ANCHOR PHENOMENON & INITIAL MODEL (DO NOW)                 -->
+      <!-- =================================================================== -->
+      <section id="chunk-1" class="chunk-panel active space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Chunk 1 of 5 • Anchor Phenomenon</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Lightning Flash vs. Thunder Boom (and the Slinky Race)</h2>
+            </div>
+            <span class="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">⏱️ ~10 min</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Side-by-Side Low vs High Frequency Wave Preview Animation -->
+            <div class="lg:col-span-5 bg-slate-950 rounded-2xl p-4 text-white border border-slate-800 shadow-inner">
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="font-bold text-teal-300">Live Preview: Same Rope ($v = 12\text{ m/s}$)</span>
+                <button onclick="toggleAnchorPlay()" id="anchor-play-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">
+                  ⏸ Pause
+                </button>
+              </div>
+              <canvas id="anchorCanvas" class="w-full h-56 rounded-xl bg-slate-900 block"></canvas>
+              <div class="grid grid-cols-2 gap-2 mt-3 text-center text-xs">
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-sky-500/30">
+                  <div class="font-bold text-sky-400">🐢 Slow Shake ($f = 1.5\text{ Hz}$)</div>
+                  <div class="font-mono text-slate-300 mt-0.5">$\lambda = \mathbf{8.0\text{ m}}$ | $v = 12\text{ m/s}$</div>
+                </div>
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-amber-500/30">
+                  <div class="font-bold text-amber-300">🐇 Fast Shake ($f = 3.0\text{ Hz}$)</div>
+                  <div class="font-mono text-slate-300 mt-0.5">$\lambda = \mathbf{4.0\text{ m}}$ | $v = 12\text{ m/s}$</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Do Now + Handwritten Notebook Checkpoint -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-1">Step 1A • Quick Prediction (Click One)</div>
+                <p class="text-sm font-semibold text-slate-900">
+                  Two students hold identical stretched Slinkys. Student A shakes hers <strong>twice as fast</strong> (double the frequency $f$) as Student B. Whose wave reaches the other end of the Slinky <strong>first</strong>?
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="donow-options">
+                <button onclick="selectDoNow('fastshake')" data-choice="fastshake" class="donow-btn p-3.5 rounded-xl border-2 border-slate-200 hover:border-teal-500 text-left transition bg-white">
+                  <div class="font-bold text-slate-900 text-sm">🐇 Fast Shake Wins</div>
+                  <div class="text-xs text-slate-500 mt-0.5">Higher frequency pushes the wave twice as fast.</div>
+                </button>
+                <button onclick="selectDoNow('tie')" data-choice="tie" class="donow-btn p-3.5 rounded-xl border-2 border-slate-200 hover:border-teal-500 text-left transition bg-white">
+                  <div class="font-bold text-slate-900 text-sm">🤝 Exact Tie</div>
+                  <div class="text-xs text-slate-500 mt-0.5">Same Slinky medium means same wave speed; $\lambda$ gets cut in half.</div>
+                </button>
+                <button onclick="selectDoNow('slowshake')" data-choice="slowshake" class="donow-btn p-3.5 rounded-xl border-2 border-slate-200 hover:border-teal-500 text-left transition bg-white">
+                  <div class="font-bold text-slate-900 text-sm">🐢 Slow Shake Wins</div>
+                  <div class="text-xs text-slate-500 mt-0.5">Longer waves have fewer bumps to slow them down.</div>
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <button onclick="checkDoNow()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-sm transition">
+                  Lock In Prediction &amp; See Why
+                </button>
+                <span class="text-xs text-slate-500">No penalty—scientists test initial models!</span>
+              </div>
+
+              <div id="donow-feedback" class="hidden rounded-xl p-4 text-sm border"></div>
+
+              <!-- Notebook Checkpoint #1 -->
+              <div class="notebook-card rounded-2xl border border-amber-300 p-4 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">
+                      ✏️ Notebook Checkpoint #1 (3 min)
+                    </span>
+                    <h3 class="text-sm font-extrabold text-slate-900 mt-1">Sketch &amp; Write Your Initial Model in Your Notebook</h3>
+                  </div>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                  In your paper notebook, <strong>draw two waves on the same rope</strong>: one with low frequency ($1.5\text{ Hz}$) and one with double frequency ($3.0\text{ Hz}$). Label the <strong>wavelength ($\lambda$)</strong> and <strong>amplitude ($A$)</strong> on both, and write <strong>one sentence</strong> explaining why both waves travel at the exact same speed.
+                </p>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <button onclick="toggleNotebookCheck(1)" id="nb-btn-1" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5">
+                    <span>⬜</span>
+                    <span>I sketched &amp; wrote this in my notebook</span>
+                  </button>
+                  <button onclick="toggleNbExample(1)" class="text-xs font-bold text-teal-700 hover:underline">
+                    Compare with Class Example ▾
+                  </button>
+                </div>
+                <div id="nb-ex-1" class="hidden bg-white/95 border border-slate-300 rounded-xl p-3 text-xs text-slate-700">
+                  <strong>Example Notebook Entry:</strong> <em>"Wave speed ($v$) is controlled only by the medium (the rope). Doubling the frequency ($f$) squeezes the crests twice as close together (cutting $\lambda$ in half), so $v = f\lambda$ stays constant at $12\text{ m/s}$."</em>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button onclick="goToChunk(2)" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">
+            Next: Multi-Medium Wave Tank &amp; Curves →
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- CHUNK 2: INTERACTIVE WAVE TANK & DESMOS-STYLE INVERSE CURVE LAB     -->
+      <!-- =================================================================== -->
+      <section id="chunk-2" class="chunk-panel space-y-6">
+        <!-- Simulation 1: Multi-Medium Wave Simulator -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Chunk 2A • Interactive Investigation</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Multi-Medium Wave Speed &amp; Wavelength Lab</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openPrintStudio('specific')" class="px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold transition">
+                🖨️ Print Data Table Organizer
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Controls Bar -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <!-- Frequency Slider -->
+            <div class="md:col-span-5 space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="sim-freq" class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                  Source Frequency ($f$)
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <span id="sim-freq-display" class="font-mono text-sm font-bold text-teal-700 bg-white px-2.5 py-0.5 rounded border border-slate-300">2.0 Hz</span>
+                  <button onclick="togglePeriodDisplay()" id="period-toggle-btn" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700" title="Toggle between Frequency (Hz) and Period (s)">
+                    Show T (s)
+                  </button>
+                </div>
+              </div>
+              <input type="range" id="sim-freq" min="0.5" max="5.0" step="0.5" value="2.0" oninput="updateSimFreq(this.value)" class="w-full">
+              <div class="flex justify-between text-[11px] text-slate-500 font-mono">
+                <span>0.5 Hz (T=2.0s)</span>
+                <button onclick="setWavePreset(2.0)" class="text-teal-700 font-bold underline">Reset 2.0 Hz</button>
+                <span>5.0 Hz (T=0.2s)</span>
+              </div>
+            </div>
+
+            <!-- Amplitude Slider (Tests Independence of Wave Speed!) -->
+            <div class="md:col-span-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="sim-amp" class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                  Wave <span class="vocab-term" tabindex="0" data-vocab="amplitude">Amplitude ($A$)</span>
+                </label>
+                <span id="sim-amp-display" class="font-mono text-sm font-bold text-purple-700 bg-white px-2.5 py-0.5 rounded border border-slate-300">0.40 m</span>
+              </div>
+              <input type="range" id="sim-amp" min="0.10" max="0.80" step="0.05" value="0.40" oninput="updateSimAmp(this.value)" class="w-full">
+              <div class="flex justify-between text-[11px] text-slate-500 font-mono">
+                <span>0.10 m (Quiet)</span>
+                <span>0.40 m</span>
+                <span>0.80 m (Loud)</span>
+              </div>
+            </div>
+
+            <!-- Toggles -->
+            <div class="md:col-span-3 flex flex-col justify-center gap-2 border-t md:border-t-0 md:border-l border-slate-200 pt-3 md:pt-0 md:pl-4">
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="toggle-ruler" checked class="rounded text-teal-600 focus:ring-teal-500">
+                <span>Show Wavelength ($\lambda$) Bracket</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="toggle-slowmo" class="rounded text-teal-600 focus:ring-teal-500">
+                <span>0.4× Slow-Motion Mode</span>
+              </label>
+              <div class="flex gap-1.5 pt-1">
+                <button onclick="resetSimPhase()" class="flex-1 py-1.5 px-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">
+                  🔄 Send Pulse Together
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4-Medium Live Wave Tank Canvas -->
+          <div class="bg-slate-950 rounded-2xl p-4 border border-slate-800">
+            <canvas id="wavesCanvas" class="w-full h-80 rounded-xl bg-slate-900 block"></canvas>
+            <div id="media-readout-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3"></div>
+          </div>
+
+          <!-- Interactive Data Table Check -->
+          <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-teal-950">📋 Record Your $f = 2.0\text{ Hz}$ Medium Data (Set $f = 2.0\text{ Hz}$ above)</h3>
+              <button onclick="checkLabTable()" class="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+                Verify Table Values
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left bg-white rounded-xl overflow-hidden border border-teal-200">
+                <thead class="bg-teal-900 text-white">
+                  <tr>
+                    <th class="p-2.5">Medium</th>
+                    <th class="p-2.5">Wave Speed $v$ ($\text{m/s}$)</th>
+                    <th class="p-2.5">Frequency $f$ ($\text{Hz}$)</th>
+                    <th class="p-2.5">Wavelength $\lambda$ ($\text{m}$) — Enter from Sim</th>
+                    <th class="p-2.5">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr>
+                    <td class="p-2.5 font-bold">🪢 Loose Rope</td>
+                    <td class="p-2.5 font-mono">4.0</td>
+                    <td class="p-2.5 font-mono">2.0</td>
+                    <td class="p-2.5"><input type="number" step="0.1" id="tbl-loose" placeholder="e.g. 2.0" class="w-24 px-2 py-1 border rounded font-mono"></td>
+                    <td id="tbl-st-loose" class="p-2.5 font-semibold text-slate-400">Waiting...</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold">🎸 Tight Guitar String</td>
+                    <td class="p-2.5 font-mono">12.0</td>
+                    <td class="p-2.5 font-mono">2.0</td>
+                    <td class="p-2.5"><input type="number" step="0.1" id="tbl-tight" placeholder="e.g. 6.0" class="w-24 px-2 py-1 border rounded font-mono"></td>
+                    <td id="tbl-st-tight" class="p-2.5 font-semibold text-slate-400">Waiting...</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold">🌊 Deep Water</td>
+                    <td class="p-2.5 font-mono">20.0</td>
+                    <td class="p-2.5 font-mono">2.0</td>
+                    <td class="p-2.5"><input type="number" step="0.1" id="tbl-water" placeholder="e.g. 10.0" class="w-24 px-2 py-1 border rounded font-mono"></td>
+                    <td id="tbl-st-water" class="p-2.5 font-semibold text-slate-400">Waiting...</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold">🔊 Warm Air (Scaled $\div 10$)</td>
+                    <td class="p-2.5 font-mono">34.0</td>
+                    <td class="p-2.5 font-mono">2.0</td>
+                    <td class="p-2.5"><input type="number" step="0.1" id="tbl-air" placeholder="e.g. 17.0" class="w-24 px-2 py-1 border rounded font-mono"></td>
+                    <td id="tbl-st-air" class="p-2.5 font-semibold text-slate-400">Waiting...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="lab-pattern-banner" class="hidden bg-white border border-teal-300 rounded-xl p-3 text-xs text-slate-800">
+              <strong class="text-teal-800">Key Pattern Discovered:</strong> When a wave enters a <strong>faster medium</strong> (larger $v$) at the same frequency $f$, its wavelength $\lambda = v/f$ <strong>stretches out</strong>! Also try dragging Amplitude $A$—notice that $v$, $f$, and $\lambda$ do not change at all!
+            </div>
+
+            <!-- Notebook Checkpoint #2 -->
+            <div class="notebook-card rounded-2xl border border-amber-300 p-4 space-y-2.5 mt-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">
+                  ✏️ Notebook Checkpoint #2
+                </span>
+                <button onclick="toggleNotebookCheck(2)" id="nb-btn-2" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5">
+                  <span>⬜</span>
+                  <span>I copied the 4-medium table &amp; pattern in my notebook</span>
+                </button>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-800">
+                Copy your completed <strong>4-Medium Wave Table</strong> ($f = 2.0\text{ Hz}$) into your notebook and write a 1-sentence rule explaining what happens to wavelength ($\lambda$) when a wave speeds up in a new medium, and what happens when Amplitude ($A$) changes.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulation 2: Desmos-Style Inverse Curve Explorer -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Chunk 2B • Desmos Skill: Inverse Hyperbolas &amp; Intersections</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Wavelength vs. Frequency ($\lambda = v / f$) Intersection Explorer</h2>
+            </div>
+            <a href="https://www.desmos.com/calculator" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition">
+              Open Desmos Calculator ↗
+            </a>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600">
+            In Desmos, typing <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-indigo-700">v = [4, 12, 20, 34]</code> and <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-indigo-700">y = v / x</code> plots the <span class="vocab-term" tabindex="0" data-vocab="inverse">inverse relationship</span> between wavelength ($y$) and frequency ($x$) for all four media! Drag the sliders to find intersections.
+          </p>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div class="lg:col-span-8 bg-slate-950 rounded-2xl p-3 border border-slate-800">
+              <canvas id="graphCanvas" class="w-full h-72 rounded-xl bg-slate-900 block"></canvas>
+            </div>
+
+            <div class="lg:col-span-4 space-y-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <!-- Target Wavelength Horizontal Line Slider -->
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs font-bold">
+                  <span class="text-rose-600">Horizontal Line: Target $\lambda$</span>
+                  <span id="graph-target-l-val" class="font-mono text-rose-700">3.00 m</span>
+                </div>
+                <input type="range" id="graph-target-l" min="0.5" max="12.0" step="0.5" value="3.0" oninput="updateGraphProbe()" class="w-full">
+              </div>
+
+              <!-- Probe Frequency Vertical Line Slider -->
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs font-bold">
+                  <span class="text-teal-700">Vertical Probe: Frequency ($f$)</span>
+                  <span id="graph-probe-f-val" class="font-mono text-teal-700">2.0 Hz</span>
+                </div>
+                <input type="range" id="graph-probe-f" min="0.5" max="6.0" step="0.5" value="2.0" oninput="updateGraphProbe()" class="w-full">
+              </div>
+
+              <!-- Live Intersection Readout Box -->
+              <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-2 text-xs">
+                <div class="font-extrabold text-slate-800 border-b border-slate-100 pb-1">
+                  Intersections with $\lambda = <span id="readout-target-l">3.00</span>\text{ m}$:
+                </div>
+                <div id="graph-intersections-list" class="space-y-1 font-mono text-[11px]"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-between">
+          <button onclick="goToChunk(1)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
+            ← Back
+          </button>
+          <button onclick="goToChunk(3)" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">
+            Next: Strategy &amp; Common Traps →
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- CHUNK 3: MINI-LESSON (ESTIMATE FIRST + THREE WAYS TO BE WRONG)      -->
+      <!-- =================================================================== -->
+      <section id="chunk-3" class="chunk-panel space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Chunk 3 of 5 • Mini-Lesson &amp; Error Prevention</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Estimate First, Then Calculate (Plus 3 Ways to Be Wrong)</h2>
+            </div>
+            <span class="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">⏱️ ~10 min</span>
+          </div>
+
+          <!-- Benchmark & Scaling Rule Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-gradient-to-br from-teal-50 to-emerald-50 border border-teal-200 rounded-2xl p-5 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-teal-800">⭐ Golden Benchmark to Memorize</div>
+              <div class="text-lg font-extrabold text-slate-900">Sound in room-temp air travels at $v \approx 343\text{ m/s}$ ($\approx 1\text{ km}$ every $3\text{ s}$).</div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Before touching your calculator, run a <span class="vocab-term" tabindex="0" data-vocab="sensecheck">sense-check</span>: human hearing ($20\text{ Hz}$ to $20{,}000\text{ Hz}$) produces wavelengths from <strong>$17\text{ m}$</strong> (deep bass) down to <strong>$1.7\text{ cm}$</strong> (high whistle).
+              </p>
+            </div>
+
+            <div class="bg-gradient-to-br from-indigo-50 to-sky-50 border border-indigo-200 rounded-2xl p-5 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-800">⚖️ The Inverse Trade-Off Rule</div>
+              <div class="text-lg font-extrabold text-slate-900">Same medium $\rightarrow$ $2\times$ frequency gives $\frac{1}{2}\times$ wavelength.</div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Because $v = f\lambda$ is locked by the medium, frequency and wavelength are <span class="vocab-term" tabindex="0" data-vocab="inverse">inversely proportional</span>. Also remember: <strong>Amplitude ($A$)</strong> changes energy/loudness, never speed $v$!
+              </p>
+            </div>
+          </div>
+
+          <!-- Interactive "Spot the Mistake" Cards -->
+          <div class="space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900">🚨 Three Ways to Be Wrong (Click Each Student Work Sample to Diagnose)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Trap 1 -->
+              <div class="border border-rose-200 bg-rose-50/40 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                <div class="space-y-2">
+                  <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">Trap #1: Centimeters / kHz</span>
+                  <p class="text-xs text-slate-700 font-semibold">Problem: Find $v$ when $f = 5.0\text{ Hz}$ and $\lambda = 40\text{ cm}$.</p>
+                  <div class="bg-white p-2.5 rounded-xl border border-rose-200 font-mono text-xs text-rose-900">
+                    $v = 5.0 \times 40 = \mathbf{200\text{ m/s}}$ ❌
+                  </div>
+                </div>
+                <button onclick="revealTrap(1)" id="trap-btn-1" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+                  Diagnose Mistake #1
+                </button>
+                <div id="trap-ans-1" class="hidden mt-2 p-2.5 rounded-xl bg-white border border-rose-300 text-xs text-slate-800">
+                  <strong>Forgot to convert cm to meters!</strong> $40\text{ cm} = 0.40\text{ m}$. Correct: $v = 5.0 \times 0.40 = \mathbf{2.0\text{ m/s}}$. (Also watch out for $\text{kHz}$: multiply by $1{,}000$!)
+                </div>
+              </div>
+
+              <!-- Trap 2 -->
+              <div class="border border-amber-200 bg-amber-50/40 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                <div class="space-y-2">
+                  <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">Trap #2: Upside-Down Division</span>
+                  <p class="text-xs text-slate-700 font-semibold">Problem: Find $\lambda$ for a $686\text{ Hz}$ sound wave in air ($v = 343\text{ m/s}$).</p>
+                  <div class="bg-white p-2.5 rounded-xl border border-amber-200 font-mono text-xs text-amber-900">
+                    $\lambda = 686 / 343 = \mathbf{2.0\text{ m}}$ ❌
+                  </div>
+                </div>
+                <button onclick="revealTrap(2)" id="trap-btn-2" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
+                  Diagnose Mistake #2
+                </button>
+                <div id="trap-ans-2" class="hidden mt-2 p-2.5 rounded-xl bg-white border border-amber-300 text-xs text-slate-800">
+                  <strong>Divided $f/v$ instead of $v/f$!</strong> Speed $v$ always goes on top: $\lambda = \frac{v}{f} = \frac{343}{686} = \mathbf{0.50\text{ m}}$.
+                </div>
+              </div>
+
+              <!-- Trap 3 -->
+              <div class="border border-indigo-200 bg-indigo-50/40 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                <div class="space-y-2">
+                  <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-full">Trap #3: Mixing Up $T$ and $f$</span>
+                  <p class="text-xs text-slate-700 font-semibold">Problem: $10$ waves pass a dock in $2.0\text{ s}$ with $\lambda = 3.0\text{ m}$. Find $v$.</p>
+                  <div class="bg-white p-2.5 rounded-xl border border-indigo-200 font-mono text-xs text-indigo-900">
+                    $f = 2.0/10 = 0.2\text{ Hz} \rightarrow v = \mathbf{0.6\text{ m/s}}$ ❌
+                  </div>
+                </div>
+                <button onclick="revealTrap(3)" id="trap-btn-3" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                  Diagnose Mistake #3
+                </button>
+                <div id="trap-ans-3" class="hidden mt-2 p-2.5 rounded-xl bg-white border border-indigo-300 text-xs text-slate-800">
+                  <strong>Calculated Period ($T = \text{time}/\text{waves}$) instead of Frequency!</strong> $f = \frac{10\text{ waves}}{2.0\text{ s}} = 5.0\text{ Hz}$. Correct: $v = 5.0 \times 3.0 = \mathbf{15\text{ m/s}}$.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notebook Checkpoint #3 -->
+          <div class="notebook-card rounded-2xl border border-amber-300 p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">
+                ✏️ Notebook Checkpoint #3
+              </span>
+              <button onclick="toggleNotebookCheck(3)" id="nb-btn-3" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5">
+                <span>⬜</span>
+                <span>I wrote the 3 Traps &amp; starred my #1 watch-out</span>
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-800">
+              In your notebook, list the <strong>Three Ways to Be Wrong</strong>: (1) forgetting $\text{cm}\rightarrow\text{m}$ or $\text{kHz}\rightarrow\text{Hz}$, (2) dividing $f/v$ instead of $v/f$, and (3) confusing Period $T$ with Frequency $f$. Draw a star next to the trap you watch out for most!
+            </p>
+          </div>
+        </div>
+
+        <div class="flex justify-between">
+          <button onclick="goToChunk(2)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
+            ← Back
+          </button>
+          <button onclick="goToChunk(4)" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">
+            Next: Design Challenge &amp; Practice Studio →
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- CHUNK 4: DESIGN CHALLENGE & GUIDED PRACTICE WITH PROGRESSIVE HINTS  -->
+      <!-- =================================================================== -->
+      <section id="chunk-4" class="chunk-panel space-y-6">
+        <!-- Engineering Design Challenge -->
+        <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-5 sm:p-6 shadow-md space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-teal-300">Chunk 4A • Engineering Design Challenge</span>
+              <h2 class="text-xl font-extrabold">Tune a Wave Generator &amp; Measure Lightning Distance</h2>
+            </div>
+            <span class="text-xs bg-slate-700 px-3 py-1 rounded-full font-semibold">🎛️ Acoustic &amp; Wave Lab</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Challenge 1 -->
+            <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-3">
+              <div class="text-sm font-bold text-white">1. Wave Tank Target: $\lambda = 3.0\text{ m}$ on Guitar String ($v = 12.0\text{ m/s}$)</div>
+              <p class="text-xs text-slate-300">Solve $f = \frac{v}{\lambda}$ to find the exact frequency (in $\text{Hz}$) needed to produce $3.0\text{ m}$ waves on the tight guitar string.</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="number" step="0.1" id="dc-string-input" placeholder="f in Hz" class="w-32 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-white font-mono text-sm">
+                <button onclick="checkDesignChallenge('string')" class="px-3.5 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs transition">
+                  Check &amp; Test in Sim
+                </button>
+              </div>
+              <div id="dc-string-fb" class="text-xs hidden"></div>
+            </div>
+
+            <!-- Challenge 2 -->
+            <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-3">
+              <div class="text-sm font-bold text-white">2. Storm Tracker: $6.0\text{ s}$ Delay ($v_{\text{sound}} = 343\text{ m/s}$)</div>
+              <p class="text-xs text-slate-300">You see a lightning flash, and $6.0\text{ s}$ later you hear thunder. How many meters away ($d = v \cdot t$) did the lightning strike?</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="number" step="1" id="dc-storm-input" placeholder="d in meters" class="w-32 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-white font-mono text-sm">
+                <button onclick="checkDesignChallenge('storm')" class="px-3.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs transition">
+                  Check Distance
+                </button>
+              </div>
+              <div id="dc-storm-fb" class="text-xs hidden"></div>
+            </div>
+          </div>
+
+          <!-- Notebook Checkpoint #4 -->
+          <div class="bg-slate-800/90 border border-teal-500/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs text-slate-200">
+              <span class="font-extrabold text-amber-300 uppercase tracking-wider">✏️ Notebook Checkpoint #4:</span> Write out your full <strong>G-U-E-S-S</strong> work in your notebook for both the $3.0\text{ m}$ guitar-string tuning challenge and the $6.0\text{ s}$ lightning distance calculation!
+            </div>
+            <button onclick="toggleNotebookCheck(4)" id="nb-btn-4" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition shrink-0 flex items-center gap-1.5">
+              <span>⬜</span>
+              <span>Logged in Notebook</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Guided Practice Problem Set with 3-Tier Progressive Hints -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Chunk 4B • Put Ideas to Work (G-U-E-S-S Routine)</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Guided Practice Studio with Progressive Hints</h2>
+            </div>
+            <button onclick="openPrintStudio('specific')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+              🖨️ Print G-U-E-S-S Worksheet
+            </button>
+          </div>
+
+          <div id="practice-problems-container" class="space-y-4"></div>
+        </div>
+
+        <div class="flex justify-between">
+          <button onclick="goToChunk(3)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
+            ← Back
+          </button>
+          <button onclick="goToChunk(5)" class="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow transition">
+            Next: Lesson 4 Exit Ticket →
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- CHUNK 5: SELF-CHECK EXIT TICKET & GOOGLE SHEET SCORE LOGGER         -->
+      <!-- =================================================================== -->
+      <section id="chunk-5" class="chunk-panel space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Chunk 5 of 5 • Mastery Check</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Lesson 4 Exit Ticket: Wave Speed, Frequency &amp; Wavelength</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Use a calculator. Speed of sound in air = $343\text{ m/s}$; speed of light/radio waves = $3.0 \times 10^8\text{ m/s}$.</p>
+            </div>
+            <div id="exit-score-badge" class="hidden px-4 py-2 rounded-xl bg-teal-900 text-white font-extrabold text-sm">
+              Score: <span id="exit-score-text">0 / 7</span>
+            </div>
+          </div>
+
+          <div id="exit-questions-container" class="space-y-5"></div>
+
+          <!-- Confidence Rating & Trap Check -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
+            <div>
+              <div class="text-sm font-bold text-slate-900 mb-2">6. How well can you solve wave speed, frequency, and wavelength problems?</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="confidence-buttons">
+                <button type="button" onclick="setConfidence(1)" data-conf="1" class="conf-btn p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold hover:border-teal-500">1 = Lost</button>
+                <button type="button" onclick="setConfidence(2)" data-conf="2" class="conf-btn p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold hover:border-teal-500">2 = Need Help</button>
+                <button type="button" onclick="setConfidence(3)" data-conf="3" class="conf-btn p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold hover:border-teal-500">3 = On My Own</button>
+                <button type="button" onclick="setConfidence(4)" data-conf="4" class="conf-btn p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold hover:border-teal-500">4 = Could Teach It</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="exit-reflection" class="block text-sm font-bold text-slate-900 mb-1">7. Which mistake do you need to watch out for most on the unit test?</label>
+              <select id="exit-reflection" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm bg-white font-medium">
+                <option value="Units (converting cm to m or kHz to Hz)">Trap #1: Units (converting cm to m or kHz to Hz)</option>
+                <option value="Dividing upside down (f/v instead of v/f)">Trap #2: Dividing upside down (f/v instead of v/f)</option>
+                <option value="Confusing Period (T = s/waves) with Frequency (f = waves/s)">Trap #3: Confusing Period (T) with Frequency (f)</option>
+                <option value="Thinking Amplitude changes wave speed">Trap #4: Thinking Amplitude changes wave speed</option>
+              </select>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <button onclick="gradeExitTicket()" class="px-6 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-md transition flex items-center gap-2">
+                <span>🚀 Submit Exit Ticket &amp; Record Score</span>
+              </button>
+              <button onclick="openPrintStudio('all')" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                🖨️ Print Notes &amp; Organizers (PDF)
+              </button>
+            </div>
+
+            <!-- Google Sheet Status & Tamper-Evident Completion Ticket -->
+            <div id="exit-summary-msg" class="hidden space-y-3"></div>
+          </div>
+        </div>
+
+        <div class="flex justify-start">
+          <button onclick="goToChunk(4)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
+            ← Back to Practice Studio
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PRINTABLE PDF NOTES & GRAPHIC ORGANIZERS STUDIO (LATEX / KATEX)       -->
+  <!-- ===================================================================== -->
+  <div id="print-modal-controls" class="hidden fixed inset-0 z-50 bg-slate-900/85 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-300">
+      <!-- Top Control Strip (Hidden during window.print()) -->
+      <div class="bg-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-300">LaTeX Printable Handout Studio</span>
+          <h3 class="text-base font-extrabold">Lesson 4 Guided Notes &amp; Graphic Organizers</h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="print-packet-select" onchange="filterPrintSections(this.value)" class="bg-slate-800 text-white text-xs font-semibold rounded-lg px-3 py-2 border border-slate-700">
+            <option value="all">Full Packet (3 Pages: Notes + Both Organizers)</option>
+            <option value="cornell">Page 1 Only: LaTeX Cornell Notes</option>
+            <option value="specific">Page 2 Only: Specific Multi-Medium &amp; G-U-E-S-S Organizer</option>
+            <option value="generic">Page 3 Only: Generic Variable &amp; CER Organizer</option>
+          </select>
+          <button onclick="printHandoutSafe()" class="px-4 py-2 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-xs shadow transition">
+            🖨️ Save as PDF / Print
+          </button>
+          <button onclick="downloadHandoutHTML()" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow transition" title="Download printable handout file if school Chromebook blocks popups">
+            ⬇️ Download Handout
+          </button>
+          <button onclick="closePrintStudio()" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">
+            ✕ Close
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Preview of Printable Pages -->
+      <div id="print-preview-wrapper" class="p-6 sm:p-8 bg-slate-100 max-h-[80vh] overflow-y-auto">
+        <div id="print-sheet-root" class="bg-white p-8 shadow-sm border border-slate-300 mx-auto max-w-[8.5in] text-slate-900 text-[11pt] leading-snug">
+          <!-- Populated dynamically & synced with #print-studio-container -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Top-Level Container Used by @media print -->
+  <div id="print-studio-container"></div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE: GOOGLE SHEETS, SOUND FX, SIMULATIONS, HINTS & PDF  -->
+  <!-- ===================================================================== -->
+  <script>
+    // =======================================================================
+    // TEACHER CONFIGURATION: GOOGLE APPS SCRIPT WEB APP URL
+    // =======================================================================
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw5tGi3NhG09dxTwU-yhj3tbBevCjRpu3I-Omt0D7X9kxxgBpyJA14kJCODqkyDIG0/exec";
+    const LESSON_TITLE = "Unit 4 Lesson 4: Wave Problem Studio";
+    const STORAGE_KEY = "unit4_lesson4_student_state_v1";
+
+    // -----------------------------------------------------------------------
+    // 1. WEB AUDIO SOUND EFFECTS SYNTHESIZER (ZERO EXTERNAL AUDIO FILES)
+    // -----------------------------------------------------------------------
+    const SoundFX = {
+      ctx: null,
+      muted: (() => { try { return localStorage.getItem('lesson4_sound_muted') === 'true'; } catch(e) { return false; } })(),
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        } catch (e) {
+          this.ctx = null;
+        }
+      },
+
+      playTone(freq, type, startTime, duration, volume = 0.14) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, startTime);
+
+          gain.gain.setValueAtTime(0.001, startTime);
+          gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.02);
+        } catch (e) {}
+      },
+
+      playClick() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.playTone(520, 'sine', now, 0.06, 0.07);
+      },
+
+      playNotebookCheck() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.playTone(587.33, 'triangle', now, 0.12, 0.13);
+        this.playTone(880.00, 'triangle', now + 0.07, 0.18, 0.14);
+      },
+
+      playCorrect() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.playTone(523.25, 'sine', now, 0.18, 0.14);
+        this.playTone(659.25, 'sine', now + 0.07, 0.18, 0.14);
+        this.playTone(783.99, 'sine', now + 0.14, 0.22, 0.15);
+        this.playTone(1046.50, 'triangle', now + 0.21, 0.38, 0.16);
+      },
+
+      playNudge() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.playTone(261.63, 'sine', now, 0.12, 0.10);
+        this.playTone(220.00, 'sine', now + 0.09, 0.16, 0.10);
+      },
+
+      playVictoryFanfare() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 'triangle', now + idx * 0.08, 0.35, 0.15);
+        });
+      }
+    };
+
+    function updateSoundButtonUI() {
+      const icon = document.getElementById('sound-icon');
+      const label = document.getElementById('sound-label');
+      const btn = document.getElementById('sound-toggle-btn');
+      if (SoundFX.muted) {
+        icon.textContent = '🔇';
+        label.textContent = 'Muted';
+        btn.classList.replace('text-amber-300', 'text-slate-400');
+      } else {
+        icon.textContent = '🔊';
+        label.textContent = 'Sound On';
+        btn.classList.replace('text-slate-400', 'text-amber-300');
+      }
+    }
+
+    function toggleSoundFX() {
+      SoundFX.muted = !SoundFX.muted;
+      try { localStorage.setItem('lesson4_sound_muted', SoundFX.muted); } catch(e) {}
+      updateSoundButtonUI();
+      if (!SoundFX.muted) SoundFX.playNotebookCheck();
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. CELEBRATORY CONFETTI & FLOATING REWARD BADGE ENGINE
+    // -----------------------------------------------------------------------
+    let confettiParticles = [];
+    let confettiAnimating = false;
+
+    function launchConfetti(originEl = null, count = 36) {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      let startX = window.innerWidth * 0.5;
+      let startY = window.innerHeight * 0.45;
+      if (originEl) {
+        const rect = originEl.getBoundingClientRect();
+        startX = rect.left + rect.width / 2;
+        startY = rect.top + rect.height / 2;
+      }
+
+      const colors = ['#10b981', '#14b8a6', '#f59e0b', '#6366f1', '#ec4899', '#38bdf8'];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 6.5;
+        confettiParticles.push({
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3.5,
+          size: 5 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 12,
+          life: 1.0
+        });
+      }
+
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        requestAnimationFrame(stepConfetti);
+      }
+    }
+
+    function stepConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22;
+        p.vx *= 0.98;
+        p.rotation += p.rotSpeed;
+        p.life -= 0.018;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter(p => p.life > 0);
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(stepConfetti);
+      } else {
+        confettiAnimating = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function triggerRewardPop(targetEl, labelText = '✨ Nailed it!') {
+      if (!targetEl) return;
+      targetEl.classList.remove('reward-pulse');
+      void targetEl.offsetWidth;
+      targetEl.classList.add('reward-pulse');
+
+      const rect = targetEl.getBoundingClientRect();
+      const badge = document.createElement('div');
+      badge.className = 'floating-reward-badge px-3 py-1 rounded-full bg-emerald-600 text-white font-extrabold text-xs shadow-lg border border-emerald-300';
+      badge.textContent = labelText;
+      badge.style.left = `${Math.min(window.innerWidth - 130, Math.max(12, rect.left + rect.width / 2 - 48))}px`;
+      badge.style.top = `${Math.max(16, rect.top - 8)}px`;
+      document.body.appendChild(badge);
+      setTimeout(() => badge.remove(), 1200);
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. STUDENT PROFILE, PROGRESS STATE & NOTEBOOK CHECKPOINTS
+    // -----------------------------------------------------------------------
+    let studentState = {
+      name: '',
+      period: '',
+      notebookChecks: { 1: false, 2: false, 3: false, 4: false },
+      practiceSolved: {}
+    };
+
+    function loadStudentState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          studentState = { ...studentState, ...parsed };
+        }
+      } catch (e) {}
+
+      if (studentState.name && studentState.period) {
+        document.getElementById('checkin-modal').classList.add('hidden');
+        document.getElementById('header-student-badge').textContent = `${studentState.name} (${studentState.period})`;
+      }
+
+      [1, 2, 3, 4].forEach(num => {
+        if (studentState.notebookChecks[num]) {
+          renderNotebookCheckedUI(num, true);
+        }
+      });
+    }
+
+    function saveStudentState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(studentState));
+      } catch (e) {}
+    }
+
+    function openCheckInModal() {
+      document.getElementById('checkin-name').value = studentState.name || '';
+      document.getElementById('checkin-period').value = studentState.period || '';
+      document.getElementById('checkin-modal').classList.remove('hidden');
+    }
+
+    function completeStudentCheckIn() {
+      const nameVal = document.getElementById('checkin-name').value.trim();
+      const periodVal = document.getElementById('checkin-period').value;
+      const errEl = document.getElementById('checkin-error');
+
+      if (!nameVal || !periodVal) {
+        errEl.classList.remove('hidden');
+        try { SoundFX.playNudge(); } catch (e) {}
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      studentState.name = nameVal;
+      studentState.period = periodVal;
+      saveStudentState();
+
+      document.getElementById('header-student-badge').textContent = `${nameVal} (${periodVal})`;
+      document.getElementById('checkin-modal').classList.add('hidden');
+      try { SoundFX.playCorrect(); } catch (e) {}
+      if (window.renderMathSafe) renderMathSafe();
+    }
+
+    function toggleNotebookCheck(num) {
+      const nextVal = !studentState.notebookChecks[num];
+      studentState.notebookChecks[num] = nextVal;
+      saveStudentState();
+      renderNotebookCheckedUI(num, nextVal);
+
+      if (nextVal) {
+        SoundFX.playNotebookCheck();
+        const btn = document.getElementById(`nb-btn-${num}`);
+        triggerRewardPop(btn, '✏️ Notebook Logged!');
+      } else {
+        SoundFX.playClick();
+      }
+    }
+
+    function renderNotebookCheckedUI(num, checked) {
+      const btn = document.getElementById(`nb-btn-${num}`);
+      if (!btn) return;
+      if (checked) {
+        btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
+        btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+        btn.innerHTML = `<span>✅</span><span>Completed in Notebook!</span>`;
+      } else {
+        btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
+        btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+        btn.innerHTML = `<span>⬜</span><span>I wrote this in my notebook</span>`;
+      }
+    }
+
+    function toggleNbExample(num) {
+      const el = document.getElementById(`nb-ex-${num}`);
+      if (el) {
+        el.classList.toggle('hidden');
+        renderMathSafe();
+        SoundFX.playClick();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. MATH RENDERER (KATEX + CLEAN HTML FALLBACK)
+    // -----------------------------------------------------------------------
+    function formatMathExprToHTML(expr) {
+      return expr
+        .replace(/\\text\{([^}]*)\}/g, '$1')
+        .replace(/\\mathbf\{([^}]*)\}/g, '<strong>$1</strong>')
+        .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '<span class="inline-flex flex-col items-center align-middle mx-1 text-[0.9em] leading-tight"><span class="border-b border-current px-1">$1</span><span class="px-1">$2</span></span>')
+        .replace(/\\sqrt\{([^}]*)\}/g, '√($1)')
+        .replace(/\\lambda/g, 'λ')
+        .replace(/\\pi/g, 'π')
+        .replace(/\\approx/g, '≈')
+        .replace(/\\times/g, '×')
+        .replace(/\\cdot/g, '·')
+        .replace(/\\rightarrow/g, '→')
+        .replace(/\\circ/g, '°')
+        .replace(/\\phantom\{[^}]*\}/g, ' ')
+        .replace(/\^2/g, '²')
+        .replace(/\^8/g, '⁸')
+        .replace(/\{|\}/g, '');
+    }
+
+    function formatInlineMathFallback(rootEl) {
+      const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null, false);
+      const textNodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.parentElement && ['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE'].includes(node.parentElement.tagName)) continue;
+        if (node.nodeValue && node.nodeValue.includes('$')) {
+          textNodes.push(node);
+        }
+      }
+
+      textNodes.forEach(tNode => {
+        const raw = tNode.nodeValue;
+        let replaced = raw.replace(/\$\$([^$]+)\$\$/g, (_, expr) => {
+          return `<div class="my-1.5 font-mono font-bold text-center text-[1.05em]">${formatMathExprToHTML(expr)}</div>`;
+        });
+        replaced = replaced.replace(/\$([^$]+)\$/g, (_, expr) => {
+          return `<span class="font-mono font-semibold">${formatMathExprToHTML(expr)}</span>`;
+        });
+        if (replaced !== raw) {
+          const span = document.createElement('span');
+          span.innerHTML = replaced;
+          tNode.parentNode.replaceChild(span, tNode);
+        }
+      });
+    }
+
+    window.renderMathSafe = function(targetEl = document.body) {
+      if (!targetEl) return;
+      if (typeof renderMathInElement === 'function' && typeof katex !== 'undefined') {
+        try {
+          renderMathInElement(targetEl, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {}
+      }
+      formatInlineMathFallback(targetEl);
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.renderMathSafe) window.renderMathSafe();
+    });
+
+    // -----------------------------------------------------------------------
+    // 5. HOVERABLE / TAPPABLE VOCABULARY DICTIONARY
+    // -----------------------------------------------------------------------
+    const VOCAB_BANK = {
+      wavespeed: {
+        title: 'Wave Speed',
+        symbol: 'v',
+        def: 'How fast a wave disturbance travels through a medium. Determined ONLY by the properties of the medium (tension, stiffness, density, temperature)—NOT by frequency or amplitude!',
+        unit: 'Unit: meters per second (m/s) • v = f · λ'
+      },
+      wavelength: {
+        title: 'Wavelength',
+        symbol: 'λ (lambda)',
+        def: 'The physical distance from one crest to the next crest (or compression to compression). Must be converted to meters before calculating!',
+        unit: 'Unit: meters (m) — divide cm by 100'
+      },
+      frequency: {
+        title: 'Frequency',
+        symbol: 'f',
+        def: 'The number of complete wave cycles passing a point every second. Set by the vibrating source (f = waves ÷ seconds = 1 / T).',
+        unit: 'Unit: Hertz (Hz = 1/s) • 1 kHz = 1,000 Hz'
+      },
+      medium: {
+        title: 'Medium',
+        symbol: 'Matter / Space',
+        def: 'The material a mechanical wave travels through (air, water, steel, rope). Sound travels fastest in stiff solids and slowest in gases; light needs no medium.',
+        unit: 'Controls wave speed (v)'
+      },
+      amplitude: {
+        title: 'Amplitude',
+        symbol: 'A',
+        def: 'Maximum displacement of a wave from its resting equilibrium line. Bigger amplitude carries more energy (louder sound / brighter light), but does NOT change wave speed!',
+        unit: 'Unit: meters (m)'
+      },
+      sensecheck: {
+        title: 'Sense-Check',
+        symbol: 'G-U-E-S-S',
+        def: 'Comparing your calculator answer against known physics rules (e.g., sound in air ≈ 343 m/s; v goes on top when dividing) to catch unit or algebra flips.',
+        unit: 'Final "S" in G-U-E-S-S'
+      },
+      inverse: {
+        title: 'Inverse Relationship',
+        symbol: 'λ = v / f',
+        def: 'When wave speed (v) stays constant in one medium, doubling frequency (f) cuts wavelength (λ) in half.',
+        unit: '2× frequency → ½× wavelength'
+      }
+    };
+
+    const tooltipEl = document.getElementById('vocab-tooltip');
+    function showVocabTooltip(target) {
+      const key = target.getAttribute('data-vocab');
+      const item = VOCAB_BANK[key];
+      if (!item) return;
+      document.getElementById('vocab-title').textContent = item.title;
+      document.getElementById('vocab-symbol').textContent = item.symbol;
+      document.getElementById('vocab-def').textContent = item.def;
+      document.getElementById('vocab-unit').textContent = item.unit;
+
+      tooltipEl.classList.remove('hidden');
+      const rect = target.getBoundingClientRect();
+      const top = Math.min(window.innerHeight - 140, rect.bottom + 8);
+      const left = Math.min(window.innerWidth - 330, Math.max(12, rect.left));
+      tooltipEl.style.top = `${top}px`;
+      tooltipEl.style.left = `${left}px`;
+    }
+    function hideVocabTooltip() {
+      tooltipEl.classList.add('hidden');
+    }
+
+    document.addEventListener('mouseover', (e) => {
+      const term = e.target.closest('.vocab-term');
+      if (term) showVocabTooltip(term);
+    });
+    document.addEventListener('mouseout', (e) => {
+      if (e.target.closest('.vocab-term')) hideVocabTooltip();
+    });
+    document.addEventListener('focusin', (e) => {
+      const term = e.target.closest('.vocab-term');
+      if (term) showVocabTooltip(term);
+    });
+    document.addEventListener('focusout', (e) => {
+      if (e.target.closest('.vocab-term')) hideVocabTooltip();
+    });
+
+    // -----------------------------------------------------------------------
+    // 6. CHUNK NAVIGATION & FORMULA DRAWER
+    // -----------------------------------------------------------------------
+    let currentChunk = 1;
+    let headerMinimized = false;
+
+    function toggleHeaderMinimize(minimize) {
+      SoundFX.playClick();
+      headerMinimized = (typeof minimize === 'boolean') ? minimize : !headerMinimized;
+      const header = document.getElementById('main-header');
+      const pill = document.getElementById('minimized-header-pill');
+      if (headerMinimized) {
+        header.classList.add('header-minimized');
+        pill.classList.remove('hidden');
+      } else {
+        header.classList.remove('header-minimized');
+        pill.classList.add('hidden');
+      }
+      try { localStorage.setItem('lesson4_header_minimized', headerMinimized); } catch(e) {}
+    }
+
+    function goToChunk(num) {
+      SoundFX.playClick();
+      currentChunk = num;
+      document.querySelectorAll('.chunk-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`chunk-${num}`).classList.add('active');
+
+      const pillStep = document.getElementById('mini-pill-step');
+      if (pillStep) pillStep.textContent = `Step ${num}/5`;
+
+      document.querySelectorAll('.step-tab').forEach((btn, idx) => {
+        if (idx + 1 === num) {
+          btn.className = 'step-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition';
+        } else {
+          btn.className = 'step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition';
+        }
+      });
+
+      resizeCanvases();
+      renderMathSafe();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleFormulaDrawer(forceOpen = false) {
+      SoundFX.playClick();
+      if (headerMinimized) {
+        toggleHeaderMinimize(false);
+      }
+      const drawer = document.getElementById('formula-drawer');
+      if (forceOpen) {
+        drawer.classList.remove('hidden');
+      } else {
+        drawer.classList.toggle('hidden');
+      }
+      renderMathSafe();
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. CHUNK 1: DO NOW INTERACTION
+    // -----------------------------------------------------------------------
+    let selectedDoNowChoice = null;
+    function selectDoNow(choice) {
+      SoundFX.playClick();
+      selectedDoNowChoice = choice;
+      document.querySelectorAll('.donow-btn').forEach(btn => {
+        if (btn.getAttribute('data-choice') === choice) {
+          btn.classList.add('border-teal-600', 'bg-teal-50/70', 'ring-2', 'ring-teal-500/30');
+          btn.classList.remove('border-slate-200', 'bg-white');
+        } else {
+          btn.classList.remove('border-teal-600', 'bg-teal-50/70', 'ring-2', 'ring-teal-500/30');
+          btn.classList.add('border-slate-200', 'bg-white');
+        }
+      });
+    }
+
+    function checkDoNow() {
+      const fb = document.getElementById('donow-feedback');
+      if (!selectedDoNowChoice) {
+        SoundFX.playNudge();
+        fb.className = 'rounded-xl p-4 text-sm border bg-amber-50 border-amber-300 text-amber-900';
+        fb.innerHTML = '<strong>Pick one option above first!</strong> Choose Fast Shake Wins, Exact Tie, or Slow Shake Wins before locking in your initial model.';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      fb.classList.remove('hidden');
+      if (selectedDoNowChoice === 'tie') {
+        SoundFX.playCorrect();
+        launchConfetti(fb, 25);
+        triggerRewardPop(fb, '🌟 Spot On!');
+        fb.className = 'rounded-xl p-4 text-sm border bg-emerald-50 border-emerald-300 text-emerald-950';
+        fb.innerHTML = `
+          <div class="font-extrabold text-emerald-800 mb-1">✅ Exact Tie! Both waves reach the far end at the exact same moment.</div>
+          <p>Wave speed ($v$) depends <strong>only on the medium</strong> (the Slinky's tension and mass). Shaking twice as fast doubles $f$ and cuts wavelength $\\lambda$ in half, so $v = f\\lambda$ stays identical ($1.5 \\times 8.0 = 12\\text{ m/s}$ and $3.0 \\times 4.0 = 12\\text{ m/s}$)!</p>
+        `;
+      } else {
+        SoundFX.playNudge();
+        fb.className = 'rounded-xl p-4 text-sm border bg-indigo-50 border-indigo-300 text-indigo-950';
+        fb.innerHTML = `
+          <div class="font-extrabold text-indigo-800 mb-1">💡 Great initial hypothesis—watch the wave fronts in the animation!</div>
+          <p>Even though the bottom wave shakes twice as fast ($3.0\\text{ Hz}$ vs. $1.5\\text{ Hz}$), its crests are squeezed twice as close together ($\\lambda = 4.0\\text{ m}$ vs. $8.0\\text{ m}$). Because both waves travel on the <strong>same rope medium</strong>, their speed $v = f\\lambda = 12\\text{ m/s}$ is an <strong>exact tie</strong>!</p>
+        `;
+      }
+      renderMathSafe();
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. HTML5 PHYSICS SIMULATIONS (ANCHOR, MULTI-MEDIUM TANK & INVERSE CURVE)
+    // -----------------------------------------------------------------------
+    let simFreqHz = 2.0;
+    let showPeriodUnit = false;
+    let simAmpMeters = 0.40;
+    let anchorPlaying = true;
+    let simTime = 0;
+    let lastTimestamp = null;
+
+    const MEDIA = [
+      { id: 'loose', name: 'Loose Rope', v: 4.0, color: '#38bdf8', icon: '🪢' },
+      { id: 'tight', name: 'Guitar String', v: 12.0, color: '#fbbf24', icon: '🎸' },
+      { id: 'water', name: 'Deep Water', v: 20.0, color: '#34d399', icon: '🌊' },
+      { id: 'air', name: 'Warm Air (÷10)', v: 34.0, color: '#c084fc', icon: '🔊' }
+    ];
+
+    function toggleAnchorPlay() {
+      SoundFX.playClick();
+      anchorPlaying = !anchorPlaying;
+      document.getElementById('anchor-play-btn').textContent = anchorPlaying ? '⏸ Pause' : '▶ Play';
+    }
+
+    function updateSimFreq(val) {
+      simFreqHz = parseFloat(val);
+      refreshFreqLabel();
+      updateMediaReadoutCards();
+    }
+
+    function setWavePreset(hz) {
+      SoundFX.playClick();
+      simFreqHz = hz;
+      document.getElementById('sim-freq').value = hz;
+      refreshFreqLabel();
+      updateMediaReadoutCards();
+      goToChunk(2);
+    }
+
+    function togglePeriodDisplay() {
+      SoundFX.playClick();
+      showPeriodUnit = !showPeriodUnit;
+      document.getElementById('period-toggle-btn').textContent = showPeriodUnit ? 'Show f (Hz)' : 'Show T (s)';
+      refreshFreqLabel();
+    }
+
+    function refreshFreqLabel() {
+      const disp = document.getElementById('sim-freq-display');
+      if (showPeriodUnit) {
+        const T = 1 / simFreqHz;
+        disp.textContent = `T = ${T.toFixed(2)} s`;
+      } else {
+        disp.textContent = `${simFreqHz.toFixed(1)} Hz`;
+      }
+    }
+
+    function updateSimAmp(val) {
+      simAmpMeters = parseFloat(val);
+      document.getElementById('sim-amp-display').textContent = `${simAmpMeters.toFixed(2)} m`;
+      updateMediaReadoutCards();
+    }
+
+    function resetSimPhase() {
+      SoundFX.playClick();
+      simTime = 0;
+    }
+
+    function updateMediaReadoutCards() {
+      const container = document.getElementById('media-readout-grid');
+      if (!container) return;
+      container.innerHTML = MEDIA.map(m => {
+        const lambda = m.v / simFreqHz;
+        return `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 text-center">
+            <div class="text-xs font-extrabold" style="color:${m.color}">${m.icon} ${m.name}</div>
+            <div class="text-[11px] text-slate-400 font-mono">v = ${m.v.toFixed(1)} m/s</div>
+            <div class="text-sm font-mono font-extrabold text-white mt-1">λ = ${lambda.toFixed(2)} m</div>
+            <div class="text-[10px] text-slate-400">f = ${simFreqHz.toFixed(1)} Hz | A = ${simAmpMeters.toFixed(2)}m</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resizeCanvases() {
+      ['anchorCanvas', 'wavesCanvas', 'graphCanvas'].forEach(id => {
+        const c = document.getElementById(id);
+        if (!c) return;
+        const rect = c.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          c.width = rect.width * window.devicePixelRatio;
+          c.height = rect.height * window.devicePixelRatio;
+        }
+      });
+      updateGraphProbe();
+    }
+
+    function drawWaveLane(ctx, x0, yCenter, widthPx, ampPx, freqHz, speedMs, timeSec, color, label, showBracket, metersAcross = 24) {
+      // Equilibrium centerline
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x0, yCenter);
+      ctx.lineTo(x0 + widthPx, yCenter);
+      ctx.stroke();
+      ctx.restore();
+
+      const lambda = speedMs / freqHz;
+      const frontDist = speedMs * timeSec; // How far the leading wave pulse has traveled
+
+      // Draw sinusoidal wave up to frontDist (looping smoothly every 26m)
+      const cycleDist = (frontDist % (metersAcross + 6));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+
+      const steps = 160;
+      for (let i = 0; i <= steps; i++) {
+        const px = x0 + (i / steps) * widthPx;
+        const distM = (i / steps) * metersAcross;
+        let yOffset = 0;
+        if (distM <= cycleDist) {
+          const phase = 2 * Math.PI * (freqHz * timeSec - distM / lambda);
+          yOffset = -ampPx * Math.sin(phase);
+        }
+        if (i === 0) ctx.moveTo(px, yCenter + yOffset);
+        else ctx.lineTo(px, yCenter + yOffset);
+      }
+      ctx.stroke();
+
+      // Oscillating source dot at x0
+      const srcY = yCenter - ampPx * Math.sin(2 * Math.PI * freqHz * timeSec);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(x0, srcY, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Leading wavefront marker dot
+      if (cycleDist <= metersAcross) {
+        const frontPx = x0 + (cycleDist / metersAcross) * widthPx;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(frontPx, yCenter, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Wavelength bracket (1 full lambda)
+      if (showBracket) {
+        const bracketPx = Math.min(widthPx - 10, (lambda / metersAcross) * widthPx);
+        const by = yCenter - ampPx - 8;
+        ctx.save();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x0, by + 4);
+        ctx.lineTo(x0, by);
+        ctx.lineTo(x0 + bracketPx, by);
+        ctx.lineTo(x0 + bracketPx, by + 4);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 10px JetBrains Mono, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`λ=${lambda.toFixed(1)}m`, x0 + 4, by - 3);
+        ctx.restore();
+      }
+
+      // Lane Label
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(label, x0 + 8, yCenter + ampPx + 14);
+    }
+
+    function renderSimulations(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const rawDt = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
+
+      const slowMo = document.getElementById('toggle-slowmo')?.checked;
+      const dt = Math.min(0.05, rawDt) * (slowMo ? 0.4 : 1.0);
+
+      if (anchorPlaying) {
+        simTime += dt;
+      }
+
+      // Chunk 1 Anchor Canvas: Same v = 12 m/s, f = 1.5 Hz vs f = 3.0 Hz
+      const ac = document.getElementById('anchorCanvas');
+      if (ac && ac.width > 0 && currentChunk === 1) {
+        const ctx = ac.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const W = ac.width / dpr;
+        const H = ac.height / dpr;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, W, H);
+
+        drawWaveLane(ctx, 18, H * 0.30, W - 36, 22, 1.5, 12.0, simTime, '#38bdf8', 'Student B: f = 1.5 Hz, λ = 8.0 m (v = 12 m/s)', true, 24);
+        drawWaveLane(ctx, 18, H * 0.76, W - 36, 22, 3.0, 12.0, simTime, '#fbbf24', 'Student A: f = 3.0 Hz, λ = 4.0 m (v = 12 m/s)', true, 24);
+        ctx.restore();
+      }
+
+      // Chunk 2 Multi-Medium Wave Tank Canvas
+      const wc = document.getElementById('wavesCanvas');
+      if (wc && wc.width > 0 && currentChunk === 2) {
+        const ctx = wc.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const W = wc.width / dpr;
+        const H = wc.height / dpr;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, W, H);
+
+        const showRuler = document.getElementById('toggle-ruler')?.checked;
+        const ampPx = 6 + (simAmpMeters / 0.80) * 20;
+
+        MEDIA.forEach((m, idx) => {
+          const laneY = H * ((idx + 0.55) / MEDIA.length);
+          drawWaveLane(
+            ctx,
+            20,
+            laneY,
+            W - 40,
+            ampPx,
+            simFreqHz,
+            m.v,
+            simTime,
+            m.color,
+            `${m.name} (v = ${m.v.toFixed(1)} m/s)`,
+            showRuler,
+            24
+          );
+        });
+
+        ctx.restore();
+      }
+
+      requestAnimationFrame(renderSimulations);
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. DESMOS-STYLE INVERSE CURVE GRAPH EXPLORER (λ = v / f)
+    // -----------------------------------------------------------------------
+    function updateGraphProbe() {
+      const gc = document.getElementById('graphCanvas');
+      if (!gc) return;
+      const targetL = parseFloat(document.getElementById('graph-target-l').value);
+      const probeF = parseFloat(document.getElementById('graph-probe-f').value);
+
+      document.getElementById('graph-target-l-val').textContent = `${targetL.toFixed(2)} m`;
+      document.getElementById('graph-probe-f-val').textContent = `${probeF.toFixed(1)} Hz`;
+      document.getElementById('readout-target-l').textContent = targetL.toFixed(2);
+
+      const listEl = document.getElementById('graph-intersections-list');
+      listEl.innerHTML = MEDIA.map(m => {
+        const f_hit = m.v / targetL;
+        const L_at_probe = m.v / probeF;
+        return `
+          <div class="flex items-center justify-between py-0.5">
+            <span style="color:${m.color}" class="font-bold">${m.name}:</span>
+            <span class="text-slate-700">f = <strong>${f_hit.toFixed(2)}Hz</strong> | λ(${probeF.toFixed(1)}Hz)=${L_at_probe.toFixed(2)}m</span>
+          </div>
+        `;
+      }).join('');
+
+      if (gc.width === 0) return;
+      const ctx = gc.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const W = gc.width / dpr;
+      const H = gc.height / dpr;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 46, padR = 18, padT = 18, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxX = 6.0; // Frequency up to 6 Hz
+      const maxY = 14.0; // Wavelength up to 14 m
+
+      const toPxX = (x) => padL + (x / maxX) * plotW;
+      const toPxY = (y) => padT + plotH - (y / maxY) * plotH;
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= 6.0; x += 1.0) {
+        const px = toPxX(x);
+        ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH); ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${x.toFixed(0)}Hz`, px, H - 12);
+      }
+      for (let y = 0; y <= 14; y += 2) {
+        const py = toPxY(y);
+        ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + plotW, py); ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px JetBrains Mono, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${y}m`, padL - 6, py + 3);
+      }
+
+      // Draw y = v / x curves
+      MEDIA.forEach(m => {
+        ctx.strokeStyle = m.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        let started = false;
+        for (let i = 1; i <= 140; i++) {
+          const xVal = (i / 140) * maxX;
+          const yVal = m.v / xVal;
+          if (yVal <= maxY) {
+            const px = toPxX(xVal);
+            const py = toPxY(yVal);
+            if (!started) { ctx.moveTo(px, py); started = true; }
+            else ctx.lineTo(px, py);
+          }
+        }
+        ctx.stroke();
+      });
+
+      // Vertical Frequency Probe
+      const probePx = toPxX(probeF);
+      ctx.strokeStyle = 'rgba(45, 212, 191, 0.55)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(probePx, padT); ctx.lineTo(probePx, padT + plotH); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Horizontal Target Wavelength Line
+      const targetPy = toPxY(targetL);
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(padL, targetPy); ctx.lineTo(padL + plotW, targetPy); ctx.stroke();
+
+      // Intersection Dots
+      MEDIA.forEach(m => {
+        const f_hit = m.v / targetL;
+        if (f_hit <= maxX && f_hit >= 0) {
+          const hx = toPxX(f_hit);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(hx, targetPy, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = m.color;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+      });
+
+      ctx.restore();
+    }
+
+    function checkLabTable() {
+      const targets = [
+        { id: 'loose', expected: 2.0 },
+        { id: 'tight', expected: 6.0 },
+        { id: 'water', expected: 10.0 },
+        { id: 'air', expected: 17.0 }
+      ];
+      let allCorrect = true;
+      targets.forEach(t => {
+        const val = parseFloat(document.getElementById(`tbl-${t.id}`).value);
+        const st = document.getElementById(`tbl-st-${t.id}`);
+        if (!isNaN(val) && Math.abs(val - t.expected) <= 0.2) {
+          st.textContent = `✅ Verified (${t.expected.toFixed(1)} m)`;
+          st.className = 'p-2.5 font-bold text-emerald-700';
+        } else {
+          allCorrect = false;
+          st.textContent = `⚠️ Check sim at f = 2.0 Hz`;
+          st.className = 'p-2.5 font-bold text-amber-700';
+        }
+      });
+      if (allCorrect) {
+        const banner = document.getElementById('lab-pattern-banner');
+        banner.classList.remove('hidden');
+        SoundFX.playCorrect();
+        launchConfetti(banner, 35);
+        triggerRewardPop(banner, '🎉 4/4 Media Verified!');
+      } else {
+        SoundFX.playNudge();
+      }
+    }
+
+    function revealTrap(num) {
+      SoundFX.playNotebookCheck();
+      document.getElementById(`trap-ans-${num}`).classList.remove('hidden');
+      const btn = document.getElementById(`trap-btn-${num}`);
+      btn.textContent = '✓ Mistake Diagnosed';
+      btn.classList.add('opacity-75');
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. DESIGN CHALLENGE & PRACTICE STUDIO WITH 3-TIER PROGRESSIVE HINTS
+    // -----------------------------------------------------------------------
+    function checkDesignChallenge(mode) {
+      if (mode === 'string') {
+        const val = parseFloat(document.getElementById('dc-string-input').value);
+        const fb = document.getElementById('dc-string-fb');
+        fb.classList.remove('hidden');
+        if (!isNaN(val) && Math.abs(val - 4.0) <= 0.1) {
+          SoundFX.playCorrect();
+          launchConfetti(fb, 30);
+          triggerRewardPop(fb, '🎯 Exact Frequency!');
+          fb.className = 'text-xs text-emerald-300 bg-emerald-950/80 border border-emerald-500/40 p-2.5 rounded-lg';
+          fb.innerHTML = `✅ <strong>Exact match ($4.0\\text{ Hz}$)!</strong> $f = \\frac{12.0}{3.0} = 4.0\\text{ Hz}$. <button onclick="setWavePreset(4.0)" class="underline font-bold text-teal-300 ml-1">Launch 4.0 Hz in Wave Tank →</button>`;
+        } else {
+          SoundFX.playNudge();
+          fb.className = 'text-xs text-amber-200 bg-amber-950/80 border border-amber-500/40 p-2.5 rounded-lg';
+          fb.innerHTML = `Not quite! Use $f = \\frac{v}{\\lambda} = \\frac{12.0\\text{ m/s}}{3.0\\text{ m}}$.`;
+        }
+      } else {
+        const val = parseFloat(document.getElementById('dc-storm-input').value);
+        const fb = document.getElementById('dc-storm-fb');
+        fb.classList.remove('hidden');
+        if (!isNaN(val) && Math.abs(val - 2058) <= 30) {
+          SoundFX.playCorrect();
+          launchConfetti(fb, 30);
+          triggerRewardPop(fb, '⚡ Storm Tracked!');
+          fb.className = 'text-xs text-emerald-300 bg-emerald-950/80 border border-emerald-500/40 p-2.5 rounded-lg';
+          fb.innerHTML = `✅ <strong>Spot on ($2{,}058\\text{ m} \\approx 2.06\\text{ km}$)!</strong> $d = v \\cdot t = 343\\text{ m/s} \\times 6.0\\text{ s} = 2{,}058\\text{ m}$.`;
+        } else {
+          SoundFX.playNudge();
+          fb.className = 'text-xs text-amber-200 bg-amber-950/80 border border-amber-500/40 p-2.5 rounded-lg';
+          fb.innerHTML = `Hint: Light arrives almost instantly, so multiply sound speed ($343\\text{ m/s}$) by the $6.0\\text{ s}$ delay.`;
+        }
+      }
+      renderMathSafe();
+    }
+
+    const PRACTICE_PROBLEMS = [
+      {
+        id: 'p1',
+        badge: 'Unit Conversion Trap Check',
+        prompt: 'A water wave has a frequency of $4.0\\text{ Hz}$ and a wavelength of $75\\text{ cm}$. What is its wave speed ($v$)?',
+        unit: 'm/s',
+        answer: 3.0,
+        tolerance: 0.08,
+        cmTrapAnswer: 300,
+        hints: [
+          '<strong>Hint 1 (Units &amp; Given):</strong> Convert $75\\text{ cm}$ to meters first: $\\lambda = 75 \\div 100 = 0.75\\text{ m}$. Frequency $f = 4.0\\text{ Hz}$.',
+          '<strong>Hint 2 (Equation):</strong> Use the wave speed formula: $v = f \\cdot \\lambda$.',
+          '<strong>Hint 3 (Step-by-Step):</strong> $v = 4.0\\text{ Hz} \\times 0.75\\text{ m} = \\mathbf{3.0\\text{ m/s}}$.'
+        ]
+      },
+      {
+        id: 'p2',
+        badge: 'Sound in Air Problem',
+        prompt: 'A tuning fork produces a $440\\text{ Hz}$ musical note (Concert A) in air where $v = 343\\text{ m/s}$. Find its wavelength ($\\lambda$).',
+        unit: 'm',
+        answer: 0.78,
+        tolerance: 0.02,
+        upsideDownTrap: 1.28,
+        hints: [
+          '<strong>Hint 1 (Given &amp; Unknown):</strong> $v = 343\\text{ m/s}$, $f = 440\\text{ Hz}$. Unknown: wavelength $\\lambda$ in meters.',
+          '<strong>Hint 2 (Equation):</strong> Speed $v$ goes on top: $\\lambda = \\frac{v}{f}$.',
+          '<strong>Hint 3 (Step-by-Step):</strong> $\\lambda = \\frac{343}{440} = \\mathbf{0.78\\text{ m}}$ ($78\\text{ cm}$).'
+        ]
+      },
+      {
+        id: 'p3',
+        badge: '2-Step Counting Waves Problem',
+        prompt: 'A student counts $12$ wave crests passing a pier in $4.0\\text{ s}$. If the crests are $2.5\\text{ m}$ apart, what is the wave speed?',
+        unit: 'm/s',
+        answer: 7.5,
+        tolerance: 0.2,
+        periodTrapAnswer: 0.83,
+        hints: [
+          '<strong>Hint 1 (Step 1 — Find Frequency $f$):</strong> $f = \\frac{\\text{waves}}{\\text{seconds}} = \\frac{12}{4.0\\text{ s}} = 3.0\\text{ Hz}$.',
+          '<strong>Hint 2 (Step 2 — Equation):</strong> Now use $v = f \\cdot \\lambda$ with $f = 3.0\\text{ Hz}$ and $\\lambda = 2.5\\text{ m}$.',
+          '<strong>Hint 3 (Step-by-Step):</strong> $v = 3.0\\text{ Hz} \\times 2.5\\text{ m} = \\mathbf{7.5\\text{ m/s}}$.'
+        ]
+      },
+      {
+        id: 'p4',
+        badge: 'Radio / Wi-Fi Wave Problem',
+        prompt: 'A Wi-Fi router broadcasts at $2.4\\text{ GHz}$ ($2.4 \\times 10^9\\text{ Hz}$) at the speed of light ($v = 3.0 \\times 10^8\\text{ m/s}$). What is the wavelength in meters?',
+        unit: 'm',
+        answer: 0.125,
+        tolerance: 0.01,
+        upsideDownTrap: 8.0,
+        hints: [
+          '<strong>Hint 1 (Given):</strong> $v = 3.0 \\times 10^8\\text{ m/s}$, $f = 2.4 \\times 10^9\\text{ Hz}$.',
+          '<strong>Hint 2 (Equation):</strong> $\\lambda = \\frac{v}{f} = \\frac{3.0 \\times 10^8}{2.4 \\times 10^9}$.',
+          '<strong>Hint 3 (Step-by-Step):</strong> $\\frac{3.0}{24} = \\mathbf{0.125\\text{ m}}$ ($12.5\\text{ cm}$ — about the size of a smartphone!).'
+        ]
+      }
+    ];
+
+    function buildPracticeProblems() {
+      const container = document.getElementById('practice-problems-container');
+      container.innerHTML = PRACTICE_PROBLEMS.map((p, i) => `
+        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/60 space-y-3" id="card-${p.id}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full">
+              Problem ${i + 1} • ${p.badge}
+            </span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="showPracticeHint('${p.id}', 0)" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">💡 Hint 1</button>
+              <button onclick="showPracticeHint('${p.id}', 1)" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">💡 Hint 2</button>
+              <button onclick="showPracticeHint('${p.id}', 2)" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">💡 Full Walkthrough</button>
+            </div>
+          </div>
+
+          <p class="text-sm font-semibold text-slate-900">${p.prompt}</p>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="number" step="any" id="ans-${p.id}" placeholder="Enter value..." class="w-36 px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-sm">
+            <span class="text-sm font-bold text-slate-600">${p.unit}</span>
+            <button onclick="checkPracticeProblem('${p.id}')" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+              Check Answer
+            </button>
+          </div>
+
+          <div id="hint-box-${p.id}" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-slate-800 space-y-1.5"></div>
+          <div id="fb-${p.id}" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
+        </div>
+      `).join('');
+      renderMathSafe(container);
+    }
+
+    function showPracticeHint(probId, hintIdx) {
+      SoundFX.playClick();
+      const prob = PRACTICE_PROBLEMS.find(p => p.id === probId);
+      const box = document.getElementById(`hint-box-${probId}`);
+      box.classList.remove('hidden');
+      box.innerHTML = prob.hints.slice(0, hintIdx + 1).map(h => `<div>${h}</div>`).join('');
+      renderMathSafe(box);
+    }
+
+    function checkPracticeProblem(probId) {
+      const prob = PRACTICE_PROBLEMS.find(p => p.id === probId);
+      const val = parseFloat(document.getElementById(`ans-${probId}`).value);
+      const fb = document.getElementById(`fb-${probId}`);
+      fb.classList.remove('hidden');
+
+      if (isNaN(val)) {
+        SoundFX.playNudge();
+        fb.className = 'p-3 rounded-xl text-xs font-medium border bg-slate-100 border-slate-300 text-slate-700';
+        fb.textContent = 'Enter a number first, or click Hint 1 if you need help starting!';
+        return;
+      }
+
+      if (Math.abs(val - prob.answer) <= prob.tolerance) {
+        SoundFX.playCorrect();
+        launchConfetti(fb, 28);
+        triggerRewardPop(fb, '✅ +1 Practice Mastery!');
+        studentState.practiceSolved[probId] = true;
+        saveStudentState();
+        fb.className = 'p-3 rounded-xl text-xs font-medium border bg-emerald-50 border-emerald-300 text-emerald-950';
+        fb.innerHTML = `✅ <strong>Correct! (${prob.answer} ${prob.unit})</strong> Great G-U-E-S-S execution.`;
+      } else if (prob.cmTrapAnswer && Math.abs(val - prob.cmTrapAnswer) <= 5) {
+        SoundFX.playNudge();
+        fb.className = 'p-3 rounded-xl text-xs font-medium border bg-rose-50 border-rose-300 text-rose-950';
+        fb.innerHTML = `⚠️ <strong>Trap #1 Spotted!</strong> You left $75\\text{ cm}$ in centimeters! Divide by $100$ first ($0.75\\text{ m}$), then multiply by $4.0\\text{ Hz}$.`;
+      } else if (prob.upsideDownTrap && Math.abs(val - prob.upsideDownTrap) <= 0.1) {
+        SoundFX.playNudge();
+        fb.className = 'p-3 rounded-xl text-xs font-medium border bg-amber-50 border-amber-300 text-amber-950';
+        fb.innerHTML = `⚠️ <strong>Trap #2 Spotted!</strong> You divided $f / v$ upside-down! Speed $v$ always goes on top: $\\lambda = v / f$.`;
+      } else if (prob.periodTrapAnswer && Math.abs(val - prob.periodTrapAnswer) <= 0.1) {
+        SoundFX.playNudge();
+        fb.className = 'p-3 rounded-xl text-xs font-medium border bg-indigo-50 border-indigo-300 text-indigo-950';
+        fb.innerHTML = `⚠️ <strong>Trap #3 Spotted!</strong> You calculated Period ($T = 4.0/12 = 0.33\\text{ s}$) instead of Frequency ($f = 12/4.0 = 3.0\\text{ Hz}$)!`;
+      } else {
+        SoundFX.playNudge();
+        fb.className = 'p-3 rounded-xl text-xs font-medium border bg-rose-50 border-rose-300 text-rose-950';
+        fb.innerHTML = `❌ Not quite. Check your units and formula, or click <strong>Hint 1–3</strong> above for a step-by-step walkthrough.`;
+      }
+      renderMathSafe(fb);
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. CHUNK 5: EXIT TICKET GRADER & GOOGLE SHEETS LOGGER
+    // -----------------------------------------------------------------------
+    const EXIT_QUESTIONS = [
+      {
+        q: '1. A wave has a frequency of $6.0\\text{ Hz}$ and a wavelength of $50\\text{ cm}$. What is its wave speed?',
+        pts: 2,
+        options: ['3.0 m/s', '300 m/s', '12 m/s', '0.12 m/s'],
+        correct: 0,
+        feedback: 'First convert $50\\text{ cm} = 0.50\\text{ m}$. Then $v = f\\lambda = 6.0 \\times 0.50 = 3.0\\text{ m/s}$. (If you got $300\\text{ m/s}$, you forgot to convert cm to m!)'
+      },
+      {
+        q: '2. Sound travels at $343\\text{ m/s}$ in air. What is the wavelength of a $171.5\\text{ Hz}$ sound wave?',
+        pts: 2,
+        options: ['2.0 m', '0.50 m', '58,825 m', '171.5 m'],
+        correct: 0,
+        feedback: '$\\lambda = \\frac{v}{f} = \\frac{343}{171.5} = 2.0\\text{ m}$. (If you got $0.50\\text{ m}$, you divided $f/v$ upside-down.)'
+      },
+      {
+        q: '3. A speaker plays the same musical note ($440\\text{ Hz}$), but you turn the volume knob up so the wave amplitude doubles. What happens to the wave speed in air?',
+        pts: 1,
+        options: ['It stays the same', 'It doubles', 'It quadruples', 'It is cut in half'],
+        correct: 0,
+        feedback: 'Amplitude controls wave energy (loudness), NOT wave speed. Wave speed depends only on the medium (air).'
+      },
+      {
+        q: '4. A wave stays in the same rope, and you triple its frequency ($3\\times f$). What happens to its wavelength ($\\lambda$)?',
+        pts: 1,
+        options: ['It becomes one-third (1/3) as long', 'It triples (3×)', 'It stays the same', 'It becomes 9× longer'],
+        correct: 0,
+        feedback: 'Since $v = f\\lambda$ stays constant in the same rope, tripling frequency squeezes the crests into $1/3$ the wavelength.'
+      },
+      {
+        q: '5. An ocean wave with a period of $T = 0.25\\text{ s}$ has a wavelength of $4.0\\text{ m}$. What is its wave speed?',
+        pts: 1,
+        options: ['16 m/s', '1.0 m/s', '4.25 m/s', '0.0625 m/s'],
+        correct: 0,
+        feedback: 'First find frequency: $f = 1/T = 1/0.25 = 4.0\\text{ Hz}$. Then $v = f\\lambda = 4.0 \\times 4.0 = 16\\text{ m/s}$.'
+      }
+    ];
+
+    let exitSelections = {};
+    let confidenceLevel = null;
+
+    function buildExitTicket() {
+      const container = document.getElementById('exit-questions-container');
+      container.innerHTML = EXIT_QUESTIONS.map((item, qIdx) => `
+        <div class="border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-sm font-bold text-slate-900">${item.q}</div>
+            <span class="text-[11px] font-bold text-slate-500 shrink-0">${item.pts} pt${item.pts > 1 ? 's' : ''}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${item.options.map((opt, oIdx) => `
+              <button type="button" onclick="selectExitOpt(${qIdx}, ${oIdx})" id="exit-opt-${qIdx}-${oIdx}" class="exit-opt-${qIdx} p-3 rounded-xl border border-slate-200 hover:border-teal-500 text-left text-xs font-semibold text-slate-800 bg-white transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="exit-fb-${qIdx}" class="hidden p-3 rounded-xl text-xs border"></div>
+        </div>
+      `).join('');
+      renderMathSafe(container);
+    }
+
+    function selectExitOpt(qIdx, oIdx) {
+      SoundFX.playClick();
+      exitSelections[qIdx] = oIdx;
+      document.querySelectorAll(`.exit-opt-${qIdx}`).forEach((btn, idx) => {
+        if (idx === oIdx) {
+          btn.classList.add('border-teal-600', 'bg-teal-50', 'ring-2', 'ring-teal-500/30');
+          btn.classList.remove('border-slate-200', 'bg-white');
+        } else {
+          btn.classList.remove('border-teal-600', 'bg-teal-50', 'ring-2', 'ring-teal-500/30');
+          btn.classList.add('border-slate-200', 'bg-white');
+        }
+      });
+    }
+
+    function setConfidence(level) {
+      SoundFX.playClick();
+      confidenceLevel = level;
+      document.querySelectorAll('.conf-btn').forEach(btn => {
+        if (parseInt(btn.getAttribute('data-conf')) === level) {
+          btn.classList.add('bg-teal-600', 'text-white', 'border-teal-600');
+          btn.classList.remove('bg-white', 'text-slate-900');
+        } else {
+          btn.classList.remove('bg-teal-600', 'text-white', 'border-teal-600');
+          btn.classList.add('bg-white', 'text-slate-900');
+        }
+      });
+    }
+
+    async function gradeExitTicket() {
+      let earned = 0;
+      let total = 0;
+
+      EXIT_QUESTIONS.forEach((item, qIdx) => {
+        total += item.pts;
+        const chosen = exitSelections[qIdx];
+        const fb = document.getElementById(`exit-fb-${qIdx}`);
+        fb.classList.remove('hidden');
+
+        if (chosen === item.correct) {
+          earned += item.pts;
+          fb.className = 'p-3 rounded-xl text-xs border bg-emerald-50 border-emerald-300 text-emerald-950';
+          fb.innerHTML = `✅ <strong>Correct (+${item.pts} pt${item.pts > 1 ? 's' : ''})!</strong> ${item.feedback}`;
+        } else {
+          fb.className = 'p-3 rounded-xl text-xs border bg-rose-50 border-rose-300 text-rose-950';
+          fb.innerHTML = `❌ <strong>Not quite.</strong> ${item.feedback}`;
+        }
+      });
+
+      const badge = document.getElementById('exit-score-badge');
+      badge.classList.remove('hidden');
+      document.getElementById('exit-score-text').textContent = `${earned} / ${total} pts`;
+
+      if (earned >= 5) {
+        SoundFX.playVictoryFanfare();
+        launchConfetti(badge, 65);
+      } else {
+        SoundFX.playNotebookCheck();
+      }
+
+      const sName = studentState.name || 'Student (Name Not Entered)';
+      const sPeriod = studentState.period || 'Unassigned';
+      const nbCount = Object.values(studentState.notebookChecks).filter(Boolean).length;
+      const pracCount = Object.keys(studentState.practiceSolved).length;
+      const watchOut = document.getElementById('exit-reflection')?.value || 'Not selected';
+      const timestamp = new Date().toLocaleString();
+      const verifyCode = `L4-${sPeriod.replace(/\s+/g, '')}-${earned}of${total}-${nbCount}NB-${Date.now().toString().slice(-4)}`;
+
+      const payload = {
+        timestamp,
+        lesson: LESSON_TITLE,
+        period: sPeriod,
+        studentName: sName,
+        exitScore: earned,
+        exitMax: total,
+        practiceSolved: `${pracCount}/4`,
+        notebookChecks: `${nbCount}/4`,
+        confidence: confidenceLevel || 'Not rated',
+        watchOutTrap: watchOut,
+        verifyCode
+      };
+
+      let sheetStatusHtml = '';
+      if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith('http')) {
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          sheetStatusHtml = `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold">☁️ Automatically Recorded to Teacher's Google Sheet!</div>`;
+        } catch (err) {
+          sheetStatusHtml = `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-600 text-white text-xs font-bold">⚠️ Offline/Blocked—Copy Verification Ticket below</div>`;
+        }
+      } else {
+        sheetStatusHtml = `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-bold">📋 Completion Ticket Ready (Click Copy Report to submit)</div>`;
+      }
+
+      const reportText = `PHYSICS SCORE REPORT | ${LESSON_TITLE} | Student: ${sName} (${sPeriod}) | Exit Ticket: ${earned}/${total} pts | Practice: ${pracCount}/4 | Notebook Checks: ${nbCount}/4 | Confidence: ${confidenceLevel || '-'}/4 | Watch-Out: ${watchOut} | Code: ${verifyCode} | Time: ${timestamp}`;
+
+      const summary = document.getElementById('exit-summary-msg');
+      summary.classList.remove('hidden');
+      summary.innerHTML = `
+        <div class="rounded-2xl border-2 border-teal-500 bg-white p-5 shadow-md space-y-3 text-slate-900">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Official Lesson 4 Completion Ticket</div>
+              <div class="text-lg font-extrabold text-slate-900">${sName} <span class="text-sm font-semibold text-slate-500">(${sPeriod})</span></div>
+            </div>
+            ${sheetStatusHtml}
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-xs">
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div class="text-slate-500 font-semibold">Exit Ticket</div>
+              <div class="text-base font-extrabold text-teal-700">${earned} / ${total} pts</div>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div class="text-slate-500 font-semibold">Practice Studio</div>
+              <div class="text-base font-extrabold text-indigo-700">${pracCount} / 4</div>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div class="text-slate-500 font-semibold">Notebook Checks</div>
+              <div class="text-base font-extrabold text-amber-700">${nbCount} / 4</div>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div class="text-slate-500 font-semibold">Verify Code</div>
+              <div class="text-xs font-mono font-bold text-slate-800 mt-1">${verifyCode}</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] text-slate-500 font-mono">Completed: ${timestamp}</span>
+            <button data-report="${reportText.replace(/"/g, '&quot;')}" onclick="copyScoreReport(this.dataset.report)" id="copy-report-btn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+              📋 Copy Score Report
+            </button>
+          </div>
+        </div>
+      `;
+      renderMathSafe(document.getElementById('chunk-5'));
+    }
+
+    function copyScoreReport(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+
+      const btn = document.getElementById('copy-report-btn');
+      if (btn) {
+        btn.textContent = '✅ Copied to Clipboard!';
+        btn.classList.replace('bg-slate-900', 'bg-emerald-600');
+      }
+      SoundFX.playNotebookCheck();
+    }
+
+    // -----------------------------------------------------------------------
+    // 12. PRINTABLE LATEX NOTES & GRAPHIC ORGANIZERS ENGINE (PDF EXPORT)
+    // -----------------------------------------------------------------------
+    function getPrintablePacketHTML() {
+      return `
+        <!-- PAGE 1: GUIDED CORNELL NOTES (LATEX FORMATTED) -->
+        <div id="print-sec-cornell" class="space-y-4">
+          <div class="border-b-2 border-slate-900 pb-2 flex justify-between items-end">
+            <div>
+              <div class="text-[9pt] font-bold uppercase tracking-wider text-slate-600">Physics • Unit 4: Pendulums, Waves &amp; Sound • Lesson 4</div>
+              <h1 class="text-[16pt] font-extrabold">Guided Cornell Notes: Wave Speed, Frequency &amp; Wavelength</h1>
+            </div>
+            <div class="text-[9.5pt] text-right">
+              <div>Name: ______________________</div>
+              <div>Date: ____________ Period: ____</div>
+            </div>
+          </div>
+
+          <div class="bg-slate-100 border border-slate-300 p-2.5 rounded text-[9.5pt]">
+            <strong>Essential Question:</strong> How do the medium and vibrating source control wave speed ($v$), frequency ($f$), and wavelength ($\\lambda$)?
+          </div>
+
+          <table class="w-full border-collapse border border-slate-800 text-[10pt]">
+            <thead>
+              <tr class="bg-slate-200">
+                <th class="border border-slate-800 p-2 w-1/3 text-left">Cues, Vocabulary &amp; Formulas</th>
+                <th class="border border-slate-800 p-2 w-2/3 text-left">Guided Notes, Benchmarks &amp; Examples</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="border border-slate-800 p-2.5 align-top">
+                  <strong>Wave Speed ($v$)</strong><br>
+                  <span class="text-[9pt] text-slate-600">Unit: $\\text{m/s}$</span><br><br>
+                  <strong>Frequency ($f$)</strong><br>
+                  <span class="text-[9pt] text-slate-600">Unit: Hertz ($\\text{Hz}$)</span><br><br>
+                  <strong>Wavelength ($\\lambda$)</strong><br>
+                  <span class="text-[9pt] text-slate-600">Unit: meters ($\\text{m}$)</span>
+                </td>
+                <td class="border border-slate-800 p-2.5 align-top space-y-2">
+                  <div>• <strong>Wave Speed ($v$):</strong> Controlled ONLY by the ________________ (air, water, rope). Changing amplitude or frequency does ________ change wave speed!</div>
+                  <div>• <strong>Frequency ($f$):</strong> Number of complete waves per ________________ ($f = \\frac{\\text{waves}}{\\text{seconds}} = \\frac{1}{T}$).</div>
+                  <div>• <strong>Wavelength ($\\lambda$):</strong> Distance from crest to crest. Convert $\\text{cm}$ to $\\text{m}$ by dividing by ________ ($75\\text{ cm} = \\text{_______ m}$).</div>
+                </td>
+              </tr>
+              <tr>
+                <td class="border border-slate-800 p-2.5 align-top">
+                  <strong>Wave Speed Equations</strong><br><br>
+                  Main Formula:<br>
+                  $$v = f \\cdot \\lambda$$<br>
+                  Rearranged:<br>
+                  $$f = \\frac{v}{\\lambda} \\qquad \\lambda = \\frac{v}{f}$$
+                </td>
+                <td class="border border-slate-800 p-2.5 align-top space-y-2">
+                  <div>• <strong>Inverse Trade-Off:</strong> Inside one medium ($v$ constant), doubling $f$ cuts $\\lambda$ in ________.</div>
+                  <div>• <strong>Medium Shift:</strong> When a wave enters a faster medium at constant $f$, $\\lambda$ gets ________.</div>
+                  <div>• <strong>Golden Benchmark:</strong> Sound in room-temp air travels at $v \\approx$ ________ $\\text{m/s}$.</div>
+                </td>
+              </tr>
+              <tr>
+                <td class="border border-slate-800 p-2.5 align-top">
+                  <strong>Three Ways to Be Wrong</strong><br>
+                  <span class="text-[9pt] text-slate-600">(Self-Check Trap List)</span>
+                </td>
+                <td class="border border-slate-800 p-2.5 align-top space-y-1.5">
+                  <div>1. Leaving $\\lambda$ in ________________ instead of meters, or leaving $f$ in $\\text{kHz}$ ($\times 1{,}000$).</div>
+                  <div>2. Dividing upside-down ($f/v$) instead of putting ________ on top ($v/f$).</div>
+                  <div>3. Calculating Period ($T = \\text{s}/\\text{waves}$) instead of Frequency ($f = \\text{waves}/\\text{s}$).</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="border border-slate-800 p-3 rounded">
+            <div class="font-bold text-[10pt] mb-1">Lesson Summary (2–3 sentences explaining why two waves on the same Slinky tie in a race even when shaken at different frequencies):</div>
+            <div class="border-b border-slate-400 h-6"></div>
+            <div class="border-b border-slate-400 h-6"></div>
+          </div>
+        </div>
+
+        <!-- PAGE 2: SPECIFIC GRAPHIC ORGANIZER (MULTI-MEDIUM TABLE + G-U-E-S-S) -->
+        <div id="print-sec-specific" class="print-page-break space-y-4 pt-2">
+          <div class="border-b-2 border-slate-900 pb-2 flex justify-between items-end">
+            <div>
+              <div class="text-[9pt] font-bold uppercase tracking-wider text-slate-600">Lesson 4 Specific Graphic Organizer</div>
+              <h1 class="text-[15pt] font-extrabold">Multi-Medium Wave Matrix &amp; Structured G-U-E-S-S Solver</h1>
+            </div>
+            <div class="text-[9.5pt]">Name: ______________________</div>
+          </div>
+
+          <div>
+            <h2 class="text-[11pt] font-bold mb-1.5">Part A: Four-Medium Wave Tank Investigation ($f = 2.0\\text{ Hz}$)</h2>
+            <table class="w-full border-collapse border border-slate-800 text-[9.5pt] text-center">
+              <thead>
+                <tr class="bg-slate-200">
+                  <th class="border border-slate-800 p-1.5">Medium</th>
+                  <th class="border border-slate-800 p-1.5">Wave Speed $v$ ($\\text{m/s}$)</th>
+                  <th class="border border-slate-800 p-1.5">Frequency $f$ ($\\text{Hz}$)</th>
+                  <th class="border border-slate-800 p-1.5">Wavelength $\\lambda = v/f$ ($\\text{m}$)</th>
+                  <th class="border border-slate-800 p-1.5">Period $T = 1/f$ ($\\text{s}$)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="border border-slate-800 p-2 font-bold">Loose Rope</td><td class="border border-slate-800 p-2">$4.0$</td><td class="border border-slate-800 p-2">$2.0$</td><td class="border border-slate-800 p-2"></td><td class="border border-slate-800 p-2"></td></tr>
+                <tr><td class="border border-slate-800 p-2 font-bold">Guitar String</td><td class="border border-slate-800 p-2">$12.0$</td><td class="border border-slate-800 p-2">$2.0$</td><td class="border border-slate-800 p-2"></td><td class="border border-slate-800 p-2"></td></tr>
+                <tr><td class="border border-slate-800 p-2 font-bold">Deep Water</td><td class="border border-slate-800 p-2">$20.0$</td><td class="border border-slate-800 p-2">$2.0$</td><td class="border border-slate-800 p-2"></td><td class="border border-slate-800 p-2"></td></tr>
+                <tr><td class="border border-slate-800 p-2 font-bold">Warm Air (÷10)</td><td class="border border-slate-800 p-2">$34.0$</td><td class="border border-slate-800 p-2">$2.0$</td><td class="border border-slate-800 p-2"></td><td class="border border-slate-800 p-2"></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <h2 class="text-[11pt] font-bold mb-1.5">Part B: Structured G-U-E-S-S Problem Solving Grid</h2>
+            <table class="w-full border-collapse border border-slate-800 text-[9pt]">
+              <thead>
+                <tr class="bg-slate-200">
+                  <th class="border border-slate-800 p-1.5 w-[24%]">Problem</th>
+                  <th class="border border-slate-800 p-1.5 w-[18%]">G (Given + Units)</th>
+                  <th class="border border-slate-800 p-1.5 w-[10%]">U (Unknown)</th>
+                  <th class="border border-slate-800 p-1.5 w-[18%]">E (Equation)</th>
+                  <th class="border border-slate-800 p-1.5 w-[18%]">S (Substitute &amp; Solve)</th>
+                  <th class="border border-slate-800 p-1.5 w-[12%]">S (Sense-Check)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="h-24">
+                  <td class="border border-slate-800 p-1.5 align-top"><strong>1. Design Challenge:</strong> Find $f$ for $\\lambda = 3.0\\text{ m}$ when $v = 12.0\\text{ m/s}$.</td>
+                  <td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td>
+                </tr>
+                <tr class="h-24">
+                  <td class="border border-slate-800 p-1.5 align-top"><strong>2. Unit Trap Practice:</strong> Find $v$ when $f = 4.0\\text{ Hz}$ and $\\lambda = 75\\text{ cm}$.</td>
+                  <td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td>
+                </tr>
+                <tr class="h-24">
+                  <td class="border border-slate-800 p-1.5 align-top"><strong>3. Sound Wavelength:</strong> Find $\\lambda$ for $440\\text{ Hz}$ sound in air ($v = 343\\text{ m/s}$).</td>
+                  <td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PAGE 3: GENERIC SCIENCE GRAPHIC ORGANIZER (VARIABLE MAP + CER) -->
+        <div id="print-sec-generic" class="print-page-break space-y-4 pt-2">
+          <div class="border-b-2 border-slate-900 pb-2 flex justify-between items-end">
+            <div>
+              <div class="text-[9pt] font-bold uppercase tracking-wider text-slate-600">Generic Physics Investigation Graphic Organizer</div>
+              <h1 class="text-[15pt] font-extrabold">Variable Relationship Map &amp; Claim-Evidence-Reasoning (CER)</h1>
+            </div>
+            <div class="text-[9.5pt]">Name: ______________________</div>
+          </div>
+
+          <div class="border border-slate-800 p-3 rounded space-y-2">
+            <div class="font-bold text-[10.5pt]">1. Phenomenon / Investigation Question:</div>
+            <div class="border-b border-slate-400 h-6"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 text-[9.5pt]">
+            <div class="border border-slate-800 p-2.5 rounded h-32">
+              <div class="font-bold border-b border-slate-300 pb-1 mb-1">Independent Variable (Changed)</div>
+              <div class="text-[8.5pt] text-slate-600">What we deliberately changed:</div>
+            </div>
+            <div class="border border-slate-800 p-2.5 rounded h-32">
+              <div class="font-bold border-b border-slate-300 pb-1 mb-1">Dependent Variable (Measured)</div>
+              <div class="text-[8.5pt] text-slate-600">What responded / what we measured:</div>
+            </div>
+            <div class="border border-slate-800 p-2.5 rounded h-32">
+              <div class="font-bold border-b border-slate-300 pb-1 mb-1">Controlled Variables (Kept Same)</div>
+              <div class="text-[8.5pt] text-slate-600">What we held constant for a fair test:</div>
+            </div>
+          </div>
+
+          <div class="border border-slate-800 p-3 rounded space-y-2 text-[9.5pt]">
+            <div class="font-bold text-[10.5pt]">2. Mathematical &amp; Graphical Pattern:</div>
+            <div>When ________________________ increases, ________________________ (increases / decreases / stays the same).</div>
+            <div>Equation connecting these variables: ____________________________________________________</div>
+          </div>
+
+          <div class="border border-slate-800 p-3 rounded space-y-3 text-[9.5pt]">
+            <div class="font-bold text-[10.5pt]">3. Scientific Argument (Claim – Evidence – Reasoning):</div>
+            <div>
+              <strong>CLAIM (One-sentence answer to the question):</strong>
+              <div class="border-b border-slate-400 h-6"></div>
+              <div class="border-b border-slate-400 h-6"></div>
+            </div>
+            <div>
+              <strong>EVIDENCE (Specific numbers/observations from our lab or graph):</strong>
+              <div class="border-b border-slate-400 h-6"></div>
+              <div class="border-b border-slate-400 h-6"></div>
+            </div>
+            <div>
+              <strong>REASONING (Physics principle or equation explaining WHY the evidence supports the claim):</strong>
+              <div class="border-b border-slate-400 h-6"></div>
+              <div class="border-b border-slate-400 h-6"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openPrintStudio(section = 'all') {
+      SoundFX.playClick();
+      const html = getPrintablePacketHTML();
+      document.getElementById('print-sheet-root').innerHTML = html;
+      document.getElementById('print-studio-container').innerHTML = html;
+
+      document.getElementById('print-packet-select').value = section;
+      filterPrintSections(section);
+
+      document.getElementById('print-modal-controls').classList.remove('hidden');
+      renderMathSafe(document.getElementById('print-sheet-root'));
+      renderMathSafe(document.getElementById('print-studio-container'));
+    }
+
+    function closePrintStudio() {
+      SoundFX.playClick();
+      document.getElementById('print-modal-controls').classList.add('hidden');
+    }
+
+    function filterPrintSections(mode) {
+      ['print-sheet-root', 'print-studio-container'].forEach(rootId => {
+        const root = document.getElementById(rootId);
+        if (!root) return;
+        const cornell = root.querySelector('#print-sec-cornell');
+        const specific = root.querySelector('#print-sec-specific');
+        const generic = root.querySelector('#print-sec-generic');
+        if (!cornell || !specific || !generic) return;
+
+        cornell.style.display = (mode === 'all' || mode === 'cornell') ? 'block' : 'none';
+        specific.style.display = (mode === 'all' || mode === 'specific') ? 'block' : 'none';
+        generic.style.display = (mode === 'all' || mode === 'generic') ? 'block' : 'none';
+
+        specific.classList.toggle('print-page-break', mode === 'all');
+        generic.classList.toggle('print-page-break', mode === 'all');
+      });
+    }
+
+    function buildStandalonePrintDocument() {
+      const sheetHTML = document.getElementById('print-sheet-root').innerHTML;
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Unit 4 Lesson 4 - Guided Notes & Graphic Organizers</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"><\/script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"><\/script>
+  <style>
+    body { font-family: Inter, system-ui, sans-serif; color: #0f172a; background: #fff; margin: 0.45in; font-size: 10.5pt; line-height: 1.35; }
+    .print-page-break { page-break-before: always; padding-top: 0.2in; }
+    @media print {
+      body { margin: 0.35in; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+    <span><strong>Ready to Print or Save as PDF</strong> (Use Destination: <em>Save as PDF</em>)</span>
+    <button onclick="window.print()" style="background:#14b8a6;color:#042f2e;font-weight:800;border:none;padding:7px 14px;border-radius:8px;cursor:pointer;">🖨️ Print / Save PDF</button>
+  </div>
+  ${sheetHTML}
+  <script>
+    window.onload = function() {
+      setTimeout(function() { window.print(); }, 450);
+    };
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function printHandoutSafe() {
+      SoundFX.playClick();
+      if (window.self === window.top) {
+        window.print();
+        return;
+      }
+      const docHTML = buildStandalonePrintDocument();
+      try {
+        const printWin = window.open('', '_blank', 'width=900,height=750');
+        if (printWin && !printWin.closed) {
+          printWin.document.open();
+          printWin.document.write(docHTML);
+          printWin.document.close();
+          return;
+        }
+      } catch (e) {}
+      try {
+        window.print();
+      } catch (e) {
+        downloadHandoutHTML();
+      }
+    }
+
+    function downloadHandoutHTML() {
+      SoundFX.playNotebookCheck();
+      const docHTML = buildStandalonePrintDocument();
+      const blob = new Blob([docHTML], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Lesson-4-Wave-Speed-Notes-and-Organizers.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    // -----------------------------------------------------------------------
+    // 13. INITIALIZATION ON WINDOW LOAD
+    // -----------------------------------------------------------------------
+    window.onload = function () {
+      updateSoundButtonUI();
+      loadStudentState();
+      try {
+        if (localStorage.getItem('lesson4_header_minimized') === 'true') {
+          headerMinimized = true;
+          document.getElementById('main-header').classList.add('header-minimized');
+          document.getElementById('minimized-header-pill').classList.remove('hidden');
+        }
+      } catch (e) {}
+      buildPracticeProblems();
+      buildExitTicket();
+      updateMediaReadoutCards();
+      resizeCanvases();
+      updateGraphProbe();
+      renderMathSafe();
+      setTimeout(() => renderMathSafe(), 400);
+      setTimeout(() => renderMathSafe(), 1500);
+      requestAnimationFrame(renderSimulations);
+    };
+
+    window.addEventListener('resize', () => {
+      resizeCanvases();
+    });
+  </script>
+</body>
+</html>
