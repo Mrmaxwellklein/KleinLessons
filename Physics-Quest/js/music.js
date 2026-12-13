@@ -290,7 +290,8 @@ var soundtrackEngine = window.soundtrackEngine = {
   resolveTargetTrackId() {
     if (this.selectedTrack !== 'auto') return this.selectedTrack;
     const petModal = document.getElementById('pet-room-modal');
-    if (petModal && !petModal.classList.contains('hidden')) return 'petroom';
+    const allowPetRoomAuto = (typeof state === 'undefined') ? true : (state.autoPlayPetRoomMusic !== false);
+    if (allowPetRoomAuto && petModal && !petModal.classList.contains('hidden')) return 'petroom';
     if (typeof state !== 'undefined') {
       return `realm${state.activeRealm || 1}`;
     }
