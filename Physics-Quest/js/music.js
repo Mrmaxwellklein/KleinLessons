@@ -92,10 +92,10 @@ const SOUNDTRACK_PLAYLIST = [
   },
   {
     id: 'realm12',
-    name: '🐱 Realm 12: Decisive Battle',
-    title: 'xDeviruchi - Decisive Battle',
+    name: '🐱 Realm 12: Zero Respect',
+    title: 'Zero Respect - Jonathan So',
     intro: null,
-    loop:  './audio/xDeviruchi - Decisive Battle (Loop).wav',
+    loop:  './audio/Zero Respect - Jonathan So.wav',
     tempo: 164, scale: [220.00, 261.63, 329.63, 415.30, 440.00, 523.25]
   },
   {
@@ -145,6 +145,14 @@ const SOUNDTRACK_PLAYLIST = [
     intro: null,
     loop:  './audio/Fields of Ice - Jonathan So.wav',
     tempo: 120, scale: [261.63, 311.13, 349.23, 392.00, 466.16, 523.25]
+  },
+  {
+    id: 'adhd_hyperfocus',
+    name: '🎧 Free: ADHD Hyperfocus Beats (ASMR Focus)',
+    title: 'ADHD Hyperfocus Beats - ASMR Focus Music TP',
+    intro: null,
+    loop:  './audio/ADHD Hyperfocus Beats - ASMR Focus Music TP.mp3',
+    tempo: 110, scale: [261.63, 329.63, 392.00, 493.88, 523.25, 659.25]
   }
 ];
 
@@ -226,7 +234,7 @@ const soundtrackEngine = {
   },
 
   isTrackUnlocked(trackId) {
-    if (trackId === 'auto' || trackId === 'realm1' || String(trackId).startsWith('custom_')) return true;
+    if (trackId === 'auto' || trackId === 'realm1' || trackId === 'adhd_hyperfocus' || String(trackId).startsWith('custom_')) return true;
     if (typeof state !== 'undefined' && state.debugMode) return true;
     const list = (typeof state !== 'undefined' && Array.isArray(state.unlockedTracks)) ? state.unlockedTracks : ['auto', 'realm1'];
     return list.includes(trackId);
