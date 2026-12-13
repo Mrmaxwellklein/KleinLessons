@@ -516,33 +516,44 @@
     </div>
   </div>
 
-  <!-- LOOT CHEST MODAL -->
+  <!-- LOOT CHEST MODAL (SLOT-MACHINE REEL ANIMATION) -->
   <div id="loot-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="rpg-card max-w-md w-full p-5 space-y-4 text-center border-purple-500/60">
+    <div class="rpg-card max-w-lg w-full p-5 space-y-4 text-center border-purple-500/60">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
-        <h2 id="loot-modal-title" class="text-lg font-extrabold text-purple-300">🧰 Relic &amp; Cosmetic Chests</h2>
+        <h2 id="loot-modal-title" class="text-lg font-extrabold text-purple-300">🧰 Relic &amp; Metal Armory Chests</h2>
         <button onclick="closeModal('loot-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
       </div>
-      <div class="py-3 px-3 bg-slate-950/90 rounded-2xl border border-slate-800 flex flex-col items-center">
-        <canvas id="chestCanvas" width="260" height="175" class="rounded-xl"></canvas>
-        <div class="text-sm font-bold mt-1"><span id="loot-avail-label">Chests Available:</span> <span id="modal-chest-num" class="text-amber-300">1</span></div>
-        <div id="chest-reward-banner" class="hidden mt-2.5 w-full px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold text-xs"></div>
+      <div class="py-3 px-3 bg-slate-950/90 rounded-2xl border border-slate-800 flex flex-col items-center space-y-2.5">
+        <canvas id="chestCanvas" width="240" height="135" class="rounded-xl"></canvas>
+
+        <!-- Horizontal Slot-Machine Reel Window -->
+        <div id="chest-slot-window" class="hidden relative w-full h-24 rounded-xl bg-slate-900/95 border-2 border-purple-400/60 overflow-hidden shadow-inner">
+          <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-1 bg-amber-400 z-20 shadow-[0_0_12px_#facc15]"></div>
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 text-[10px] text-amber-300 font-extrabold z-20 leading-none">▼</div>
+          <div class="absolute bottom-0 left-1/2 -translate-x-1/2 text-[10px] text-amber-300 font-extrabold z-20 leading-none">▲</div>
+          <div class="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-slate-950 to-transparent z-10"></div>
+          <div class="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-slate-950 to-transparent z-10"></div>
+          <div id="chest-slot-track" class="flex items-center h-full will-change-transform"></div>
+        </div>
+
+        <div class="text-sm font-bold"><span id="loot-avail-label">Chests Earned:</span> <span id="modal-chest-num" class="text-amber-300">1</span></div>
+        <div id="chest-reward-banner" class="hidden w-full px-3 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold text-xs"></div>
       </div>
       <div class="flex flex-wrap gap-2 justify-center">
-        <button id="open-chest-btn" onclick="openTreasureChest()" class="rpg-btn px-5 py-2.5 rounded-xl bg-purple-500 border-purple-800 text-white font-extrabold text-xs">✨ Open Chest</button>
-        <button id="buy-chest-btn" onclick="buyChestFromLootModal()" class="rpg-btn px-4 py-2.5 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">Buy (120 🪙)</button>
+        <button id="open-chest-btn" onclick="openTreasureChest()" class="rpg-btn px-5 py-2.5 rounded-xl bg-purple-500 border-purple-800 text-white font-extrabold text-xs">🎰 Spin &amp; Open Chest</button>
         <button onclick="closeModal('loot-modal'); openModal('quickview-modal');" class="rpg-btn px-4 py-2.5 rounded-xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">👁️ Quick View</button>
       </div>
+      <p class="text-[11px] text-slate-400">Earn more chests by clearing Wave 3 and defeating Realm Bosses!</p>
     </div>
   </div>
 
-  <!-- ARMORY & WARDROBE MODAL -->
+  <!-- UNIFIED ARMORY & WARDROBE MODAL -->
   <div id="armory-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="rpg-card max-w-4xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto border-indigo-400/50">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
         <div>
-          <h2 id="armory-modal-title" class="text-lg font-extrabold text-indigo-300">⚔️ Classes, Armor &amp; Custom Wardrobe</h2>
-          <p id="armory-modal-sub" class="text-[11px] text-slate-400">Custom skins, faces, mouths, outfits &amp; weapons load dynamically from <code>Skins.html</code>.</p>
+          <h2 id="armory-modal-title" class="text-lg font-extrabold text-indigo-300">⚔️ Unified Character Wardrobe &amp; Metal Armory</h2>
+          <p id="armory-modal-sub" class="text-[11px] text-slate-400">Equip complete outfits, metal-forged helmets, metal-forged weapons, faces, censers &amp; pets.</p>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="closeModal('armory-modal'); openModal('quickview-modal');" class="px-3 py-1 rounded-lg bg-pink-600 text-white text-xs font-bold">👁️ Quick View</button>
@@ -554,56 +565,47 @@
         <div class="md:col-span-4 bg-slate-950 border-2 border-indigo-500/40 rounded-2xl p-3 flex flex-col items-center">
           <div id="armory-preview-label" class="text-xs font-bold text-indigo-300 mb-1">LIVE CHARACTER PREVIEW</div>
           <canvas id="wardrobePreviewCanvas" width="180" height="170" class="rounded-xl bg-slate-900/90 border border-slate-800"></canvas>
-          <button id="armory-reset-btn" onclick="resetToDefaultSkin()" class="mt-2.5 rpg-btn w-full py-1.5 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">♻️ Reset to Default Skin</button>
+          <div class="w-full mt-2 space-y-1 text-[10px]">
+            <div class="text-slate-400 font-bold">Skin Tone (20):</div>
+            <div id="wardrobe-skin-swatches" class="flex flex-wrap gap-1"></div>
+          </div>
+          <button id="armory-reset-btn" onclick="resetToDefaultSkin()" class="mt-2.5 rpg-btn w-full py-1.5 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">♻️ Reset to Default</button>
         </div>
 
         <div class="md:col-span-8 space-y-3">
           <div class="flex flex-wrap gap-1.5">
-            <button onclick="setArmoryTab('wardrobe')" id="tab-btn-wardrobe" class="px-3 py-1.5 rounded-xl bg-pink-600 text-white font-bold text-xs">👗 Custom Outfit</button>
-            <button onclick="setArmoryTab('gear')" id="tab-btn-gear" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">⚔️ Class &amp; Armor</button>
-            <button onclick="setArmoryTab('skins')" id="tab-btn-skins" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🌟 Full Skins</button>
-            <button onclick="setArmoryTab('faces')" id="tab-btn-faces" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">😎 Faces</button>
-            <button onclick="setArmoryTab('mouths')" id="tab-btn-mouths" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">😁 Mouths</button>
-            <button onclick="setArmoryTab('clothes')" id="tab-btn-clothes" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🧥 Outfits</button>
+            <button onclick="setArmoryTab('outfits')" id="tab-btn-outfits" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">🌟 Outfits</button>
+            <button onclick="setArmoryTab('helmets')" id="tab-btn-helmets" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🪖 Helmets</button>
             <button onclick="setArmoryTab('weapons')" id="tab-btn-weapons" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🗡️ Weapons</button>
+            <button onclick="setArmoryTab('faces')" id="tab-btn-faces" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">😎 Faces</button>
+            <button onclick="setArmoryTab('accessories')" id="tab-btn-accessories" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🪔 Accessories</button>
+            <button onclick="setArmoryTab('gear')" id="tab-btn-gear" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">⚡ Class</button>
             <button onclick="setArmoryTab('pets')" id="tab-btn-pets" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🐾 Pets</button>
           </div>
 
-          <div id="armory-tab-wardrobe" class="space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-pink-400/40 rounded-xl p-2.5">
-              <div class="text-xs font-bold text-pink-200">Mix Bodies, Shirts, Dresses, Handbags, Chains, Earrings &amp; 20 Skin Tones!</div>
-              <div class="flex gap-1.5">
-                <button onclick="applyWardrobePreset('girly')" class="px-2.5 py-1 rounded-lg bg-pink-500 text-slate-950 font-extrabold text-[11px]">🌸 Girly Preset</button>
-                <button onclick="applyWardrobePreset('pirate')" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px]">🏴‍☠️ Pirate Preset</button>
-              </div>
-            </div>
-            <div id="wardrobe-customizer-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[430px] overflow-y-auto pr-1"></div>
+          <div id="armory-tab-outfits" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+          <div id="armory-tab-helmets" class="hidden space-y-2">
+            <div id="helmet-metal-filter" class="flex flex-wrap gap-1"></div>
+            <div id="helmets-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[380px] overflow-y-auto pr-1"></div>
           </div>
+          <div id="armory-tab-weapons" class="hidden space-y-2">
+            <div id="weapon-metal-filter" class="flex flex-wrap gap-1"></div>
+            <div id="weapons-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[380px] overflow-y-auto pr-1"></div>
+          </div>
+          <div id="armory-tab-faces" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+          <div id="armory-tab-accessories" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
           <div id="armory-tab-gear" class="space-y-3 hidden">
             <div id="classes-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
             <div id="armors-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
-          <div id="armory-tab-skins" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-          <div id="armory-tab-faces" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-          <div id="armory-tab-mouths" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-          <div id="armory-tab-clothes" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-          <div id="armory-tab-weapons" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
           <div id="armory-tab-pets" class="hidden space-y-3">
-            <div class="bg-slate-950/90 border border-emerald-400/40 rounded-xl p-2.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-extrabold text-emerald-300">📦 Boss-Unlocked Pet Chests</span>
-                <span id="pet-boss-progress-label" class="text-[10px] font-mono text-slate-400">Defeat Unit 1 Boss to unlock</span>
-              </div>
-              <div id="pet-chests-bar" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5"></div>
-              <div id="pet-chest-result" class="text-[11px] font-bold text-amber-300 min-h-[16px]"></div>
-            </div>
             <div class="bg-slate-950/90 border border-amber-400/40 rounded-xl p-2.5 space-y-2">
-              <div class="text-[11px] font-extrabold text-amber-300">🎨 Pet Coat Color & Fur Pattern Customizer</div>
+              <div class="text-[11px] font-extrabold text-amber-300">🎨 Pet Coat Color &amp; Fur Pattern Customizer</div>
               <div id="pet-variants-grid" class="flex flex-wrap gap-1.5"></div>
-              <div class="text-[10px] font-bold text-sky-300 pt-1">🐾 Cat & Dog Coat Textures (Spots, Stripes & Patterns)</div>
+              <div class="text-[10px] font-bold text-sky-300 pt-1">🐾 Cat &amp; Dog Coat Textures</div>
               <div id="pet-patterns-grid" class="flex flex-wrap gap-1.5"></div>
             </div>
-            <div id="pets-species-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+            <div id="pets-species-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
@@ -1189,6 +1191,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     const state = {
         enemyBleedStacks: 0,
       coins: 0, chests: 1, level: 1, xp: 0, activeRealm: 1,
+      unlockedTracks: ['auto', 'realm1'],
       strawberries: 2,
       activePetRoom: 'meadow',
       unlockedRooms: ['meadow'],
@@ -1301,11 +1304,12 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
       } else if (code === 'UnlockAllKlein67') {
         state.unlockedClasses = Object.keys(CLASSES);
         state.unlockedArmors = Object.keys(ARMORS);
-        state.cosmetics.unlockedSkins = COSMETIC_CATALOG.skins.map(x => x.id);
-        state.cosmetics.unlockedFaces = COSMETIC_CATALOG.faces.map(x => x.id);
-        state.cosmetics.unlockedMouths = COSMETIC_CATALOG.mouths.map(x => x.id);
-        state.cosmetics.unlockedClothes = COSMETIC_CATALOG.clothes.map(x => x.id);
-        state.cosmetics.unlockedWeapons = COSMETIC_CATALOG.weapons.map(x => x.id);
+        state.wardrobe.unlockedOutfits = COMPLETE_OUTFITS.map(x => x.id);
+        state.wardrobe.unlockedHelmets = HELMET_CATALOG.map(x => x.id);
+        state.wardrobe.unlockedWeapons = WEAPON_CATALOG.map(x => x.id);
+        state.wardrobe.unlockedFaces = FACES_CATALOG.map(x => x.id);
+        state.wardrobe.unlockedAccessories = ACCESSORIES_CATALOG.map(x => x.id);
+        if (typeof SOUNDTRACK_PLAYLIST !== 'undefined') state.unlockedTracks = SOUNDTRACK_PLAYLIST.map(t => t.id);
         state.cosmetics.unlockedPets = COSMETIC_CATALOG.pets.map(x => x.id);
         state.cosmetics.unlockedPetVariants = PET_VARIANTS.map(x => x.id);
         state.defeatedBossUnits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -1422,6 +1426,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
       return scaledAmt;
     }
 
+    function saveScores() { saveQuest(); }
     function saveQuest() {
   localStorage.setItem(SAVE_KEY, JSON.stringify({
     coins: state.coins,
@@ -1435,6 +1440,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     petStats: state.petStats,
     petRoomRoster: state.petRoomRoster,
     petsUsedThisRealm: state.petsUsedThisRealm,
+    unlockedTracks: state.unlockedTracks,
     selectedClass: state.selectedClass,
     equippedArmor: state.equippedArmor,
     unlockedClasses: state.unlockedClasses,
@@ -1903,61 +1909,30 @@ function markBossDefeated(unitNum) {
     }
 
     function renderChestScene(targetCtx) {
-      targetCtx.clearRect(0, 0, 260, 175);
-      const bgGlow = targetCtx.createRadialGradient(130, 108, 10, 130, 108, 95);
+      targetCtx.clearRect(0, 0, targetCtx.canvas.width, targetCtx.canvas.height);
+      const cw = targetCtx.canvas.width, ch = targetCtx.canvas.height;
+      const cx = cw * 0.5, cy = ch * 0.64;
+      const bgGlow = targetCtx.createRadialGradient(cx, cy, 8, cx, cy, 80);
       bgGlow.addColorStop(0, chestAnim.openProgress > 0.2 ? 'rgba(250, 204, 21, 0.28)' : 'rgba(168, 85, 247, 0.22)');
       bgGlow.addColorStop(1, 'rgba(15, 23, 42, 0)');
-      targetCtx.fillStyle = bgGlow; targetCtx.fillRect(0, 0, 260, 175);
+      targetCtx.fillStyle = bgGlow; targetCtx.fillRect(0, 0, cw, ch);
 
       chestAnim.openProgress += (chestAnim.targetOpen - chestAnim.openProgress) * 0.12;
       chestAnim.shake *= 0.85;
       const sx = Math.sin(tick * 0.85) * chestAnim.shake;
 
       targetCtx.save();
-      targetCtx.translate(130 + sx, 112);
+      targetCtx.translate(cx + sx, cy);
+      targetCtx.scale(0.82, 0.82);
 
       targetCtx.fillStyle = 'rgba(0, 0, 0, 0.55)';
       targetCtx.beginPath(); targetCtx.ellipse(0, 44, 68, 12, 0, 0, Math.PI * 2); targetCtx.fill();
 
-      if (chestAnim.openProgress > 0.05) {
-        targetCtx.save();
-        targetCtx.globalAlpha = Math.min(0.85, chestAnim.openProgress);
-        const rayGrad = targetCtx.createLinearGradient(0, -8, 0, -90);
-        rayGrad.addColorStop(0, '#fef08a'); rayGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
-        targetCtx.fillStyle = rayGrad;
-        targetCtx.beginPath(); targetCtx.moveTo(-42, -8); targetCtx.lineTo(-75, -92); targetCtx.lineTo(75, -92); targetCtx.lineTo(42, -8); targetCtx.closePath(); targetCtx.fill();
-        targetCtx.restore();
-      }
-
       targetCtx.fillStyle = '#78350f'; targetCtx.strokeStyle = '#451a03'; targetCtx.lineWidth = 3;
       targetCtx.beginPath(); targetCtx.roundRect(-56, -12, 112, 54, [4, 4, 10, 10]); targetCtx.fill(); targetCtx.stroke();
 
-      targetCtx.strokeStyle = '#5c260a'; targetCtx.lineWidth = 2;
-      targetCtx.beginPath(); targetCtx.moveTo(-54, 6); targetCtx.lineTo(54, 6); targetCtx.moveTo(-54, 24); targetCtx.lineTo(54, 24); targetCtx.stroke();
-
       targetCtx.fillStyle = '#f59e0b';
       targetCtx.fillRect(-52, -12, 12, 53); targetCtx.fillRect(40, -12, 12, 53);
-      targetCtx.strokeStyle = '#92400e'; targetCtx.lineWidth = 1.5;
-      targetCtx.strokeRect(-52, -12, 12, 53); targetCtx.strokeRect(40, -12, 12, 53);
-
-      targetCtx.fillStyle = '#fef08a';
-      [0, 18, 34].forEach(ry => {
-        targetCtx.beginPath(); targetCtx.arc(-46, -4 + ry, 2, 0, Math.PI * 2); targetCtx.arc(46, -4 + ry, 2, 0, Math.PI * 2); targetCtx.fill();
-      });
-
-      if (chestAnim.openProgress > 0.04) {
-        targetCtx.fillStyle = '#291205';
-        targetCtx.beginPath(); targetCtx.roundRect(-48, -20, 96, 14, 4); targetCtx.fill();
-        targetCtx.fillStyle = '#facc15';
-        targetCtx.beginPath(); targetCtx.ellipse(0, -13, 40, 8, 0, Math.PI, 0); targetCtx.fill();
-        targetCtx.fillStyle = '#38bdf8';
-        targetCtx.beginPath();
-        targetCtx.moveTo(0, -28 - chestAnim.openProgress * 6);
-        targetCtx.lineTo(10, -17 - chestAnim.openProgress * 6);
-        targetCtx.lineTo(0, -8 - chestAnim.openProgress * 6);
-        targetCtx.lineTo(-10, -17 - chestAnim.openProgress * 6);
-        targetCtx.closePath(); targetCtx.fill();
-      }
 
       const lidLift = chestAnim.openProgress * 26;
       const lidScaleY = 1 - chestAnim.openProgress * 0.42;
@@ -1973,109 +1948,70 @@ function markBossDefeated(unitNum) {
       const lockY = -12 - lidLift * 0.55;
       targetCtx.fillStyle = '#fbbf24'; targetCtx.strokeStyle = '#78350f'; targetCtx.lineWidth = 2;
       targetCtx.beginPath(); targetCtx.roundRect(-13, lockY - 10, 26, 24, 5); targetCtx.fill(); targetCtx.stroke();
-
-      targetCtx.fillStyle = '#1c1917';
-      targetCtx.beginPath(); targetCtx.arc(0, lockY - 1, 3.5, 0, Math.PI * 2);
-      targetCtx.moveTo(-2, lockY + 1); targetCtx.lineTo(2, lockY + 1); targetCtx.lineTo(3, lockY + 8); targetCtx.lineTo(-3, lockY + 8);
-      targetCtx.closePath(); targetCtx.fill();
       targetCtx.restore();
-
-      for (let i = chestAnim.sparks.length - 1; i >= 0; i--) {
-        const sp = chestAnim.sparks[i];
-        sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.08; sp.life -= 0.022;
-        if (sp.life <= 0) { chestAnim.sparks.splice(i, 1); continue; }
-        targetCtx.save(); targetCtx.globalAlpha = Math.max(0, sp.life); targetCtx.fillStyle = sp.col;
-        targetCtx.beginPath(); targetCtx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); targetCtx.fill(); targetCtx.restore();
-      }
     }
 
-    async function rollAndGrantChestReward() {
-      const lockSkins   = COSMETIC_CATALOG.skins.filter(x => !state.cosmetics.unlockedSkins.includes(x.id));
-      const lockFaces   = COSMETIC_CATALOG.faces.filter(x => !state.cosmetics.unlockedFaces.includes(x.id));
-      const lockMouths  = COSMETIC_CATALOG.mouths.filter(x => !state.cosmetics.unlockedMouths.includes(x.id));
-      const lockClothes = COSMETIC_CATALOG.clothes.filter(x => !state.cosmetics.unlockedClothes.includes(x.id));
-      const lockWeapons = COSMETIC_CATALOG.weapons.filter(x => !state.cosmetics.unlockedWeapons.includes(x.id));
-      const lockArmor   = Object.keys(ARMORS).filter(k => !state.unlockedArmors.includes(k));
-      const lockClass   = Object.keys(CLASSES).filter(k => !state.unlockedClasses.includes(k));
+    function getUnifiedChestPool() {
+      const outfits = COMPLETE_OUTFITS.filter(o => o.id !== 'default').map(o => ({ ...o, slot: 'outfit' }));
+      const helmets = HELMET_CATALOG.filter(h => h.id !== 'default').map(h => ({ ...h, slot: 'helmet' }));
+      const weapons = WEAPON_CATALOG.filter(w => w.id !== 'default').map(w => ({ ...w, slot: 'weapon' }));
+      const faces   = FACES_CATALOG.filter(f => f.id !== 1).map(f => ({ ...f, slot: 'face' }));
+      const accs    = ACCESSORIES_CATALOG.filter(a => a.id !== 1).map(a => ({ ...a, slot: 'accessory' }));
+      const pets    = (COSMETIC_CATALOG.pets || []).filter(p => p.id !== 'none').map(p => ({ ...p, slot: 'pet' }));
+      return [...outfits, ...helmets, ...weapons, ...faces, ...accs, ...pets];
+    }
 
-      let msg = '';
-      const roll = Math.random();
-      const maxBossUnit = state.defeatedBossUnits.length ? Math.max(...state.defeatedBossUnits) : 0;
-      const lockedVariants = PET_VARIANTS.filter(v => !state.cosmetics.unlockedPetVariants.includes(v.id));
+    function rollUnifiedChestItem() {
+      const r = Math.random() * 100;
+      let targetRarity = 'Common';
+      if (r < 2) targetRarity = 'Mythic';
+      else if (r < 10) targetRarity = 'Legendary';
+      else if (r < 28) targetRarity = 'Epic';
+      else if (r < 60) targetRarity = 'Rare';
 
-      // Standard treasure chests only drop pets once Unit 1 boss is defeated, obeying boss-tier rarity caps
-      let allowedRarities = [];
-      let legChance = 0;
-      if (maxBossUnit >= 10) { allowedRarities = ['Rare', 'Epic']; legChance = 0.10; }
-      else if (maxBossUnit >= 8) { allowedRarities = ['Rare', 'Epic']; legChance = 0.01; }
-      else if (maxBossUnit >= 5) { allowedRarities = ['Common', 'Rare', 'Epic']; legChance = 0.001; }
-      else if (maxBossUnit >= 3) { allowedRarities = ['Common', 'Rare']; legChance = 0; }
-      else if (maxBossUnit >= 1) { allowedRarities = ['Common']; legChance = 0; }
+      const all = getUnifiedChestPool();
+      const matching = all.filter(it => it.rarity === targetRarity);
+      const pool = matching.length ? matching : all;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
 
-      const lockedLeg = COSMETIC_CATALOG.pets.filter(x => x.rarity === 'Legendary' && !state.cosmetics.unlockedPets.includes(x.id));
-      const lockedEligible = COSMETIC_CATALOG.pets.filter(x => x.id !== 'none' && allowedRarities.includes(x.rarity) && !state.cosmetics.unlockedPets.includes(x.id));
+    function grantUnifiedChestItem(item) {
+      const w = state.wardrobe;
+      if (!Array.isArray(w.unlockedOutfits)) w.unlockedOutfits = ['default'];
+      if (!Array.isArray(w.unlockedHelmets)) w.unlockedHelmets = ['default'];
+      if (!Array.isArray(w.unlockedWeapons)) w.unlockedWeapons = ['default'];
+      if (!Array.isArray(w.unlockedFaces)) w.unlockedFaces = [1];
+      if (!Array.isArray(w.unlockedAccessories)) w.unlockedAccessories = [1];
 
-      if (maxBossUnit >= 1 && legChance > 0 && roll < legChance && lockedLeg.length) {
-        const pick = lockedLeg[Math.floor(Math.random() * lockedLeg.length)];
-        state.cosmetics.unlockedPets.push(pick.id);
-        state.cosmetics.pet = pick.id;
-        msg = `${pick.icon} [LEGENDARY] Pet Unlocked & Equipped: ${pick.name}!`;
-      } else if (maxBossUnit >= 1 && roll < 0.08 && lockedEligible.length) {
-        const pick = lockedEligible[Math.floor(Math.random() * lockedEligible.length)];
-        state.cosmetics.unlockedPets.push(pick.id);
-        state.cosmetics.pet = pick.id;
-        msg = `${pick.icon} [${pick.rarity}] Pet Unlocked & Equipped: ${pick.name}!`;
-      } else if (maxBossUnit >= 1 && roll < 0.13 && lockedVariants.length) {
-        const vPick = lockedVariants[Math.floor(Math.random() * lockedVariants.length)];
-        state.cosmetics.unlockedPetVariants.push(vPick.id);
-        state.cosmetics.petVariant = vPick.id;
-        msg = `🎨 [${vPick.rarity}] Pet Coat Unlocked & Equipped: ${vPick.name}!`;
-      } else if (roll < 0.22 && lockSkins.length) {
-        const pick = lockSkins[Math.floor(Math.random() * lockSkins.length)];
-        state.cosmetics.unlockedSkins.push(pick.id);
-        state.cosmetics.skin = pick.id;
-        await ensureSkinsModuleLoaded();
-        msg = `${pick.icon} [${pick.rarity}] Full Skin Unlocked & Equipped: ${pick.name}!`;
-      } else if (roll < 0.36 && lockFaces.length) {
-        const pick = lockFaces[Math.floor(Math.random() * lockFaces.length)];
-        state.cosmetics.unlockedFaces.push(pick.id);
-        state.cosmetics.face = pick.id;
-        await ensureSkinsModuleLoaded();
-        msg = `${pick.icon} [${pick.rarity}] Face/Emoji Unlocked & Equipped: ${pick.name}!`;
-      } else if (roll < 0.52 && lockMouths.length) {
-        const pick = lockMouths[Math.floor(Math.random() * lockMouths.length)];
-        state.cosmetics.unlockedMouths.push(pick.id);
-        state.cosmetics.mouth = pick.id;
-        await ensureSkinsModuleLoaded();
-        msg = `${pick.icon} [${pick.rarity}] Expression Unlocked & Equipped: ${pick.name}!`;
-      } else if (roll < 0.68 && lockClothes.length) {
-        const pick = lockClothes[Math.floor(Math.random() * lockClothes.length)];
-        state.cosmetics.unlockedClothes.push(pick.id);
-        state.cosmetics.clothes = pick.id;
-        await ensureSkinsModuleLoaded();
-        msg = `${pick.icon} [${pick.rarity}] Outfit Unlocked & Equipped: ${pick.name}!`;
-      } else if (roll < 0.82 && lockWeapons.length) {
-        const pick = lockWeapons[Math.floor(Math.random() * lockWeapons.length)];
-        state.cosmetics.unlockedWeapons.push(pick.id);
-        state.cosmetics.weapon = pick.id;
-        await ensureSkinsModuleLoaded();
-        msg = `${pick.icon} [${pick.rarity}] Weapon Unlocked & Equipped: ${pick.name}!`;
-      } else if (roll < 0.90 && lockArmor.length) {
-        state.unlockedArmors.push(lockArmor[0]);
-        state.equippedArmor = lockArmor[0];
-        const aName = ARMORS[lockArmor[0]].name;
-        msg = `🛡️ Unlocked Armor: ${aName}!`;
-      } else if (roll < 0.95 && lockClass.length) {
-        state.unlockedClasses.push(lockClass[0]);
-        state.selectedClass = lockClass[0];
-        const cName = CLASSES[lockClass[0]].name;
-        msg = `⚔️ Unlocked Class: ${cName}!`;
-      } else {
-        const g = 125 + state.activeRealm * 20;
-        state.coins += g;
-        msg = `🪙 Found +${g} Gold Coins!`;
+      let isNew = false;
+      if (item.slot === 'outfit') {
+        isNew = !w.unlockedOutfits.includes(item.id);
+        if (isNew) w.unlockedOutfits.push(item.id);
+        w.outfitId = item.id;
+      } else if (item.slot === 'helmet') {
+        isNew = !w.unlockedHelmets.includes(item.id);
+        if (isNew) w.unlockedHelmets.push(item.id);
+        w.helmetId = item.id;
+      } else if (item.slot === 'weapon') {
+        isNew = !w.unlockedWeapons.includes(item.id);
+        if (isNew) w.unlockedWeapons.push(item.id);
+        w.weaponId = item.id;
+      } else if (item.slot === 'face') {
+        isNew = !w.unlockedFaces.includes(item.id);
+        if (isNew) w.unlockedFaces.push(item.id);
+        w.face = item.id;
+      } else if (item.slot === 'accessory') {
+        isNew = !w.unlockedAccessories.includes(item.id);
+        if (isNew) w.unlockedAccessories.push(item.id);
+        w.accessory = item.id;
+      } else if (item.slot === 'pet') {
+        isNew = !state.cosmetics.unlockedPets.includes(item.id);
+        if (isNew) state.cosmetics.unlockedPets.push(item.id);
+        state.cosmetics.pet = item.id;
       }
-      return msg;
+      return isNew
+        ? `${item.icon} [${item.rarity.toUpperCase()}] Unlocked & Equipped: ${item.name}!`
+        : `${item.icon} [${item.rarity.toUpperCase()}] Equipped: ${item.name}!`;
     }
 
     function goToNextUnlockedRegion() {
@@ -2100,16 +2036,16 @@ function markBossDefeated(unitNum) {
 
       document.getElementById('answer-options').innerHTML = `
         <button onclick="openModal('armory-modal')" class="rpg-btn w-full text-left px-4 py-3 rounded-2xl bg-indigo-950 border-2 border-indigo-400 text-xs sm:text-sm font-bold text-white">
-          ${'🎒 Inventory & Wardrobe'}
+          🎒 Unified Wardrobe &amp; Metal Armory
         </button>
         <button onclick="startNewRun()" class="rpg-btn w-full text-left px-4 py-3 rounded-2xl bg-emerald-950 border-2 border-emerald-400 text-xs sm:text-sm font-bold text-white">
-          ${'⚔️ Battle Again'}
+          ⚔️ Battle Again
         </button>
         <button onclick="goToNextUnlockedRegion()" ${!canAdvance ? 'disabled' : ''}
           class="rpg-btn w-full text-left px-4 py-3 rounded-2xl border-2 text-xs sm:text-sm font-bold ${canAdvance
             ? 'bg-amber-950 border-amber-400 text-amber-200'
             : 'bg-slate-900 border-slate-800 text-slate-500 opacity-50 cursor-not-allowed'}">
-          ${`🗺️ Next Region (Realm ${nextUnit})`}
+          🗺️ Next Region (Realm ${nextUnit})
         </button>
       `;
 
@@ -2118,100 +2054,62 @@ function markBossDefeated(unitNum) {
       }
     }
 
-    async function openBossVictoryChest() {
-      if (bossChestClaimed) return;
-      bossChestClaimed = true;
-      if (state.chests > 0) state.chests--;
-      triggerChestOpenAnimation();
-      const msg = await rollAndGrantChestReward();
-
-      const openBtn = document.getElementById('boss-open-chest-btn');
-      const rewardText = document.getElementById('boss-chest-reward-text');
-      openBtn.classList.add('hidden');
-      rewardText.textContent = msg;
-      rewardText.classList.remove('hidden');
-      saveQuest();
-      refreshUI();
-    }
-
-    /* ==================== 8. QUICK VIEW CATALOG INSPECTOR ==================== */
+    /* ==================== 8. QUICK VIEW CATALOG INSPECTOR (UNIFIED MODEL) ==================== */
     const qvCanvas = document.getElementById('quickViewCanvas');
     const qvCtx = qvCanvas.getContext('2d');
     const quickViewState = {
-      slot: 'skin',
+      slot: 'outfit',
       itemId: 'default',
-      previewOpts: { cls: 'mage', armor: 'cloth', skin: 'default', face: 'default', mouth: 'default', clothes: 'default', weapon: 'default', pet: 'none', petVariant: 'classic' }
+      previewWardrobe: defaultWardrobeConfig(),
+      previewPet: 'none'
     };
 
     function resetQuickViewPreview() {
-      selectQuickViewItem('skin', 'default');
+      selectQuickViewItem('outfit', 'default');
     }
 
-    async function selectQuickViewItem(slot, id) {
+    function selectQuickViewItem(slot, id) {
       quickViewState.slot = slot;
       quickViewState.itemId = id;
 
-      const base = {
-        cls: state.selectedClass,
-        armor: state.equippedArmor,
-        skin: state.cosmetics.skin,
-        face: state.cosmetics.face,
-        mouth: state.cosmetics.mouth,
-        clothes: state.cosmetics.clothes,
-        weapon: state.cosmetics.weapon,
-        pet: state.cosmetics.pet,
-        petVariant: state.cosmetics.petVariant
-      };
-      if (slot === 'skin') { base.skin = id; base.face = 'default'; base.mouth = 'default'; base.clothes = 'default'; base.weapon = 'default'; }
-      else if (slot === 'face') { base.face = id; }
-      else if (slot === 'mouth') { base.mouth = id; }
-      else if (slot === 'clothes') { base.clothes = id; }
-      else if (slot === 'weapon') { base.weapon = id; }
-      else if (slot === 'pet') { base.pet = id; }
-      else if (slot === 'petVariant') { base.petVariant = id; if (base.pet === 'none') base.pet = 'weiner_dog'; }
-      quickViewState.previewOpts = base;
+      const wCopy = JSON.parse(JSON.stringify(state.wardrobe));
+      let petCopy = state.cosmetics.pet;
 
-      if (base.skin !== 'default' || base.face !== 'default' || base.mouth !== 'default' || base.clothes !== 'default' || base.weapon !== 'default') {
-        await ensureSkinsModuleLoaded();
-      }
+      if (slot === 'outfit') wCopy.outfitId = id;
+      else if (slot === 'helmet') wCopy.helmetId = id;
+      else if (slot === 'weapon') wCopy.weaponId = id;
+      else if (slot === 'face') wCopy.face = Number(id);
+      else if (slot === 'accessory') wCopy.accessory = Number(id);
+      else if (slot === 'pet') petCopy = id;
+
+      quickViewState.previewWardrobe = wCopy;
+      quickViewState.previewPet = petCopy;
+
       let item, unlocked = false, catLabel = '';
-      if (slot === 'skin') {
-        item = COSMETIC_CATALOG.skins.find(x => x.id === id);
-        unlocked = state.cosmetics.unlockedSkins.includes(id);
-        catLabel = 'FULL SKIN';
-      } else if (slot === 'face') {
-        item = COSMETIC_CATALOG.faces.find(x => x.id === id);
-        unlocked = state.cosmetics.unlockedFaces.includes(id);
-        catLabel = 'FACE / EMOJI';
-      } else if (slot === 'mouth') {
-        item = COSMETIC_CATALOG.mouths.find(x => x.id === id);
-        unlocked = state.cosmetics.unlockedMouths.includes(id);
-        catLabel = 'MOUTH / EXPRESSION';
-      } else if (slot === 'clothes') {
-        item = COSMETIC_CATALOG.clothes.find(x => x.id === id);
-        unlocked = state.cosmetics.unlockedClothes.includes(id);
-        catLabel = 'OUTFIT';
+      if (slot === 'outfit') {
+        item = COMPLETE_OUTFITS.find(x => x.id === id);
+        unlocked = (state.wardrobe.unlockedOutfits || ['default']).includes(id);
+        catLabel = 'COMPLETE OUTFIT';
+      } else if (slot === 'helmet') {
+        item = HELMET_CATALOG.find(x => x.id === id);
+        unlocked = (state.wardrobe.unlockedHelmets || ['default']).includes(id);
+        catLabel = 'METAL HELMET';
       } else if (slot === 'weapon') {
-        item = COSMETIC_CATALOG.weapons.find(x => x.id === id);
-        unlocked = state.cosmetics.unlockedWeapons.includes(id);
-        catLabel = 'WEAPON';
+        item = WEAPON_CATALOG.find(x => x.id === id);
+        unlocked = (state.wardrobe.unlockedWeapons || ['default']).includes(id);
+        catLabel = 'METAL WEAPON';
+      } else if (slot === 'face') {
+        item = FACES_CATALOG.find(x => x.id === Number(id));
+        unlocked = (state.wardrobe.unlockedFaces || [1]).includes(Number(id));
+        catLabel = 'EXPRESSION';
+      } else if (slot === 'accessory') {
+        item = ACCESSORIES_CATALOG.find(x => x.id === Number(id));
+        unlocked = (state.wardrobe.unlockedAccessories || [1]).includes(Number(id));
+        catLabel = 'ACCESSORY / CENSER';
       } else if (slot === 'pet') {
         item = COSMETIC_CATALOG.pets.find(x => x.id === id);
         unlocked = state.cosmetics.unlockedPets.includes(id);
         catLabel = 'COMPANION PET';
-      } else if (slot === 'petVariant') {
-        const v = PET_VARIANTS.find(x => x.id === id);
-        item = { ...v, icon: '🎨', desc: 'Custom fur, shell, or energy coat style for your equipped pet.' };
-        unlocked = state.cosmetics.unlockedPetVariants.includes(id);
-        catLabel = 'PET COAT / FUR';
-      } else if (slot === 'armor') {
-        item = ARMORS[id];
-        unlocked = state.unlockedArmors.includes(id);
-        catLabel = 'ARMOR TIER';
-      } else {
-        item = CLASSES[id];
-        unlocked = state.unlockedClasses.includes(id);
-        catLabel = 'HERO CLASS';
       }
 
       const rStyle = RARITY_STYLES[item.rarity || 'Common'];
@@ -2227,16 +2125,14 @@ function markBossDefeated(unitNum) {
       const actionBtn = document.getElementById('qv-action-btn');
 
       if (unlocked) {
-        statusEl.textContent = '✓ Unlocked in your collection';
+        statusEl.textContent = '✓ Unlocked in your Armory';
         statusEl.className = 'text-[11px] font-bold text-emerald-300 mt-1.5';
         actionBtn.textContent = 'Equip Now';
         actionBtn.className = 'rpg-btn flex-1 py-2 rounded-xl bg-emerald-500 border-emerald-800 text-slate-950 font-extrabold text-xs';
       } else {
-        statusEl.textContent = item.cost
-          ? (`🔒 Locked (${item.cost} 🪙 or Loot Chest)`)
-          : ('🔒 Locked — Found in Relic Loot Chests');
+        statusEl.textContent = '🔒 Found in Relic Loot Chests';
         statusEl.className = 'text-[11px] font-bold text-amber-300 mt-1.5';
-        actionBtn.textContent = '🧪 Test Equip in Arena';
+        actionBtn.textContent = '🧪 Preview on Hero';
         actionBtn.className = 'rpg-btn flex-1 py-2 rounded-xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs';
       }
 
@@ -2244,31 +2140,21 @@ function markBossDefeated(unitNum) {
       renderQuickViewCatalog();
     }
 
-    async function applyQuickViewItem() {
+    function applyQuickViewItem() {
       const { slot, itemId } = quickViewState;
-      if (['skin', 'face', 'mouth', 'clothes', 'weapon', 'pet', 'petVariant'].includes(slot)) {
-        await equipCosmetic(slot, itemId);
-      } else if (slot === 'armor') {
-        state.equippedArmor = itemId;
-      } else if (slot === 'cls') {
-        state.selectedClass = itemId;
-      }
-      saveQuest();
-      refreshUI();
-      toast('✨ Equipped to Arena Hero!', window.innerWidth * 0.5, 110, '#f472b6');
+      equipUnifiedCosmetic(slot, itemId, true);
+      toast('✨ Applied to Hero!', window.innerWidth * 0.5, 110, '#f472b6');
     }
 
     function renderQuickViewCatalog() {
+      const w = state.wardrobe;
       const sections = [
-        { title: '🌟 Full Skins (16 Procedural Palettes)', slot: 'skin', items: COSMETIC_CATALOG.skins, unlockedList: state.cosmetics.unlockedSkins },
-        { title: '😎 Faces & Emoji Masks', slot: 'face', items: COSMETIC_CATALOG.faces, unlockedList: state.cosmetics.unlockedFaces },
-        { title: '😁 Mouths & Expressions', slot: 'mouth', items: COSMETIC_CATALOG.mouths, unlockedList: state.cosmetics.unlockedMouths },
-        { title: '🧥 Textured Outfits & Cloaks', slot: 'clothes', items: COSMETIC_CATALOG.clothes, unlockedList: state.cosmetics.unlockedClothes },
-        { title: '🗡️ Custom Animated Weapons', slot: 'weapon', items: COSMETIC_CATALOG.weapons, unlockedList: state.cosmetics.unlockedWeapons },
-        { title: '🐾 Rare Companion Pets', slot: 'pet', items: COSMETIC_CATALOG.pets, unlockedList: state.cosmetics.unlockedPets },
-        { title: '🎨 Pet Fur & Color Customizations', slot: 'petVariant', items: PET_VARIANTS.map(v => ({ ...v, icon: '🎨' })), unlockedList: state.cosmetics.unlockedPetVariants },
-        { title: '🛡️ Armor Tiers', slot: 'armor', items: Object.values(ARMORS), unlockedList: state.unlockedArmors },
-        { title: '⚔️ Hero Classes', slot: 'cls', items: Object.values(CLASSES), unlockedList: state.unlockedClasses }
+        { title: '🌟 Complete Outfits (Unified Model)', slot: 'outfit', items: COMPLETE_OUTFITS, unlockedList: w.unlockedOutfits || ['default'] },
+        { title: '🪖 Metal-Forged Helmets (Bronze → Celestial)', slot: 'helmet', items: HELMET_CATALOG, unlockedList: w.unlockedHelmets || ['default'] },
+        { title: '🗡️ Metal-Forged Weapons (Bronze → Celestial)', slot: 'weapon', items: WEAPON_CATALOG, unlockedList: w.unlockedWeapons || ['default'] },
+        { title: '😎 Expressions & Faces', slot: 'face', items: FACES_CATALOG, unlockedList: w.unlockedFaces || [1] },
+        { title: '🪔 Censers, Bells, Skulls & Capes', slot: 'accessory', items: ACCESSORIES_CATALOG, unlockedList: w.unlockedAccessories || [1] },
+        { title: '🐾 Companion Pets', slot: 'pet', items: COSMETIC_CATALOG.pets, unlockedList: state.cosmetics.unlockedPets }
       ];
 
       document.getElementById('quickview-catalog-list').innerHTML = sections.map(sec => `
@@ -2278,9 +2164,8 @@ function markBossDefeated(unitNum) {
             ${sec.items.map(it => {
               const r = it.rarity || 'Common';
               const st = RARITY_STYLES[r];
-              const isSelected = quickViewState.slot === sec.slot && quickViewState.itemId === it.id;
+              const isSelected = quickViewState.slot === sec.slot && String(quickViewState.itemId) === String(it.id);
               const isUnlocked = sec.unlockedList.includes(it.id);
-              const label = it.name;
               return `
                 <button onclick="selectQuickViewItem('${sec.slot}', '${it.id}')"
                   class="p-2.5 rounded-xl border-2 text-left transition ${isSelected ? 'ring-2 ring-pink-400 bg-slate-900 ' + st.border : 'bg-slate-950/90 hover:bg-slate-900 ' + st.border}">
@@ -2288,9 +2173,9 @@ function markBossDefeated(unitNum) {
                     <span class="text-lg">${it.icon || '✨'}</span>
                     <span class="text-[9px] font-mono-tech font-extrabold px-1.5 py-0.5 rounded border ${st.badge}">${r}</span>
                   </div>
-                  <div class="font-bold text-xs text-white mt-1 truncate">${label}</div>
+                  <div class="font-bold text-xs text-white mt-1 truncate">${it.name}</div>
                   <div class="text-[10px] font-bold mt-0.5 ${isUnlocked ? 'text-emerald-400' : 'text-slate-500'}">
-                    ${isUnlocked ? ('✓ Owned') : ('🔒 Locked')}
+                    ${isUnlocked ? '✓ Owned' : '🔒 Chest Drop'}
                   </div>
                 </button>`;
             }).join('')}
@@ -2332,7 +2217,7 @@ function markBossDefeated(unitNum) {
       const cloud = window.__questCloud;
       const container = document.getElementById('leaderboard-rows');
       if (!container) return;
-      container.innerHTML = `<div class="text-center text-slate-400 py-6">${'Loading global rankings...'}</div>`;
+      container.innerHTML = `<div class="text-center text-slate-400 py-6">Loading global rankings...</div>`;
 
       try {
         if (!cloud || typeof cloud.fetchLeaderboardRows !== 'function') {
@@ -2340,7 +2225,7 @@ function markBossDefeated(unitNum) {
         }
         const rows = await cloud.fetchLeaderboardRows();
         if (!rows.length) {
-          container.innerHTML = `<div class="text-center text-slate-400 py-6">${'No leaderboard scores recorded yet.'}</div>`;
+          container.innerHTML = `<div class="text-center text-slate-400 py-6">No leaderboard scores recorded yet.</div>`;
           return;
         }
 
@@ -2354,22 +2239,22 @@ function markBossDefeated(unitNum) {
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="font-mono-tech font-extrabold text-sm w-8 text-amber-300">${medal}</span>
                 <div class="truncate">
-                  <div class="font-extrabold text-white truncate">${row.displayName || 'Player'} ${isMe ? `<span class="text-[10px] text-emerald-300">${'(You)'}</span>` : ''}</div>
-                  <div class="text-[10px] text-slate-400">${'Realm'} ${row.activeRealm || 1} • ${row.selectedClass || 'mage'}</div>
+                  <div class="font-extrabold text-white truncate">${row.displayName || 'Player'} ${isMe ? `<span class="text-[10px] text-emerald-300">(You)</span>` : ''}</div>
+                  <div class="text-[10px] text-slate-400">Realm ${row.activeRealm || 1} • ${row.selectedClass || 'mage'}</div>
                 </div>
               </div>
               <div class="text-right font-mono-tech shrink-0">
                 <div class="font-extrabold text-amber-300">${(row.score || 0).toLocaleString()} PTS</div>
-                <div class="text-[10px] text-cyan-300">${'Lv.'} ${row.level || 0} • 🪙 ${(row.coins || 0).toLocaleString()}</div>
+                <div class="text-[10px] text-cyan-300">Lv. ${row.level || 0} • 🪙 ${(row.coins || 0).toLocaleString()}</div>
               </div>
             </div>`;
         }).join('');
       } catch (err) {
-        container.innerHTML = `<div class="text-center text-rose-300 py-6">${'Failed to load leaderboard:'} ${err.message}</div>`;
+        container.innerHTML = `<div class="text-center text-rose-300 py-6">Failed to load leaderboard: ${err.message}</div>`;
       }
     }
 
-    /* ==================== 9. SHOP, LOOT CRATES & ARMORY WARDROBE ==================== */
+    /* ==================== 9. SOUNDTRACK-ONLY SHOP, SLOT-MACHINE CHESTS & UNIFIED ARMORY ==================== */
     function openModal(id) {
       if (id === 'leaderboard-modal') {
         const scoreEl = document.getElementById('lb-my-score');
@@ -2378,14 +2263,12 @@ function markBossDefeated(unitNum) {
       }
       if (id === 'shop-modal') renderShop();
       if (id === 'armory-modal') {
-        ensureSkinsModuleLoaded();
         setArmoryTab(currentArmoryTab);
       }
       if (id === 'music-modal') {
         soundtrackEngine.updateUI();
       }
       if (id === 'quickview-modal') {
-        ensureSkinsModuleLoaded();
         selectQuickViewItem(quickViewState.slot, quickViewState.itemId);
       }
       if (id === 'cheat-modal') {
@@ -2396,13 +2279,13 @@ function markBossDefeated(unitNum) {
       if (id === 'loot-modal') {
         setChestCount(state.chests);
         document.getElementById('chest-reward-banner').classList.add('hidden');
+        document.getElementById('chest-slot-window').classList.add('hidden');
         resetChestVisual(false);
       }
       document.getElementById(id).classList.remove('hidden');
     }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    let slotSpinning = false;
     function playRarityFanfare(rarity = 'Common') {
       const freqs = rarity === 'Mythic' ? [523, 659, 784, 1046, 1318, 1568]
                   : rarity === 'Legendary' ? [523, 659, 784, 1046, 1318]
@@ -2412,92 +2295,51 @@ function markBossDefeated(unitNum) {
       freqs.forEach((f, idx) => audio.tone(f, 'triangle', 0.18, idx * 0.065, 0.16));
     }
 
-    async function spinSlotLootbox(pullCount) {
-      if (slotSpinning) return;
-      const unitPrice = 120;
-      const totalCost = unitPrice * pullCount;
-      state.coins = Math.max(0, Number(state.coins) || 0);
-      if (state.coins < totalCost) {
-        toast('🪙 Not enough coins', window.innerWidth * 0.5, 110, '#fb7185');
-        return;
-      }
-      slotSpinning = true;
-      state.coins -= totalCost;
-      saveQuest();
-      refreshUI();
-
-      const reelEl = document.getElementById('slot-reel-display');
-      const allPool = [...COSMETIC_CATALOG.skins, ...COSMETIC_CATALOG.faces, ...COSMETIC_CATALOG.mouths, ...COSMETIC_CATALOG.clothes, ...COSMETIC_CATALOG.weapons, ...COSMETIC_CATALOG.pets.filter(p => p.id !== 'none')];
-      const ticks = pullCount === 1 ? 14 : 8;
-      for (let t = 0; t < ticks; t++) {
-        const sample = pickRandom(allPool);
-        if (reelEl) reelEl.textContent = `${sample.icon} ${sample.name} [${sample.rarity}]`;
-        audio.tone(520 + (t % 5) * 70, 'square', 0.045, 0, 0.08);
-        await new Promise(r => setTimeout(r, pullCount === 1 ? 65 : 35));
-      }
-
-      const results = [];
-      let bestRarity = 'Common';
-      const rank = { Common: 1, Rare: 2, Epic: 3, Legendary: 4, Mythic: 5 };
-      for (let i = 0; i < pullCount; i++) {
-        const msg = await rollAndGrantChestReward();
-        results.push(msg);
-        const foundR = Object.keys(rank).find(rk => msg.includes(`[${rk}]`));
-        if (foundR && rank[foundR] > rank[bestRarity]) bestRarity = foundR;
-      }
-
-      if (reelEl) {
-        reelEl.innerHTML = pullCount === 1
-          ? results[0]
-          : `${results.slice(0, 4).join(' • ')}${results.length > 4 ? ` (+${results.length - 4} more)` : ''}`;
-      }
-      playRarityFanfare(bestRarity);
-      slotSpinning = false;
-      saveQuest();
-      refreshUI();
-      renderShop();
+    function playSlotTick(speedRatio = 1) {
+      const freq = 520 + (1 - speedRatio) * 340;
+      audio.tone(freq, 'triangle', 0.04, 0, 0.12);
     }
 
+    // Shop ONLY lets players spend coins directly to unlock & play any soundtrack track!
     function renderShop() {
+      const tracks = (typeof SOUNDTRACK_PLAYLIST !== 'undefined' ? SOUNDTRACK_PLAYLIST : []).filter(t => t.id !== 'auto');
       document.getElementById('shop-items-grid').innerHTML = `
-        <div class="sm:col-span-2 bg-slate-950 border-2 border-purple-500/50 rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-extrabold text-purple-300">${'🎰 Cosmetics Slot Lootbox (120 🪙 each)'}</div>
-            <div class="flex gap-1.5">
-              <button onclick="spinSlotLootbox(1)" class="rpg-btn px-3 py-1.5 rounded-xl bg-purple-500 border-purple-800 text-white font-extrabold text-xs">1x</button>
-              <button onclick="spinSlotLootbox(10)" class="rpg-btn px-3 py-1.5 rounded-xl bg-fuchsia-600 border-fuchsia-900 text-white font-extrabold text-xs">10x</button>
-              <button onclick="spinSlotLootbox(100)" class="rpg-btn px-3 py-1.5 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">100x</button>
-            </div>
-          </div>
-          <div id="slot-reel-display" class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-amber-200 min-h-[36px] flex items-center">
-            ${'Cosmetics-only rewards...'}
-          </div>
+        <div class="sm:col-span-2 bg-violet-950/50 border border-violet-400/50 rounded-2xl p-3.5 text-xs text-violet-100">
+          <div class="font-extrabold text-sm text-amber-300">🎵 Soundtrack Jukebox Store</div>
+          <p class="text-slate-300 mt-0.5">Right now, coins are used exclusively to unlock and play any realm or boss soundtrack on demand! Armor, weapons, outfits, and helmets are earned through Relic Chests.</p>
         </div>
-        <div class="sm:col-span-2 bg-slate-950/75 border border-slate-800 rounded-xl p-3 flex items-center justify-between text-xs">
-          <span class="text-slate-300">${'HP & ATK increase exclusively from character level-ups.'}</span>
-          <button onclick="closeModal('shop-modal'); openModal('armory-modal');" class="rpg-btn px-3 py-1.5 rounded-lg bg-indigo-600 border-indigo-900 text-white font-bold text-xs">
-            ${'Open Wardrobe'}
-          </button>
-        </div>
+        ${tracks.map(tr => {
+          const unlocked = typeof soundtrackEngine !== 'undefined' && soundtrackEngine.isTrackUnlocked(tr.id);
+          const isPlaying = typeof soundtrackEngine !== 'undefined' && soundtrackEngine.activeTrackId === tr.id;
+          const cost = 150;
+          const canAfford = state.coins >= cost;
+          return `
+            <div class="bg-slate-950 border-2 ${isPlaying ? 'border-emerald-400' : unlocked ? 'border-violet-500/40' : 'border-slate-800'} rounded-xl p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-extrabold text-xs text-white truncate">${tr.name}</div>
+                <div class="text-[10px] text-slate-400 truncate">${tr.title}</div>
+              </div>
+              <button onclick="unlockAndPlayShopTrack('${tr.id}', ${cost})" ${(!unlocked && !canAfford) ? 'disabled' : ''}
+                class="rpg-btn px-3 py-1.5 rounded-xl font-extrabold text-xs shrink-0 ${
+                  isPlaying
+                    ? 'bg-emerald-500 border-emerald-700 text-slate-950'
+                    : unlocked
+                      ? 'bg-violet-600 border-violet-900 text-white'
+                      : canAfford
+                        ? 'bg-amber-400 border-amber-600 text-slate-950'
+                        : 'bg-slate-800 border-slate-950 text-slate-500 opacity-50 cursor-not-allowed'
+                }">
+                ${isPlaying ? '▶ Playing' : unlocked ? '▶ Play' : `🔓 ${cost} 🪙`}
+              </button>
+            </div>`;
+        }).join('')}
       `;
     }
 
-    function buyUpgrade(i) {
-      const it = window._shopItems[i];
-      if (!it || it.maxed || state.coins < it.cost) return;
-      state.coins -= it.cost; it.fn();
-      audio.tone(660, 'triangle', 0.14);
-      saveQuest(); refreshUI(); renderShop();
-    }
-
-    function buyChestFromLootModal() {
-      if (state.coins < 120) return;
-      state.coins -= 120; state.chests++;
-      resetChestVisual(false);
-      document.getElementById('chest-reward-banner').classList.add('hidden');
-      document.getElementById('modal-chest-num').textContent = state.chests;
-      audio.tone(620, 'triangle', 0.14);
-      saveQuest(); refreshUI();
+    function unlockAndPlayShopTrack(trackId, cost) {
+      if (typeof soundtrackEngine !== 'undefined' && soundtrackEngine.unlockOrPlayTrack(trackId, cost)) {
+        renderShop();
+      }
     }
 
     function setChestCount(val) {
@@ -2507,214 +2349,223 @@ function markBossDefeated(unitNum) {
       const openBtn = document.getElementById('open-chest-btn');
       if (hudCount) hudCount.textContent = String(state.chests);
       if (modalNum) modalNum.textContent = String(state.chests);
-      if (openBtn) openBtn.disabled = state.chests <= 0;
+      if (openBtn) openBtn.disabled = state.chests <= 0 || isOpeningChest;
     }
 
     let isOpeningChest = false;
-    async function openTreasureChest() {
+    function openTreasureChest() {
       if (isOpeningChest) return;
       setChestCount(state.chests);
       if (state.chests <= 0) return;
 
       isOpeningChest = true;
       setChestCount(state.chests - 1);
-      saveQuest();
-
+      saveScores();
       triggerChestOpenAnimation();
-      const msg = await rollAndGrantChestReward();
 
-      const b = document.getElementById('chest-reward-banner');
-      b.textContent = msg;
-      b.classList.remove('hidden');
-      setChestCount(state.chests);
-      isOpeningChest = false;
-      saveQuest();
+      const winner = rollUnifiedChestItem();
+      const pool = getUnifiedChestPool();
+
+      const TOTAL_SLOTS = 34;
+      const WIN_INDEX = 28;
+      const TILE_WIDTH = 96;
+      const reelItems = [];
+      for (let i = 0; i < TOTAL_SLOTS; i++) {
+        reelItems.push(i === WIN_INDEX ? winner : pool[Math.floor(Math.random() * pool.length)]);
+      }
+
+      const slotWin = document.getElementById('chest-slot-window');
+      const track = document.getElementById('chest-slot-track');
+      const banner = document.getElementById('chest-reward-banner');
+      banner.classList.add('hidden');
+      slotWin.classList.remove('hidden');
+
+      track.innerHTML = '';
+      track.style.transform = 'translateX(0px)';
+
+      const borderColors = {
+        Common: 'border-slate-600 bg-slate-800/85',
+        Rare: 'border-sky-400 bg-sky-950/75',
+        Epic: 'border-purple-400 bg-purple-950/75',
+        Legendary: 'border-amber-400 bg-amber-950/85',
+        Mythic: 'border-rose-400 bg-rose-950/85'
+      };
+
+      reelItems.forEach(item => {
+        const tile = document.createElement('div');
+        tile.style.width = `${TILE_WIDTH - 8}px`;
+        tile.style.margin = '0 4px';
+        tile.className = `h-20 shrink-0 rounded-xl border-2 ${borderColors[item.rarity] || borderColors.Common} flex flex-col items-center justify-center p-1 text-center`;
+        tile.innerHTML = `
+          <span class="text-2xl leading-none">${item.icon || '✨'}</span>
+          <span class="text-[9px] font-bold text-slate-200 truncate w-full mt-1">${item.name}</span>
+          <span class="text-[8px] font-mono-tech text-amber-300">${item.rarity}</span>
+        `;
+        track.appendChild(tile);
+      });
+
+      const windowWidth = slotWin.getBoundingClientRect().width || 420;
+      const jitter = (Math.random() - 0.5) * (TILE_WIDTH * 0.35);
+      const targetOffset = (WIN_INDEX * TILE_WIDTH) + (TILE_WIDTH / 2) - (windowWidth / 2) + jitter;
+      const durationMs = 2900;
+      const startTime = performance.now();
+      let lastTickIdx = -1;
+      let finalized = false;
+
+      function finalizeRoll() {
+        if (finalized) return;
+        finalized = true;
+        track.style.transform = `translateX(${-targetOffset}px)`;
+        const msg = grantUnifiedChestItem(winner);
+        playRarityFanfare(winner.rarity);
+        banner.textContent = msg;
+        banner.classList.remove('hidden');
+        isOpeningChest = false;
+        setChestCount(state.chests);
+        saveScores();
+        refreshUI();
+      }
+
+      setTimeout(finalizeRoll, durationMs + 120);
+
+      function stepReel(now) {
+        if (finalized) return;
+        const progress = Math.min(1, (now - startTime) / durationMs);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        const currentX = eased * targetOffset;
+        track.style.transform = `translateX(${-currentX}px)`;
+
+        const idx = Math.floor((currentX + windowWidth / 2) / TILE_WIDTH);
+        if (idx !== lastTickIdx) {
+          lastTickIdx = idx;
+          playSlotTick(1 - progress);
+        }
+
+        if (progress < 1) requestAnimationFrame(stepReel);
+        else finalizeRoll();
+      }
+
+      requestAnimationFrame(stepReel);
     }
 
-    let currentArmoryTab = 'wardrobe';
+    let currentArmoryTab = 'outfits';
+    let helmetMetalFilter = 'all';
+    let weaponMetalFilter = 'all';
+
     function setArmoryTab(tab) {
       currentArmoryTab = tab;
-      ['wardrobe', 'gear', 'skins', 'faces', 'mouths', 'clothes', 'weapons', 'pets'].forEach(t => {
-        document.getElementById(`armory-tab-${t}`).classList.toggle('hidden', t !== tab);
+      ['outfits', 'helmets', 'weapons', 'faces', 'accessories', 'gear', 'pets'].forEach(t => {
+        const el = document.getElementById(`armory-tab-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-btn-${t}`);
-        btn.className = t === tab
-          ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs'
-          : 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs';
+        if (btn) {
+          btn.className = t === tab
+            ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs'
+            : 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs';
+        }
       });
-      if (tab === 'wardrobe') renderWardrobeCustomizer();
       renderArmory();
     }
 
-    function renderArmoryGrid(containerId, list, unlockedList, activeId, slotName, activeBorderClass, activeTextClass) {
-      document.getElementById(containerId).innerHTML = list.map(item => {
+    function equipUnifiedCosmetic(slot, id, allowPreview = false) {
+      const w = state.wardrobe;
+      if (slot === 'outfit') {
+        if (!allowPreview && !(w.unlockedOutfits || ['default']).includes(id)) return;
+        w.outfitId = id;
+      } else if (slot === 'helmet') {
+        if (!allowPreview && !(w.unlockedHelmets || ['default']).includes(id)) return;
+        w.helmetId = id;
+      } else if (slot === 'weapon') {
+        if (!allowPreview && !(w.unlockedWeapons || ['default']).includes(id)) return;
+        w.weaponId = id;
+      } else if (slot === 'face') {
+        const numId = Number(id);
+        if (!allowPreview && !(w.unlockedFaces || [1]).includes(numId)) return;
+        w.face = numId;
+      } else if (slot === 'accessory') {
+        const numId = Number(id);
+        if (!allowPreview && !(w.unlockedAccessories || [1]).includes(numId)) return;
+        w.accessory = numId;
+      } else if (slot === 'pet') {
+        if (!allowPreview && !state.cosmetics.unlockedPets.includes(id)) return;
+        state.cosmetics.pet = id;
+      } else if (slot === 'petVariant') {
+        state.cosmetics.petVariant = id;
+      } else if (slot === 'petPattern') {
+        state.cosmetics.petPattern = id;
+      }
+      audio.tone(720, 'triangle', 0.12);
+      saveScores();
+      refreshUI();
+      if (!document.getElementById('armory-modal').classList.contains('hidden')) renderArmory();
+    }
+
+    function renderUnifiedCardGrid(containerId, list, unlockedList, activeId, slotName) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = list.map(item => {
         const unlocked = unlockedList.includes(item.id);
-        const active = activeId === item.id;
-        return `<button onclick="equipCosmetic('${slotName}','${item.id}')" ${!unlocked ? 'disabled' : ''}
-          class="p-3 rounded-xl border-2 text-left transition ${active ? activeBorderClass : unlocked ? 'border-slate-700 bg-slate-950 hover:border-indigo-400' : 'border-slate-900 bg-slate-950/40 opacity-50'}">
-          <div class="flex justify-between items-center"><span class="text-xl">${item.icon}</span><span class="text-[10px] font-mono-tech text-amber-300">${item.rarity}</span></div>
-          <div class="font-bold text-xs text-white mt-1">${item.name}</div>
-          <div class="text-[10px] font-bold mt-1 ${active ? activeTextClass : unlocked ? 'text-emerald-300' : 'text-slate-500'}">
-            ${active ? ('✓ Equipped') : unlocked ? ('Click to Equip') : ('🔒 Loot Chest')}
+        const active = String(activeId) === String(item.id);
+        const rStyle = RARITY_STYLES[item.rarity || 'Common'] || RARITY_STYLES.Common;
+        return `<button onclick="equipUnifiedCosmetic('${slotName}','${item.id}')" ${!unlocked ? 'disabled' : ''}
+          class="p-2.5 rounded-xl border-2 text-left transition ${active ? 'border-amber-300 bg-indigo-950/70' : unlocked ? rStyle.border + ' bg-slate-950 hover:border-indigo-400' : 'border-slate-900 bg-slate-950/40 opacity-50'}">
+          <div class="flex justify-between items-center gap-1">
+            <span class="text-lg">${item.icon || '✨'}</span>
+            <span class="text-[9px] font-mono-tech px-1.5 py-0.5 rounded border ${rStyle.badge}">${item.rarity || 'Common'}</span>
+          </div>
+          <div class="font-bold text-xs text-white mt-1 truncate">${item.name}</div>
+          <div class="text-[10px] font-bold mt-0.5 ${active ? 'text-amber-300' : unlocked ? 'text-emerald-300' : 'text-slate-500'}">
+            ${active ? '✓ Equipped' : unlocked ? 'Click to Equip' : '🔒 Relic Chest'}
           </div>
         </button>`;
       }).join('');
     }
 
-    const WARDROBE_CONTROL_DEFS = [
-      { key: 'body',      label: '01. Body Silhouette',   items: WARDROBE_PARTS.body },
-      { key: 'shirt',     label: '02. Shirt / Top',        items: WARDROBE_PARTS.shirt,     colorKey: 'shirtColor', trimKey: 'shirtTrim' },
-      { key: 'dress',     label: '03. Dress Style',        items: WARDROBE_PARTS.dress,     colorKey: 'dressColor', trimKey: 'dressTrim' },
-      { key: 'pants',     label: '04. Pants / Skirt',      items: WARDROBE_PARTS.pants,     colorKey: 'pantsColor' },
-      { key: 'shoes',     label: '05. Shoes / Boots',      items: WARDROBE_PARTS.shoes,     colorKey: 'shoeColor' },
-      { key: 'hat',       label: '06. Hat / Hair',         items: WARDROBE_PARTS.hat,       colorKey: 'hatColor' },
-      { key: 'face',      label: '07. Face & Skin (20)',   items: WARDROBE_PARTS.face,      skinKey: 'skinTone' },
-      { key: 'handbag',   label: '08. Handbag / Purse',    items: WARDROBE_PARTS.handbag,   colorKey: 'bagColor' },
-      { key: 'necklace',  label: '09. Necklace / Chain',   items: WARDROBE_PARTS.necklace,  colorKey: 'chainColor' },
-      { key: 'earrings',  label: '10. Earrings',           items: WARDROBE_PARTS.earrings,  colorKey: 'earringColor' },
-      { key: 'weapon',    label: '11. Weapon',             items: WARDROBE_PARTS.weapon,    colorKey: 'weaponColor' },
-      { key: 'accessory', label: '12. Back / Aura Acc.',   items: WARDROBE_PARTS.accessory, colorKey: 'accColor' }
-    ];
-
-    function setWardrobeProp(key, val) {
-      state.wardrobe[key] = val;
-      // Switch legacy full-skin override off so custom outfit shows live
-      state.cosmetics.skin = 'default';
-      state.cosmetics.face = 'default';
-      state.cosmetics.mouth = 'default';
-      state.cosmetics.clothes = 'default';
-      state.cosmetics.weapon = 'default';
-      audio.tone(660, 'sine', 0.07);
-      saveQuest();
-      refreshUI();
-      renderWardrobeCustomizer();
-    }
-
-    function unlockOrEquipWardrobeItem(cat, id) {
-      const item = WARDROBE_PARTS[cat].find(x => x.id === id);
-      if (!item) return;
-      const unlockedList = state.wardrobe.unlocked[cat] || [1];
-      if (!unlockedList.includes(id)) {
-        if (state.coins < item.cost) {
-          toast(`Need ${item.cost} 🪙 to unlock ${item.name}!`, window.innerWidth * 0.5, 110, '#fb7185');
-          return;
-        }
-        state.coins -= item.cost;
-        unlockedList.push(id);
-        state.wardrobe.unlocked[cat] = unlockedList;
-        audio.playLevelUp();
-        toast(`✨ Unlocked ${item.name}!`, window.innerWidth * 0.5, 110, '#34d399');
-      }
-      setWardrobeProp(cat, id);
-    }
-
-    function applyWardrobePreset(preset) {
-      if (preset === 'girly') {
-        Object.assign(state.wardrobe, {
-          body: 2, dress: 3, dressColor: 12, dressTrim: 6,
-          shoes: 2, shoeColor: 12, hat: 3, hatColor: 12,
-          face: 3, skinTone: 2, handbag: 3, bagColor: 12,
-          necklace: 4, chainColor: 4, earrings: 4, earringColor: 4,
-          weapon: 2, weaponColor: 12, accessory: 8, accColor: 13
-        });
-      } else {
-        Object.assign(state.wardrobe, {
-          body: 1, dress: 1, shirt: 1, shirtColor: 1, shirtTrim: 6,
-          pants: 1, pantsColor: 15, shoes: 1, shoeColor: 9,
-          hat: 2, hatColor: 2, face: 4, skinTone: 6,
-          handbag: 7, bagColor: 9, necklace: 2, chainColor: 4,
-          earrings: 2, earringColor: 4, weapon: 1, weaponColor: 6,
-          accessory: 1, accColor: 4
-        });
-      }
-      state.cosmetics.skin = 'default';
-      state.cosmetics.face = 'default';
-      state.cosmetics.mouth = 'default';
-      state.cosmetics.clothes = 'default';
-      state.cosmetics.weapon = 'default';
-      saveQuest();
-      refreshUI();
-      renderWardrobeCustomizer();
-    }
-
-    function renderWardrobeCustomizer() {
-      const grid = document.getElementById('wardrobe-customizer-grid');
-      if (!grid) return;
-      grid.innerHTML = WARDROBE_CONTROL_DEFS.map(def => {
-        const unlockedList = state.wardrobe.unlocked[def.key] || [1];
-        const curId = state.wardrobe[def.key];
-        const curItem = def.items.find(x => x.id === curId) || def.items[0];
-        const isOwned = unlockedList.includes(curId);
-
-        const opts = def.items.map(it => {
-          const owned = unlockedList.includes(it.id);
-          return `<option value="${it.id}" ${curId === it.id ? 'selected' : ''}>#${String(it.id).padStart(2, '0')} ${it.name} ${owned ? '✓' : `(🔒 ${it.cost} 🪙)`}</option>`;
-        }).join('');
-
-        let swatchesHtml = '';
-        if (def.colorKey) {
-          swatchesHtml += `<div class="flex flex-wrap gap-1 pt-1">${WARDROBE_COLORS.map(c =>
-            `<button title="${c.name}" onclick="setWardrobeProp('${def.colorKey}', ${c.id})" class="w-4 h-4 rounded-full border ${state.wardrobe[def.colorKey] === c.id ? 'border-amber-300 ring-2 ring-amber-300 scale-110' : 'border-white/25'}" style="background:${c.hex}"></button>`
-          ).join('')}</div>`;
-        }
-        if (def.trimKey) {
-          swatchesHtml += `<div class="text-[9px] text-slate-400 pt-0.5">Trim:</div><div class="flex flex-wrap gap-1">${WARDROBE_COLORS.map(c =>
-            `<button title="${c.name}" onclick="setWardrobeProp('${def.trimKey}', ${c.id})" class="w-4 h-4 rounded-full border ${state.wardrobe[def.trimKey] === c.id ? 'border-amber-300 ring-2 ring-amber-300 scale-110' : 'border-white/25'}" style="background:${c.hex}"></button>`
-          ).join('')}</div>`;
-        }
-        if (def.skinKey) {
-          swatchesHtml += `<div class="text-[9px] text-slate-400 pt-0.5">Skin Tone (20):</div><div class="flex flex-wrap gap-1">${WARDROBE_SKIN_TONES.map(c =>
-            `<button title="${c.name}" onclick="setWardrobeProp('${def.skinKey}', ${c.id})" class="w-4 h-4 rounded-full border ${state.wardrobe[def.skinKey] === c.id ? 'border-amber-300 ring-2 ring-amber-300 scale-110' : 'border-white/25'}" style="background:${c.hex}"></button>`
-          ).join('')}</div>`;
-        }
-
-        return `
-          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 space-y-1">
-            <div class="flex items-center justify-between gap-1">
-              <label class="text-[11px] font-extrabold text-pink-300">${def.label}</label>
-              ${!isOwned ? `<button onclick="unlockOrEquipWardrobeItem('${def.key}', ${curId})" class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold text-[10px]">Unlock ${curItem.cost} 🪙</button>` : `<span class="text-[10px] text-emerald-400 font-bold">✓ Equipped</span>`}
-            </div>
-            <select onchange="unlockOrEquipWardrobeItem('${def.key}', Number(this.value))" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white">
-              ${opts}
-            </select>
-            ${swatchesHtml}
-          </div>`;
-      }).join('');
-    }
-
     function renderArmory() {
+      const w = state.wardrobe;
+
+      // Skin Tone Swatches (20)
+      const skinBox = document.getElementById('wardrobe-skin-swatches');
+      if (skinBox && typeof WARDROBE_SKIN_TONES !== 'undefined') {
+        skinBox.innerHTML = WARDROBE_SKIN_TONES.map(c =>
+          `<button title="${c.name}" onclick="state.wardrobe.skinTone=${c.id}; saveScores(); refreshUI(); renderArmory();"
+            class="w-4 h-4 rounded-full border ${w.skinTone === c.id ? 'border-amber-300 ring-2 ring-amber-300 scale-110' : 'border-white/25'}" style="background:${c.hex}"></button>`
+        ).join('');
+      }
+
+      renderUnifiedCardGrid('armory-tab-outfits', COMPLETE_OUTFITS, w.unlockedOutfits || ['default'], w.outfitId, 'outfit');
+
+      // Metal filters for Helmets & Weapons
+      const metalKeys = ['all', 'bronze', 'iron', 'steel', 'mithril', 'gold', 'obsidian', 'dragonfire', 'celestial'];
+      const hFilter = document.getElementById('helmet-metal-filter');
+      if (hFilter) {
+        hFilter.innerHTML = metalKeys.map(mk => {
+          const label = mk === 'all' ? 'All Metals' : METAL_TIERS[mk].name;
+          return `<button onclick="helmetMetalFilter='${mk}'; renderArmory();" class="px-2 py-0.5 rounded text-[10px] font-bold ${helmetMetalFilter === mk ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${label}</button>`;
+        }).join('');
+      }
+      const filteredHelms = helmetMetalFilter === 'all' ? HELMET_CATALOG : HELMET_CATALOG.filter(h => h.metal === helmetMetalFilter);
+      renderUnifiedCardGrid('helmets-grid', filteredHelms, w.unlockedHelmets || ['default'], w.helmetId, 'helmet');
+
+      const wFilter = document.getElementById('weapon-metal-filter');
+      if (wFilter) {
+        wFilter.innerHTML = metalKeys.map(mk => {
+          const label = mk === 'all' ? 'All Metals' : METAL_TIERS[mk].name;
+          return `<button onclick="weaponMetalFilter='${mk}'; renderArmory();" class="px-2 py-0.5 rounded text-[10px] font-bold ${weaponMetalFilter === mk ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${label}</button>`;
+        }).join('');
+      }
+      const filteredWeps = weaponMetalFilter === 'all' ? WEAPON_CATALOG : WEAPON_CATALOG.filter(wp => wp.metal === weaponMetalFilter);
+      renderUnifiedCardGrid('weapons-grid', filteredWeps, w.unlockedWeapons || ['default'], w.weaponId, 'weapon');
+
+      renderUnifiedCardGrid('armory-tab-faces', FACES_CATALOG, w.unlockedFaces || [1], w.face, 'face');
+      renderUnifiedCardGrid('armory-tab-accessories', ACCESSORIES_CATALOG, w.unlockedAccessories || [1], w.accessory, 'accessory');
+
       document.getElementById('classes-grid').innerHTML = Object.values(CLASSES).map(c => `
         <button onclick="selectClass('${c.id}')" class="p-3 rounded-xl border-2 text-left ${state.selectedClass===c.id?'border-indigo-400 bg-indigo-950/60':'border-slate-800 bg-slate-950'}">
           <div class="font-bold text-sm">${c.name}</div><div class="text-[11px] text-slate-400">${c.desc}</div>
-          <div class="text-xs font-bold text-amber-300 mt-1">${state.unlockedClasses.includes(c.id)?('Equip'):c.cost+' 🪙'}</div>
-        </button>`).join('');
-      document.getElementById('armors-grid').innerHTML = Object.values(ARMORS).map(a => `
-        <button onclick="selectArmor('${a.id}')" class="p-3 rounded-xl border-2 text-left ${state.equippedArmor===a.id?'border-cyan-400 bg-cyan-950/60':'border-slate-800 bg-slate-950'}">
-          <div class="font-bold text-sm">${a.name}</div><div class="text-[11px] text-slate-400">${a.desc}</div>
-          <div class="text-xs font-bold text-amber-300 mt-1">${state.unlockedArmors.includes(a.id)?('Equip'):a.cost+' 🪙'}</div>
         </button>`).join('');
 
-      renderArmoryGrid('armory-tab-skins', COSMETIC_CATALOG.skins, state.cosmetics.unlockedSkins, state.cosmetics.skin, 'skin', 'border-pink-400 bg-pink-950/50', 'text-pink-300');
-      renderArmoryGrid('armory-tab-faces', COSMETIC_CATALOG.faces, state.cosmetics.unlockedFaces, state.cosmetics.face, 'face', 'border-cyan-400 bg-cyan-950/50', 'text-cyan-300');
-      renderArmoryGrid('armory-tab-mouths', COSMETIC_CATALOG.mouths, state.cosmetics.unlockedMouths, state.cosmetics.mouth, 'mouth', 'border-emerald-400 bg-emerald-950/50', 'text-emerald-300');
-      renderArmoryGrid('armory-tab-clothes', COSMETIC_CATALOG.clothes, state.cosmetics.unlockedClothes, state.cosmetics.clothes, 'clothes', 'border-amber-400 bg-amber-950/50', 'text-amber-300');
-      renderArmoryGrid('armory-tab-weapons', COSMETIC_CATALOG.weapons, state.cosmetics.unlockedWeapons, state.cosmetics.weapon, 'weapon', 'border-purple-400 bg-purple-950/50', 'text-purple-300');
-      renderArmoryGrid('pets-species-grid', COSMETIC_CATALOG.pets, state.cosmetics.unlockedPets, state.cosmetics.pet, 'pet', 'border-amber-400 bg-amber-950/50', 'text-amber-300');
-
-      const maxBoss = state.defeatedBossUnits.length ? Math.max(...state.defeatedBossUnits) : 0;
-      document.getElementById('pet-boss-progress-label').textContent = maxBoss > 0
-        ? `Highest Boss Beaten: Unit ${maxBoss}`
-        : 'Beat Unit 1 Boss to unlock Basic Chests!';
-
-      document.getElementById('pet-chests-bar').innerHTML = PET_CHEST_TIERS.map(c => {
-        const unlocked = maxBoss >= c.bossReq;
-        const canAfford = state.coins >= c.cost;
-        return `<button onclick="openTieredPetChest('${c.id}')" ${(!unlocked || !canAfford) ? 'disabled' : ''}
-          class="p-2 rounded-xl border ${unlocked ? c.border + ' bg-slate-900 hover:bg-slate-800' : 'border-slate-800 bg-slate-950 opacity-50'} text-left transition">
-          <div class="text-xs font-extrabold text-white">${c.icon} ${c.name}</div>
-          <div class="text-[9px] text-slate-400">${unlocked ? c.desc : '🔒 Beat Unit ' + c.bossReq + ' Boss'}</div>
-          <div class="text-[10px] font-mono font-bold ${canAfford && unlocked ? 'text-amber-300' : 'text-slate-500'} mt-0.5">🪙 ${c.cost}</div>
-        </button>`;
-      }).join('');
+      renderUnifiedCardGrid('pets-species-grid', COSMETIC_CATALOG.pets, state.cosmetics.unlockedPets, state.cosmetics.pet, 'pet');
 
       document.getElementById('pet-variants-grid').innerHTML = PET_VARIANTS.map(v => {
         const unlocked = state.cosmetics.unlockedPetVariants.includes(v.id);
@@ -2722,105 +2573,38 @@ function markBossDefeated(unitNum) {
         const swatch = v.primary === 'RAINBOW'
           ? 'linear-gradient(90deg,#f43f5e,#facc15,#4ade80,#38bdf8,#c084fc)'
           : (v.primary || '#64748b');
-        return `<button onclick="equipCosmetic('petVariant','${v.id}')" ${!unlocked ? 'disabled' : ''}
-          class="px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 ${active ? 'border-amber-300 bg-amber-500/25 text-white' : unlocked ? 'border-slate-700 bg-slate-900 text-slate-200 hover:border-amber-400' : 'border-slate-900 bg-slate-950 text-slate-600 opacity-50'}">
+        return `<button onclick="equipUnifiedCosmetic('petVariant','${v.id}')" ${!unlocked ? 'disabled' : ''}
+          class="px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 ${active ? 'border-amber-300 bg-amber-500/25 text-white' : 'border-slate-700 bg-slate-900 text-slate-200'}">
           <span class="w-2.5 h-2.5 rounded-full inline-block border border-white/40" style="background:${swatch}"></span>
-          <span>${v.name}${!unlocked ? ' 🔒' : ''}</span>
+          <span>${v.name}</span>
         </button>`;
       }).join('');
 
       document.getElementById('pet-patterns-grid').innerHTML = PET_PATTERNS.map(pat => {
         const active = (state.cosmetics.petPattern || 'solid') === pat.id;
-        return `<button onclick="equipCosmetic('petPattern','${pat.id}')"
-          class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${active ? 'border-sky-300 bg-sky-500/25 text-white' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-sky-400'}">
+        return `<button onclick="equipUnifiedCosmetic('petPattern','${pat.id}')"
+          class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${active ? 'border-sky-300 bg-sky-500/25 text-white' : 'border-slate-700 bg-slate-900 text-slate-300'}">
           ${pat.name}
         </button>`;
       }).join('');
     }
 
-    function openTieredPetChest(tierId) {
-      const chest = PET_CHEST_TIERS.find(c => c.id === tierId);
-      const maxBoss = state.defeatedBossUnits.length ? Math.max(...state.defeatedBossUnits) : 0;
-      if (!chest || maxBoss < chest.bossReq || state.coins < chest.cost) return;
-
-      state.coins -= chest.cost;
-      const r = Math.random();
-      let chosenRarity = 'Common';
-
-      if (tierId === 'basic') {
-        chosenRarity = 'Common';
-      } else if (tierId === 'rare') {
-        chosenRarity = r < 0.45 ? 'Rare' : 'Common';
-      } else if (tierId === 'epic') {
-        if (r < 0.001) chosenRarity = 'Legendary';
-        else if (r < 0.35) chosenRarity = 'Epic';
-        else if (r < 0.75) chosenRarity = 'Rare';
-        else chosenRarity = 'Common';
-      } else if (tierId === 'ultra') {
-        if (r < 0.01) chosenRarity = 'Legendary';
-        else if (r < 0.45) chosenRarity = 'Epic';
-        else chosenRarity = 'Rare';
-      } else if (tierId === 'legendary') {
-        if (r < 0.10) chosenRarity = 'Legendary';
-        else if (r < 0.60) chosenRarity = 'Epic';
-        else chosenRarity = 'Rare';
-      }
-
-      const pool = COSMETIC_CATALOG.pets.filter(p => p.id !== 'none' && p.rarity === chosenRarity);
-      const pick = pool[Math.floor(Math.random() * pool.length)];
-      const isNew = !state.cosmetics.unlockedPets.includes(pick.id);
-      if (isNew) state.cosmetics.unlockedPets.push(pick.id);
-      state.cosmetics.pet = pick.id;
-
-      const resEl = document.getElementById('pet-chest-result');
-      if (isNew) {
-        resEl.textContent = `🎉 [${pick.rarity.toUpperCase()}] Hatched & Equipped: ${pick.icon} ${pick.name}!`;
-      } else {
-        const refund = Math.floor(chest.cost * 0.4);
-        state.coins += refund;
-        resEl.textContent = `✨ Duplicate ${pick.icon} ${pick.name} (${pick.rarity}) — refunded 🪙 ${refund}!`;
-      }
-      audio.tone(chosenRarity === 'Legendary' ? 980 : 680, 'triangle', 0.18);
-      saveQuest(); refreshUI(); renderArmory();
-    }
-
-    async function equipCosmetic(slot, id) {
-      state.cosmetics[slot] = id;
-      if (isUsingCustomCosmetics()) {
-        await ensureSkinsModuleLoaded();
-      } else {
-        document.getElementById('skins-module-status').textContent = 'Default Renderer';
-      }
-      audio.tone(720, 'triangle', 0.12);
-      saveQuest(); refreshUI(); renderArmory();
-    }
-
     function resetToDefaultSkin() {
-      state.cosmetics.skin = 'default';
-      state.cosmetics.face = 'default';
-      state.cosmetics.mouth = 'default';
-      state.cosmetics.clothes = 'default';
-      state.cosmetics.weapon = 'default';
-      state.cosmetics.pet = 'none';
-      state.cosmetics.petVariant = 'classic';
-      state.cosmetics.petPattern = 'solid';
-      document.getElementById('skins-module-status').textContent = 'Default Renderer';
-      saveQuest(); refreshUI(); renderArmory();
+      state.wardrobe.outfitId = 'default';
+      state.wardrobe.helmetId = 'default';
+      state.wardrobe.weaponId = 'default';
+      state.wardrobe.face = 1;
+      state.wardrobe.accessory = 1;
+      saveScores();
+      refreshUI();
+      renderArmory();
     }
 
     function selectClass(id) {
-      if (!state.unlockedClasses.includes(id)) {
-        if (state.coins < CLASSES[id].cost) return;
-        state.coins -= CLASSES[id].cost; state.unlockedClasses.push(id);
-      }
-      state.selectedClass = id; saveQuest(); refreshUI(); renderArmory();
-    }
-    function selectArmor(id) {
-      if (!state.unlockedArmors.includes(id)) {
-        if (state.coins < ARMORS[id].cost) return;
-        state.coins -= ARMORS[id].cost; state.unlockedArmors.push(id);
-      }
-      state.equippedArmor = id; saveQuest(); refreshUI(); renderArmory();
+      state.selectedClass = id;
+      saveScores();
+      refreshUI();
+      renderArmory();
     }
 
     function renderRealms() {
@@ -2872,10 +2656,8 @@ function markBossDefeated(unitNum) {
       document.getElementById('hud-class-name').textContent = st.cls.name;
       document.getElementById('hud-level-pill').textContent = `Lv. ${state.level}/${MAX_PLAYER_LEVEL}`;
 
-      const activeSkinObj = COSMETIC_CATALOG.skins.find(s => s.id === state.cosmetics.skin);
-      document.getElementById('hud-skin-badge').textContent = isUsingCustomCosmetics()
-        ? (state.cosmetics.skin !== 'default' ? activeSkinObj.name : 'Custom Look')
-        : st.arm.name;
+      const activeOutfitObj = COMPLETE_OUTFITS.find(o => o.id === state.wardrobe.outfitId) || COMPLETE_OUTFITS[0];
+      document.getElementById('hud-skin-badge').textContent = activeOutfitObj.name;
 
       document.getElementById('source-file-badge').textContent = `Unit${r.unit}.txt`;
       document.getElementById('stage-badge').textContent = `${r.icon} UNIT ${r.unit} • WAVE ${state.encounterIdx + 1}/5`;
