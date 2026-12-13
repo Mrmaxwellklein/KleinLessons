@@ -86,8 +86,8 @@ const REALMS = [
         sky: ['#010206', '#090d1a'], ground: '#1c1917', accent: '#94a3b8', prop: 'graveyard',
         boss: 'Colossal Bone Necromancer',
         bossType: 'necromancer',
-        minions: ['Bone Militia', 'Bone Courtier', 'Boneyard Wraith', 'Bone Captain Juggernaut'],
-        enemyTypes: ['bone_militia', 'bone_courtier', 'ghost', 'bone_captain']
+        minions: ['Bone Militia', 'Bone Courtier', 'Howling Madman', 'Bone Captain Juggernaut'],
+        enemyTypes: ['bone_militia', 'bone_courtier', 'madman', 'bone_captain']
       },
       {
         unit: 11, title: 'Light and Optics', titleEs: 'Luz y Óptica',
