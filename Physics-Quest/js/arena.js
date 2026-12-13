@@ -1641,12 +1641,13 @@ function drawBackgroundLayers(r) {
       ctx.fill();
     }
 
-    // VERY BACK LAYER: More common wall torches mounted strictly on solid rock wall pillars (NEVER on cave entrances!)
-    // Cave entrances sit at fractions [0.14, 0.34, 0.56, 0.76, 0.92]; wall torches sit cleanly between them at [0.04, 0.24, 0.45, 0.66, 0.84]!
+    // VERY BACK LAYER: Wall torches mounted strictly on solid rock wall pillars (NEVER on cave entrances!), 3x rarer!
+    // Cave entrances sit at fractions [0.14, 0.34, 0.56, 0.76, 0.92]; wall torches sit cleanly between them over a 3x wider span!
     const torchFracs = [0.04, 0.24, 0.45, 0.66, 0.84];
+    const torchSpan = span * 3;
     state._cavernTorches = [];
     torchFracs.forEach((tf, tIdx) => {
-      const tx = (((span * tf - tick * 0.12) % span) + span) % span - 160;
+      const tx = (((torchSpan * tf - tick * 0.12) % torchSpan) + torchSpan) % torchSpan - 160;
       const ty = groundY - 56 - (tIdx % 2) * 10;
       const flick = Math.sin(tick * 0.28 + tIdx * 1.9) * 3;
       state._cavernTorches.push({ x: tx, y: ty - 8, flick });
