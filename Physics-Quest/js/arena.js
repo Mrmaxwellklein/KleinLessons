@@ -610,30 +610,33 @@ function drawSmaugsDenScene(groundY) {
       ctx.closePath();
       ctx.fill();
 
-      // Randomly clumped coins inside each gold pile (2-3 organic clusters per pile!)
+      // Evenly distributed coins across the entire surface of each gold pile (with natural organic jitter)
       const pileSeed = (lIdx * 97 + p * 31) >>> 0;
-      const clusterCenters = [
-        { dx: -24 + (pileSeed % 17), fracY: 0.20 + ((pileSeed >> 2) % 10) * 0.01 },
-        { dx:   4 + ((pileSeed >> 3) % 19), fracY: 0.30 + ((pileSeed >> 4) % 10) * 0.01 },
-        { dx: -10 + ((pileSeed >> 5) % 25), fracY: 0.14 + ((pileSeed >> 1) % 8) * 0.01 }
-      ];
-      clusterCenters.forEach((cl, cIdx) => {
-        const subCount = 4 + ((pileSeed + cIdx) % 3);
-        for (let sc = 0; sc < subCount; sc++) {
-          const h = ((pileSeed + cIdx * 13 + sc * 29) * 2654435761) >>> 0;
-          const ox = cl.dx + ((h % 19) - 9) * 1.15;
-          const maxRise = lyr.amp * 0.46 * Math.max(0.15, 1 - (ox / 68) * (ox / 68));
-          const oy = lyr.yBase - Math.min(maxRise, lyr.amp * cl.fracY + ((h >> 8) % 13) - 4);
-          ctx.fillStyle = (sc + cIdx) % 2 === 0 ? '#fef08a' : '#fde047';
+      const cols = 7;
+      const rows = 3;
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const h = ((pileSeed + row * 41 + col * 17) * 2654435761) >>> 0;
+          const u = (col + 0.5) / cols; // 0..1 across width
+          const baseOx = (u - 0.5) * 116 + (((h % 11) - 5) * 1.3);
+          const normX = Math.min(0.92, Math.abs(baseOx) / 72);
+          const domeEnvelope = Math.max(0.12, 1 - normX * normX);
+          const v = (row + 0.45) / rows; // 0..1 vertically within pile
+          const maxRise = lyr.amp * 0.46 * domeEnvelope;
+          const oy = lyr.yBase - Math.max(3, maxRise * (0.22 + v * 0.72) + (((h >> 8) % 7) - 3));
+          ctx.fillStyle = (row + col) % 3 === 0 ? '#fef08a' : (row + col) % 2 === 0 ? '#fde047' : '#fbbf24';
+          ctx.strokeStyle = 'rgba(120, 53, 15, 0.55)';
+          ctx.lineWidth = 0.7;
           ctx.beginPath();
-          ctx.ellipse(px + ox, oy, 2.7, 1.6, ((h >> 4) % 6) * 0.25, 0, Math.PI * 2);
+          ctx.ellipse(px + baseOx, oy, 2.8, 1.7, ((h >> 4) % 5 - 2) * 0.14, 0, Math.PI * 2);
           ctx.fill();
+          ctx.stroke();
         }
-      });
+      }
     }
   });
 
-  // 3. Full-floor brick tiling + heavily scattered gold coins across the floor!
+  // 3. Full-floor brick tiling + crisp, bright gold coins scattered across the floor!
   ctx.fillStyle = '#44403c';
   ctx.fillRect(0, groundY, W, H - groundY);
   for (let by = groundY; by < H; by += 8) {
@@ -645,16 +648,19 @@ function drawSmaugsDenScene(groundY) {
     }
   }
   const floorCoinSpan = W + 120;
-  for (let cSeed = 0; cSeed < 175; cSeed++) {
+  for (let cSeed = 0; cSeed < 220; cSeed++) {
     const h1 = ((cSeed * 2654435761) >>> 0);
     const h2 = ((cSeed * 2246822519) >>> 0);
     const rawCx = ((h1 % 10000) / 10000) * floorCoinSpan - tick * 0.25;
     const cx = ((rawCx % floorCoinSpan) + floorCoinSpan) % floorCoinSpan - 60;
-    const cy = groundY + 2 + ((h2 % 1000) / 1000) * Math.max(6, H - groundY - 4);
-    ctx.fillStyle = cSeed % 3 === 0 ? '#fef08a' : cSeed % 2 === 0 ? '#fde047' : '#f59e0b';
+    const cy = groundY + 2.5 + ((h2 % 1000) / 1000) * Math.max(6, H - groundY - 5);
+    ctx.fillStyle = cSeed % 3 === 0 ? '#fef08a' : cSeed % 2 === 0 ? '#fde047' : '#facc15';
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 0.85;
     ctx.beginPath();
-    ctx.ellipse(cx, cy, 2.7, 1.6, (h2 % 7) * 0.3, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, 3.1, 1.9, (h2 % 7 - 3) * 0.16, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
   }
 }
 
