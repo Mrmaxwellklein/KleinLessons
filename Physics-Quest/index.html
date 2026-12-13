@@ -1689,6 +1689,7 @@ function markBossDefeated(unitNum) {
     }
 
     function startNewRun() {
+      state.bossStageChest = null;
       const st = getStats();
       state.encounterIdx = 0; state.heroMaxHp = st.maxHp; state.heroHp = st.maxHp;
       state.streak = state.persistentStreak || 0; state.runCorrect = 0; state.runTotal = 0;
@@ -1696,6 +1697,7 @@ function markBossDefeated(unitNum) {
     }
 
     async function loadEncounter(idx) {
+      state.bossStageChest = null;
       state.encounterIdx = idx;
       const enemy = getEnemyForWave(state.activeRealm, idx);
       state.enemyMaxHp = enemy.maxHp; state.enemyHp = enemy.maxHp; state.enemyDeathStart = null;
@@ -1900,14 +1902,29 @@ function markBossDefeated(unitNum) {
           } else {
             state.enemyDeathStart = performance.now();
             state.enemyBleedStacks = 0;
-            if (enemy.isBoss) { markBossDefeated(state.activeRealm); resetRealmPettingCounts(); }
+            let bossLootMsg = '';
+            if (enemy.isBoss) {
+              markBossDefeated(state.activeRealm);
+              resetRealmPettingCounts();
+              const bossDrop = rollUnifiedChestItem();
+              bossLootMsg = grantUnifiedChestItem(bossDrop);
+              audio.playChestOpen();
+              state.bossStageChest = {
+                x: Math.min(W - 95, W * 0.78),
+                realm: state.activeRealm,
+                openProg: 0,
+                floatY: 0,
+                item: bossDrop
+              };
+            } else if (state.encounterIdx === 2) {
+              state.chests++;
+            }
             const petBonus = getHappyPetBonus();
             const gold = Math.max(5, Math.round(enemy.reward * 0.45 * petBonus.mult));
             state.coins += gold;
             const boostedXp = Math.round(enemy.xp * xpBonusMult);
             const clearXp = grantXP(boostedXp);
             state.correctXpStacks = 0;
-            if (enemy.isBoss || state.encounterIdx === 2) state.chests++;
 
             let healNote = '';
             if (state.heroHp > 0) {
@@ -2168,9 +2185,7 @@ function markBossDefeated(unitNum) {
         </button>
       `;
 
-      if (win && state.chests > 0) {
-        openModal('loot-modal');
-      }
+      // Boss reward chest opens directly on stage where the boss stood (no popup menu!)
     }
 
     /* ==================== 8. QUICK VIEW CATALOG INSPECTOR (UNIFIED MODEL) ==================== */
