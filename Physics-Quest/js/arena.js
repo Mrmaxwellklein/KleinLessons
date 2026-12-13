@@ -245,17 +245,63 @@ function drawEyrieCastle(cx, baseY) {
   ctx.closePath();
   ctx.fill();
 
+  // Winding mountain switchback path
+  const pathPts = [
+    [cx - 72, baseY - 2],
+    [cx + 44, baseY - 34],
+    [cx - 38, baseY - 68],
+    [cx + 30, baseY - 98],
+    [cx - 8,  baseY - 124]
+  ];
   ctx.strokeStyle = '#d6d3d1';
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 6.5;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.moveTo(cx - 72, baseY - 2);
-  ctx.lineTo(cx + 44, baseY - 34);
-  ctx.lineTo(cx - 38, baseY - 68);
-  ctx.lineTo(cx + 30, baseY - 98);
-  ctx.lineTo(cx - 8, baseY - 124);
+  ctx.moveTo(pathPts[0][0], pathPts[0][1]);
+  for (let i = 1; i < pathPts.length; i++) ctx.lineTo(pathPts[i][0], pathPts[i][1]);
   ctx.stroke();
+
+  // Tiny footsteps (2 offset rows of dots) winding all the way up the mountain trail!
+  ctx.fillStyle = '#1c1917';
+  for (let seg = 0; seg < pathPts.length - 1; seg++) {
+    const [x1, y1] = pathPts[seg];
+    const [x2, y2] = pathPts[seg + 1];
+    const segLen = Math.hypot(x2 - x1, y2 - y1);
+    const nx = -(y2 - y1) / segLen;
+    const ny = (x2 - x1) / segLen;
+    const steps = Math.floor(segLen / 5.5);
+    for (let st = 1; st < steps; st++) {
+      const f = st / steps;
+      const side = (st % 2 === 0) ? 1.6 : -1.6;
+      const fx = x1 + (x2 - x1) * f + nx * side;
+      const fy = y1 + (y2 - y1) * f + ny * side;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 1.15, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Distant signal fires & rising smoke plumes on the Eyrie mountain slopes!
+  [[cx - 52, baseY - 26], [cx + 48, baseY - 46]].forEach(([fx, fy], fIdx) => {
+    const fl = Math.sin(tick * 0.24 + fIdx * 2) * 2.5;
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.moveTo(fx - 4.5, fy); ctx.lineTo(fx, fy - 10 - fl); ctx.lineTo(fx + 4.5, fy);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.moveTo(fx - 2.2, fy); ctx.lineTo(fx, fy - 6 + fl * 0.5); ctx.lineTo(fx + 2.2, fy);
+    ctx.closePath(); ctx.fill();
+
+    for (let sm = 0; sm < 4; sm++) {
+      const age = (tick * 0.4 + fIdx * 17 + sm * 15) % 58;
+      ctx.fillStyle = `rgba(226, 232, 240, ${(0.52 * (1 - age / 58)).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(fx + Math.sin(tick * 0.03 + sm) * 5 + age * 0.18, fy - 10 - age, 3 + age * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
 
   const wallY = baseY - 125;
   ctx.fillStyle = '#e7e5e4';
@@ -337,31 +383,85 @@ function drawDocksideScene(groundY) {
     }
   }
 
-  // 2. Rolling green hills behind harbor channel
+  // 1b. Boxes & barrels at the EXACT SAME height level as the 1st level of houses (baseY1 = groundY - 68)!
+  for (let pr = 0; pr < 14; pr++) {
+    const px = (((pr * 82 + 68 - tick * 0.16) % townSpan) + townSpan) % townSpan - 170;
+    const py = groundY - 68;
+    ctx.fillStyle = '#b45309';
+    ctx.strokeStyle = '#451a03';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.rect(px - 10, py - 9, 9, 9);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath();
+    ctx.roundRect(px + 2, py - 9, 8, 9, 3);
+    ctx.fill(); ctx.stroke();
+  }
+
+  // 2. Rolling green hills & upper cobblestone terrace behind the 2nd row of houses
   ctx.fillStyle = '#15803d';
   ctx.beginPath();
   ctx.moveTo(0, groundY - 48);
   for (let hx = 0; hx <= W + 36; hx += 36) {
     const worldX = hx + tick * 0.22;
-    ctx.lineTo(hx, groundY - 62 - Math.sin(worldX * 0.015) * 14);
+    ctx.lineTo(hx, groundY - 66 - Math.sin(worldX * 0.015) * 12);
   }
   ctx.lineTo(W, groundY - 48);
   ctx.closePath();
   ctx.fill();
 
-  // 3. Harbor water band + BIGGER boats in front of background water & hills
+  // Solid ground & stone seawall terrace directly beneath the 2nd layer of houses (baseY2 = groundY - 42)
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(0, groundY - 68, W, 30);
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(0, groundY - 46, W, 8);
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1.5;
+  for (let sx = 0; sx < W; sx += 24) {
+    ctx.strokeRect(sx, groundY - 46, 24, 8);
+  }
+
+  // 3. Front row (2nd layer) of houses & striped market pavilions standing on that stone ground terrace
+  for (let b2 = 0; b2 < 10; b2++) {
+    const bx2 = (((b2 * 116 + 48 - tick * 0.25) % townSpan) + townSpan) % townSpan - 170;
+    const baseY2 = groundY - 42;
+    if (b2 % 3 === 1) {
+      drawStripedPavilion(ctx, bx2 + 32, baseY2, 62, 28, b2 % 6 === 1 ? '#f59e0b' : '#10b981', '#ffffff');
+    } else {
+      const bh2 = 44 + (b2 % 2) * 10;
+      ctx.fillStyle = b2 % 2 === 0 ? '#94a3b8' : '#78350f';
+      ctx.fillRect(bx2, baseY2 - bh2, 66, bh2);
+      ctx.fillStyle = b2 % 2 === 0 ? '#b91c1c' : '#1d4ed8';
+      ctx.beginPath();
+      ctx.moveTo(bx2 - 4, baseY2 - bh2);
+      ctx.lineTo(bx2 + 33, baseY2 - bh2 - 12);
+      ctx.lineTo(bx2 + 70, baseY2 - bh2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(bx2 + 12, baseY2 - bh2 + 10, 10, 10);
+      ctx.fillRect(bx2 + 44, baseY2 - bh2 + 10, 10, 10);
+    }
+  }
+
+  // 4. Harbor water channel & shoreline IN FRONT of the 2nd layer of houses, with boats IN FRONT of the shoreline!
   ctx.fillStyle = '#0369a1';
-  ctx.fillRect(0, groundY - 46, W, 24);
+  ctx.fillRect(0, groundY - 38, W, 18);
   ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(0, groundY - 34, W, 12);
+  ctx.fillRect(0, groundY - 31, W, 10);
+  // Crisp shoreline foam/edge line behind the boats
+  ctx.strokeStyle = '#bae6fd';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(0, groundY - 38); ctx.lineTo(W, groundY - 38); ctx.stroke();
 
   for (let sh = 0; sh < 3; sh++) {
     const shX = (((sh * 280 + tick * (sh % 2 === 0 ? 0.36 : -0.28)) % (W + 220)) + (W + 220)) % (W + 220) - 110;
-    const shY = groundY - 25 + Math.sin(tick * 0.06 + sh) * 1.5;
+    const shY = groundY - 27 + Math.sin(tick * 0.06 + sh) * 1.5;
     ctx.save();
     ctx.translate(shX, shY);
     ctx.scale(1.55, 1.55);
-    // Hull
+    // Hull (drawn IN FRONT of the shoreline and houses!)
     ctx.fillStyle = '#451a03';
     ctx.strokeStyle = '#1c1917';
     ctx.lineWidth = 1.5;
@@ -383,51 +483,6 @@ function drawDocksideScene(groundY) {
     ctx.fill();
     ctx.restore();
   }
-
-  // 4. Front row of houses & striped market pavilions
-  for (let b2 = 0; b2 < 10; b2++) {
-    const bx2 = (((b2 * 116 + 48 - tick * 0.25) % townSpan) + townSpan) % townSpan - 170;
-    const baseY2 = groundY - 38;
-    if (b2 % 3 === 1) {
-      drawStripedPavilion(ctx, bx2 + 32, baseY2, 62, 28, b2 % 6 === 1 ? '#f59e0b' : '#10b981', '#ffffff');
-    } else {
-      const bh2 = 44 + (b2 % 2) * 10;
-      ctx.fillStyle = b2 % 2 === 0 ? '#94a3b8' : '#78350f';
-      ctx.fillRect(bx2, baseY2 - bh2, 66, bh2);
-      ctx.fillStyle = b2 % 2 === 0 ? '#b91c1c' : '#1d4ed8';
-      ctx.beginPath();
-      ctx.moveTo(bx2 - 4, baseY2 - bh2);
-      ctx.lineTo(bx2 + 33, baseY2 - bh2 - 12);
-      ctx.lineTo(bx2 + 70, baseY2 - bh2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(bx2 + 12, baseY2 - bh2 + 10, 10, 10);
-      ctx.fillRect(bx2 + 44, baseY2 - bh2 + 10, 10, 10);
-    }
-  }
-
-  // 5. Boxes & barrels IN FRONT of the houses (along the quay/walkway)
-  for (let pr = 0; pr < 14; pr++) {
-    const px = (((pr * 74 + tick * (pr % 2 === 0 ? 0.35 : -0.30)) % (W + 140)) + (W + 140)) % (W + 140) - 70;
-    const py = groundY - 26;
-    // Wooden crate
-    ctx.fillStyle = '#b45309';
-    ctx.strokeStyle = '#451a03';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.rect(px - 10, py - 9, 10, 10);
-    ctx.fill(); ctx.stroke();
-    // Barrel
-    ctx.fillStyle = '#78350f';
-    ctx.beginPath();
-    ctx.roundRect(px + 3, py - 9, 9, 10, 3);
-    ctx.fill(); ctx.stroke();
-  }
-
-  // Cobblestone strip & wooden dock rail
-  ctx.fillStyle = '#64748b';
-  ctx.fillRect(0, groundY - 46, W, 8);
   ctx.fillStyle = '#78350f';
   ctx.fillRect(0, groundY - 24, W, 12);
   ctx.fillStyle = '#451a03';
@@ -1090,91 +1145,157 @@ function drawBackgroundLayers(r) {
       ctx.closePath();
       ctx.fill();
     });
-    // Burning village cottages + multiple goblins and dwarves actively clashing in the background!
-    const villageSpan = W + 240;
-    for (let vIdx = 0; vIdx < 4; vIdx++) {
-      const vx = (((vIdx * (villageSpan / 4) + 55 - tick * 0.20) % villageSpan) + villageSpan) % villageSpan - 120;
-      const vy = groundY - 30;
-
-      // Wooden village cottage & pitched thatched roof
-      ctx.fillStyle = '#5c2d16';
-      ctx.fillRect(vx - 16, vy - 18, 32, 20);
-      ctx.fillStyle = '#78350f';
-      ctx.beginPath();
-      ctx.moveTo(vx - 20, vy - 18); ctx.lineTo(vx, vy - 32); ctx.lineTo(vx + 20, vy - 18);
-      ctx.closePath(); ctx.fill();
-
-      // Flickering flames engulfing the cottage roof & rising smoke plumes
-      const fPulse = Math.sin(tick * 0.22 + vIdx * 1.7) * 3;
-      ctx.fillStyle = '#f97316';
-      ctx.beginPath();
-      ctx.moveTo(vx - 12, vy - 18);
-      ctx.quadraticCurveTo(vx - 6, vy - 38 - fPulse, vx - 1, vy - 22);
-      ctx.quadraticCurveTo(vx + 5, vy - 41 + fPulse, vx + 12, vy - 18);
-      ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#fde047';
-      ctx.beginPath();
-      ctx.moveTo(vx - 6, vy - 19);
-      ctx.quadraticCurveTo(vx, vy - 33 + fPulse, vx + 6, vy - 19);
-      ctx.closePath(); ctx.fill();
-
-      // Rising dark smoke puffs
-      for (let sm = 0; sm < 3; sm++) {
-        const smAge = ((tick * 0.45 + vIdx * 23 + sm * 18) % 54);
-        const smX = vx + Math.sin(tick * 0.04 + sm + vIdx) * 8 + smAge * 0.22;
-        const smY = vy - 32 - smAge;
-        ctx.fillStyle = `rgba(30, 41, 59, ${(0.55 * (1 - smAge / 54)).toFixed(2)})`;
-        ctx.beginPath(); ctx.arc(smX, smY, 5 + smAge * 0.16, 0, Math.PI * 2); ctx.fill();
-      }
-
-      // Clashing Dwarf (left) vs Goblin (right) skirmishing in front of the burning village!
-      const clash = Math.sin(tick * 0.16 + vIdx * 2.1);
-      const dwX = vx - 14 + clash * 3.5;
-      const gbX = vx + 14 - clash * 3.5;
-
-      // Armored Dwarf swinging battle-axe
-      ctx.fillStyle = '#1d4ed8';
-      ctx.fillRect(dwX - 4, vy - 10, 8, 11);
-      ctx.fillStyle = '#fed7aa';
-      ctx.beginPath(); ctx.arc(dwX, vy - 14, 4, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(dwX - 4, vy - 13, 8, 5); // Dwarf beard
-      ctx.fillStyle = '#94a3b8';
-      ctx.beginPath(); ctx.arc(dwX, vy - 16, 4.5, Math.PI, 0); ctx.fill(); // Steel helm
-      // Dwarf axe swing
-      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(dwX + 3, vy - 8);
-      ctx.lineTo(dwX + 11, vy - 15 + clash * 5);
-      ctx.stroke();
-
-      // Green Goblin lunging with jagged club/spear
-      ctx.fillStyle = '#4d7c0f';
-      ctx.fillRect(gbX - 3.5, vy - 9, 7, 10);
-      ctx.beginPath(); ctx.arc(gbX, vy - 13, 3.8, 0, Math.PI * 2); ctx.fill();
-      // Pointy goblin ears
-      ctx.beginPath();
-      ctx.moveTo(gbX - 3, vy - 14); ctx.lineTo(gbX - 8, vy - 16); ctx.lineTo(gbX - 3, vy - 12);
-      ctx.moveTo(gbX + 3, vy - 14); ctx.lineTo(gbX + 8, vy - 16); ctx.lineTo(gbX + 3, vy - 12);
-      ctx.fill();
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(gbX - 2, vy - 14, 1.5, 1.5);
-      ctx.fillRect(gbX + 0.5, vy - 14, 1.5, 1.5);
-      // Goblin club swing
-      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(gbX - 3, vy - 7);
-      ctx.lineTo(gbX - 11, vy - 14 - clash * 5);
-      ctx.stroke();
-
-      // Clash sparks when weapons meet!
-      if (clash > 0.65) {
-        ctx.fillStyle = '#fde047';
+    // Whole golden wheat fields (some catching fire!) + clumped, varied burning village clusters & fighting dwarves/goblins!
+    const villageSpan = W + 340;
+    // 1. Whole swaying golden wheat fields across the lower slopes (with spreading fire patches!)
+    for (let wf = 0; wf < 3; wf++) {
+      const fx0 = (((wf * (villageSpan / 3) + 20 - tick * 0.21) % villageSpan) + villageSpan) % villageSpan - 170;
+      const fw = 92 + (wf % 2) * 34;
+      const fy = groundY - 24;
+      // Rich tilled soil strip under wheat field
+      ctx.fillStyle = '#713f12';
+      ctx.fillRect(fx0, fy - 2, fw, 6);
+      // Dense swaying golden wheat stalks
+      for (let st = 0; st < fw; st += 3.5) {
+        const sx = fx0 + st;
+        const sway = Math.sin(tick * 0.08 + sx * 0.09) * 3.2;
+        const stalkH = 12 + ((Math.round(st) * 7) % 6);
+        const onFire = (wf !== 1) && (st > fw * 0.35 && st < fw * 0.78);
+        ctx.strokeStyle = onFire ? '#b45309' : '#eab308';
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.arc((dwX + gbX) * 0.5, vy - 12, 3.2, 0, Math.PI * 2);
+        ctx.moveTo(sx, fy);
+        ctx.quadraticCurveTo(sx + sway * 0.5, fy - stalkH * 0.6, sx + sway, fy - stalkH);
+        ctx.stroke();
+        // Golden wheat head
+        ctx.fillStyle = onFire ? '#78350f' : '#fef08a';
+        ctx.beginPath();
+        ctx.ellipse(sx + sway, fy - stalkH, 1.4, 3.0, 0.2, 0, Math.PI * 2);
         ctx.fill();
+
+        // Catching fire on portions of the wheat field!
+        if (onFire && Math.round(st) % 7 === 0) {
+          const flH = 10 + Math.sin(tick * 0.25 + st) * 4;
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.moveTo(sx - 4, fy);
+          ctx.quadraticCurveTo(sx, fy - flH - 5, sx + 4, fy);
+          ctx.fill();
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.moveTo(sx - 2, fy);
+          ctx.quadraticCurveTo(sx, fy - flH * 0.65, sx + 2, fy);
+          ctx.fill();
+        }
       }
     }
+
+    // 2. Clumped village clusters with high variance (tall towers, wide barns, small huts)
+    const villageClusters = [
+      {
+        cx: 0.18,
+        houses: [
+          { dx: -26, w: 22, h: 16, roofH: 11, wall: '#5c2d16', roof: '#92400e', burning: true },
+          { dx: -6,  w: 30, h: 28, roofH: 16, wall: '#451a03', roof: '#78350f', burning: true },
+          { dx: 20,  w: 18, h: 14, roofH: 10, wall: '#713f12', roof: '#9a3412', burning: false },
+          { dx: 36,  w: 14, h: 34, roofH: 14, wall: '#57534e', roof: '#1e3a8a', burning: true } // Watchtower
+        ]
+      },
+      {
+        cx: 0.66,
+        houses: [
+          { dx: -32, w: 34, h: 20, roofH: 13, wall: '#78350f', roof: '#991b1b', burning: true }, // Barn
+          { dx: -4,  w: 20, h: 24, roofH: 14, wall: '#5c2d16', roof: '#713f12', burning: true },
+          { dx: 16,  w: 24, h: 15, roofH: 11, wall: '#451a03', roof: '#92400e', burning: false },
+          { dx: 36,  w: 19, h: 21, roofH: 13, wall: '#5c2d16', roof: '#78350f', burning: true }
+        ]
+      }
+    ];
+
+    villageClusters.forEach((cl, cIdx) => {
+      const baseClX = (((W * cl.cx - tick * 0.20) % villageSpan) + villageSpan) % villageSpan - 170;
+      const vy = groundY - 28;
+
+      cl.houses.forEach((hs, hIdx) => {
+        const hx = baseClX + hs.dx;
+        ctx.fillStyle = hs.wall;
+        ctx.fillRect(hx - hs.w / 2, vy - hs.h, hs.w, hs.h + 2);
+        // Glowing cottage windows
+        ctx.fillStyle = hs.burning ? '#fb923c' : '#fde047';
+        ctx.fillRect(hx - hs.w * 0.28, vy - hs.h * 0.65, 4, 4);
+        if (hs.w > 22) ctx.fillRect(hx + hs.w * 0.12, vy - hs.h * 0.65, 4, 4);
+
+        // Pitched roof
+        ctx.fillStyle = hs.roof;
+        ctx.beginPath();
+        ctx.moveTo(hx - hs.w / 2 - 3, vy - hs.h);
+        ctx.lineTo(hx, vy - hs.h - hs.roofH);
+        ctx.lineTo(hx + hs.w / 2 + 3, vy - hs.h);
+        ctx.closePath(); ctx.fill();
+
+        if (hs.burning) {
+          const fPulse = Math.sin(tick * 0.22 + hIdx * 1.7 + cIdx) * 3.5;
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.moveTo(hx - hs.w * 0.42, vy - hs.h);
+          ctx.quadraticCurveTo(hx - 4, vy - hs.h - hs.roofH - 12 - fPulse, hx + 1, vy - hs.h - 4);
+          ctx.quadraticCurveTo(hx + 6, vy - hs.h - hs.roofH - 15 + fPulse, hx + hs.w * 0.42, vy - hs.h);
+          ctx.closePath(); ctx.fill();
+
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.moveTo(hx - hs.w * 0.22, vy - hs.h);
+          ctx.quadraticCurveTo(hx, vy - hs.h - hs.roofH - 6 + fPulse, hx + hs.w * 0.22, vy - hs.h);
+          ctx.closePath(); ctx.fill();
+
+          // Rising smoke plumes
+          for (let sm = 0; sm < 3; sm++) {
+            const smAge = ((tick * 0.45 + hIdx * 19 + sm * 18) % 56);
+            const smX = hx + Math.sin(tick * 0.04 + sm + hIdx) * 9 + smAge * 0.24;
+            const smY = vy - hs.h - hs.roofH - smAge;
+            ctx.fillStyle = `rgba(30, 41, 59, ${(0.58 * (1 - smAge / 56)).toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(smX, smY, 5 + smAge * 0.17, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      });
+
+      // Multiple pairs of Dwarves & Goblins clashing in front of each clumped village!
+      [-18, 18].forEach((pairOff, pIdx) => {
+        const clash = Math.sin(tick * 0.17 + cIdx * 2.1 + pIdx * 1.4);
+        const dwX = baseClX + pairOff - 9 + clash * 3.5;
+        const gbX = baseClX + pairOff + 9 - clash * 3.5;
+
+        // Dwarf
+        ctx.fillStyle = pIdx === 0 ? '#1d4ed8' : '#b45309';
+        ctx.fillRect(dwX - 4, vy - 10, 8, 11);
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.arc(dwX, vy - 14, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(dwX - 4, vy - 13, 8, 5);
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath(); ctx.arc(dwX, vy - 16, 4.5, Math.PI, 0); ctx.fill();
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(dwX + 3, vy - 8); ctx.lineTo(dwX + 11, vy - 15 + clash * 5); ctx.stroke();
+
+        // Goblin
+        ctx.fillStyle = '#4d7c0f';
+        ctx.fillRect(gbX - 3.5, vy - 9, 7, 10);
+        ctx.beginPath(); ctx.arc(gbX, vy - 13, 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(gbX - 3, vy - 14); ctx.lineTo(gbX - 8, vy - 16); ctx.lineTo(gbX - 3, vy - 12);
+        ctx.moveTo(gbX + 3, vy - 14); ctx.lineTo(gbX + 8, vy - 16); ctx.lineTo(gbX + 3, vy - 12);
+        ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(gbX - 2, vy - 14, 1.5, 1.5); ctx.fillRect(gbX + 0.5, vy - 14, 1.5, 1.5);
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(gbX - 3, vy - 7); ctx.lineTo(gbX - 11, vy - 14 - clash * 5); ctx.stroke();
+
+        if (clash > 0.65) {
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc((dwX + gbX) * 0.5, vy - 12, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+    });
     drawWindStreams('rgba(224, 242, 254, 0.24)', 1.25);
   } else if (r.prop === 'icy_peaks') {
     const span = W + 380;
@@ -1452,10 +1573,38 @@ function drawBackgroundLayers(r) {
     }
     drawWindStreams('rgba(253, 186, 116, 0.2)', 1.15);
   } else if (r.prop === 'cavern') {
-    // Dark cave with deep black background tunnels, eyes ONLY inside tunnels, detailed stalactites,
-    // water drips, smaller gems that rarely twinkle on stalactites and 1/10th as much on walls, NO wind
+    // Multi-layered deep gemstone cavern with distant abyssal arches, misty depth, glowing crystal clusters,
+    // deep black tunnels with blinking eyes, detailed stalactites & water drips!
     const gemColors = ['#38bdf8', '#f472b6', '#34d399', '#fde047', '#c084fc'];
-    const span = W + 180;
+    const span = W + 220;
+
+    // Layer 0: Deep distant cavern arches & bioluminescent crystal clusters (slowest parallax)
+    for (let d = 0; d < 7; d++) {
+      const dx = (((d * (span / 7) - tick * 0.05) % span) + span) % span - 110;
+      const dTop = 64 + (d % 3) * 24;
+      const dBot = 48 + ((d + 2) % 3) * 20;
+      ctx.fillStyle = '#031516';
+      ctx.beginPath(); ctx.moveTo(dx - 28, 0); ctx.lineTo(dx, dTop); ctx.lineTo(dx + 28, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(dx - 30, groundY); ctx.lineTo(dx, groundY - dBot); ctx.lineTo(dx + 30, groundY); ctx.closePath(); ctx.fill();
+
+      // Distant glowing crystal cluster on the deep cavern floor
+      const cCol = gemColors[(d * 2) % gemColors.length];
+      ctx.save();
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = cCol;
+      ctx.beginPath();
+      ctx.moveTo(dx - 8, groundY); ctx.lineTo(dx - 4, groundY - 18); ctx.lineTo(dx, groundY);
+      ctx.moveTo(dx - 2, groundY); ctx.lineTo(dx + 3, groundY - 24); ctx.lineTo(dx + 8, groundY);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Subtle subterranean mist band for depth separation
+    const mistGrad = ctx.createLinearGradient(0, groundY - 85, 0, groundY);
+    mistGrad.addColorStop(0, 'rgba(45, 212, 191, 0)');
+    mistGrad.addColorStop(1, 'rgba(45, 212, 191, 0.14)');
+    ctx.fillStyle = mistGrad;
+    ctx.fillRect(0, groundY - 85, W, 85);
 
     // Much larger deep black background cave holes & slower blinking eyes
     for (let tn = 0; tn < 3; tn++) {
@@ -1840,11 +1989,67 @@ function drawBackgroundLayers(r) {
       ctx.fill();
     }
 
-    for (let sp = 0; sp < 26; sp++) {
-      const sx = (((sp * 49 - tick * 0.18 + Math.sin(tick * 0.04 + sp) * 14) % (W + 80)) + (W + 80)) % (W + 80) - 40;
-      const sy = 22 + ((sp * 29 + tick * 0.22) % Math.max(36, groundY - 28));
-      ctx.fillStyle = sp % 2 === 0 ? '#bef264' : '#fde047';
-      ctx.beginPath(); ctx.arc(sx, sy, 1.8 + (sp % 2), 0, Math.PI * 2); ctx.fill();
+    // Big group rushes of monkeys swinging hand-over-hand on vines across the jungle canopy!
+    const rushCycle = tick % 420;
+    if (rushCycle < 260) {
+      const rushProg = rushCycle / 260;
+      for (let mk = 0; mk < 6; mk++) {
+        const mx = -40 + rushProg * (W + 180) - mk * 38;
+        const swingPhase = tick * 0.14 + mk * 0.95;
+        const arcY = 58 + (mk % 3) * 16 + Math.abs(Math.sin(swingPhase)) * 18;
+        const vineTopX = mx + Math.cos(swingPhase) * 14;
+
+        // Hanging jungle vine attached to monkey's outstretched hand
+        ctx.strokeStyle = '#365314';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(vineTopX, 0);
+        ctx.quadraticCurveTo((vineTopX + mx) * 0.5, arcY * 0.5, mx + 3, arcY - 9);
+        ctx.stroke();
+
+        // Monkey body, curling tail, head & swinging limbs
+        ctx.fillStyle = '#5c2d16';
+        ctx.beginPath(); ctx.ellipse(mx, arcY, 5.5, 7, 0.25, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(mx + 2, arcY - 8, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.arc(mx + 3.5, arcY - 7.5, 2.6, 0, Math.PI * 2); ctx.fill();
+        // Curling monkey tail
+        ctx.strokeStyle = '#5c2d16'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(mx - 4, arcY + 4);
+        ctx.quadraticCurveTo(mx - 14, arcY + 2, mx - 12, arcY - 6);
+        ctx.stroke();
+      }
+    }
+
+    // Bats flying across the upper jungle canopy
+    for (let bt = 0; bt < 5; bt++) {
+      const bx = (((bt * 190 - tick * 1.15) % (W + 140)) + (W + 140)) % (W + 140) - 70;
+      const by = 28 + (bt % 3) * 20 + Math.sin(tick * 0.12 + bt * 2) * 7;
+      const flap = Math.sin(tick * 0.35 + bt) * 5;
+      ctx.fillStyle = '#1e1b4b';
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx - 8, by - 4 + flap);
+      ctx.lineTo(bx - 4, by + 2);
+      ctx.lineTo(bx + 4, by + 2);
+      ctx.lineTo(bx + 8, by - 4 + flap);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Dense random floating bioluminescent jungle spores across all heights
+    for (let sp = 0; sp < 58; sp++) {
+      const h1 = ((sp * 2654435761) >>> 0);
+      const h2 = ((sp * 2246822519) >>> 0);
+      const sx = ((((h1 % 10000) / 10000) * (W + 80) - tick * (0.14 + (sp % 4) * 0.05) + Math.sin(tick * 0.04 + sp) * 16) % (W + 80) + (W + 80)) % (W + 80) - 40;
+      const sy = 14 + (((h2 % 10000) / 10000) * Math.max(36, groundY - 20) + tick * 0.18) % Math.max(36, groundY - 20);
+      const pulse = 0.4 + 0.6 * Math.abs(Math.sin(tick * 0.06 + sp));
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = sp % 3 === 0 ? '#bef264' : sp % 3 === 1 ? '#fde047' : '#34d399';
+      ctx.beginPath(); ctx.arc(sx, sy, 1.5 + (sp % 3) * 0.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
   } else if (r.prop === 'graveyard') {
     // Deep pitch-black night sky with diagonal Milky Way star-band, twinkling stars & shooting stars!
@@ -1989,10 +2194,62 @@ function drawBackgroundLayers(r) {
       ctx.restore();
     }
 
-    // Midground layer of large tombstones
+    // Dark dirt earth-mound strip directly beneath the 2nd tombstone layer
+    ctx.fillStyle = '#291d14';
+    ctx.beginPath();
+    ctx.moveTo(0, groundY + 2);
+    for (let dx = 0; dx <= W + 32; dx += 32) {
+      const wx = dx + tick * 0.18;
+      ctx.lineTo(dx, groundY - 8 - Math.abs(Math.sin(wx * 0.03)) * 5);
+    }
+    ctx.lineTo(W, groundY + 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Midground layer of large tombstones standing on the dark dirt layer
     for (let j = 0; j < 10; j++) {
       const jx = (((j * (span / 10) + 48 - tick * 0.18) % span) + span) % span - 160;
-      drawTombstoneShape(jx, groundY - 2, (j + 2) % 5, 1.42, '#475569');
+      drawTombstoneShape(jx, groundY - 4, (j + 2) % 5, 1.42, '#475569');
+    }
+
+    // Rare spawn: a grave being actively dug out!
+    const digSpan = W + 640;
+    const digX = (((W * 0.62 - tick * 0.18) % digSpan) + digSpan) % digSpan - 320;
+    const digY = groundY - 3;
+    // Headstone behind the open grave
+    drawTombstoneShape(digX - 24, digY, 0, 1.25, '#64748b');
+    // Rectangular dug-out grave pit
+    ctx.fillStyle = '#090705';
+    ctx.strokeStyle = '#451a03';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(digX - 14, digY - 3, 28, 7, 2);
+    ctx.fill(); ctx.stroke();
+    // Growing mound of fresh dark dirt beside the pit
+    ctx.fillStyle = '#3f2305';
+    ctx.beginPath();
+    ctx.moveTo(digX + 12, digY + 2);
+    ctx.quadraticCurveTo(digX + 26, digY - 14, digX + 40, digY + 2);
+    ctx.closePath();
+    ctx.fill();
+    // Silhouetted gravedigger actively shoveling dirt out!
+    const digSwing = Math.sin(tick * 0.16);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(digX - 4, digY - 15, 7, 13);
+    ctx.beginPath(); ctx.arc(digX, digY - 19, 4.5, 0, Math.PI * 2); ctx.fill();
+    // Shovel shaft & blade
+    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(digX - 2, digY - 11);
+    ctx.lineTo(digX + 12, digY - 4 - digSwing * 6);
+    ctx.stroke();
+    // Tossed dirt clods flying onto the mound when shovel lifts!
+    if (digSwing > 0.35) {
+      ctx.fillStyle = '#5c2d16';
+      ctx.beginPath();
+      ctx.arc(digX + 18 + digSwing * 6, digY - 12 - digSwing * 8, 2.2, 0, Math.PI * 2);
+      ctx.arc(digX + 23 + digSwing * 5, digY - 9 - digSwing * 6, 1.8, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Foreground-edge monumental tombstones
@@ -4104,12 +4361,167 @@ function drawBoneCaptainJuggernaut(atk) {
 
   ctx.restore();
 
-  if (pose > 0.8) {
+  if (pose > 0.72) {
+    // Spawn a persistent ground crater when the mace smashes into the ground!
+    if (!state._lastMaceSmashTick || (tick - state._lastMaceSmashTick) > 35) {
+      state._lastMaceSmashTick = tick;
+      if (!Array.isArray(state.groundCraters)) state.groundCraters = [];
+      const baseEx = Math.min(W - 95, W * 0.78);
+      state.groundCraters.push({
+        x: baseEx - 38,
+        y: H - 35,
+        realm: state.activeRealm,
+        bornTick: tick
+      });
+      if (state.groundCraters.length > 8) state.groundCraters.shift();
+      if (typeof audio !== 'undefined') audio.tone(95, 'sawtooth', 0.22, 0, 0.22);
+    }
+
     ctx.save();
-    ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+    ctx.lineWidth = 2.8;
     ctx.beginPath();
-    ctx.ellipse(-34, 28, 18, 4.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(-34, 28, 22, 5.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    // Flying rock debris chunks on impact
+    ctx.fillStyle = '#78716c';
+    [-46, -38, -26, -20].forEach((rx, idx) => {
+      ctx.fillRect(rx, 20 - (idx % 2) * 6, 4, 3);
+    });
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function drawHowlingMadman(atk) {
+  // Inspired by Darkest Dungeon Madman: tattered straightjacket with dangling buckled straps,
+  // ragged trousers, wild hair, clutching head while howling, and pointing with a black shadowy tentacle!
+  const isPointing = atk > 0.15;
+  const twitch = Math.sin(tick * 0.28) * 1.6;
+  const strapSway = Math.sin(tick * 0.12) * 3.5;
+
+  ctx.save();
+  ctx.translate(twitch, 0);
+  ctx.lineWidth = 1.9;
+  ctx.strokeStyle = '#090d16';
+
+  // Ragged dark trousers with exposed bruised knees & sandals
+  ctx.fillStyle = '#44403c';
+  ctx.beginPath();
+  ctx.moveTo(-11, 5); ctx.lineTo(-2, 5); ctx.lineTo(-4, 23); ctx.lineTo(-13, 21); ctx.closePath();
+  ctx.moveTo(2, 5); ctx.lineTo(11, 5); ctx.lineTo(13, 22); ctx.lineTo(4, 23); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // Exposed knees & ragged trouser tears
+  ctx.fillStyle = '#c29b82';
+  ctx.fillRect(-10, 12, 5, 4);
+  ctx.fillRect(5, 13, 5, 4);
+  ctx.fillRect(-11, 22, 6, 5);
+  ctx.fillRect(5, 22, 6, 5);
+  ctx.fillStyle = '#1c1917';
+  ctx.fillRect(-12, 26, 8, 2.5);
+  ctx.fillRect(4, 26, 8, 2.5);
+
+  // Dangling center straightjacket belt strap with metal buckle
+  ctx.fillStyle = '#a8a29e';
+  ctx.fillRect(-2.5 + strapSway * 0.3, 6, 5, 16);
+  ctx.strokeRect(-2.5 + strapSway * 0.3, 6, 5, 16);
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.strokeRect(-3.5 + strapSway * 0.3, 18, 7, 4);
+  ctx.strokeStyle = '#090d16';
+
+  // Tattered straightjacket torso with horizontal straps & central silver buckle
+  ctx.fillStyle = '#d6d3d1';
+  ctx.beginPath();
+  ctx.moveTo(-14, -14); ctx.lineTo(14, -14); ctx.lineTo(12, 8); ctx.lineTo(-12, 8);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // Horizontal straightjacket binding straps & center buckle
+  ctx.strokeStyle = '#57534e'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(-13, -9); ctx.lineTo(13, -9);
+  ctx.moveTo(-12, -3); ctx.lineTo(12, -3);
+  ctx.moveTo(-12, 3); ctx.lineTo(12, 3);
+  ctx.stroke();
+  ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.6;
+  ctx.fillRect(-4, -5, 8, 6); ctx.strokeRect(-4, -5, 8, 6);
+
+  // Long dangling straightjacket sleeve straps hanging from shoulders
+  ctx.fillStyle = '#a8a29e';
+  ctx.beginPath();
+  ctx.moveTo(-14, -12); ctx.lineTo(-18 + strapSway, 14); ctx.lineTo(-13 + strapSway, 14); ctx.lineTo(-10, -8);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(14, -12); ctx.lineTo(18 - strapSway, 16); ctx.lineTo(13 - strapSway, 16); ctx.lineTo(10, -8);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // Gaunted wild-haired head with dark shadowed eye sockets & howling mouth
+  ctx.fillStyle = '#c29b82';
+  ctx.beginPath(); ctx.arc(0, -22, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Spiky wild thinning hair tufts
+  ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.5;
+  [[-6, -30, -9, -35], [-2, -31, -2, -36], [3, -31, 5, -36], [7, -29, 11, -33]].forEach(([x1, y1, x2, y2]) => {
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  });
+
+  // Dark hollowed eyes & gritted howling mouth
+  ctx.fillStyle = '#090d16';
+  ctx.beginPath(); ctx.ellipse(-4, -22, 2.4, 3.0, 0, 0, Math.PI * 2); ctx.ellipse(3, -22, 2.4, 3.0, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fef3c7';
+  ctx.fillRect(-5, -17, 7, 3);
+  ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1;
+  ctx.strokeRect(-5, -17, 7, 3);
+
+  if (!isPointing) {
+    // Idle pose: both hands clutching his head in madness!
+    ctx.fillStyle = '#c29b82'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(-13, -12); ctx.lineTo(-16, -24); ctx.lineTo(-7, -31); ctx.lineTo(-4, -27); ctx.lineTo(-10, -21); ctx.lineTo(-9, -11);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(13, -12); ctx.lineTo(16, -24); ctx.lineTo(7, -31); ctx.lineTo(4, -27); ctx.lineTo(10, -21); ctx.lineTo(9, -11);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else {
+    // Attack pose: one hand over mouth, the other outstretched POINTING left + black shadowy tentacle reaching out!
+    const reach = Math.sin(Math.min(1, (atk - 0.15) / 0.85) * Math.PI);
+    // Right hand clutching face
+    ctx.fillStyle = '#c29b82'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(11, -11); ctx.lineTo(8, -21); ctx.lineTo(1, -20); ctx.lineTo(3, -14);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Outstretched pointing left arm toward hero!
+    ctx.fillStyle = '#d6d3d1';
+    ctx.fillRect(-26, -15, 14, 6); ctx.strokeRect(-26, -15, 14, 6);
+    ctx.fillStyle = '#c29b82';
+    ctx.beginPath();
+    ctx.moveTo(-26, -15); ctx.lineTo(-35, -13.5); ctx.lineTo(-35, -11.5); ctx.lineTo(-26, -10);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Writhing BLACK SHADOWY TENTACLE reaching out from his pointing arm!
+    const tentLen = 36 + reach * 88;
+    const wave1 = Math.sin(tick * 0.25) * 11;
+    const wave2 = Math.cos(tick * 0.22) * 13;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(9, 13, 22, 0.92)';
+    ctx.shadowColor = '#000000';
+    ctx.shadowBlur = 8;
+    ctx.lineCap = 'round';
+
+    // Main thick shadowy tentacle
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(-28, -12);
+    ctx.bezierCurveTo(-28 - tentLen * 0.35, -12 + wave1, -28 - tentLen * 0.7, -12 - wave2, -28 - tentLen, -10 + wave1 * 0.5);
+    ctx.stroke();
+
+    // Tapered whipping tip & secondary shadow tendril
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.moveTo(-28 - tentLen * 0.55, -12 - wave2 * 0.6);
+    ctx.quadraticCurveTo(-28 - tentLen * 0.85, -24 + wave1, -28 - tentLen * 1.12, -18 - wave2 * 0.5);
     ctx.stroke();
     ctx.restore();
   }
@@ -5115,31 +5527,8 @@ function drawEnemy(x, y, r, en) {
     ctx.moveTo(8, -7); ctx.lineTo(17, -9);
     ctx.moveTo(8, -5); ctx.lineTo(17, -4);
     ctx.stroke();
-  } else if (type === 'ghost') {
-    const floatY = Math.sin(tick * 0.09) * 5;
-    const tailWave = Math.sin(tick * 0.15) * 4;
-    ctx.save();
-    ctx.translate(0, floatY - 4);
-    ctx.globalAlpha = 0.85;
-    ctx.fillStyle = '#cbd5e1';
-    ctx.strokeStyle = '#67e8f9';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(0, -10, 15, Math.PI, 0);
-    ctx.lineTo(15, 14);
-    ctx.lineTo(8 + tailWave * 0.4, 9);
-    ctx.lineTo(0 - tailWave * 0.4, 15);
-    ctx.lineTo(-8 + tailWave * 0.4, 9);
-    ctx.lineTo(-15, 14);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.arc(-5, -11, 2.8, 0, Math.PI * 2);
-    ctx.arc(5, -11, 2.8, 0, Math.PI * 2);
-    ctx.ellipse(0, -4, 3.5, 4.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+  } else if (type === 'madman' || type === 'ghost') {
+    drawHowlingMadman(atk);
   } else if (type === 'necromancer') {
     drawColossalBoneNecromancer(atk);
   } else {
@@ -5163,8 +5552,35 @@ function animate() {
   // 1. Background layers
   drawBackgroundLayers(r);
 
-  // 2. Ground layer (textured, no black bar)
+  // 2. Ground layer (textured, no black bar) + moving mace-smash craters!
   drawGroundTexture(r, groundY);
+  if (Array.isArray(state.groundCraters) && state.groundCraters.length > 0) {
+    for (let ci = state.groundCraters.length - 1; ci >= 0; ci--) {
+      const cr = state.groundCraters[ci];
+      if (cr.realm !== state.activeRealm || (tick - cr.bornTick) > 650) {
+        state.groundCraters.splice(ci, 1);
+        continue;
+      }
+      cr.x -= 0.25; // Moves with the scrolling ground!
+      const fade = Math.max(0, 1 - (tick - cr.bornTick) / 650);
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.ellipse(cr.x, groundY + 4, 20, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#57534e';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(cr.x, groundY + 4, 23, 6.5, 0, 0, Math.PI * 2);
+      // Cracked fissures radiating from the crater
+      ctx.moveTo(cr.x - 20, groundY + 4); ctx.lineTo(cr.x - 30, groundY + 2);
+      ctx.moveTo(cr.x + 20, groundY + 4); ctx.lineTo(cr.x + 31, groundY + 6);
+      ctx.moveTo(cr.x - 6, groundY + 9);  ctx.lineTo(cr.x - 12, groundY + 15);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
 
   // 3. Back grass layer (in front of ground, behind characters)
   drawBackgroundGrassLayer(r);
