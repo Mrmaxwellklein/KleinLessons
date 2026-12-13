@@ -343,59 +343,54 @@
       </div>
     </aside>
   </div>
-<!-- Petting Room Modal -->
-<div id="pet-room-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-  <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-3.5 max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col gap-2.5 text-slate-100">
+<!-- Petting Room Modal (Compact with Visible Pets) -->
+<div id="pet-room-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-3 max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col gap-2 text-slate-100">
     
-    <!-- Header & Room Selector -->
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-      <div>
-        <h2 class="text-xl font-extrabold text-pink-300 flex items-center gap-2">
-          🐾 Pet Sanctuary
-          <span id="room-strawberry-count" class="text-sm bg-rose-950 border border-rose-700 text-rose-200 px-2.5 py-0.5 rounded-full">🍓 0</span>
-        </h2>
-        <p class="text-xs text-slate-400">Click pets to pet them (up to 5 total pets per run) or click the food/water dishes!</p>
-      </div>
+    <!-- Compact Header & Room Theme Dropdown -->
+    <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2 shrink-0">
       <div class="flex items-center gap-2">
-        <select id="room-theme-select" onchange="changePetRoom(this.value)" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-slate-200 font-semibold"></select>
-        <button onclick="closePetRoom()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕ Close</button>
+        <h2 class="text-base font-extrabold text-pink-300">🐾 Pet Sanctuary</h2>
+        <span id="room-strawberry-count" class="text-xs bg-rose-950 border border-rose-700 text-rose-200 px-2 py-0.5 rounded-full font-bold">🍓 0</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <select id="room-theme-select" onchange="changePetRoom(this.value)" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2 py-1 text-slate-200 font-semibold"></select>
+        <button onclick="closePetRoom()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
       </div>
     </div>
 
-    <!-- Interactive Pet Canvas -->
-    <div class="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
-      <canvas id="pet-room-canvas" width="720" height="240" class="w-full h-44 block cursor-pointer"></canvas>
-      <div id="pet-room-toast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-slate-900/90 border border-pink-500/40 text-pink-200 text-xs font-bold px-3 py-1 rounded-full opacity-0 transition-opacity"></div>
+    <!-- Interactive Pet Canvas (Explicit Height so Little Pets are Always Visible!) -->
+    <div class="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shrink-0" style="height: 210px;">
+      <canvas id="pet-room-canvas" width="640" height="210" class="w-full h-full block cursor-pointer"></canvas>
+      <div id="pet-room-toast" class="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 bg-slate-900/90 border border-pink-500/40 text-pink-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full opacity-0 transition-opacity"></div>
     </div>
 
-    <!-- Selected Pet Controls & Strawberry Quiz -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      <!-- Selected Pet Status -->
-      <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-3 flex flex-col justify-between gap-2">
+    <!-- Compact Controls & Strawberry Quiz -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 shrink-0">
+      <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-2.5 flex flex-col justify-between gap-1.5">
         <div class="flex items-center justify-between">
           <div>
-            <div id="selected-pet-name" class="font-bold text-base text-white">Select a pet in the room</div>
-            <div id="selected-pet-pets-left" class="text-xs text-slate-400">Pets left before next realm: 5 / 5</div>
+            <div id="selected-pet-name" class="font-bold text-sm text-white">Select a pet</div>
+            <div id="selected-pet-pets-left" class="text-[10px] text-slate-400">Total pets left: 5 / 5</div>
           </div>
-          <span id="selected-pet-mood" class="text-xs font-bold px-2 py-1 rounded bg-slate-900 text-pink-300">Happiness: 0%</span>
+          <span id="selected-pet-mood" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-900 text-pink-300">Happiness: 20%</span>
         </div>
-        <div class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-700">
-          <div id="selected-pet-bar" class="bg-gradient-to-r from-pink-500 to-rose-400 h-full transition-all duration-300" style="width: 0%"></div>
+        <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-700">
+          <div id="selected-pet-bar" class="bg-gradient-to-r from-pink-500 to-rose-400 h-full transition-all duration-300" style="width: 20%"></div>
         </div>
-        <div class="flex gap-2 pt-1">
-          <button onclick="petSelectedCompanion()" class="flex-1 py-1.5 px-3 rounded-lg bg-pink-600 hover:bg-pink-500 text-xs font-bold transition">✋ Pet (+10 ❤️)</button>
-          <button onclick="feedSelectedCompanion()" class="flex-1 py-1.5 px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold transition">🍓 Feed (+25 ❤️)</button>
+        <div class="flex gap-1.5">
+          <button onclick="petSelectedCompanion()" class="flex-1 py-1 px-2 rounded-lg bg-pink-600 hover:bg-pink-500 text-[11px] font-bold transition">✋ Pet (+10 ❤️)</button>
+          <button onclick="feedSelectedCompanion()" class="flex-1 py-1 px-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-[11px] font-bold transition">🍓 Feed (+25 ❤️)</button>
         </div>
       </div>
 
-      <!-- Review Question Mini-Game for Strawberries -->
-      <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-3 flex flex-col justify-between gap-2">
+      <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-2.5 flex flex-col justify-between gap-1.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-amber-300">📚 Review for Strawberries (+2 🍓)</span>
-          <button onclick="loadNextReviewQuestion()" class="text-[11px] text-slate-400 hover:text-white underline">Skip</button>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">📚 Earn Strawberries (+2 🍓)</span>
+          <button onclick="loadNextReviewQuestion()" class="text-[10px] text-slate-400 hover:text-white underline">Skip</button>
         </div>
-        <div id="quiz-question-text" class="text-xs font-semibold text-slate-100 leading-snug">Loading question...</div>
-        <div id="quiz-options" class="grid grid-cols-2 gap-1.5"></div>
+        <div id="quiz-question-text" class="text-[11px] font-semibold text-slate-100 leading-tight line-clamp-3">Loading...</div>
+        <div id="quiz-options" class="grid grid-cols-2 gap-1"></div>
       </div>
     </div>
 
@@ -505,14 +500,14 @@
     </div>
   </div>
 
-  <!-- SHOP MODAL -->
+  <!-- COMPACT SOUNDTRACK SHOP MODAL -->
   <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="rpg-card max-w-2xl w-full p-5 space-y-4 border-amber-400/50">
+    <div class="rpg-card max-w-md w-full p-4 space-y-3 border-amber-400/50">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
-        <h2 id="shop-modal-title" class="text-lg font-extrabold text-amber-300">🏪 Roguelite Upgrade Shop</h2>
-        <button onclick="closeModal('shop-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+        <h2 id="shop-modal-title" class="text-base font-extrabold text-amber-300">🏪 Soundtrack Jukebox Shop</h2>
+        <button onclick="closeModal('shop-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
       </div>
-      <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div id="shop-items-grid" class="space-y-2.5"></div>
     </div>
   </div>
 
@@ -547,67 +542,37 @@
     </div>
   </div>
 
-  <!-- UNIFIED ARMORY & WARDROBE MODAL -->
-  <div id="armory-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="rpg-card max-w-4xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto border-indigo-400/50">
+  <!-- COMPACT SUBMENU DROPDOWN CHARACTER CUSTOMIZER -->
+  <div id="armory-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="rpg-card max-w-2xl w-full p-4 space-y-3 max-h-[90vh] overflow-y-auto border-indigo-400/50">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
-        <div>
-          <h2 id="armory-modal-title" class="text-lg font-extrabold text-indigo-300">⚔️ Unified Character Wardrobe &amp; Metal Armory</h2>
-          <p id="armory-modal-sub" class="text-[11px] text-slate-400">Equip complete outfits, metal-forged helmets, metal-forged weapons, faces, censers &amp; pets.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="closeModal('armory-modal'); openModal('quickview-modal');" class="px-3 py-1 rounded-lg bg-pink-600 text-white text-xs font-bold">👁️ Quick View</button>
-          <button onclick="closeModal('armory-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+        <h2 id="armory-modal-title" class="text-base font-extrabold text-indigo-300">⚔️ Character Customizer &amp; Armory</h2>
+        <div class="flex items-center gap-1.5">
+          <button onclick="closeModal('armory-modal'); openModal('quickview-modal');" class="px-2.5 py-1 rounded-lg bg-pink-600 text-white text-xs font-bold">👁️ Quick View</button>
+          <button onclick="closeModal('armory-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-        <div class="md:col-span-4 bg-slate-950 border-2 border-indigo-500/40 rounded-2xl p-3 flex flex-col items-center">
-          <div id="armory-preview-label" class="text-xs font-bold text-indigo-300 mb-1">LIVE CHARACTER PREVIEW</div>
-          <canvas id="wardrobePreviewCanvas" width="180" height="170" class="rounded-xl bg-slate-900/90 border border-slate-800"></canvas>
-          <div class="w-full mt-2 space-y-1 text-[10px]">
-            <div class="text-slate-400 font-bold">Skin Tone (20):</div>
-            <div id="wardrobe-skin-swatches" class="flex flex-wrap gap-1"></div>
-          </div>
-          <button id="armory-reset-btn" onclick="resetToDefaultSkin()" class="mt-2.5 rpg-btn w-full py-1.5 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">♻️ Reset to Default</button>
-        </div>
+      <!-- Compact Category Submenu Pills -->
+      <div class="flex flex-wrap gap-1">
+        <button onclick="setArmoryTab('outfits')" id="tab-btn-outfits" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-xs">🌟 Outfits</button>
+        <button onclick="setArmoryTab('tops')" id="tab-btn-tops" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs">👕 Tops</button>
+        <button onclick="setArmoryTab('bottoms')" id="tab-btn-bottoms" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs">👖 Bottoms</button>
+        <button onclick="setArmoryTab('hats')" id="tab-btn-hats" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs">🪖 Hats &amp; Helms</button>
+        <button onclick="setArmoryTab('hair')" id="tab-btn-hair" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs">💇 Hair &amp; Body</button>
+        <button onclick="setArmoryTab('face')" id="tab-btn-face" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs">😎 Face &amp; Skin</button>
+        <button onclick="setArmoryTab('weapons')" id="tab-btn-weapons" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs">🗡️ Weapons</button>
+        <button onclick="setArmoryTab('accessories')" id="tab-btn-accessories" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs">🪔 Accessories</button>
+        <button onclick="setArmoryTab('pets')" id="tab-btn-pets" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs">🐾 Pets</button>
+      </div>
 
-        <div class="md:col-span-8 space-y-3">
-          <div class="flex flex-wrap gap-1.5">
-            <button onclick="setArmoryTab('outfits')" id="tab-btn-outfits" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">🌟 Outfits</button>
-            <button onclick="setArmoryTab('helmets')" id="tab-btn-helmets" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🪖 Helmets</button>
-            <button onclick="setArmoryTab('weapons')" id="tab-btn-weapons" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🗡️ Weapons</button>
-            <button onclick="setArmoryTab('faces')" id="tab-btn-faces" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">😎 Faces</button>
-            <button onclick="setArmoryTab('accessories')" id="tab-btn-accessories" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🪔 Accessories</button>
-            <button onclick="setArmoryTab('gear')" id="tab-btn-gear" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">⚡ Class</button>
-            <button onclick="setArmoryTab('pets')" id="tab-btn-pets" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">🐾 Pets</button>
-          </div>
-
-          <div id="armory-tab-outfits" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
-          <div id="armory-tab-helmets" class="hidden space-y-2">
-            <div id="helmet-metal-filter" class="flex flex-wrap gap-1"></div>
-            <div id="helmets-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[380px] overflow-y-auto pr-1"></div>
-          </div>
-          <div id="armory-tab-weapons" class="hidden space-y-2">
-            <div id="weapon-metal-filter" class="flex flex-wrap gap-1"></div>
-            <div id="weapons-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[380px] overflow-y-auto pr-1"></div>
-          </div>
-          <div id="armory-tab-faces" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
-          <div id="armory-tab-accessories" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
-          <div id="armory-tab-gear" class="space-y-3 hidden">
-            <div id="classes-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
-            <div id="armors-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-          </div>
-          <div id="armory-tab-pets" class="hidden space-y-3">
-            <div class="bg-slate-950/90 border border-amber-400/40 rounded-xl p-2.5 space-y-2">
-              <div class="text-[11px] font-extrabold text-amber-300">🎨 Pet Coat Color &amp; Fur Pattern Customizer</div>
-              <div id="pet-variants-grid" class="flex flex-wrap gap-1.5"></div>
-              <div class="text-[10px] font-bold text-sky-300 pt-1">🐾 Cat &amp; Dog Coat Textures</div>
-              <div id="pet-patterns-grid" class="flex flex-wrap gap-1.5"></div>
-            </div>
-            <div id="pets-species-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
-          </div>
+      <!-- Compact Preview + Dropdown Submenu Panel -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+        <div class="sm:col-span-5 flex flex-col items-center">
+          <canvas id="wardrobePreviewCanvas" width="165" height="155" class="rounded-xl bg-slate-900 border border-slate-800"></canvas>
+          <button onclick="resetToDefaultSkin()" class="mt-2 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-[11px]">♻️ Reset Look</button>
         </div>
+        <div id="armory-submenu-panel" class="sm:col-span-7 space-y-2.5 text-xs"></div>
       </div>
     </div>
   </div>
@@ -1305,10 +1270,15 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
         state.unlockedClasses = Object.keys(CLASSES);
         state.unlockedArmors = Object.keys(ARMORS);
         state.wardrobe.unlockedOutfits = COMPLETE_OUTFITS.map(x => x.id);
+        state.wardrobe.unlockedTops = TOP_CATALOG.map(x => x.id);
+        state.wardrobe.unlockedBottoms = BOTTOM_CATALOG.map(x => x.id);
         state.wardrobe.unlockedHelmets = HELMET_CATALOG.map(x => x.id);
         state.wardrobe.unlockedWeapons = WEAPON_CATALOG.map(x => x.id);
+        state.wardrobe.unlockedHairs = HAIR_CATALOG.map(x => x.id);
         state.wardrobe.unlockedFaces = FACES_CATALOG.map(x => x.id);
         state.wardrobe.unlockedAccessories = ACCESSORIES_CATALOG.map(x => x.id);
+        state.wardrobe.unlockedColors = WARDROBE_COLORS.map(x => x.id);
+        state.wardrobe.unlockedHairColors = HAIR_COLORS.map(x => x.id);
         if (typeof SOUNDTRACK_PLAYLIST !== 'undefined') state.unlockedTracks = SOUNDTRACK_PLAYLIST.map(t => t.id);
         state.cosmetics.unlockedPets = COSMETIC_CATALOG.pets.map(x => x.id);
         state.cosmetics.unlockedPetVariants = PET_VARIANTS.map(x => x.id);
@@ -1952,13 +1922,16 @@ function markBossDefeated(unitNum) {
     }
 
     function getUnifiedChestPool() {
-      const outfits = COMPLETE_OUTFITS.filter(o => o.id !== 'default').map(o => ({ ...o, slot: 'outfit' }));
-      const helmets = HELMET_CATALOG.filter(h => h.id !== 'default').map(h => ({ ...h, slot: 'helmet' }));
+      const outfits = COMPLETE_OUTFITS.filter(o => o.id !== 'custom').map(o => ({ ...o, slot: 'outfit' }));
+      const tops    = TOP_CATALOG.filter(t => !t.defaultUnlocked).map(t => ({ ...t, slot: 'top' }));
+      const bots    = BOTTOM_CATALOG.filter(b => !b.defaultUnlocked).map(b => ({ ...b, slot: 'bottom' }));
+      const helmets = HELMET_CATALOG.filter(h => !h.defaultUnlocked && h.id !== 'none').map(h => ({ ...h, slot: 'helmet' }));
       const weapons = WEAPON_CATALOG.filter(w => w.id !== 'default').map(w => ({ ...w, slot: 'weapon' }));
-      const faces   = FACES_CATALOG.filter(f => f.id !== 1).map(f => ({ ...f, slot: 'face' }));
-      const accs    = ACCESSORIES_CATALOG.filter(a => a.id !== 1).map(a => ({ ...a, slot: 'accessory' }));
+      const hairs   = HAIR_CATALOG.filter(h => !h.defaultUnlocked).map(h => ({ ...h, slot: 'hair' }));
+      const faces   = FACES_CATALOG.filter(f => !f.defaultUnlocked).map(f => ({ ...f, slot: 'face' }));
+      const accs    = ACCESSORIES_CATALOG.filter(a => !a.defaultUnlocked).map(a => ({ ...a, slot: 'accessory' }));
       const pets    = (COSMETIC_CATALOG.pets || []).filter(p => p.id !== 'none').map(p => ({ ...p, slot: 'pet' }));
-      return [...outfits, ...helmets, ...weapons, ...faces, ...accs, ...pets];
+      return [...outfits, ...tops, ...bots, ...helmets, ...weapons, ...hairs, ...faces, ...accs, ...pets];
     }
 
     function rollUnifiedChestItem() {
@@ -1977,17 +1950,28 @@ function markBossDefeated(unitNum) {
 
     function grantUnifiedChestItem(item) {
       const w = state.wardrobe;
-      if (!Array.isArray(w.unlockedOutfits)) w.unlockedOutfits = ['default'];
-      if (!Array.isArray(w.unlockedHelmets)) w.unlockedHelmets = ['default'];
+      if (!Array.isArray(w.unlockedOutfits)) w.unlockedOutfits = ['custom'];
+      if (!Array.isArray(w.unlockedTops)) w.unlockedTops = TOP_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
+      if (!Array.isArray(w.unlockedBottoms)) w.unlockedBottoms = BOTTOM_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
+      if (!Array.isArray(w.unlockedHelmets)) w.unlockedHelmets = NON_METAL_HATS.filter(x => x.defaultUnlocked).map(x => x.id);
       if (!Array.isArray(w.unlockedWeapons)) w.unlockedWeapons = ['default'];
-      if (!Array.isArray(w.unlockedFaces)) w.unlockedFaces = [1];
-      if (!Array.isArray(w.unlockedAccessories)) w.unlockedAccessories = [1];
+      if (!Array.isArray(w.unlockedHairs)) w.unlockedHairs = HAIR_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
+      if (!Array.isArray(w.unlockedFaces)) w.unlockedFaces = FACES_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
+      if (!Array.isArray(w.unlockedAccessories)) w.unlockedAccessories = ACCESSORIES_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
 
       let isNew = false;
       if (item.slot === 'outfit') {
         isNew = !w.unlockedOutfits.includes(item.id);
         if (isNew) w.unlockedOutfits.push(item.id);
         w.outfitId = item.id;
+      } else if (item.slot === 'top') {
+        isNew = !w.unlockedTops.includes(item.id);
+        if (isNew) w.unlockedTops.push(item.id);
+        w.outfitId = 'custom'; w.topId = item.id;
+      } else if (item.slot === 'bottom') {
+        isNew = !w.unlockedBottoms.includes(item.id);
+        if (isNew) w.unlockedBottoms.push(item.id);
+        w.outfitId = 'custom'; w.botId = item.id;
       } else if (item.slot === 'helmet') {
         isNew = !w.unlockedHelmets.includes(item.id);
         if (isNew) w.unlockedHelmets.push(item.id);
@@ -1996,6 +1980,10 @@ function markBossDefeated(unitNum) {
         isNew = !w.unlockedWeapons.includes(item.id);
         if (isNew) w.unlockedWeapons.push(item.id);
         w.weaponId = item.id;
+      } else if (item.slot === 'hair') {
+        isNew = !w.unlockedHairs.includes(item.id);
+        if (isNew) w.unlockedHairs.push(item.id);
+        w.hairId = item.id;
       } else if (item.slot === 'face') {
         isNew = !w.unlockedFaces.includes(item.id);
         if (isNew) w.unlockedFaces.push(item.id);
@@ -2036,7 +2024,7 @@ function markBossDefeated(unitNum) {
 
       document.getElementById('answer-options').innerHTML = `
         <button onclick="openModal('armory-modal')" class="rpg-btn w-full text-left px-4 py-3 rounded-2xl bg-indigo-950 border-2 border-indigo-400 text-xs sm:text-sm font-bold text-white">
-          🎒 Unified Wardrobe &amp; Metal Armory
+          🎒 Character Customizer &amp; Armory
         </button>
         <button onclick="startNewRun()" class="rpg-btn w-full text-left px-4 py-3 rounded-2xl bg-emerald-950 border-2 border-emerald-400 text-xs sm:text-sm font-bold text-white">
           ⚔️ Battle Again
@@ -2059,13 +2047,13 @@ function markBossDefeated(unitNum) {
     const qvCtx = qvCanvas.getContext('2d');
     const quickViewState = {
       slot: 'outfit',
-      itemId: 'default',
+      itemId: 'custom',
       previewWardrobe: defaultWardrobeConfig(),
       previewPet: 'none'
     };
 
     function resetQuickViewPreview() {
-      selectQuickViewItem('outfit', 'default');
+      selectQuickViewItem('outfit', 'custom');
     }
 
     function selectQuickViewItem(slot, id) {
@@ -2076,8 +2064,11 @@ function markBossDefeated(unitNum) {
       let petCopy = state.cosmetics.pet;
 
       if (slot === 'outfit') wCopy.outfitId = id;
+      else if (slot === 'top') { wCopy.outfitId = 'custom'; wCopy.topId = id; }
+      else if (slot === 'bottom') { wCopy.outfitId = 'custom'; wCopy.botId = id; }
       else if (slot === 'helmet') wCopy.helmetId = id;
       else if (slot === 'weapon') wCopy.weaponId = id;
+      else if (slot === 'hair') wCopy.hairId = id;
       else if (slot === 'face') wCopy.face = Number(id);
       else if (slot === 'accessory') wCopy.accessory = Number(id);
       else if (slot === 'pet') petCopy = id;
@@ -2088,16 +2079,28 @@ function markBossDefeated(unitNum) {
       let item, unlocked = false, catLabel = '';
       if (slot === 'outfit') {
         item = COMPLETE_OUTFITS.find(x => x.id === id);
-        unlocked = (state.wardrobe.unlockedOutfits || ['default']).includes(id);
+        unlocked = (state.wardrobe.unlockedOutfits || ['custom']).includes(id);
         catLabel = 'COMPLETE OUTFIT';
+      } else if (slot === 'top') {
+        item = TOP_CATALOG.find(x => x.id === id);
+        unlocked = (state.wardrobe.unlockedTops || []).includes(id);
+        catLabel = 'TOP / SHIRT';
+      } else if (slot === 'bottom') {
+        item = BOTTOM_CATALOG.find(x => x.id === id);
+        unlocked = (state.wardrobe.unlockedBottoms || []).includes(id);
+        catLabel = 'BOTTOM / SKIRT';
       } else if (slot === 'helmet') {
         item = HELMET_CATALOG.find(x => x.id === id);
-        unlocked = (state.wardrobe.unlockedHelmets || ['default']).includes(id);
-        catLabel = 'METAL HELMET';
+        unlocked = (state.wardrobe.unlockedHelmets || ['none']).includes(id);
+        catLabel = item && item.isMetal ? 'METAL HELMET' : 'HAT (DYEABLE)';
       } else if (slot === 'weapon') {
         item = WEAPON_CATALOG.find(x => x.id === id);
         unlocked = (state.wardrobe.unlockedWeapons || ['default']).includes(id);
         catLabel = 'METAL WEAPON';
+      } else if (slot === 'hair') {
+        item = HAIR_CATALOG.find(x => x.id === id);
+        unlocked = (state.wardrobe.unlockedHairs || []).includes(id);
+        catLabel = 'HAIRSTYLE';
       } else if (slot === 'face') {
         item = FACES_CATALOG.find(x => x.id === Number(id));
         unlocked = (state.wardrobe.unlockedFaces || [1]).includes(Number(id));
@@ -2125,7 +2128,7 @@ function markBossDefeated(unitNum) {
       const actionBtn = document.getElementById('qv-action-btn');
 
       if (unlocked) {
-        statusEl.textContent = '✓ Unlocked in your Armory';
+        statusEl.textContent = '✓ Unlocked in your Wardrobe';
         statusEl.className = 'text-[11px] font-bold text-emerald-300 mt-1.5';
         actionBtn.textContent = 'Equip Now';
         actionBtn.className = 'rpg-btn flex-1 py-2 rounded-xl bg-emerald-500 border-emerald-800 text-slate-950 font-extrabold text-xs';
@@ -2149,9 +2152,12 @@ function markBossDefeated(unitNum) {
     function renderQuickViewCatalog() {
       const w = state.wardrobe;
       const sections = [
-        { title: '🌟 Complete Outfits (Unified Model)', slot: 'outfit', items: COMPLETE_OUTFITS, unlockedList: w.unlockedOutfits || ['default'] },
-        { title: '🪖 Metal-Forged Helmets (Bronze → Celestial)', slot: 'helmet', items: HELMET_CATALOG, unlockedList: w.unlockedHelmets || ['default'] },
-        { title: '🗡️ Metal-Forged Weapons (Bronze → Celestial)', slot: 'weapon', items: WEAPON_CATALOG, unlockedList: w.unlockedWeapons || ['default'] },
+        { title: '🌟 Complete Outfits', slot: 'outfit', items: COMPLETE_OUTFITS, unlockedList: w.unlockedOutfits || ['custom'] },
+        { title: '👕 Tops & Shirts', slot: 'top', items: TOP_CATALOG, unlockedList: w.unlockedTops || [] },
+        { title: '👖 Bottoms & Skirts', slot: 'bottom', items: BOTTOM_CATALOG, unlockedList: w.unlockedBottoms || [] },
+        { title: '🪖 Hats & Metal-Forged Helmets', slot: 'helmet', items: HELMET_CATALOG, unlockedList: w.unlockedHelmets || ['none'] },
+        { title: '💇 Hairstyles', slot: 'hair', items: HAIR_CATALOG, unlockedList: w.unlockedHairs || [] },
+        { title: '🗡️ Metal-Forged Weapons', slot: 'weapon', items: WEAPON_CATALOG, unlockedList: w.unlockedWeapons || ['default'] },
         { title: '😎 Expressions & Faces', slot: 'face', items: FACES_CATALOG, unlockedList: w.unlockedFaces || [1] },
         { title: '🪔 Censers, Bells, Skulls & Capes', slot: 'accessory', items: ACCESSORIES_CATALOG, unlockedList: w.unlockedAccessories || [1] },
         { title: '🐾 Companion Pets', slot: 'pet', items: COSMETIC_CATALOG.pets, unlockedList: state.cosmetics.unlockedPets }
@@ -2168,13 +2174,13 @@ function markBossDefeated(unitNum) {
               const isUnlocked = sec.unlockedList.includes(it.id);
               return `
                 <button onclick="selectQuickViewItem('${sec.slot}', '${it.id}')"
-                  class="p-2.5 rounded-xl border-2 text-left transition ${isSelected ? 'ring-2 ring-pink-400 bg-slate-900 ' + st.border : 'bg-slate-950/90 hover:bg-slate-900 ' + st.border}">
+                  class="p-2 rounded-xl border-2 text-left transition ${isSelected ? 'ring-2 ring-pink-400 bg-slate-900 ' + st.border : 'bg-slate-950/90 hover:bg-slate-900 ' + st.border}">
                   <div class="flex items-center justify-between gap-1">
-                    <span class="text-lg">${it.icon || '✨'}</span>
-                    <span class="text-[9px] font-mono-tech font-extrabold px-1.5 py-0.5 rounded border ${st.badge}">${r}</span>
+                    <span class="text-base">${it.icon || '✨'}</span>
+                    <span class="text-[9px] font-mono-tech font-extrabold px-1 py-0.5 rounded border ${st.badge}">${r}</span>
                   </div>
-                  <div class="font-bold text-xs text-white mt-1 truncate">${it.name}</div>
-                  <div class="text-[10px] font-bold mt-0.5 ${isUnlocked ? 'text-emerald-400' : 'text-slate-500'}">
+                  <div class="font-bold text-[11px] text-white mt-1 truncate">${it.name}</div>
+                  <div class="text-[9px] font-bold mt-0.5 ${isUnlocked ? 'text-emerald-400' : 'text-slate-500'}">
                     ${isUnlocked ? '✓ Owned' : '🔒 Chest Drop'}
                   </div>
                 </button>`;
@@ -2254,7 +2260,7 @@ function markBossDefeated(unitNum) {
       }
     }
 
-    /* ==================== 9. SOUNDTRACK-ONLY SHOP, SLOT-MACHINE CHESTS & UNIFIED ARMORY ==================== */
+    /* ==================== 9. COMPACT DROPDOWN SOUNDTRACK SHOP, SLOT CHESTS & SUBMENU WARDROBE ==================== */
     function openModal(id) {
       if (id === 'leaderboard-modal') {
         const scoreEl = document.getElementById('lb-my-score');
@@ -2300,39 +2306,42 @@ function markBossDefeated(unitNum) {
       audio.tone(freq, 'triangle', 0.04, 0, 0.12);
     }
 
-    // Shop ONLY lets players spend coins directly to unlock & play any soundtrack track!
+    // Compact Dropdown Soundtrack Shop (ONLY thing purchasable directly with coins besides non-metal color swatches!)
     function renderShop() {
       const tracks = (typeof SOUNDTRACK_PLAYLIST !== 'undefined' ? SOUNDTRACK_PLAYLIST : []).filter(t => t.id !== 'auto');
+      const selId = tracks.some(t => t.id === window._shopSelectedTrackId) ? window._shopSelectedTrackId : (tracks[0]?.id || 'realm1');
+      window._shopSelectedTrackId = selId;
+      const curTrack = tracks.find(t => t.id === selId) || tracks[0];
+      const unlocked = typeof soundtrackEngine !== 'undefined' && soundtrackEngine.isTrackUnlocked(selId);
+      const isPlaying = typeof soundtrackEngine !== 'undefined' && soundtrackEngine.activeTrackId === selId;
+      const cost = 150;
+      const canAfford = state.coins >= cost;
+
       document.getElementById('shop-items-grid').innerHTML = `
-        <div class="sm:col-span-2 bg-violet-950/50 border border-violet-400/50 rounded-2xl p-3.5 text-xs text-violet-100">
-          <div class="font-extrabold text-sm text-amber-300">🎵 Soundtrack Jukebox Store</div>
-          <p class="text-slate-300 mt-0.5">Right now, coins are used exclusively to unlock and play any realm or boss soundtrack on demand! Armor, weapons, outfits, and helmets are earned through Relic Chests.</p>
+        <p class="text-xs text-slate-300">Unlock &amp; play any soundtrack track with coins (<strong>150 🪙</strong> per track). Gear &amp; cosmetics come from Relic Chests!</p>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <label class="text-[11px] font-bold text-amber-300 block">Select Soundtrack Track:</label>
+          <select onchange="window._shopSelectedTrackId=this.value; renderShop();"
+            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-white">
+            ${tracks.map(tr => {
+              const ok = typeof soundtrackEngine !== 'undefined' && soundtrackEngine.isTrackUnlocked(tr.id);
+              return `<option value="${tr.id}" ${tr.id === selId ? 'selected' : ''}>${ok ? '✓ ' : '🔒 '}${tr.name}</option>`;
+            }).join('')}
+          </select>
+          <div class="text-[11px] text-slate-400 truncate">Track: <span class="text-slate-200 font-semibold">${curTrack?.title || ''}</span></div>
+          <button onclick="unlockAndPlayShopTrack('${selId}', ${cost})" ${(!unlocked && !canAfford) ? 'disabled' : ''}
+            class="rpg-btn w-full py-2 rounded-xl font-extrabold text-xs ${
+              isPlaying
+                ? 'bg-emerald-500 border-emerald-700 text-slate-950'
+                : unlocked
+                  ? 'bg-violet-600 border-violet-900 text-white'
+                  : canAfford
+                    ? 'bg-amber-400 border-amber-600 text-slate-950'
+                    : 'bg-slate-800 border-slate-950 text-slate-500 opacity-50 cursor-not-allowed'
+            }">
+            ${isPlaying ? '▶ Currently Playing' : unlocked ? '▶ Play Soundtrack' : `🔓 Unlock & Play (${cost} 🪙)`}
+          </button>
         </div>
-        ${tracks.map(tr => {
-          const unlocked = typeof soundtrackEngine !== 'undefined' && soundtrackEngine.isTrackUnlocked(tr.id);
-          const isPlaying = typeof soundtrackEngine !== 'undefined' && soundtrackEngine.activeTrackId === tr.id;
-          const cost = 150;
-          const canAfford = state.coins >= cost;
-          return `
-            <div class="bg-slate-950 border-2 ${isPlaying ? 'border-emerald-400' : unlocked ? 'border-violet-500/40' : 'border-slate-800'} rounded-xl p-3 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-extrabold text-xs text-white truncate">${tr.name}</div>
-                <div class="text-[10px] text-slate-400 truncate">${tr.title}</div>
-              </div>
-              <button onclick="unlockAndPlayShopTrack('${tr.id}', ${cost})" ${(!unlocked && !canAfford) ? 'disabled' : ''}
-                class="rpg-btn px-3 py-1.5 rounded-xl font-extrabold text-xs shrink-0 ${
-                  isPlaying
-                    ? 'bg-emerald-500 border-emerald-700 text-slate-950'
-                    : unlocked
-                      ? 'bg-violet-600 border-violet-900 text-white'
-                      : canAfford
-                        ? 'bg-amber-400 border-amber-600 text-slate-950'
-                        : 'bg-slate-800 border-slate-950 text-slate-500 opacity-50 cursor-not-allowed'
-                }">
-                ${isPlaying ? '▶ Playing' : unlocked ? '▶ Play' : `🔓 ${cost} 🪙`}
-              </button>
-            </div>`;
-        }).join('')}
       `;
     }
 
@@ -2449,19 +2458,15 @@ function markBossDefeated(unitNum) {
     }
 
     let currentArmoryTab = 'outfits';
-    let helmetMetalFilter = 'all';
-    let weaponMetalFilter = 'all';
 
     function setArmoryTab(tab) {
       currentArmoryTab = tab;
-      ['outfits', 'helmets', 'weapons', 'faces', 'accessories', 'gear', 'pets'].forEach(t => {
-        const el = document.getElementById(`armory-tab-${t}`);
-        if (el) el.classList.toggle('hidden', t !== tab);
+      ['outfits', 'tops', 'bottoms', 'hats', 'hair', 'face', 'weapons', 'accessories', 'pets'].forEach(t => {
         const btn = document.getElementById(`tab-btn-${t}`);
         if (btn) {
           btn.className = t === tab
-            ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs'
-            : 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs';
+            ? 'px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-xs'
+            : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs';
         }
       });
       renderArmory();
@@ -2470,14 +2475,23 @@ function markBossDefeated(unitNum) {
     function equipUnifiedCosmetic(slot, id, allowPreview = false) {
       const w = state.wardrobe;
       if (slot === 'outfit') {
-        if (!allowPreview && !(w.unlockedOutfits || ['default']).includes(id)) return;
+        if (!allowPreview && !(w.unlockedOutfits || ['custom']).includes(id)) return;
         w.outfitId = id;
+      } else if (slot === 'top') {
+        if (!allowPreview && !(w.unlockedTops || []).includes(id)) return;
+        w.outfitId = 'custom'; w.topId = id;
+      } else if (slot === 'bottom') {
+        if (!allowPreview && !(w.unlockedBottoms || []).includes(id)) return;
+        w.outfitId = 'custom'; w.botId = id;
       } else if (slot === 'helmet') {
-        if (!allowPreview && !(w.unlockedHelmets || ['default']).includes(id)) return;
+        if (!allowPreview && !(w.unlockedHelmets || ['none']).includes(id)) return;
         w.helmetId = id;
       } else if (slot === 'weapon') {
         if (!allowPreview && !(w.unlockedWeapons || ['default']).includes(id)) return;
         w.weaponId = id;
+      } else if (slot === 'hair') {
+        if (!allowPreview && !(w.unlockedHairs || []).includes(id)) return;
+        w.hairId = id;
       } else if (slot === 'face') {
         const numId = Number(id);
         if (!allowPreview && !(w.unlockedFaces || [1]).includes(numId)) return;
@@ -2500,99 +2514,173 @@ function markBossDefeated(unitNum) {
       if (!document.getElementById('armory-modal').classList.contains('hidden')) renderArmory();
     }
 
-    function renderUnifiedCardGrid(containerId, list, unlockedList, activeId, slotName) {
-      const el = document.getElementById(containerId);
-      if (!el) return;
-      el.innerHTML = list.map(item => {
-        const unlocked = unlockedList.includes(item.id);
-        const active = String(activeId) === String(item.id);
-        const rStyle = RARITY_STYLES[item.rarity || 'Common'] || RARITY_STYLES.Common;
-        return `<button onclick="equipUnifiedCosmetic('${slotName}','${item.id}')" ${!unlocked ? 'disabled' : ''}
-          class="p-2.5 rounded-xl border-2 text-left transition ${active ? 'border-amber-300 bg-indigo-950/70' : unlocked ? rStyle.border + ' bg-slate-950 hover:border-indigo-400' : 'border-slate-900 bg-slate-950/40 opacity-50'}">
-          <div class="flex justify-between items-center gap-1">
-            <span class="text-lg">${item.icon || '✨'}</span>
-            <span class="text-[9px] font-mono-tech px-1.5 py-0.5 rounded border ${rStyle.badge}">${item.rarity || 'Common'}</span>
+    function selectOrBuyNonMetalSwatch(propKey, colorId, isHair = false) {
+      const w = state.wardrobe;
+      const list = isHair ? HAIR_COLORS : WARDROBE_COLORS;
+      const unlockedArr = isHair
+        ? (w.unlockedHairColors || [1, 2, 3, 4, 5])
+        : (w.unlockedColors || [1, 2, 3, 4, 5, 6]);
+      const swatch = list.find(c => c.id === colorId);
+      if (!swatch) return;
+
+      if (!unlockedArr.includes(colorId) && !state.debugMode) {
+        const cost = swatch.cost || 50;
+        if (state.coins < cost) {
+          toast(`Need ${cost} 🪙 to unlock ${swatch.name} dye!`, window.innerWidth * 0.5, 110, '#fb7185');
+          return;
+        }
+        state.coins -= cost;
+        unlockedArr.push(colorId);
+        if (isHair) w.unlockedHairColors = unlockedArr;
+        else w.unlockedColors = unlockedArr;
+        audio.playLevelUp();
+        toast(`🎨 Unlocked ${swatch.name} Swatch!`, window.innerWidth * 0.5, 110, '#34d399');
+      }
+      w[propKey] = colorId;
+      saveScores();
+      refreshUI();
+      renderArmory();
+    }
+
+    function renderPurchasableSwatchesHtml(label, propKey, currentVal, isHair = false) {
+      const w = state.wardrobe;
+      const list = isHair ? HAIR_COLORS : WARDROBE_COLORS;
+      const unlockedArr = isHair
+        ? (w.unlockedHairColors || [1, 2, 3, 4, 5])
+        : (w.unlockedColors || [1, 2, 3, 4, 5, 6]);
+
+      return `
+        <div class="space-y-1">
+          <div class="flex justify-between text-[10px] text-slate-400 font-bold">
+            <span>${label}</span>
+            <span class="text-amber-300">Locked swatches: 50 🪙</span>
           </div>
-          <div class="font-bold text-xs text-white mt-1 truncate">${item.name}</div>
-          <div class="text-[10px] font-bold mt-0.5 ${active ? 'text-amber-300' : unlocked ? 'text-emerald-300' : 'text-slate-500'}">
-            ${active ? '✓ Equipped' : unlocked ? 'Click to Equip' : '🔒 Relic Chest'}
+          <div class="flex flex-wrap gap-1.5">
+            ${list.map(c => {
+              const owned = unlockedArr.includes(c.id) || state.debugMode;
+              const active = currentVal === c.id;
+              return `<button type="button" title="${c.name}${owned ? '' : ' (Unlock 50 🪙)'}"
+                onclick="selectOrBuyNonMetalSwatch('${propKey}', ${c.id}, ${isHair})"
+                class="w-5 h-5 rounded-full border flex items-center justify-center text-[8px] font-extrabold transition ${
+                  active ? 'border-amber-300 ring-2 ring-amber-300 scale-110' : owned ? 'border-white/40' : 'border-slate-600 opacity-70'
+                }" style="background:${c.hex}">${owned ? '' : '🔒'}</button>`;
+            }).join('')}
           </div>
-        </button>`;
-      }).join('');
+        </div>
+      `;
+    }
+
+    function buildDropdownSelectHtml(label, slotName, items, unlockedList, activeId) {
+      return `
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-indigo-300 block">${label}</label>
+          <select onchange="equipUnifiedCosmetic('${slotName}', this.value)"
+            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+            ${items.map(it => {
+              const owned = unlockedList.includes(it.id);
+              const sel = String(activeId) === String(it.id) ? 'selected' : '';
+              return `<option value="${it.id}" ${!owned ? 'disabled' : ''} ${sel}>
+                ${owned ? '✓ ' : '🔒 '}${it.icon || ''} ${it.name} [${it.rarity || 'Common'}]
+              </option>`;
+            }).join('')}
+          </select>
+        </div>
+      `;
     }
 
     function renderArmory() {
+      const panel = document.getElementById('armory-submenu-panel');
+      if (!panel) return;
       const w = state.wardrobe;
+      const tab = currentArmoryTab;
 
-      // Skin Tone Swatches (20)
-      const skinBox = document.getElementById('wardrobe-skin-swatches');
-      if (skinBox && typeof WARDROBE_SKIN_TONES !== 'undefined') {
-        skinBox.innerHTML = WARDROBE_SKIN_TONES.map(c =>
-          `<button title="${c.name}" onclick="state.wardrobe.skinTone=${c.id}; saveScores(); refreshUI(); renderArmory();"
-            class="w-4 h-4 rounded-full border ${w.skinTone === c.id ? 'border-amber-300 ring-2 ring-amber-300 scale-110' : 'border-white/25'}" style="background:${c.hex}"></button>`
-        ).join('');
+      if (tab === 'outfits') {
+        panel.innerHTML = buildDropdownSelectHtml('Complete Outfit Preset:', 'outfit', COMPLETE_OUTFITS, w.unlockedOutfits || ['custom'], w.outfitId) +
+          `<p class="text-[11px] text-slate-400">Pick <strong>Custom Mix &amp; Match</strong> to wear your individual Top &amp; Bottom selections.</p>`;
+      } else if (tab === 'tops') {
+        panel.innerHTML =
+          buildDropdownSelectHtml('Select Top / Shirt / Armor:', 'top', TOP_CATALOG, w.unlockedTops || [], w.topId) +
+          renderPurchasableSwatchesHtml('Top Primary Color:', 'shirtColor', w.shirtColor, false) +
+          renderPurchasableSwatchesHtml('Top Trim / Belt Color:', 'shirtTrim', w.shirtTrim, false);
+      } else if (tab === 'bottoms') {
+        panel.innerHTML =
+          buildDropdownSelectHtml('Select Bottom / Pants / Skirt:', 'bottom', BOTTOM_CATALOG, w.unlockedBottoms || [], w.botId) +
+          renderPurchasableSwatchesHtml('Bottom Color:', 'pantsColor', w.pantsColor, false) +
+          renderPurchasableSwatchesHtml('Boots / Shoes Color:', 'shoeColor', w.shoeColor, false);
+      } else if (tab === 'hats') {
+        const curHelm = HELMET_CATALOG.find(h => h.id === w.helmetId) || HELMET_CATALOG[0];
+        const dyeHtml = !curHelm.isMetal && curHelm.shape !== 'none'
+          ? renderPurchasableSwatchesHtml('Non-Metal Hat / Cat Ears Color:', 'hatColor', w.hatColor, false)
+          : `<p class="text-[10px] text-slate-400">${curHelm.isMetal ? 'Forged metal helmets keep their metal rarity finish.' : 'Equip a non-metal hat (like Cat Ears) to dye its color!'}</p>`;
+        panel.innerHTML =
+          buildDropdownSelectHtml('Select Hat or Metal Helmet:', 'helmet', HELMET_CATALOG, w.unlockedHelmets || ['none'], w.helmetId) +
+          dyeHtml;
+      } else if (tab === 'hair') {
+        panel.innerHTML =
+          buildDropdownSelectHtml('Select Hairstyle (12 Unlocked by Default!):', 'hair', HAIR_CATALOG, w.unlockedHairs || [], w.hairId) +
+          renderPurchasableSwatchesHtml('Hair Color:', 'hairColor', w.hairColor, true) +
+          `<div class="space-y-1">
+            <label class="text-[11px] font-bold text-pink-300 block">Body Type (All Unlocked by Default):</label>
+            <select onchange="state.wardrobe.body=Number(this.value); saveScores(); refreshUI();"
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+              ${WARDROBE_PARTS.body.map(b => `<option value="${b.id}" ${w.body === b.id ? 'selected' : ''}>${b.name}</option>`).join('')}
+            </select>
+          </div>`;
+      } else if (tab === 'face') {
+        panel.innerHTML =
+          buildDropdownSelectHtml('Select Expression / Face:', 'face', FACES_CATALOG, w.unlockedFaces || [1], w.face) +
+          `<div class="space-y-1">
+            <label class="text-[11px] font-bold text-amber-300 block">Skin Tone (20):</label>
+            <div class="flex flex-wrap gap-1.5">
+              ${WARDROBE_SKIN_TONES.map(c =>
+                `<button type="button" title="${c.name}" onclick="state.wardrobe.skinTone=${c.id}; saveScores(); refreshUI(); renderArmory();"
+                  class="w-5 h-5 rounded-full border ${w.skinTone === c.id ? 'border-amber-300 ring-2 ring-amber-300 scale-110' : 'border-white/30'}" style="background:${c.hex}"></button>`
+              ).join('')}
+            </div>
+          </div>`;
+      } else if (tab === 'weapons') {
+        panel.innerHTML =
+          buildDropdownSelectHtml('Select Metal-Forged Weapon:', 'weapon', WEAPON_CATALOG, w.unlockedWeapons || ['default'], w.weaponId) +
+          `<div class="space-y-1">
+            <label class="text-[11px] font-bold text-cyan-300 block">Combat Class:</label>
+            <select onchange="selectClass(this.value)"
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+              ${Object.values(CLASSES).map(c => `<option value="${c.id}" ${state.selectedClass === c.id ? 'selected' : ''}>${c.name} (${c.skill})</option>`).join('')}
+            </select>
+          </div>`;
+      } else if (tab === 'accessories') {
+        panel.innerHTML =
+          buildDropdownSelectHtml('Select Accessory / Censer / Cape:', 'accessory', ACCESSORIES_CATALOG, w.unlockedAccessories || [1], w.accessory) +
+          renderPurchasableSwatchesHtml('Accessory Color:', 'accColor', w.accColor, false);
+      } else if (tab === 'pets') {
+        panel.innerHTML =
+          buildDropdownSelectHtml('Active Companion Pet:', 'pet', COSMETIC_CATALOG.pets, state.cosmetics.unlockedPets, state.cosmetics.pet) +
+          `<div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-amber-300 block mb-1">Coat Color:</label>
+              <select onchange="equipUnifiedCosmetic('petVariant', this.value)"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white">
+                ${PET_VARIANTS.map(v => `<option value="${v.id}" ${state.cosmetics.petVariant === v.id ? 'selected' : ''}>${v.name}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-sky-300 block mb-1">Fur Pattern:</label>
+              <select onchange="equipUnifiedCosmetic('petPattern', this.value)"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white">
+                ${PET_PATTERNS.map(pt => `<option value="${pt.id}" ${(state.cosmetics.petPattern || 'solid') === pt.id ? 'selected' : ''}>${pt.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>`;
       }
-
-      renderUnifiedCardGrid('armory-tab-outfits', COMPLETE_OUTFITS, w.unlockedOutfits || ['default'], w.outfitId, 'outfit');
-
-      // Metal filters for Helmets & Weapons
-      const metalKeys = ['all', 'bronze', 'iron', 'steel', 'mithril', 'gold', 'obsidian', 'dragonfire', 'celestial'];
-      const hFilter = document.getElementById('helmet-metal-filter');
-      if (hFilter) {
-        hFilter.innerHTML = metalKeys.map(mk => {
-          const label = mk === 'all' ? 'All Metals' : METAL_TIERS[mk].name;
-          return `<button onclick="helmetMetalFilter='${mk}'; renderArmory();" class="px-2 py-0.5 rounded text-[10px] font-bold ${helmetMetalFilter === mk ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${label}</button>`;
-        }).join('');
-      }
-      const filteredHelms = helmetMetalFilter === 'all' ? HELMET_CATALOG : HELMET_CATALOG.filter(h => h.metal === helmetMetalFilter);
-      renderUnifiedCardGrid('helmets-grid', filteredHelms, w.unlockedHelmets || ['default'], w.helmetId, 'helmet');
-
-      const wFilter = document.getElementById('weapon-metal-filter');
-      if (wFilter) {
-        wFilter.innerHTML = metalKeys.map(mk => {
-          const label = mk === 'all' ? 'All Metals' : METAL_TIERS[mk].name;
-          return `<button onclick="weaponMetalFilter='${mk}'; renderArmory();" class="px-2 py-0.5 rounded text-[10px] font-bold ${weaponMetalFilter === mk ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${label}</button>`;
-        }).join('');
-      }
-      const filteredWeps = weaponMetalFilter === 'all' ? WEAPON_CATALOG : WEAPON_CATALOG.filter(wp => wp.metal === weaponMetalFilter);
-      renderUnifiedCardGrid('weapons-grid', filteredWeps, w.unlockedWeapons || ['default'], w.weaponId, 'weapon');
-
-      renderUnifiedCardGrid('armory-tab-faces', FACES_CATALOG, w.unlockedFaces || [1], w.face, 'face');
-      renderUnifiedCardGrid('armory-tab-accessories', ACCESSORIES_CATALOG, w.unlockedAccessories || [1], w.accessory, 'accessory');
-
-      document.getElementById('classes-grid').innerHTML = Object.values(CLASSES).map(c => `
-        <button onclick="selectClass('${c.id}')" class="p-3 rounded-xl border-2 text-left ${state.selectedClass===c.id?'border-indigo-400 bg-indigo-950/60':'border-slate-800 bg-slate-950'}">
-          <div class="font-bold text-sm">${c.name}</div><div class="text-[11px] text-slate-400">${c.desc}</div>
-        </button>`).join('');
-
-      renderUnifiedCardGrid('pets-species-grid', COSMETIC_CATALOG.pets, state.cosmetics.unlockedPets, state.cosmetics.pet, 'pet');
-
-      document.getElementById('pet-variants-grid').innerHTML = PET_VARIANTS.map(v => {
-        const unlocked = state.cosmetics.unlockedPetVariants.includes(v.id);
-        const active = state.cosmetics.petVariant === v.id;
-        const swatch = v.primary === 'RAINBOW'
-          ? 'linear-gradient(90deg,#f43f5e,#facc15,#4ade80,#38bdf8,#c084fc)'
-          : (v.primary || '#64748b');
-        return `<button onclick="equipUnifiedCosmetic('petVariant','${v.id}')" ${!unlocked ? 'disabled' : ''}
-          class="px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 ${active ? 'border-amber-300 bg-amber-500/25 text-white' : 'border-slate-700 bg-slate-900 text-slate-200'}">
-          <span class="w-2.5 h-2.5 rounded-full inline-block border border-white/40" style="background:${swatch}"></span>
-          <span>${v.name}</span>
-        </button>`;
-      }).join('');
-
-      document.getElementById('pet-patterns-grid').innerHTML = PET_PATTERNS.map(pat => {
-        const active = (state.cosmetics.petPattern || 'solid') === pat.id;
-        return `<button onclick="equipUnifiedCosmetic('petPattern','${pat.id}')"
-          class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${active ? 'border-sky-300 bg-sky-500/25 text-white' : 'border-slate-700 bg-slate-900 text-slate-300'}">
-          ${pat.name}
-        </button>`;
-      }).join('');
     }
 
     function resetToDefaultSkin() {
-      state.wardrobe.outfitId = 'default';
-      state.wardrobe.helmetId = 'default';
+      state.wardrobe.outfitId = 'custom';
+      state.wardrobe.topId = 'top_sailor';
+      state.wardrobe.botId = 'bot_trousers';
+      state.wardrobe.helmetId = 'none';
       state.wardrobe.weaponId = 'default';
+      state.wardrobe.hairId = 'hair_short';
       state.wardrobe.face = 1;
       state.wardrobe.accessory = 1;
       saveScores();
@@ -2657,7 +2745,7 @@ function markBossDefeated(unitNum) {
       document.getElementById('hud-level-pill').textContent = `Lv. ${state.level}/${MAX_PLAYER_LEVEL}`;
 
       const activeOutfitObj = COMPLETE_OUTFITS.find(o => o.id === state.wardrobe.outfitId) || COMPLETE_OUTFITS[0];
-      document.getElementById('hud-skin-badge').textContent = activeOutfitObj.name;
+      document.getElementById('hud-skin-badge').textContent = activeOutfitObj.id === 'custom' ? 'Custom Outfit' : activeOutfitObj.name;
 
       document.getElementById('source-file-badge').textContent = `Unit${r.unit}.txt`;
       document.getElementById('stage-badge').textContent = `${r.icon} UNIT ${r.unit} • WAVE ${state.encounterIdx + 1}/5`;
