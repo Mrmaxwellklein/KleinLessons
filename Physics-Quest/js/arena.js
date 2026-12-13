@@ -1919,28 +1919,16 @@ function renderHeroEntity(targetCtx, x, y, scale = 1, customOpts = null) {
   }
 
   const opts = customOpts || {
-    cls: state.selectedClass,
-    armor: state.equippedArmor,
-    skin: state.cosmetics.skin,
-    face: state.cosmetics.face,
-    mouth: state.cosmetics.mouth,
-    clothes: state.cosmetics.clothes,
-    weapon: state.cosmetics.weapon,
     pet: state.cosmetics.pet,
     petVariant: state.cosmetics.petVariant,
     petPattern: state.cosmetics.petPattern || 'solid',
     wardrobe: state.wardrobe
   };
 
-  const hasLegacyCustom = opts.skin !== 'default' || opts.face !== 'default' || opts.mouth !== 'default' || opts.clothes !== 'default' || opts.weapon !== 'default';
-  if (hasLegacyCustom) {
-    if (externalSkinsEngine) externalSkinsEngine.drawCustomHero(targetCtx, 0, 0, tick, opts);
-    else drawFallbackCustomHero(targetCtx, 0, 0, tick, opts);
-  } else if (typeof drawWardrobeHero === 'function' && opts.wardrobe && opts.wardrobe.enabled !== false) {
+  const activeWardrobe = opts.wardrobe || state.wardrobe;
+  if (typeof drawWardrobeHero === 'function' && activeWardrobe) {
     const isAttacking = targetCtx === ctx && state.heroDash > 4;
-    drawWardrobeHero(targetCtx, 0, 0, tick, opts.wardrobe, isAttacking);
-  } else {
-    drawDefaultHero(targetCtx, 0, 0, tick, opts);
+    drawWardrobeHero(targetCtx, 0, 0, tick, activeWardrobe, isAttacking);
   }
 
   if (opts.pet && opts.pet !== 'none') {
@@ -4815,7 +4803,7 @@ function animate() {
   if (!document.getElementById('quickview-modal').classList.contains('hidden')) {
     qvCtx.clearRect(0, 0, 210, 190);
     qvCtx.fillStyle = '#1e293b'; qvCtx.fillRect(0, 155, 210, 35);
-    renderHeroEntity(qvCtx, 105, 122, 1.5, quickViewState.previewOpts);
+    renderHeroEntity(qvCtx, 105, 122, 1.5, { wardrobe: quickViewState.previewWardrobe, pet: quickViewState.previewPet, petVariant: state.cosmetics.petVariant, petPattern: state.cosmetics.petPattern || 'solid' });
   }
 
   if (typeof titleCardState !== 'undefined' && titleCardState.alpha > 0.01) {
