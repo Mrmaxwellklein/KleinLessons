@@ -1000,6 +1000,49 @@ function drawBackgroundLayers(r) {
       ctx.beginPath(); ctx.moveTo(wx, groundY - 6); ctx.lineTo(wx + 28, groundY - 6); ctx.stroke();
     }
 
+    // Rare Witch Huts perched on stilts in the murky swamp background!
+    const hutSpan = (W + 420) * 2.6;
+    const hutX = (((W * 0.68 - tick * 0.14) % hutSpan) + hutSpan) % hutSpan - 210;
+    const hutY = groundY - 26;
+    ctx.save();
+    // Wooden stilts into swamp water
+    ctx.strokeStyle = '#291509'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(hutX - 18, hutY); ctx.lineTo(hutX - 21, groundY + 4);
+    ctx.moveTo(hutX + 18, hutY); ctx.lineTo(hutX + 21, groundY + 4);
+    ctx.moveTo(hutX, hutY);      ctx.lineTo(hutX, groundY + 4);
+    ctx.stroke();
+    // Porch deck & crooked timber cabin
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(hutX - 25, hutY - 3, 50, 4);
+    ctx.fillStyle = '#3b1d0e';
+    ctx.strokeStyle = '#1c0a00'; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(hutX - 20, hutY - 3); ctx.lineTo(hutX - 22, hutY - 30);
+    ctx.lineTo(hutX + 22, hutY - 28); ctx.lineTo(hutX + 20, hutY - 3);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Crooked witch-hat shingled roof & smoking chimney
+    ctx.fillStyle = '#1e1b4b';
+    ctx.beginPath();
+    ctx.moveTo(hutX - 28, hutY - 28);
+    ctx.quadraticCurveTo(hutX - 6, hutY - 46, hutX + 4, hutY - 56);
+    ctx.quadraticCurveTo(hutX + 12, hutY - 40, hutX + 28, hutY - 27);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Warm glowing eerie window
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(hutX - 8, hutY - 20, 7, 7);
+    ctx.fillStyle = '#f97316';
+    ctx.fillRect(hutX - 6, hutY - 18, 3, 3);
+    // Wispy chimney smoke
+    for (let sm = 0; sm < 3; sm++) {
+      const age = (tick * 0.35 + sm * 16) % 48;
+      ctx.fillStyle = `rgba(148, 163, 184, ${(0.35 * (1 - age / 48)).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(hutX + 12 + Math.sin(tick * 0.03 + sm) * 4, hutY - 44 - age, 2.5 + age * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
     // Denser mangrove trees with sporadic branches & roots extending well below
     const span = W + 220;
     for (let i = 0; i < 14; i++) {
@@ -4187,7 +4230,7 @@ function drawShapedPirate(variant = 'deckhand', boost = 0, skinCol = '#fed7aa') 
   ctx.restore();
 }
 
-function drawFourArmedTreant(isBoss = false, boost = 0) {
+function drawFourArmedTreant(isBoss = false, boost = 0, paletteOverride = null) {
   const phase = tick * (0.065 + boost * 0.06);
   const upperArmSwing = Math.sin(phase) * 0.16;
   const lowerArmSwing = Math.sin(phase + 1.1) * 0.14;
@@ -4197,17 +4240,22 @@ function drawFourArmedTreant(isBoss = false, boost = 0) {
   const vineSwing = Math.sin(phase * 0.85 + 0.7) * 6.5;
   const legBob = Math.sin(phase) * 1.5;
 
-  const darkWood = '#0f380c';
-  const midWood = '#164d11';
-  const shoulderBrown = '#423315';
-  const leafGreen = '#15991c';
-  const leafBright = '#22c55e';
+  const pal = paletteOverride || {
+    outline: '#071a05',
+    darkWood: '#0f380c',
+    midWood: '#164d11',
+    shoulderBrown: '#423315',
+    leafGreen: '#15991c',
+    leafBright: '#22c55e',
+    eyeCol: '#facc15'
+  };
+  const { outline, darkWood, midWood, shoulderBrown, leafGreen, leafBright, eyeCol } = pal;
 
   ctx.save();
   ctx.translate(0, -14);
   ctx.scale(isBoss ? 1.05 : 1.18, isBoss ? 1.05 : 1.18);
   ctx.lineWidth = 1.6;
-  ctx.strokeStyle = '#071a05';
+  ctx.strokeStyle = outline;
 
   // 1. Upper Pair of Arms
   [-1, 1].forEach(dir => {
@@ -4337,7 +4385,7 @@ function drawFourArmedTreant(isBoss = false, boost = 0) {
       ctx.quadraticCurveTo(vx + vineSwing * 0.5, vy + vLen * 0.5, vx + vineSwing, vy + vLen);
       ctx.stroke();
     }
-    ctx.strokeStyle = '#071a05';
+    ctx.strokeStyle = outline;
     ctx.lineWidth = 1.6;
   });
 
@@ -4350,7 +4398,7 @@ function drawFourArmedTreant(isBoss = false, boost = 0) {
   ctx.roundRect(-10, -33, 20, 17, 3);
   ctx.fill(); ctx.stroke();
 
-  ctx.fillStyle = '#facc15';
+  ctx.fillStyle = eyeCol;
   [-4.5, 4.5].forEach(ex => {
     ctx.beginPath();
     ctx.moveTo(ex, -29);
@@ -4361,17 +4409,18 @@ function drawFourArmedTreant(isBoss = false, boost = 0) {
     ctx.fill();
   });
 
-  ctx.fillStyle = midWood;
+  // Leafy swinging beard matching his swinging hair (`leafBright` & `bangSwing`)!
+  ctx.fillStyle = leafBright;
   ctx.beginPath();
-  ctx.moveTo(-11, -18);
-  ctx.lineTo(-7, -7);
-  ctx.lineTo(-4, -14);
-  ctx.lineTo(0, -6);
-  ctx.lineTo(4, -14);
-  ctx.lineTo(7, -7);
-  ctx.lineTo(11, -18);
+  ctx.moveTo(-10, -18);
+  ctx.lineTo(-7 + bangSwing * 0.75, -5);
+  ctx.lineTo(-3 + bangSwing * 0.45, -13);
+  ctx.lineTo(bangSwing * 0.9, -4);
+  ctx.lineTo(3 + bangSwing * 0.45, -13);
+  ctx.lineTo(7 + bangSwing * 0.75, -5);
+  ctx.lineTo(10, -18);
   ctx.closePath();
-  ctx.fill();
+  ctx.fill(); ctx.stroke();
 
   ctx.fillStyle = leafGreen;
   ctx.beginPath();
@@ -4929,127 +4978,186 @@ function drawBoneMilitia(atk) {
 }
 
 function drawColossalBoneNecromancer(atk) {
-  const hover = Math.sin(tick * 0.07) * 3;
-  const scrollWave = Math.sin(tick * 0.10) * 4;
-  const censerSway = Math.sin(tick * 0.06) * 1.1;
-
-  const hoist = atk > 0 ? Math.sin(Math.min(1, atk / 0.45) * (Math.PI / 2)) : 0;
-  const swipeProg = atk > 0.35 ? Math.min(1, (atk - 0.35) / 0.65) : 0;
+  const hover = Math.sin(tick * 0.06) * 2.2;
+  const censerSway = Math.sin(tick * 0.06) * 1.4;
+  // Attack curve: smooth lift of chorus hand + forward scroll sweep
+  const castProg = atk > 0 ? Math.sin(Math.min(1, atk / 0.85) * Math.PI) : 0;
 
   ctx.save();
-  ctx.translate(0, hover - 8 - hoist * 5);
-  ctx.scale(1.36, 1.36);
-  ctx.lineWidth = 1.8; ctx.strokeStyle = '#090d16';
+  ctx.translate(0, hover - 6 - castProg * 4);
+  ctx.scale(1.34, 1.34);
+  ctx.lineWidth = 1.9;
+  ctx.strokeStyle = '#090d16';
 
-  const auraRad = 52 + hoist * 16;
-  const aura = ctx.createRadialGradient(0, -6, 8, 0, -6, auraRad);
-  aura.addColorStop(0, `rgba(220, 38, 38, ${(0.42 + hoist * 0.3).toFixed(2)})`);
-  aura.addColorStop(1, 'rgba(220, 38, 38, 0)');
+  // Subtle crimson necrotic aura
+  const auraRad = 48 + castProg * 18;
+  const aura = ctx.createRadialGradient(0, -6, 6, 0, -6, auraRad);
+  aura.addColorStop(0, `rgba(185, 28, 28, ${(0.34 + castProg * 0.34).toFixed(2)})`);
+  aura.addColorStop(1, 'rgba(185, 28, 28, 0)');
   ctx.fillStyle = aura;
   ctx.beginPath(); ctx.arc(0, -6, auraRad, 0, Math.PI * 2); ctx.fill();
 
-  ctx.fillStyle = '#7f1d1d';
+  // Tattered layered crimson robe with jagged hem (matches reference images!)
+  ctx.fillStyle = '#5c1414';
   ctx.beginPath();
-  ctx.moveTo(-15, -16); ctx.lineTo(15, -16);
-  ctx.lineTo(25, 30); ctx.lineTo(12, 24); ctx.lineTo(0, 31); ctx.lineTo(-12, 24); ctx.lineTo(-25, 30);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.moveTo(-16, -15); ctx.lineTo(16, -15);
+  ctx.lineTo(26, 31); ctx.lineTo(18, 26); ctx.lineTo(11, 32);
+  ctx.lineTo(3, 27); ctx.lineTo(-5, 32); ctx.lineTo(-14, 26); ctx.lineTo(-24, 31);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
 
-  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.6;
-  [-6, -2, 2].forEach(ry => { ctx.beginPath(); ctx.moveTo(-7, ry); ctx.lineTo(7, ry); ctx.stroke(); });
-
-  const armBaseAng = -1.18 - hoist * 0.62 + Math.sin(tick * 0.07) * 0.04;
-  const elbowBend = -0.35 + hoist * 0.28;
-  const handPos = drawArticulatedArm(-11, -14, armBaseAng, 16, elbowBend, 15, 7.5, 4.5, '#991b1b', '#e2e8f0');
-
-  ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2;
-  [-0.45, -0.15, 0.15, 0.45].forEach(fa => {
-    const a = handPos.totalAng + fa;
-    ctx.beginPath(); ctx.moveTo(handPos.wx, handPos.wy); ctx.lineTo(handPos.wx + Math.cos(a) * 8, handPos.wy + Math.sin(a) * 8); ctx.stroke();
-  });
-
-  if (atk > 0) {
-    ctx.save();
-    ctx.translate(handPos.wx, handPos.wy - 4);
-    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(0, 0, 9 + hoist * 5, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
-  }
-
-  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3.2;
-  ctx.beginPath(); ctx.arc(0, -24, 15, Math.PI * 0.75, Math.PI * 2.25); ctx.stroke();
-  ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.4;
-  for (let k = 0; k < 6; k++) {
-    const a = Math.PI * 0.8 + (k / 5) * Math.PI * 1.4;
-    const bx = Math.cos(a) * 15, by = -24 + Math.sin(a) * 15;
-    ctx.beginPath();
-    ctx.moveTo(bx - Math.sin(a) * 2.5, by + Math.cos(a) * 2.5);
-    ctx.lineTo(Math.cos(a) * 23, -24 + Math.sin(a) * 23);
-    ctx.lineTo(bx + Math.sin(a) * 2.5, by - Math.cos(a) * 2.5);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  }
-  ctx.fillStyle = '#991b1b';
-  ctx.beginPath(); ctx.arc(0, -24, 11.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#090d16';
-  ctx.beginPath(); ctx.arc(0, -23, 5.5, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5; ctx.stroke();
-
-  [-17, -11].forEach((cxBase, idx) => {
-    const cx = cxBase + censerSway;
-    const cy = 15 + idx * 3;
-    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.moveTo(-8, 5); ctx.lineTo(cx, cy - 5); ctx.stroke();
-    ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#090d16';
-    ctx.beginPath(); ctx.roundRect(cx - 3.5, cy - 5, 7, 10, 2); ctx.fill(); ctx.stroke();
-  });
-
-  ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.5;
+  // Darker vertical robe folds
+  ctx.strokeStyle = '#2b0909'; ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(-11, -9);
-  ctx.quadraticCurveTo(4, -6, 14, 6);
-  ctx.quadraticCurveTo(22, 18 + scrollWave, 32, 22 + scrollWave);
-  ctx.lineTo(26, 28 + scrollWave);
-  ctx.quadraticCurveTo(14, 24 + scrollWave, 6, 10);
-  ctx.quadraticCurveTo(-2, -1, -12, -3);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(-7, -6); ctx.lineTo(-1, -5);
-  ctx.moveTo(8, 10); ctx.lineTo(15, 13);
-  ctx.moveTo(16, 18 + scrollWave * 0.6); ctx.lineTo(24, 21 + scrollWave * 0.6);
+  ctx.moveTo(-7, -2); ctx.lineTo(-11, 27);
+  ctx.moveTo(0, -2);  ctx.lineTo(1, 28);
+  ctx.moveTo(8, -2);  ctx.lineTo(12, 27);
   ctx.stroke();
 
-  // Left arm holding the paper scroll
-  const scrollHand = drawArticulatedArm(13, -12, 1.35, 12, 1.15, 12, 7.5, 4.5, '#991b1b', '#e2e8f0');
-  ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.2;
-  [-2, 0.5, 3].forEach(dy => {
-    ctx.fillRect(scrollHand.wx - 3, scrollHand.wy + dy - 1, 5, 2);
+  // Jagged crimson mantle shawl & chain with heavy iron padlock on chest
+  ctx.fillStyle = '#881b1b'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(-18, -15); ctx.lineTo(18, -15);
+  ctx.lineTo(22, -2); ctx.lineTo(13, -6); ctx.lineTo(7, 1);
+  ctx.lineTo(0, -5); ctx.lineTo(-7, 1); ctx.lineTo(-13, -6); ctx.lineTo(-22, -2);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // Iron chain & chest padlock
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.0;
+  ctx.beginPath(); ctx.moveTo(-9, -15); ctx.quadraticCurveTo(0, -8, 9, -15); ctx.stroke();
+  ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.roundRect(-3.5, -11, 7, 8, 1.5); ctx.fill(); ctx.stroke();
+
+  // Ribbed bone waist-belt & twin hanging brass censers on right hip
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(-13, 3, 26, 4); ctx.strokeRect(-13, 3, 26, 4);
+  [9, 15].forEach((cxBase, idx) => {
+    const cx = cxBase + censerSway;
+    const cy = 14 + idx * 2.5;
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(cxBase - 1, 6); ctx.lineTo(cx, cy - 5); ctx.stroke();
+    ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(cx - 3.2, cy - 5, 6.4, 10, 2); ctx.fill(); ctx.stroke();
   });
 
-  if (swipeProg > 0) {
-    const clawX = -26 - swipeProg * 48;
-    const clawY = -12 + Math.sin(swipeProg * Math.PI) * 18;
-    const clawRot = -0.5 + swipeProg * 1.35;
-    const alpha = Math.sin(swipeProg * Math.PI);
+  // Spiked iron halo collar behind hooded head
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3.2;
+  ctx.beginPath(); ctx.arc(0, -23, 15, Math.PI * 0.78, Math.PI * 2.22); ctx.stroke();
+  ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.4;
+  for (let k = 0; k < 6; k++) {
+    const a = Math.PI * 0.82 + (k / 5) * Math.PI * 1.36;
+    const bx = Math.cos(a) * 15, by = -23 + Math.sin(a) * 15;
+    ctx.beginPath();
+    ctx.moveTo(bx - Math.sin(a) * 2.4, by + Math.cos(a) * 2.4);
+    ctx.lineTo(Math.cos(a) * 22.5, -23 + Math.sin(a) * 22.5);
+    ctx.lineTo(bx + Math.sin(a) * 2.4, by - Math.cos(a) * 2.4);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
 
+  // Stitched crimson executioner hood with spiked circular void-face
+  ctx.fillStyle = '#881b1b';
+  ctx.beginPath();
+  ctx.moveTo(-12, -16);
+  ctx.quadraticCurveTo(-13, -34, 0, -37);
+  ctx.quadraticCurveTo(13, -34, 12, -16);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Void mask & glowing red eye pinhole
+  ctx.fillStyle = '#090d16';
+  ctx.beginPath(); ctx.arc(-1, -23, 6.2, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath(); ctx.arc(-2.5, -23, 1.5, 0, Math.PI * 2); ctx.fill();
+
+  // CHORUS HAND (Viewer's right arm): rests calmly near chest in idle (`image_8.png`), lifts HIGH upward on attack (`image (1)_4.png`)!
+  const chorusUpperAng = 1.05 - castProg * 2.38; // Resting downward-forward -> raised high overhead!
+  const chorusElbowAng = 1.15 - castProg * 0.95;
+  const chorusHand = drawArticulatedArm(13, -12, chorusUpperAng, 13, chorusElbowAng, 12, 7.5, 4.5, '#7f1d1d', '#cbd5e1');
+  // Skeletal fingers on chorus hand
+  ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.7;
+  [-0.45, -0.12, 0.22, 0.52].forEach(fa => {
+    const a = chorusHand.totalAng + fa;
+    ctx.beginPath();
+    ctx.moveTo(chorusHand.wx, chorusHand.wy);
+    ctx.lineTo(chorusHand.wx + Math.cos(a) * 6.5, chorusHand.wy + Math.sin(a) * 6.5);
+    ctx.stroke();
+  });
+
+  if (castProg > 0.25) {
     ctx.save();
-    ctx.translate(clawX, clawY);
-    ctx.rotate(clawRot);
-    ctx.globalAlpha = Math.max(0, alpha);
-    ctx.strokeStyle = 'rgba(239, 68, 68, 0.75)'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(4, 0, 26, -1.1, 0.9); ctx.stroke();
-
-    ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.ellipse(4, 0, 9, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    [-9, -3, 3, 9].forEach((fy, idx) => {
-      ctx.beginPath();
-      ctx.moveTo(-2, fy - 2);
-      ctx.quadraticCurveTo(-18, fy - 6 + idx * 2, -24, fy + 5);
-      ctx.quadraticCurveTo(-14, fy + 2, -2, fy + 2);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-    });
+    ctx.translate(chorusHand.wx, chorusHand.wy - 3);
+    ctx.strokeStyle = `rgba(239, 68, 68, ${(castProg * 0.85).toFixed(2)})`;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(0, 0, 8 + castProg * 7, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
+
+  // SCROLL HAND (Viewer's left arm, facing the hero on the left!):
+  // In idle (`image_8.png`), extended forward-left holding the top of the long vertical hanging parchment scroll.
+  // In attack (`image (1)_4.png` horizontally flipped), pulls slightly inward/forward as the long scroll tail whips out!
+  const scrollUpperAng = 2.65 - castProg * 0.45;
+  const scrollElbowAng = 0.55 + castProg * 0.45;
+  const scrollHand = drawArticulatedArm(-13, -12, scrollUpperAng, 12, scrollElbowAng, 11, 7.5, 4.5, '#7f1d1d', '#cbd5e1');
+
+  // Long Inscribed Parchment Scroll held in the scroll hand facing the hero!
+  const sx = scrollHand.wx;
+  const sy = scrollHand.wy;
+  const scrollSway = Math.sin(tick * 0.08) * 2.2;
+
+  ctx.fillStyle = '#e7d5b5';
+  ctx.strokeStyle = '#090d16';
+  ctx.lineWidth = 1.5;
+
+  if (castProg < 0.35) {
+    // Base/Idle Pose (`image_8.png`): Tall vertical hanging scroll on the left side facing the player
+    const topY = sy - 5;
+    const botY = sy + 36;
+    ctx.beginPath();
+    ctx.moveTo(sx - 6, topY);
+    ctx.quadraticCurveTo(sx, topY - 4, sx + 5, topY);
+    ctx.lineTo(sx + 6 + scrollSway * 0.5, botY);
+    ctx.lineTo(sx + 1 + scrollSway * 0.5, botY - 2.5);
+    ctx.lineTo(sx - 5 + scrollSway * 0.5, botY + 1);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Curled top scroll roll & dark runes down the parchment
+    ctx.fillStyle = '#c4ab83';
+    ctx.beginPath(); ctx.ellipse(sx - 0.5, topY, 6, 2.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#291d14'; ctx.lineWidth = 1.2;
+    for (let ly = topY + 5; ly < botY - 4; ly += 4.2) {
+      ctx.beginPath();
+      ctx.moveTo(sx - 3 + scrollSway * 0.25, ly);
+      ctx.lineTo(sx + 3 + scrollSway * 0.25, ly + 0.5);
+      ctx.stroke();
+    }
+  } else {
+    // Attack Pose (`image (1)_4.png` horizontally flipped): Scroll held at chest/left with long billowing tail sweeping toward hero!
+    const tailReach = castProg * 36;
+    ctx.beginPath();
+    ctx.moveTo(sx + 4, sy - 6);
+    ctx.quadraticCurveTo(sx - 8, sy - 2, sx - 16 - tailReach * 0.45, sy + 12);
+    ctx.quadraticCurveTo(sx - 24 - tailReach, sy + 22, sx - 32 - tailReach, sy + 18);
+    ctx.lineTo(sx - 28 - tailReach, sy + 26);
+    ctx.quadraticCurveTo(sx - 18 - tailReach * 0.7, sy + 29, sx - 8 - tailReach * 0.3, sy + 18);
+    ctx.quadraticCurveTo(sx + 2, sy + 8, sx + 7, sy + 2);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Curled scroll header & runes
+    ctx.fillStyle = '#c4ab83';
+    ctx.beginPath(); ctx.ellipse(sx + 4, sy - 3, 5.5, 3, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#291d14'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(sx - 2, sy); ctx.lineTo(sx - 8, sy + 4);
+    ctx.moveTo(sx - 10 - tailReach * 0.3, sy + 10); ctx.lineTo(sx - 18 - tailReach * 0.5, sy + 15);
+    ctx.stroke();
+  }
+
+  // Skeletal fingers gripping the scroll
+  ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.2;
+  [-2, 0.5, 3].forEach(dy => {
+    ctx.fillRect(sx - 2.5, sy + dy - 1, 4.5, 2);
+  });
 
   ctx.restore();
 }
@@ -5213,52 +5321,15 @@ function drawSatyr(atk) {
 }
 
 function drawColorfulFaeTreant(atk) {
-  const phase = tick * 0.065;
-  const sway = Math.sin(phase) * 4;
-  const whip = atk > 0 ? Math.sin(atk * Math.PI) : 0;
-
-  ctx.save();
-  ctx.translate(0, -10);
-  ctx.scale(1.2, 1.2);
-  ctx.lineWidth = 1.6; ctx.strokeStyle = '#1e1b4b';
-
-  ctx.fillStyle = '#581c87';
-  ctx.beginPath();
-  ctx.moveTo(-16, 12); ctx.lineTo(-26, 32); ctx.lineTo(-8, 32); ctx.lineTo(-5, 14);
-  ctx.moveTo(16, 12); ctx.lineTo(26, 32); ctx.lineTo(8, 32); ctx.lineTo(5, 14);
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#6b21a8';
-  ctx.beginPath(); ctx.roundRect(-15, -24, 30, 38, 7); ctx.fill(); ctx.stroke();
-
-  drawArticulatedArm(-14, -16, -2.5 - whip * 0.5, 16, -0.4 + whip * 0.7, 15 + whip * 10, 6.5, 4.5, '#4c1d95', '#10b981');
-  drawArticulatedArm(14, -16, -0.6 + whip * 0.4, 16, 0.4, 15, 6.5, 4.5, '#4c1d95', '#ec4899');
-  drawArticulatedArm(-14, -4, 2.7 + whip * 0.4, 15, -0.5 + whip * 0.6, 14 + whip * 12, 6, 4, '#581c87', '#38bdf8');
-  drawArticulatedArm(14, -4, 0.4 - whip * 0.3, 15, 0.5, 14, 6, 4, '#581c87', '#facc15');
-
-  const canopyCols = ['#ec4899', '#8b5cf6', '#06b6d4', '#10b981', '#facc15'];
-  [[0, -34, 21, 0], [-18, -28, 15, 1], [18, -28, 15, 2], [-10, -42, 13, 3], [11, -41, 13, 4]].forEach(([px, py, pr, ci]) => {
-    ctx.fillStyle = canopyCols[ci];
-    ctx.beginPath(); ctx.arc(px + sway * 0.4, py, pr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  drawFourArmedTreant(false, atk > 0 ? 0.8 : 0, {
+    outline: '#1e1b4b',
+    darkWood: '#3b0764',
+    midWood: '#581c87',
+    shoulderBrown: '#701a75',
+    leafGreen: '#c026d3',
+    leafBright: '#38bdf8',
+    eyeCol: '#fde047'
   });
-
-  const vineColors = ['#4ade80', '#f472b6', '#38bdf8', '#fde047', '#c084fc', '#2dd4bf'];
-  for (let v = 0; v < 22; v++) {
-    const vx = -34 + (v / 21) * 68;
-    const vy = -26 + Math.abs(vx) * 0.25;
-    const vLen = 22 + (v % 5) * 8;
-    const vWave = Math.sin(phase * 1.2 + v * 0.7) * 6 - whip * 10;
-    ctx.strokeStyle = vineColors[v % vineColors.length]; ctx.lineWidth = 2.1;
-    ctx.beginPath(); ctx.moveTo(vx, vy); ctx.quadraticCurveTo(vx + vWave * 0.5, vy + vLen * 0.5, vx + vWave, vy + vLen); ctx.stroke();
-    if (v % 2 === 0) {
-      ctx.fillStyle = vineColors[(v + 2) % vineColors.length];
-      ctx.beginPath(); ctx.arc(vx + vWave, vy + vLen, 2.8, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-
-  ctx.fillStyle = '#fde047';
-  ctx.fillRect(-6, -16, 3.5, 3.5); ctx.fillRect(2.5, -16, 3.5, 3.5);
-  ctx.restore();
 }
 
 function drawEnemy(x, y, r, en) {
@@ -5355,10 +5426,12 @@ function drawEnemy(x, y, r, en) {
     drawShapeWitch();
   } else if (type === 'goblin') {
     ctx.fillStyle = '#4d7c0f';
-    ctx.beginPath(); ctx.roundRect(-13, -10, 26, 28, 6); ctx.fill();
-    ctx.beginPath(); ctx.arc(0, -20, 11, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-10, -22); ctx.lineTo(-22, -26); ctx.lineTo(-10, -16); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(10, -22); ctx.lineTo(22, -26); ctx.lineTo(10, -16); ctx.fill();
+    ctx.strokeStyle = '#1a2e05';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.roundRect(-13, -10, 26, 28, 6); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -20, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-10, -22); ctx.lineTo(-22, -26); ctx.lineTo(-10, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(10, -22); ctx.lineTo(22, -26); ctx.lineTo(10, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#ef4444'; ctx.fillRect(-5, -22, 3, 3); ctx.fillRect(2, -22, 3, 3);
   } else if (type === 'bandit' || type === 'hill_clan') {
     // Upgraded Realm 5 Crag Bandit & Moon-Clan Berserker with articulated limbs, cloaks & weapons!
@@ -5964,11 +6037,44 @@ function animate() {
     ctx.fill();
   }
 
-  // 4. Characters
+  // 4. Characters (Lich is drawn AFTER the cavern darkness filter so it is NEVER darkened!)
+  const isUnlitLich = (r.prop === 'cavern' && en.visualType === 'lich');
+
+  // Fleeing flock of cave bats scattering right before/as the Lich arrives!
+  if (isUnlitLich && state.enemyHp > 0) {
+    if (state._lichArrivalEncounter !== `${state.activeRealm}-${state.encounterIdx}`) {
+      state._lichArrivalEncounter = `${state.activeRealm}-${state.encounterIdx}`;
+      state._lichBatFleeStart = performance.now();
+    }
+    const fleeElapsed = performance.now() - (state._lichBatFleeStart || 0);
+    if (fleeElapsed < 2200) {
+      const fp = fleeElapsed / 2200;
+      ctx.save();
+      for (let lb = 0; lb < 14; lb++) {
+        const bx = ex + 30 - fp * (W + 180) + (lb % 4) * 22;
+        const by = groundY - 48 - (lb % 5) * 26 - fp * 42 + Math.sin(tick * 0.25 + lb) * 9;
+        const flap = Math.sin(tick * 0.55 + lb * 1.4) * 6;
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx - 9, by - 4 + flap);
+        ctx.lineTo(bx - 4, by + 2.5);
+        ctx.lineTo(bx + 4, by + 2.5);
+        ctx.lineTo(bx + 9, by - 4 + flap);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(bx - 2.2, by - 1, 1.4, 1.4);
+        ctx.fillRect(bx + 1.0, by - 1, 1.4, 1.4);
+      }
+      ctx.restore();
+    }
+  }
+
   renderHeroEntity(ctx, hx, groundY - 30, 1);
-  if (state.enemyHp > 0) {
+  if (state.enemyHp > 0 && !isUnlitLich) {
     drawEnemy(ex, groundY - (en.isBoss ? 42 : 28), r, en);
-  } else if (isDying) {
+  } else if (isDying && !isUnlitLich) {
     // 1.5s Death Animation: turn white, then darken to black while fading out
     const ey = groundY - (en.isBoss ? 42 : 28);
     ctx.save();
@@ -6125,6 +6231,28 @@ function animate() {
       ctx.fill();
     });
     ctx.restore();
+  }
+
+  // 5c. Render Lich IN FRONT of the cavern darkness filter so it is never darkened!
+  if (isUnlitLich) {
+    if (state.enemyHp > 0) {
+      drawEnemy(ex, groundY - (en.isBoss ? 42 : 28), r, en);
+    } else if (isDying) {
+      const ey = groundY - (en.isBoss ? 42 : 28);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - Math.pow(deathProg, 1.35));
+      if (deathProg < 0.30) {
+        const whiteAmt = Math.min(1, deathProg / 0.22);
+        ctx.filter = `brightness(${1 + whiteAmt * 4}) saturate(${1 - whiteAmt})`;
+        drawEnemy(ex, ey, r, en);
+      } else {
+        const darkPhase = (deathProg - 0.30) / 0.70;
+        const brightVal = Math.max(0, 5 * (1 - darkPhase) * (1 - darkPhase));
+        ctx.filter = `brightness(${brightVal.toFixed(3)}) grayscale(1)`;
+        drawEnemy(ex, ey, r, en);
+      }
+      ctx.restore();
+    }
   }
 
   for (let i = state.particles.length - 1; i >= 0; i--) {
