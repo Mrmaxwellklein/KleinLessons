@@ -1,7 +1,7 @@
 /* ==================== 10. LAYERED RENDER PIPELINE (BG -> BG GRASS -> GROUND -> CHARS -> FG) ==================== */
-const canvas = document.getElementById('dungeonCanvas'), ctx = canvas.getContext('2d');
-const previewCanvas = document.getElementById('wardrobePreviewCanvas'), pctx = previewCanvas.getContext('2d');
-let W = 700, H = 330, tick = 0;
+var canvas = document.getElementById('dungeonCanvas'), ctx = canvas.getContext('2d');
+var previewCanvas = document.getElementById('wardrobePreviewCanvas'), pctx = previewCanvas.getContext('2d');
+var W = 700, H = 330, tick = 0;
 
 function resizeCanvas() {
   const container = document.getElementById('stage-container');
@@ -538,40 +538,71 @@ function drawSmaugsDenScene(groundY) {
     ctx.fillRect(cx - 18, groundY - 14, 36, 14);
   }
 
-  // 2. Three parallax gold layers — all piles 3x taller (132px / 102px / 78px)
+  // 2. Three parallax gold layers — randomly clumped coins + rare slow goblin head peek behind a pile!
   const goldLayers = [
     { speed: 0.10, amp: 132, color: '#78350f', count: 6, yBase: groundY - 10 },
     { speed: 0.20, amp: 102, color: '#ca8a04', count: 7, yBase: groundY - 4 },
     { speed: 0.34, amp: 78,  color: '#facc15', count: 8, yBase: groundY + 2 }
   ];
-  const peekCycle = tick % 1200;
-  const peekActive = peekCycle < 180;
-  const peekLift = peekActive ? Math.sin((peekCycle / 180) * Math.PI) * 16 : 0;
+  // Rare slow peek (~once every 32 seconds at 60fps; lasts 260 ticks = ~4.3s):
+  // slowly rises (0..75), watches steadily (75..185), then slowly sinks back below the hill (185..260)
+  const peekCycle = tick % 1920;
+  const peekActive = peekCycle < 260;
+  let peekRatio = 0;
+  if (peekActive) {
+    if (peekCycle < 75) peekRatio = peekCycle / 75;
+    else if (peekCycle < 185) peekRatio = 1;
+    else peekRatio = Math.max(0, 1 - (peekCycle - 185) / 75);
+  }
+  const peekLift = peekRatio * 14;
 
   goldLayers.forEach((lyr, lIdx) => {
     const span = W + 280;
     for (let p = 0; p < lyr.count; p++) {
       const px = (((p * (span / lyr.count) + lIdx * 48 - tick * lyr.speed) % span) + span) % span - 140;
 
-      // Goblin head peeking just behind the middle pile on layer 1 & moving with it
+      // Rare Goblin head slowly rising behind the crest of middle pile (lIdx === 1, p === 2)
       if (lIdx === 1 && p === 2 && peekActive) {
-        const gx = px + 3;
-        const gy = lyr.yBase - lyr.amp * 0.55 - peekLift;
-        ctx.fillStyle = '#4d7c0f';
-        ctx.beginPath(); ctx.arc(gx, gy, 8.5, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(gx - 4, gy - 4.5, 2.2, 2.2);
-        ctx.fillRect(gx + 1.8, gy - 4.5, 2.2, 2.2);
+        const crestY = lyr.yBase - lyr.amp * 0.50;
+        const gx = px + 2;
+        const gy = crestY + 7 - peekLift;
 
-        // Small spout of gold coins rising beside the peeking head
-        for (let k = 0; k < 5; k++) {
-          const spX = gx - 8 + k * 4;
-          const spY = gy - 8 - (peekLift * 0.5) + (k % 2) * 3;
-          ctx.fillStyle = '#fef08a';
-          ctx.beginPath(); ctx.ellipse(spX, spY, 2.6, 1.6, 0.2, 0, Math.PI * 2); ctx.fill();
+        // Small burst of gold coins popping out when he rises!
+        if (peekCycle < 95) {
+          const bp = peekCycle / 95;
+          const burstSeeds = [-14, -8, -3, 4, 10, 15];
+          burstSeeds.forEach((bxOff, bIdx) => {
+            const arcX = gx + bxOff * (0.4 + bp * 0.9);
+            const arcY = crestY - 4 - Math.sin(bp * Math.PI) * (14 + (bIdx % 3) * 5) + bp * bp * 12;
+            ctx.fillStyle = bIdx % 2 === 0 ? '#fef08a' : '#fde047';
+            ctx.strokeStyle = '#92400e'; ctx.lineWidth = 0.8;
+            ctx.beginPath(); ctx.ellipse(arcX, arcY, 2.7, 1.7, bp * 3 + bIdx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
         }
+
+        // Detailed peeking goblin head (pointed ears, green brow, glowing eyes) emerging from behind the hill
+        ctx.save();
+        ctx.fillStyle = '#4d7c0f';
+        ctx.strokeStyle = '#1a2e05';
+        ctx.lineWidth = 1.4;
+        // Pointed goblin ears
+        ctx.beginPath();
+        ctx.moveTo(gx - 6, gy - 3); ctx.lineTo(gx - 13, gy - 6); ctx.lineTo(gx - 6, gy + 1);
+        ctx.moveTo(gx + 6, gy - 3); ctx.lineTo(gx + 13, gy - 6); ctx.lineTo(gx + 6, gy + 1);
+        ctx.fill(); ctx.stroke();
+        // Rounded goblin head
+        ctx.beginPath(); ctx.arc(gx, gy, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Glowing yellow-red eyes watching the hero
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(gx - 4.2, gy - 2.5, 2.6, 2.2);
+        ctx.fillRect(gx + 1.6, gy - 2.5, 2.6, 2.2);
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(gx - 3.6, gy - 2.0, 1.2, 1.2);
+        ctx.fillRect(gx + 2.0, gy - 2.0, 1.2, 1.2);
+        ctx.restore();
       }
 
+      // Gold mound silhouette
       ctx.fillStyle = lyr.color;
       ctx.beginPath();
       ctx.moveTo(px - 76, lyr.yBase);
@@ -579,17 +610,30 @@ function drawSmaugsDenScene(groundY) {
       ctx.closePath();
       ctx.fill();
 
-      // Plenty of scattered coins on each pile
-      ctx.fillStyle = '#fef08a';
-      for (let cn = -3; cn <= 3; cn++) {
-        const coinX = px + cn * 11;
-        const coinY = lyr.yBase - lyr.amp * (0.38 - Math.abs(cn) * 0.07);
-        ctx.beginPath(); ctx.ellipse(coinX, coinY, 3.0, 1.8, 0, 0, Math.PI * 2); ctx.fill();
-      }
+      // Randomly clumped coins inside each gold pile (2-3 organic clusters per pile!)
+      const pileSeed = (lIdx * 97 + p * 31) >>> 0;
+      const clusterCenters = [
+        { dx: -24 + (pileSeed % 17), fracY: 0.20 + ((pileSeed >> 2) % 10) * 0.01 },
+        { dx:   4 + ((pileSeed >> 3) % 19), fracY: 0.30 + ((pileSeed >> 4) % 10) * 0.01 },
+        { dx: -10 + ((pileSeed >> 5) % 25), fracY: 0.14 + ((pileSeed >> 1) % 8) * 0.01 }
+      ];
+      clusterCenters.forEach((cl, cIdx) => {
+        const subCount = 4 + ((pileSeed + cIdx) % 3);
+        for (let sc = 0; sc < subCount; sc++) {
+          const h = ((pileSeed + cIdx * 13 + sc * 29) * 2654435761) >>> 0;
+          const ox = cl.dx + ((h % 19) - 9) * 1.15;
+          const maxRise = lyr.amp * 0.46 * Math.max(0.15, 1 - (ox / 68) * (ox / 68));
+          const oy = lyr.yBase - Math.min(maxRise, lyr.amp * cl.fracY + ((h >> 8) % 13) - 4);
+          ctx.fillStyle = (sc + cIdx) % 2 === 0 ? '#fef08a' : '#fde047';
+          ctx.beginPath();
+          ctx.ellipse(px + ox, oy, 2.7, 1.6, ((h >> 4) % 6) * 0.25, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
     }
   });
 
-  // 3. Full-floor brick tiling + dense random distribution of gold coins across the floor
+  // 3. Full-floor brick tiling + heavily scattered gold coins across the floor!
   ctx.fillStyle = '#44403c';
   ctx.fillRect(0, groundY, W, H - groundY);
   for (let by = groundY; by < H; by += 8) {
@@ -600,11 +644,17 @@ function drawSmaugsDenScene(groundY) {
       ctx.strokeRect(bx + rowShift, by, 28, 8);
     }
   }
-  for (let cSeed = 0; cSeed < 75; cSeed++) {
-    const cx = ((cSeed * 73 + ((cSeed * 29) % 23)) % Math.max(10, W - 8)) + 4;
-    const cy = groundY + 3 + ((cSeed * 19 + ((cSeed * 11) % 13)) % Math.max(4, H - groundY - 5));
-    ctx.fillStyle = cSeed % 2 === 0 ? '#fde047' : '#fbbf24';
-    ctx.beginPath(); ctx.ellipse(cx, cy, 2.8, 1.7, (cSeed % 4) * 0.2, 0, Math.PI * 2); ctx.fill();
+  const floorCoinSpan = W + 120;
+  for (let cSeed = 0; cSeed < 175; cSeed++) {
+    const h1 = ((cSeed * 2654435761) >>> 0);
+    const h2 = ((cSeed * 2246822519) >>> 0);
+    const rawCx = ((h1 % 10000) / 10000) * floorCoinSpan - tick * 0.25;
+    const cx = ((rawCx % floorCoinSpan) + floorCoinSpan) % floorCoinSpan - 60;
+    const cy = groundY + 2 + ((h2 % 1000) / 1000) * Math.max(6, H - groundY - 4);
+    ctx.fillStyle = cSeed % 3 === 0 ? '#fef08a' : cSeed % 2 === 0 ? '#fde047' : '#f59e0b';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 2.7, 1.6, (h2 % 7) * 0.3, 0, Math.PI * 2);
+    ctx.fill();
   }
 }
 
@@ -5092,64 +5142,39 @@ function drawColossalBoneNecromancer(atk) {
   }
 
   // SCROLL HAND (Viewer's left arm, facing the hero on the left!):
-  // In idle (`image_8.png`), extended forward-left holding the top of the long vertical hanging parchment scroll.
-  // In attack (`image (1)_4.png` horizontally flipped), pulls slightly inward/forward as the long scroll tail whips out!
-  const scrollUpperAng = 2.65 - castProg * 0.45;
-  const scrollElbowAng = 0.55 + castProg * 0.45;
+  // Remains stationary during the attack while only the chorus hand rises overhead!
+  const scrollUpperAng = 2.65;
+  const scrollElbowAng = 0.55;
   const scrollHand = drawArticulatedArm(-13, -12, scrollUpperAng, 12, scrollElbowAng, 11, 7.5, 4.5, '#7f1d1d', '#cbd5e1');
 
-  // Long Inscribed Parchment Scroll held in the scroll hand facing the hero!
+  // Long Inscribed Parchment Scroll held steady in the scroll hand facing the hero
   const sx = scrollHand.wx;
   const sy = scrollHand.wy;
-  const scrollSway = Math.sin(tick * 0.08) * 2.2;
+  const scrollSway = castProg > 0 ? 0 : Math.sin(tick * 0.08) * 1.8;
 
   ctx.fillStyle = '#e7d5b5';
   ctx.strokeStyle = '#090d16';
   ctx.lineWidth = 1.5;
 
-  if (castProg < 0.35) {
-    // Base/Idle Pose (`image_8.png`): Tall vertical hanging scroll on the left side facing the player
-    const topY = sy - 5;
-    const botY = sy + 36;
-    ctx.beginPath();
-    ctx.moveTo(sx - 6, topY);
-    ctx.quadraticCurveTo(sx, topY - 4, sx + 5, topY);
-    ctx.lineTo(sx + 6 + scrollSway * 0.5, botY);
-    ctx.lineTo(sx + 1 + scrollSway * 0.5, botY - 2.5);
-    ctx.lineTo(sx - 5 + scrollSway * 0.5, botY + 1);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
+  const topY = sy - 5;
+  const botY = sy + 36;
+  ctx.beginPath();
+  ctx.moveTo(sx - 6, topY);
+  ctx.quadraticCurveTo(sx, topY - 4, sx + 5, topY);
+  ctx.lineTo(sx + 6 + scrollSway * 0.5, botY);
+  ctx.lineTo(sx + 1 + scrollSway * 0.5, botY - 2.5);
+  ctx.lineTo(sx - 5 + scrollSway * 0.5, botY + 1);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
 
-    // Curled top scroll roll & dark runes down the parchment
-    ctx.fillStyle = '#c4ab83';
-    ctx.beginPath(); ctx.ellipse(sx - 0.5, topY, 6, 2.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#291d14'; ctx.lineWidth = 1.2;
-    for (let ly = topY + 5; ly < botY - 4; ly += 4.2) {
-      ctx.beginPath();
-      ctx.moveTo(sx - 3 + scrollSway * 0.25, ly);
-      ctx.lineTo(sx + 3 + scrollSway * 0.25, ly + 0.5);
-      ctx.stroke();
-    }
-  } else {
-    // Attack Pose (`image (1)_4.png` horizontally flipped): Scroll held at chest/left with long billowing tail sweeping toward hero!
-    const tailReach = castProg * 36;
+  // Curled top scroll roll & dark runes down the parchment
+  ctx.fillStyle = '#c4ab83';
+  ctx.beginPath(); ctx.ellipse(sx - 0.5, topY, 6, 2.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#291d14'; ctx.lineWidth = 1.2;
+  for (let ly = topY + 5; ly < botY - 4; ly += 4.2) {
     ctx.beginPath();
-    ctx.moveTo(sx + 4, sy - 6);
-    ctx.quadraticCurveTo(sx - 8, sy - 2, sx - 16 - tailReach * 0.45, sy + 12);
-    ctx.quadraticCurveTo(sx - 24 - tailReach, sy + 22, sx - 32 - tailReach, sy + 18);
-    ctx.lineTo(sx - 28 - tailReach, sy + 26);
-    ctx.quadraticCurveTo(sx - 18 - tailReach * 0.7, sy + 29, sx - 8 - tailReach * 0.3, sy + 18);
-    ctx.quadraticCurveTo(sx + 2, sy + 8, sx + 7, sy + 2);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    // Curled scroll header & runes
-    ctx.fillStyle = '#c4ab83';
-    ctx.beginPath(); ctx.ellipse(sx + 4, sy - 3, 5.5, 3, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#291d14'; ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(sx - 2, sy); ctx.lineTo(sx - 8, sy + 4);
-    ctx.moveTo(sx - 10 - tailReach * 0.3, sy + 10); ctx.lineTo(sx - 18 - tailReach * 0.5, sy + 15);
+    ctx.moveTo(sx - 3 + scrollSway * 0.25, ly);
+    ctx.lineTo(sx + 3 + scrollSway * 0.25, ly + 0.5);
     ctx.stroke();
   }
 
@@ -5158,6 +5183,48 @@ function drawColossalBoneNecromancer(atk) {
   [-2, 0.5, 3].forEach(dy => {
     ctx.fillRect(sx - 2.5, sy + dy - 1, 4.5, 2);
   });
+
+  // Flying spectral bone-claw projectile sweeping toward the hero during attack!
+  const swipeProg = atk > 0.25 ? Math.min(1, (atk - 0.25) / 0.75) : 0;
+  if (swipeProg > 0) {
+    const clawX = -24 - swipeProg * 68;
+    const clawY = -12 + Math.sin(swipeProg * Math.PI) * 16;
+    const clawRot = -0.45 + swipeProg * 1.25;
+    const alpha = Math.sin(swipeProg * Math.PI);
+
+    ctx.save();
+    ctx.translate(clawX, clawY);
+    ctx.rotate(clawRot);
+    ctx.globalAlpha = Math.max(0, alpha);
+
+    // Crimson necrotic slash arc
+    ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+    ctx.lineWidth = 4.2;
+    ctx.beginPath();
+    ctx.arc(4, 0, 26, -1.1, 0.9);
+    ctx.stroke();
+
+    // Giant skeletal bone-claw palm + 4 curved bone talons
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#7f1d1d';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(4, 0, 9, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    [-9, -3, 3, 9].forEach((fy, idx) => {
+      ctx.beginPath();
+      ctx.moveTo(-2, fy - 2);
+      ctx.quadraticCurveTo(-18, fy - 6 + idx * 2, -25, fy + 5);
+      ctx.quadraticCurveTo(-14, fy + 2, -2, fy + 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    ctx.restore();
+  }
 
   ctx.restore();
 }
@@ -6186,8 +6253,20 @@ function animate() {
     const lctx = lc.getContext('2d');
     lctx.globalCompositeOperation = 'source-over';
     lctx.clearRect(0, 0, W, H);
-    // Deep shadow blanket covering background, ground, characters AND foreground
-    lctx.fillStyle = 'rgba(1, 2, 5, 0.88)';
+    // Smooth, epilepsy-safe 2-second illumination wave when the Lich spawns in so you see the bats flee!
+    let lichLightBoost = 0;
+    if (isUnlitLich && state._lichBatFleeStart) {
+      const el = performance.now() - state._lichBatFleeStart;
+      if (el >= 0 && el < 2000) {
+        if (el < 450) lichLightBoost = el / 450;
+        else if (el < 1100) lichLightBoost = 1;
+        else lichLightBoost = Math.max(0, 1 - (el - 1100) / 900);
+      }
+    }
+
+    // Deep shadow blanket covering background, ground, characters AND foreground (fades smoothly during Lich arrival)
+    const baseDarkAlpha = 0.88 * (1 - lichLightBoost * 0.72);
+    lctx.fillStyle = `rgba(1, 2, 5, ${baseDarkAlpha.toFixed(3)})`;
     lctx.fillRect(0, 0, W, H);
 
     // Punch warm circular light holes for each passing wall torch!
@@ -6236,6 +6315,18 @@ function animate() {
   // 5c. Render Lich IN FRONT of the cavern darkness filter so it is never darkened!
   if (isUnlitLich) {
     if (state.enemyHp > 0) {
+      const el = performance.now() - (state._lichBatFleeStart || 0);
+      if (el >= 0 && el < 2000) {
+        const wave = el < 450 ? (el / 450) : el < 1100 ? 1 : Math.max(0, 1 - (el - 1100) / 900);
+        ctx.save();
+        const arriveGlow = ctx.createRadialGradient(ex, groundY - 56, 8, ex, groundY - 56, 240);
+        arriveGlow.addColorStop(0, `rgba(220, 252, 231, ${(wave * 0.34).toFixed(3)})`);
+        arriveGlow.addColorStop(0.55, `rgba(163, 230, 53, ${(wave * 0.14).toFixed(3)})`);
+        arriveGlow.addColorStop(1, 'rgba(163, 230, 53, 0)');
+        ctx.fillStyle = arriveGlow;
+        ctx.beginPath(); ctx.arc(ex, groundY - 56, 240, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
       drawEnemy(ex, groundY - (en.isBoss ? 42 : 28), r, en);
     } else if (isDying) {
       const ey = groundY - (en.isBoss ? 42 : 28);
