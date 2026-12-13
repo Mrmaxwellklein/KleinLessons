@@ -1594,110 +1594,198 @@ function drawBackgroundLayers(r) {
     }
     drawWindStreams('rgba(253, 186, 116, 0.2)', 1.15);
   } else if (r.prop === 'cavern') {
-    // Pitch-black terrifying subterranean cavern where ONLY a rare flickering wall torch provides real light,
-    // and gemstones are physically embedded ON stalagmites, stalactites, and cavern rock pillars!
+    // Pitch-black terrifying cavern:
+    // 1) Very back rock wall with MORE COMMON wall torches (strictly between cave entrances!)
+    // 2) Varied cave entrance holes
+    // 3) Environmental storytelling (slumped skeletons & discarded unlit torches)
+    // 4) Lots of hanging bats (barely visible without torchlight) that occasionally fly off in groups
+    // 5) Stalactites & stalagmites with gemstones embedded ON them
     const gemColors = ['#38bdf8', '#f472b6', '#34d399', '#fde047', '#c084fc'];
-    const span = W + 220;
+    const span = Math.max(960, W + 320);
 
-    // Pitch-black cavern darkness base
-    ctx.fillStyle = '#010204';
+    // Solid pitch-black deep cavern rock wall
+    ctx.fillStyle = '#030609';
     ctx.fillRect(0, 0, W, groundY);
 
-    // Rare wall torch (1 per wide cycle) casting a warm radial glow across the dark cavern!
-    const torchSpan = W + 760;
-    const torchX = (((W * 0.52 - tick * 0.14) % torchSpan) + torchSpan) % torchSpan - 380;
-    const torchY = groundY - 54;
-    const torchFlick = Math.sin(tick * 0.28) * 3;
-    const torchGlow = ctx.createRadialGradient(torchX, torchY - 8, 4, torchX, torchY - 8, 175 + torchFlick * 3);
-    torchGlow.addColorStop(0, 'rgba(251, 146, 60, 0.42)');
-    torchGlow.addColorStop(0.45, 'rgba(217, 119, 6, 0.16)');
-    torchGlow.addColorStop(1, 'rgba(1, 2, 4, 0)');
-    ctx.fillStyle = torchGlow;
-    ctx.fillRect(0, 0, W, groundY);
-
-    // Layer 0: Deep distant dark cavern pillars & arches (slowest parallax)
-    for (let d = 0; d < 7; d++) {
-      const dx = (((d * (span / 7) - tick * 0.05) % span) + span) % span - 110;
-      const dTop = 68 + (d % 3) * 26;
-      const dBot = 52 + ((d + 2) % 3) * 22;
-      ctx.fillStyle = '#04090c';
-      ctx.beginPath(); ctx.moveTo(dx - 30, 0); ctx.lineTo(dx, dTop); ctx.lineTo(dx + 30, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(dx - 32, groundY); ctx.lineTo(dx, groundY - dBot); ctx.lineTo(dx + 32, groundY); ctx.closePath(); ctx.fill();
-    }
-
-    // Deep pitch-black cavern tunnels with ominous blinking eyes inside
-    for (let tn = 0; tn < 3; tn++) {
-      const tx = (((tn * 265 + 115 - tick * 0.10) % span) + span) % span - 90;
-      const ty = groundY - 76;
-      ctx.fillStyle = '#000000';
+    // Subtle textured back rock wall striations
+    ctx.fillStyle = '#060c10';
+    for (let rw = 0; rw < 14; rw++) {
+      const rx = (((rw * (span / 14) - tick * 0.08) % span) + span) % span - 160;
       ctx.beginPath();
-      ctx.arc(tx, ty, 44, Math.PI, 0);
-      ctx.lineTo(tx + 44, groundY);
-      ctx.lineTo(tx - 44, groundY);
+      ctx.moveTo(rx - 36, 0);
+      ctx.lineTo(rx + 12, groundY * 0.45);
+      ctx.lineTo(rx - 22, groundY);
+      ctx.lineTo(rx - 52, groundY);
       ctx.closePath();
       ctx.fill();
-
-      const blink = Math.sin(tick * 0.015 + tn * 2.4);
-      if (blink > 0.25) {
-        ctx.save();
-        ctx.globalAlpha = Math.min(1, (blink - 0.25) * 3.0);
-        ctx.fillStyle = tn % 2 === 0 ? '#ef4444' : '#fde047';
-        ctx.beginPath();
-        ctx.ellipse(tx - 8, ty - 10, 3.0, 1.9, 0, 0, Math.PI * 2);
-        ctx.ellipse(tx + 8, ty - 10, 3.0, 1.9, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
     }
 
-    // Draw the rare wall torch sconce & flame on the cavern wall
-    ctx.fillStyle = '#451a03';
-    ctx.fillRect(torchX - 2, torchY - 4, 4, 16);
-    ctx.fillStyle = '#f97316';
-    ctx.beginPath();
-    ctx.moveTo(torchX - 5, torchY - 4);
-    ctx.quadraticCurveTo(torchX, torchY - 18 - torchFlick, torchX + 5, torchY - 4);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#fef08a';
-    ctx.beginPath();
-    ctx.moveTo(torchX - 2.5, torchY - 4);
-    ctx.quadraticCurveTo(torchX, torchY - 12 + torchFlick * 0.5, torchX + 2.5, torchY - 4);
-    ctx.closePath(); ctx.fill();
+    // VERY BACK LAYER: More common wall torches mounted strictly on solid rock wall pillars (NEVER on cave entrances!)
+    // Cave entrances sit at fractions [0.14, 0.34, 0.56, 0.76, 0.92]; wall torches sit cleanly between them at [0.04, 0.24, 0.45, 0.66, 0.84]!
+    const torchFracs = [0.04, 0.24, 0.45, 0.66, 0.84];
+    state._cavernTorches = [];
+    torchFracs.forEach((tf, tIdx) => {
+      const tx = (((span * tf - tick * 0.12) % span) + span) % span - 160;
+      const ty = groundY - 56 - (tIdx % 2) * 10;
+      const flick = Math.sin(tick * 0.28 + tIdx * 1.9) * 3;
+      state._cavernTorches.push({ x: tx, y: ty - 8, flick });
 
-    // Detailed dark stalactites & stalagmites with gemstones attached directly ON them!
+      // Iron wall bracket + wooden torch shaft
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(tx - 4, ty + 2, 8, 3);
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(tx - 2, ty - 5, 4, 17);
+
+      // Flickering flame
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.moveTo(tx - 5.5, ty - 5);
+      ctx.quadraticCurveTo(tx, ty - 20 - flick, tx + 5.5, ty - 5);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.moveTo(tx - 2.6, ty - 5);
+      ctx.quadraticCurveTo(tx, ty - 13 + flick * 0.5, tx + 2.6, ty - 5);
+      ctx.closePath(); ctx.fill();
+    });
+
+    // Layer 0: Deep distant dark cavern pillars (slowest parallax)
+    for (let d = 0; d < 7; d++) {
+      const dx = (((d * (span / 7) - tick * 0.05) % span) + span) % span - 160;
+      const dTop = 64 + (d % 3) * 24;
+      const dBot = 48 + ((d + 2) % 3) * 20;
+      ctx.fillStyle = '#050b0e';
+      ctx.beginPath(); ctx.moveTo(dx - 28, 0); ctx.lineTo(dx, dTop); ctx.lineTo(dx + 28, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(dx - 30, groundY); ctx.lineTo(dx, groundY - dBot); ctx.lineTo(dx + 30, groundY); ctx.closePath(); ctx.fill();
+    }
+
+    // 2. Varied Cave Entrance Holes (placed strictly at [0.14, 0.34, 0.56, 0.76, 0.92], never overlapping wall torches!)
+    const caveEntrances = [
+      { frac: 0.14, kind: 'tall_jagged', w: 34, h: 96, eyes: true,  eyeCol: '#ef4444' },
+      { frac: 0.34, kind: 'wide_low',    w: 58, h: 54, eyes: false, eyeCol: '#fde047' },
+      { frac: 0.56, kind: 'crooked_arch',w: 44, h: 84, eyes: true,  eyeCol: '#fde047' },
+      { frac: 0.76, kind: 'split_crack', w: 26, h: 108,eyes: false, eyeCol: '#ef4444' },
+      { frac: 0.92, kind: 'boulder_mouth',w: 52, h: 68, eyes: true,  eyeCol: '#38bdf8' }
+    ];
+    caveEntrances.forEach((ce, idx) => {
+      const cx = (((span * ce.frac - tick * 0.12) % span) + span) % span - 160;
+      ctx.fillStyle = '#000000';
+      ctx.strokeStyle = '#0a1418';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (ce.kind === 'tall_jagged') {
+        ctx.moveTo(cx - ce.w, groundY);
+        ctx.lineTo(cx - ce.w * 0.85, groundY - ce.h * 0.55);
+        ctx.lineTo(cx - ce.w * 0.25, groundY - ce.h * 0.92);
+        ctx.lineTo(cx + ce.w * 0.10, groundY - ce.h);
+        ctx.lineTo(cx + ce.w * 0.75, groundY - ce.h * 0.62);
+        ctx.lineTo(cx + ce.w, groundY);
+      } else if (ce.kind === 'wide_low') {
+        ctx.moveTo(cx - ce.w, groundY);
+        ctx.quadraticCurveTo(cx - ce.w * 0.7, groundY - ce.h, cx, groundY - ce.h * 0.92);
+        ctx.quadraticCurveTo(cx + ce.w * 0.75, groundY - ce.h * 1.05, cx + ce.w, groundY);
+      } else if (ce.kind === 'crooked_arch') {
+        ctx.moveTo(cx - ce.w, groundY);
+        ctx.lineTo(cx - ce.w * 0.9, groundY - ce.h * 0.52);
+        ctx.quadraticCurveTo(cx - ce.w * 0.2, groundY - ce.h * 1.08, cx + ce.w * 0.65, groundY - ce.h * 0.78);
+        ctx.lineTo(cx + ce.w, groundY);
+      } else if (ce.kind === 'split_crack') {
+        ctx.moveTo(cx - ce.w, groundY);
+        ctx.lineTo(cx - ce.w * 0.5, groundY - ce.h * 0.48);
+        ctx.lineTo(cx - ce.w * 0.8, groundY - ce.h * 0.78);
+        ctx.lineTo(cx, groundY - ce.h);
+        ctx.lineTo(cx + ce.w * 0.65, groundY - ce.h * 0.65);
+        ctx.lineTo(cx + ce.w, groundY);
+      } else {
+        ctx.arc(cx, groundY - ce.h * 0.45, ce.w * 0.85, Math.PI, 0);
+        ctx.lineTo(cx + ce.w, groundY);
+        ctx.lineTo(cx - ce.w, groundY);
+      }
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      if (ce.eyes) {
+        const blink = Math.sin(tick * 0.016 + idx * 2.3);
+        if (blink > 0.25) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, (blink - 0.25) * 3.0);
+          ctx.fillStyle = ce.eyeCol;
+          const ey = groundY - ce.h * 0.42;
+          ctx.beginPath();
+          ctx.ellipse(cx - 7, ey, 2.8, 1.8, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx + 7, ey, 2.8, 1.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    });
+
+    // 3. Environmental Storytelling: Fallen Adventurer Skeletons & Discarded Unlit Torches along the cavern floor!
+    const relicSpots = [0.19, 0.48, 0.79];
+    relicSpots.forEach((rf, rIdx) => {
+      const rx = (((span * rf - tick * 0.14) % span) + span) % span - 160;
+      const ry = groundY - 2;
+
+      // Slumped skeleton skull, ribcage & scattered bones
+      ctx.fillStyle = '#cbd5e1';
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 1.2;
+      // Skull tilted on ground
+      ctx.beginPath(); ctx.arc(rx - 8, ry - 5, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(rx - 10, ry - 6, 1.8, 1.8);
+      ctx.fillRect(rx - 6.5, ry - 6, 1.8, 1.8);
+      // Ribcage & limb bones
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(rx - 2, ry - 3); ctx.lineTo(rx + 12, ry - 2);
+      ctx.moveTo(rx + 1, ry - 6); ctx.lineTo(rx + 3, ry - 1);
+      ctx.moveTo(rx + 5, ry - 6); ctx.lineTo(rx + 7, ry - 1);
+      ctx.moveTo(rx + 10, ry - 2); ctx.lineTo(rx + 20, ry - 5);
+      ctx.stroke();
+
+      // Discarded burnt-out wooden torch lying beside the skeleton!
+      ctx.save();
+      ctx.translate(rx + 16 + (rIdx % 2) * 8, ry - 2);
+      ctx.rotate(0.22);
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(-9, -1.5, 16, 3);
+      ctx.fillStyle = '#1c1917'; // Charred unlit torch head
+      ctx.beginPath(); ctx.roundRect(6, -2.5, 5, 5, 1.5); ctx.fill();
+      ctx.restore();
+    });
+
+    // 4. Detailed dark stalactites & stalagmites with gemstones embedded ON them!
     for (let i = 0; i < 8; i++) {
-      const sx = (((i * (span / 8) - tick * 0.16) % span) + span) % span - 90;
+      const sx = (((i * (span / 8) - tick * 0.16) % span) + span) % span - 160;
       const topH = 56 + (i % 3) * 22;
       const botH = 46 + ((i + 1) % 3) * 18;
 
-      // Dark shadowy stalactite
-      ctx.fillStyle = '#09191a';
+      ctx.fillStyle = '#0c1f21';
       ctx.beginPath();
       ctx.moveTo(sx - 20, 0); ctx.lineTo(sx, topH); ctx.lineTo(sx, 0);
       ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#030a0b';
+      ctx.fillStyle = '#050e10';
       ctx.beginPath();
       ctx.moveTo(sx, 0); ctx.lineTo(sx, topH); ctx.lineTo(sx + 20, 0);
       ctx.closePath(); ctx.fill();
 
-      // Dark shadowy stalagmite
-      ctx.fillStyle = '#0b1f20';
+      ctx.fillStyle = '#0e2426';
       ctx.beginPath();
       ctx.moveTo(sx - 20, groundY); ctx.lineTo(sx, groundY - botH); ctx.lineTo(sx, groundY);
       ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#030a0b';
+      ctx.fillStyle = '#050e10';
       ctx.beginPath();
       ctx.moveTo(sx, groundY); ctx.lineTo(sx, groundY - botH); ctx.lineTo(sx + 20, groundY);
       ctx.closePath(); ctx.fill();
 
-      // Gemstone physically attached ON the stalactite body (guaranteed inside triangle width!)
+      // Gemstone embedded directly ON stalactite
       const frac1 = 0.35 + ((i * 7) % 3) * 0.12;
       const maxHalfW1 = 15 * (1 - frac1);
       const g1x = sx + (((i % 2 === 0) ? -1 : 1) * maxHalfW1 * 0.45);
       const g1y = topH * frac1;
-      const twinkle1 = Math.sin(tick * 0.022 + i * 3.7) > 0.96 ? 0.95 : 0.35;
       ctx.save();
-      ctx.globalAlpha = twinkle1;
+      ctx.globalAlpha = 0.72;
       ctx.fillStyle = gemColors[i % gemColors.length];
       ctx.beginPath();
       ctx.moveTo(g1x, g1y - 3.4); ctx.lineTo(g1x + 3.0, g1y);
@@ -1705,14 +1793,14 @@ function drawBackgroundLayers(r) {
       ctx.closePath(); ctx.fill();
       ctx.restore();
 
-      // Gemstone physically attached ON the stalagmite body!
+      // Gemstone embedded directly ON stalagmite
       if (i % 2 === 0) {
         const frac2 = 0.38;
         const maxHalfW2 = 15 * (1 - frac2);
         const g2x = sx + (i % 4 === 0 ? -maxHalfW2 * 0.45 : maxHalfW2 * 0.45);
         const g2y = groundY - botH * frac2;
         ctx.save();
-        ctx.globalAlpha = 0.42;
+        ctx.globalAlpha = 0.65;
         ctx.fillStyle = gemColors[(i + 2) % gemColors.length];
         ctx.beginPath();
         ctx.moveTo(g2x, g2y - 3.5); ctx.lineTo(g2x + 3.0, g2y);
@@ -1731,6 +1819,59 @@ function drawBackgroundLayers(r) {
       ctx.lineTo(sx, dropY - 4.8);
       ctx.lineTo(sx + 1.8, dropY);
       ctx.fill();
+    }
+
+    // 5. Lots of Hanging Bats on the ceiling & stalactites (barely visible without torchlight!) that occasionally fly off in groups!
+    const batGroupCycle = tick % 380;
+    const groupFlying = batGroupCycle > 220;
+    const flyProg = groupFlying ? (batGroupCycle - 220) / 160 : 0;
+
+    for (let bt = 0; bt < 22; bt++) {
+      const isFlyerGroup = bt < 8;
+      const baseBx = (((bt * (span / 22) + 18 - tick * 0.14) % span) + span) % span - 160;
+      const baseBy = 12 + ((bt * 19) % 28);
+
+      if (isFlyerGroup && groupFlying) {
+        // Swooping flock flying off together across the upper cavern!
+        const fx = baseBx - flyProg * (W * 0.85) + Math.sin(tick * 0.15 + bt) * 14;
+        const fy = baseBy + Math.sin(flyProg * Math.PI) * 34 + Math.cos(tick * 0.22 + bt * 1.4) * 8;
+        const flap = Math.sin(tick * 0.45 + bt * 1.3) * 5;
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(fx - 7, fy - 4 + flap);
+        ctx.lineTo(fx - 3, fy + 2);
+        ctx.lineTo(fx + 3, fy + 2);
+        ctx.lineTo(fx + 7, fy - 4 + flap);
+        ctx.closePath();
+        ctx.fill();
+        // Tiny glinting bat eyes
+        ctx.fillStyle = 'rgba(248, 113, 113, 0.65)';
+        ctx.fillRect(fx - 2, fy - 1, 1.2, 1.2);
+        ctx.fillRect(fx + 1, fy - 1, 1.2, 1.2);
+      } else {
+        // Hanging upside-down from ceiling/stalactites with folded wings (revealed when passing torchlight hits them!)
+        const sway = Math.sin(tick * 0.05 + bt * 1.7) * 1.5;
+        ctx.save();
+        ctx.translate(baseBx + sway, baseBy);
+        // Little clawed feet gripping ceiling
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(-2, -4); ctx.lineTo(-1, 0); ctx.moveTo(2, -4); ctx.lineTo(1, 0); ctx.stroke();
+        // Folded dark bat body & pointed ears
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.ellipse(0, 5, 3.6, 6.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-2.5, 9); ctx.lineTo(-3.5, 13); ctx.lineTo(-0.5, 10);
+        ctx.moveTo(2.5, 9);  ctx.lineTo(3.5, 13);  ctx.lineTo(0.5, 10);
+        ctx.fill();
+        // Subtle glinting eyes
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+        ctx.fillRect(-1.8, 8, 1.1, 1.1);
+        ctx.fillRect(0.8, 8, 1.1, 1.1);
+        ctx.restore();
+      }
     }
   } else if (r.prop === 'fae') {
     // Darker woodland base so light from the canopy stands out
@@ -5634,23 +5775,27 @@ function drawEnemy(x, y, r, en) {
     ctx.fill();
     ctx.restore();
 
-    // Front muscular arm wielding a jagged prehistoric bone/wood club!
+    // Front muscular arm holding a jagged prehistoric bone/wood club low & forward (never covering his face!)
     ctx.save();
-    ctx.translate(-12, -8);
-    ctx.rotate(clubSwing);
+    ctx.translate(-9, -2);
+    ctx.rotate(-0.42 + clubSwing * 0.75);
     ctx.fillStyle = '#8d5524';
-    ctx.beginPath(); ctx.roundRect(-4, 0, 7, 17, 3); ctx.fill(); ctx.stroke();
-    // Heavy knotted prehistoric club
+    ctx.beginPath(); ctx.roundRect(-3.5, 0, 6.5, 16, 3); ctx.fill(); ctx.stroke();
+    // Heavy knotted prehistoric club extending downward/forward from his fist
+    ctx.save();
+    ctx.translate(-1, 15);
+    ctx.rotate(0.85);
     ctx.fillStyle = '#451a03';
     ctx.beginPath();
-    ctx.moveTo(-2, 14); ctx.lineTo(-5, -18); ctx.lineTo(3, -22); ctx.lineTo(2, 14);
+    ctx.moveTo(-2, -3); ctx.lineTo(-5, -24); ctx.lineTo(3, -27); ctx.lineTo(2, -3);
     ctx.closePath(); ctx.fill(); ctx.stroke();
     // Bone/flint spikes embedded in club head
     ctx.fillStyle = '#e2e8f0';
     ctx.beginPath();
-    ctx.moveTo(-4, -14); ctx.lineTo(-10, -17); ctx.lineTo(-4, -10);
-    ctx.moveTo(2, -16);  ctx.lineTo(8, -19);   ctx.lineTo(2, -12);
+    ctx.moveTo(-4, -20); ctx.lineTo(-10, -23); ctx.lineTo(-4, -16);
+    ctx.moveTo(2, -21);  ctx.lineTo(8, -24);   ctx.lineTo(2, -17);
     ctx.fill();
+    ctx.restore();
     ctx.restore();
 
     ctx.restore();
@@ -5898,6 +6043,67 @@ function animate() {
 
   // 5. Front grass layer (in front of ground AND characters, equal count to back grass)
   drawForegroundLayer(r);
+
+  // 5b. Realm 8 (Cavern) Full-Scene Darkness Filter (covers foreground, ground, bats & characters!)
+  //     with dynamic radial light cutouts wherever passing wall torches illuminate the cave!
+  if (r.prop === 'cavern') {
+    if (!window._cavernLightCanvas) {
+      window._cavernLightCanvas = document.createElement('canvas');
+    }
+    const lc = window._cavernLightCanvas;
+    if (lc.width !== Math.round(W) || lc.height !== Math.round(H)) {
+      lc.width = Math.round(W);
+      lc.height = Math.round(H);
+    }
+    const lctx = lc.getContext('2d');
+    lctx.globalCompositeOperation = 'source-over';
+    lctx.clearRect(0, 0, W, H);
+    // Deep shadow blanket covering background, ground, characters AND foreground
+    lctx.fillStyle = 'rgba(1, 2, 5, 0.88)';
+    lctx.fillRect(0, 0, W, H);
+
+    // Punch warm circular light holes for each passing wall torch!
+    lctx.globalCompositeOperation = 'destination-out';
+    const torches = state._cavernTorches || [];
+    torches.forEach(tr => {
+      const rad = 148 + tr.flick * 4;
+      const g = lctx.createRadialGradient(tr.x, tr.y, 10, tr.x, tr.y, rad);
+      g.addColorStop(0, 'rgba(0, 0, 0, 1)');
+      g.addColorStop(0.55, 'rgba(0, 0, 0, 0.72)');
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      lctx.fillStyle = g;
+      lctx.beginPath();
+      lctx.arc(tr.x, tr.y, rad, 0, Math.PI * 2);
+      lctx.fill();
+    });
+
+    // Subtle faint personal lantern aura around hero so player silhouette is readable even between torches
+    const hg = lctx.createRadialGradient(hx, groundY - 36, 4, hx, groundY - 36, 56);
+    hg.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
+    hg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    lctx.fillStyle = hg;
+    lctx.beginPath();
+    lctx.arc(hx, groundY - 36, 56, 0, Math.PI * 2);
+    lctx.fill();
+
+    // Composite the darkness shadow layer over the entire arena (including foreground!)
+    ctx.drawImage(lc, 0, 0, W, H);
+
+    // Add warm amber-orange torchlight tint over the lit zones so foreground & characters glow warmly when passing a torch
+    ctx.save();
+    torches.forEach(tr => {
+      const rad = 145 + tr.flick * 4;
+      const warm = ctx.createRadialGradient(tr.x, tr.y, 4, tr.x, tr.y, rad);
+      warm.addColorStop(0, 'rgba(251, 146, 60, 0.26)');
+      warm.addColorStop(0.6, 'rgba(217, 119, 6, 0.10)');
+      warm.addColorStop(1, 'rgba(251, 146, 60, 0)');
+      ctx.fillStyle = warm;
+      ctx.beginPath();
+      ctx.arc(tr.x, tr.y, rad, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
 
   for (let i = state.particles.length - 1; i >= 0; i--) {
     const pt = state.particles[i];
