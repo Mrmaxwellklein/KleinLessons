@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VarLab: Physics &amp; Chemistry Variable Quest (Locker &amp; 4-Tab Leaderboard)</title>
+  <title>VarLab: Physics &amp; Chemistry Variable Quest</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -193,7 +193,8 @@
               badge: entry.badge || "🐈‍⬛",
               verified: this.isSignedInAccount() && this.user.emailVerified,
               updatedAt: nowMs,
-              lastPlayedAt: nowMs
+              lastPlayedAt: nowMs,
+              isCurrentSeason: true
             },
             { merge: true }
           );
@@ -234,51 +235,70 @@
       }
     };
 
-    let unsubTop10 = null;
+    let unsubLive = null;
     let unsubLegacy = null;
 
     function attachLeaderboardListeners() {
-      if (unsubTop10) unsubTop10();
+      if (unsubLive) unsubLive();
       if (unsubLegacy) unsubLegacy();
 
-      const nowMs = Date.now();
       const lbCol = collection(db, "artifacts", APP_ID, "public", "data", "varlab_leaderboard");
-      const topQuery = query(lbCol, orderBy("score", "desc"), limit(25));
+      const liveQuery = query(lbCol, orderBy("score", "desc"), limit(30));
 
-      unsubTop10 = onSnapshot(topQuery, (snapshot) => {
+      unsubLive = onSnapshot(liveQuery, (snapshot) => {
         window.__varlabCloud.ready = true;
         window.__varlabCloud.statusText = window.__varlabCloud.isSignedInAccount()
           ? `🟢 Signed in as ${window.__varlabCloud.user.displayName || window.__varlabCloud.user.email}`
           : "🟢 Live Cloud Scoreboard Active";
 
-        const allTimeEntries = [];
+        const currentEntries = [];
+        const priorLeaderboardEntries = [];
+
         snapshot.forEach((docSnap) => {
           const data = docSnap.data();
-          if (data && typeof data.name === "string" && typeof data.score === "number") {
-            allTimeEntries.push({
+          if (!data || typeof data.name !== "string" || typeof data.score !== "number") return;
+          const displayName = data.verified ? `${data.name} ✓` : data.name;
+          const ts = Number(data.updatedAt || data.lastPlayedAt || 0);
+
+          // Records without a current-season flag or recent timestamp belong to Legacy archive;
+          // newly posted live scores (isCurrentSeason === true) appear in Today / This Week / All Time.
+          if (data.isCurrentSeason === true && ts > 0) {
+            currentEntries.push({
               id: docSnap.id,
-              name: data.verified ? `${data.name} ✓` : data.name,
+              name: displayName,
               score: data.score,
               badge: data.badge || "🐈‍⬛",
-              updatedAt: Number(data.updatedAt || data.lastPlayedAt || nowMs)
+              updatedAt: ts
+            });
+          } else {
+            priorLeaderboardEntries.push({
+              id: docSnap.id,
+              name: displayName,
+              score: data.score,
+              badge: data.badge || "🏛️",
+              isLegacy: true
             });
           }
         });
+
         if (typeof window.__onRemoteLeaderboardUpdate === "function") {
-          window.__onRemoteLeaderboardUpdate(allTimeEntries);
+          window.__onRemoteLeaderboardUpdate(currentEntries);
+        }
+        if (typeof window.__onRemotePriorAsLegacyUpdate === "function") {
+          window.__onRemotePriorAsLegacyUpdate(priorLeaderboardEntries);
         }
       }, (err) => {
         window.__varlabCloud.statusText = `🔴 Cloud Error: ${err.code || err.message}`;
       });
 
       const legacyCol = collection(db, "artifacts", APP_ID, "public", "data", "legacy_scores");
-      const legacyQuery = query(legacyCol, orderBy("score", "desc"), limit(25));
+      const legacyQuery = query(legacyCol, orderBy("score", "desc"), limit(30));
       unsubLegacy = onSnapshot(legacyQuery, (snapshot) => {
-        const legacyEntries = [];
+        const explicitLegacy = [];
         snapshot.forEach((docSnap) => {
           const data = docSnap.data();
           if (data && typeof data.name === "string" && typeof data.score === "number") {
-            legacyEntries.push({
+            explicitLegacy.push({
               id: docSnap.id,
               name: data.name,
               score: data.score,
@@ -288,7 +308,7 @@
           }
         });
         if (typeof window.__onRemoteLegacyUpdate === "function") {
-          window.__onRemoteLegacyUpdate(legacyEntries);
+          window.__onRemoteLegacyUpdate(explicitLegacy);
         }
       }, () => {});
     }
@@ -380,7 +400,6 @@
 </head>
 <body class="flex flex-col min-h-screen">
 
-  <!-- TOP HUD -->
   <header class="w-full bg-slate-900/95 backdrop-blur-md border-b border-rose-500/25 sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex flex-col gap-1.5">
       <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -455,7 +474,6 @@
     </div>
   </header>
 
-  <!-- MAIN PLAYABLE AREA -->
   <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 flex flex-col justify-center">
     <section id="quiz-view" class="w-full space-y-3">
       <div class="grid grid-cols-4 gap-1.5 bg-slate-900/80 p-1 rounded-xl border border-slate-800">
@@ -558,7 +576,6 @@
     </section>
   </main>
 
-  <!-- 4-CATEGORY SCOREBOARD MODAL (TODAY, THIS WEEK, ALL TIME, LEGACY) -->
   <div id="leaderboard-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
       <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3">
@@ -571,11 +588,10 @@
         <button onclick="closeLeaderboardModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">✕ Close</button>
       </div>
 
-      <!-- 4 Scoreboard Category Tabs -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
         <button id="lb-tab-today" onclick="setLeaderboardTab('today')"
           class="py-2 px-2 rounded-lg text-xs font-extrabold bg-rose-500/25 border border-rose-400/60 text-rose-200">
-          ☀️ Today
+          ☀️ Today (24h)
         </button>
         <button id="lb-tab-week" onclick="setLeaderboardTab('week')"
           class="py-2 px-2 rounded-lg text-xs font-bold bg-slate-900 border border-transparent text-slate-400">
@@ -610,7 +626,6 @@
     </div>
   </div>
 
-  <!-- COSMETIC LOCKER & CRATES MODAL (0.5% MYTHIC / 3.5% LEGENDARY) -->
   <div id="lootbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
     <div class="bg-slate-900 border border-rose-500/40 rounded-2xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
@@ -645,7 +660,6 @@
     </div>
   </div>
 
-  <!-- SHOP MODAL -->
   <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -659,7 +673,6 @@
     </div>
   </div>
 
-  <!-- AUTH MODAL -->
   <div id="varlab-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 text-slate-100 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -717,7 +730,7 @@
     }
 
     /* =========================================================================
-       1. MODULAR QUESTIONS LOADER (questions_module.json / questions_module (6).txt)
+       1. MODULAR QUESTION LOADER (question_module.json first)
        ========================================================================= */
     const FALLBACK_QUESTIONS_MODULE = {
       bank: [
@@ -801,7 +814,12 @@
     let QUESTION_BANK = [...FALLBACK_QUESTIONS_MODULE.bank];
 
     async function loadModularQuestions() {
-      const paths = ["./questions_module (6).txt", "./questions_module.json", "./questions_module.txt"];
+      const paths = [
+        "./question_module.json",
+        "./questions_module.json",
+        "./questions_module (6).txt",
+        "./questions.txt"
+      ];
       for (const path of paths) {
         try {
           const resp = await fetch(path, { cache: "no-store" });
@@ -818,8 +836,7 @@
     }
 
     /* =========================================================================
-       2. COSMETICS CATALOG (Balerion + Original 37 + 26 New Designs = 63)
-          & DROP RATES (0.5% Mythic / 3.5% Legendary)
+       2. COSMETICS CATALOG (Balerion + 62 Items = 63) & DROP RATES (0.5% / 3.5%)
        ========================================================================= */
     const RARITY_STYLES = {
       common:    { label: "COMMON",    badge: "bg-slate-700 text-slate-200 border border-slate-500" },
@@ -830,14 +847,12 @@
     };
 
     const COSMETICS_CATALOG = [
-      // Flagship Mythic Pet: Balerion, the Black Kitty
       { id: "balerion_black_kitty", slot: "avatar", rarity: "mythic", icon: "🐈‍⬛", name: "Balerion, the Black Kitty", aura: "#f43f5e", desc: "0.5% MYTHIC — Pitch-black shadow kitty with glowing crimson-violet eyes and dark-flame tail." },
       { id: "void_cataclysm_sovereign", slot: "avatar", rarity: "mythic", icon: "🌑", name: "Void Cataclysm Sovereign", aura: "#fbbf24", desc: "0.5% MYTHIC — Eclipse monarch surrounded by orbiting singularity embers." },
       { id: "balerion_void_ember_orb", slot: "ball", rarity: "mythic", icon: "🖤", name: "Balerion Void-Ember Orb", color: "#18181b", glow: "#f43f5e", desc: "0.5% MYTHIC — Abyssal void sphere wreathed in crimson-gold hellfire." },
       { id: "abyssal_kitty_flame_trail", slot: "trail", rarity: "mythic", icon: "🔥", name: "Balerion Shadow-Flame Trail", colors: ["#09090b", "#f43f5e", "#fbbf24"], desc: "0.5% MYTHIC — Obsidian shadow smoke laced with crimson-gold embers." },
       { id: "cataclysm_singularity_cannon", slot: "cannon", rarity: "mythic", icon: "👑", name: "Cataclysm Singularity Cannon", primary: "#09090b", trim: "#f43f5e", desc: "0.5% MYTHIC — Mythic artillery piece crowned with a spinning void-ring breech." },
 
-      // Legendary (3.5% drop rate in crates)
       { id: "av_leviathan", slot: "avatar", rarity: "legendary", icon: "🐉", name: "Plasma Leviathan", aura: "#f43f5e", desc: "3.5% LEGENDARY — Serpentine bio-plasma wyrm." },
       { id: "av_sovereign", slot: "avatar", rarity: "legendary", icon: "👑", name: "Solar Sovereign", aura: "#fbbf24", desc: "3.5% LEGENDARY — Radiant golden solar crown & flare mantle." },
       { id: "av_strawberry_elephant", slot: "avatar", rarity: "legendary", icon: "🍓", name: "Strawberry Elephant", aura: "#fb7185", desc: "3.5% LEGENDARY — Strawberry-pink berry pachyderm." },
@@ -852,7 +867,6 @@
       { id: "lorentz_accelerator_howitzer", slot: "cannon", rarity: "legendary", icon: "🧲", name: "Lorentz Force Howitzer", primary: "#312e81", trim: "#fbbf24", desc: "3.5% LEGENDARY — Cross-field Lorentz force howitzer." },
       { id: "eff_nova", slot: "effect", rarity: "legendary", icon: "🌟", name: "Supernova Shock", burstColor: "#f43f5e", desc: "3.5% LEGENDARY — Brilliant stellar detonation." },
 
-      // Epic, Rare, Common items (remaining 96.0% combined: e.g., 15% Epic, 29% Rare, 52% Common)
       { id: "av_faraday", slot: "avatar", rarity: "epic", icon: "⚡", name: "Faraday Sentinel", aura: "#facc15", desc: "Copper-wound induction cage with static arcs." },
       { id: "av_xenon", slot: "avatar", rarity: "epic", icon: "👽", name: "Xenon Theorist", aura: "#4ade80", desc: "Noble-gas violet & phosphor-green aura." },
       { id: "av_nova_mage", slot: "avatar", rarity: "epic", icon: "☄️", name: "Comet Rider", aura: "#fb923c", desc: "Sweeping icy-gold coma tail." },
@@ -898,7 +912,6 @@
       { id: "eff_spark", slot: "effect", rarity: "common", icon: "✴️", name: "Kinetic Burst", burstColor: "#facc15", desc: "Reactive spiky kinetic core." }
     ];
 
-    // Exact 0.5% Mythic & 3.5% Legendary drop rates
     const CRATE_TIERS = [
       {
         id: "crate_std",
@@ -927,23 +940,9 @@
     ];
 
     /* =========================================================================
-       3. GAME STATE & 4-CATEGORY SCOREBOARD (TODAY, THIS WEEK, ALL TIME, LEGACY)
+       3. STATE & SCOREBOARD (TODAY = 24H ROLLING, THIS WEEK, ALL TIME, LEGACY)
        ========================================================================= */
-    const STORAGE_KEY = "varlab_save_v4";
-    const nowInit = Date.now();
-
-    const DEFAULT_ALL_TIME = [
-      { name: "Marie_Curie", score: 4850, badge: "🧙‍♂️", updatedAt: nowInit - 86400000 * 14 },
-      { name: "Isaac_N", score: 4120, badge: "👑", updatedAt: nowInit - 86400000 * 3 },
-      { name: "FaradayLab", score: 3490, badge: "⚡", updatedAt: nowInit - 3600000 * 5 },
-      { name: "BalerionTamer", score: 2860, badge: "🐈‍⬛", updatedAt: nowInit - 1800000 }
-    ];
-
-    const DEFAULT_LEGACY = [
-      { name: "Legacy_V1_Pioneer", score: 6200, badge: "🏛️", isLegacy: true },
-      { name: "OldSchool_Newton", score: 5400, badge: "🏛️", isLegacy: true },
-      { name: "Archive_Gauss", score: 4750, badge: "🏛️", isLegacy: true }
-    ];
+    const STORAGE_KEY = "varlab_save_v5";
 
     const state = {
       subjects: { mechanics: true, em: false, chem: false },
@@ -960,8 +959,9 @@
       hintUsed: false,
       playerName: "",
       leaderboardTab: "today",
-      allTimeEntries: [...DEFAULT_ALL_TIME],
-      legacyEntries: [...DEFAULT_LEGACY],
+      currentSeasonEntries: [],
+      priorLeaderboardEntries: [],
+      explicitLegacyEntries: [],
       unlockedCosmetics: new Set(["av_researcher", "ball_steel", "trail_thermal", "cannon_std", "eff_spark"]),
       equippedCosmetics: {
         avatar: "balerion_black_kitty",
@@ -982,8 +982,9 @@
           if (typeof d.playerName === "string") state.playerName = d.playerName;
           if (Array.isArray(d.unlockedCosmetics)) state.unlockedCosmetics = new Set(d.unlockedCosmetics);
           if (d.equippedCosmetics) state.equippedCosmetics = { ...state.equippedCosmetics, ...d.equippedCosmetics };
-          if (Array.isArray(d.allTimeEntries) && d.allTimeEntries.length) state.allTimeEntries = d.allTimeEntries;
-          if (Array.isArray(d.legacyEntries) && d.legacyEntries.length) state.legacyEntries = d.legacyEntries;
+          if (Array.isArray(d.currentSeasonEntries)) state.currentSeasonEntries = d.currentSeasonEntries;
+          if (Array.isArray(d.priorLeaderboardEntries)) state.priorLeaderboardEntries = d.priorLeaderboardEntries;
+          if (Array.isArray(d.explicitLegacyEntries)) state.explicitLegacyEntries = d.explicitLegacyEntries;
         }
       } catch (_) {}
       updateHUD();
@@ -997,8 +998,9 @@
           playerName: state.playerName,
           unlockedCosmetics: Array.from(state.unlockedCosmetics),
           equippedCosmetics: state.equippedCosmetics,
-          allTimeEntries: state.allTimeEntries,
-          legacyEntries: state.legacyEntries
+          currentSeasonEntries: state.currentSeasonEntries,
+          priorLeaderboardEntries: state.priorLeaderboardEntries,
+          explicitLegacyEntries: state.explicitLegacyEntries
         }));
       } catch (_) {}
     }
@@ -1459,9 +1461,9 @@
       document.getElementById("leaderboard-modal").classList.add("hidden");
     }
 
-    window.__onRemoteLeaderboardUpdate = function (remoteEntries) {
-      if (Array.isArray(remoteEntries) && remoteEntries.length) {
-        state.allTimeEntries = remoteEntries;
+    window.__onRemoteLeaderboardUpdate = function (currentEntries) {
+      if (Array.isArray(currentEntries)) {
+        state.currentSeasonEntries = currentEntries;
         saveGameState();
       }
       if (!document.getElementById("leaderboard-modal").classList.contains("hidden")) {
@@ -1469,9 +1471,19 @@
       }
     };
 
-    window.__onRemoteLegacyUpdate = function (legacyEntries) {
-      if (Array.isArray(legacyEntries) && legacyEntries.length) {
-        state.legacyEntries = legacyEntries;
+    window.__onRemotePriorAsLegacyUpdate = function (priorEntries) {
+      if (Array.isArray(priorEntries)) {
+        state.priorLeaderboardEntries = priorEntries;
+        saveGameState();
+      }
+      if (!document.getElementById("leaderboard-modal").classList.contains("hidden") && state.leaderboardTab === "legacy") {
+        renderLeaderboard();
+      }
+    };
+
+    window.__onRemoteLegacyUpdate = function (explicitLegacy) {
+      if (Array.isArray(explicitLegacy)) {
+        state.explicitLegacyEntries = explicitLegacy;
         saveGameState();
       }
       if (!document.getElementById("leaderboard-modal").classList.contains("hidden") && state.leaderboardTab === "legacy") {
@@ -1484,10 +1496,10 @@
       state.playerName = cleanName;
       const av = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.avatar) || COSMETICS_CATALOG[0];
       const nowMs = Date.now();
-      const idx = state.allTimeEntries.findIndex(e => e.name.toLowerCase() === cleanName.toLowerCase());
+      const idx = state.currentSeasonEntries.findIndex(e => e.name.toLowerCase() === cleanName.toLowerCase());
       const entry = { name: cleanName, score: state.totalScore, badge: av.icon, updatedAt: nowMs };
-      if (idx >= 0) state.allTimeEntries[idx] = entry;
-      else state.allTimeEntries.push(entry);
+      if (idx >= 0) state.currentSeasonEntries[idx] = entry;
+      else state.currentSeasonEntries.push(entry);
       saveGameState();
       renderLeaderboard();
       if (window.__varlabCloud && typeof window.__varlabCloud.pushRemoteScore === "function") {
@@ -1499,24 +1511,32 @@
       const list = document.getElementById("leaderboard-list");
       list.innerHTML = "";
       const nowMs = Date.now();
-      const dayMs = 86400000;
-      const weekMs = dayMs * 7;
+      const rolling24hMs = 24 * 60 * 60 * 1000;
+      const rolling7dMs = 7 * 24 * 60 * 60 * 1000;
 
       let rows = [];
       if (state.leaderboardTab === "legacy") {
-        rows = [...state.legacyEntries];
+        const merged = new Map();
+        [...state.priorLeaderboardEntries, ...state.explicitLegacyEntries].forEach(e => {
+          const key = `${e.name.toLowerCase()}_${e.score}`;
+          if (!merged.has(key)) merged.set(key, e);
+        });
+        rows = Array.from(merged.values());
       } else if (state.leaderboardTab === "today") {
-        rows = state.allTimeEntries.filter(e => (nowMs - Number(e.updatedAt || nowMs)) <= dayMs);
+        rows = state.currentSeasonEntries.filter(e => e.updatedAt > 0 && (nowMs - Number(e.updatedAt)) <= rolling24hMs);
       } else if (state.leaderboardTab === "week") {
-        rows = state.allTimeEntries.filter(e => (nowMs - Number(e.updatedAt || nowMs)) <= weekMs);
+        rows = state.currentSeasonEntries.filter(e => e.updatedAt > 0 && (nowMs - Number(e.updatedAt)) <= rolling7dMs);
       } else {
-        rows = [...state.allTimeEntries];
+        rows = [...state.currentSeasonEntries];
       }
 
       rows.sort((a, b) => b.score - a.score);
 
       if (rows.length === 0) {
-        list.innerHTML = `<div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center text-xs text-slate-400">No scores recorded in this window yet. Post your score to claim #1!</div>`;
+        const emptyMsg = state.leaderboardTab === "today"
+          ? "No live scores posted in the last 24 rolling hours yet."
+          : "No scores recorded in this category yet. Post your score to claim #1!";
+        list.innerHTML = `<div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center text-xs text-slate-400">${emptyMsg}</div>`;
         return;
       }
 
