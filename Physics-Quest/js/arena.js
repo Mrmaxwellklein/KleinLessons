@@ -3276,7 +3276,7 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, patternId, t) {
     targetCtx.fillStyle = '#dc2626'; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.2;
     targetCtx.beginPath();
     targetCtx.moveTo(-3, -12); targetCtx.quadraticCurveTo(2, -24, 12, -19); targetCtx.lineTo(9, -12);
-    ctx.closePath();
+    targetCtx.closePath();
     targetCtx.fill(); targetCtx.stroke();
     targetCtx.fillStyle = '#ffffff';
     targetCtx.beginPath(); targetCtx.roundRect(-4, -13.5, 14, 3.2, 1.5); targetCtx.fill(); targetCtx.stroke();
@@ -3410,9 +3410,8 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, patternId, t) {
     targetCtx.fillStyle = pal.e;
     targetCtx.beginPath(); targetCtx.arc(9, -7, 1.5, 0, Math.PI * 2); targetCtx.fill();
 
-  } else if (petId === 'cute_bee' || petId === 'cute_ladybug') {
-    const isBee = petId === 'cute_bee';
-    const pal = resolvePetPalette(variantId, isBee ? '#facc15' : '#ef4444', '#0f172a', '#0f172a', t);
+  } else if (petId === 'cute_bee') {
+    const pal = resolvePetPalette(variantId, '#facc15', '#0f172a', '#0f172a', t);
     const hover = Math.sin(t * 0.16) * 4 - 5;
     const wingFlap = Math.sin(t * 0.6) * 3;
     targetCtx.translate(0, hover);
@@ -3421,15 +3420,37 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, patternId, t) {
     targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#0f172a'; targetCtx.lineWidth = 1.4;
     targetCtx.beginPath(); targetCtx.ellipse(0, 0, 9.5, 7.5, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
     targetCtx.fillStyle = pal.s;
-    if (isBee) {
-      targetCtx.fillRect(-4, -6.5, 2.5, 13); targetCtx.fillRect(1, -6.5, 2.5, 13);
-    } else {
-      targetCtx.beginPath(); targetCtx.arc(-3, -2, 1.8, 0, Math.PI * 2); targetCtx.arc(1, 2, 1.8, 0, Math.PI * 2); targetCtx.arc(2, -3, 1.5, 0, Math.PI * 2); targetCtx.fill();
-    }
+    targetCtx.fillRect(-4, -6.5, 2.5, 13); targetCtx.fillRect(1, -6.5, 2.5, 13);
     targetCtx.fillStyle = '#ffffff';
     targetCtx.beginPath(); targetCtx.arc(6.5, -1.5, 2, 0, Math.PI * 2); targetCtx.fill();
     targetCtx.fillStyle = pal.e;
     targetCtx.beginPath(); targetCtx.arc(7, -1.5, 1, 0, Math.PI * 2); targetCtx.fill();
+
+  } else if (petId === 'cute_ladybug') {
+    // #153 Ladybug emoji-style: glossy scarlet shell, black head + antennae, center seam & symmetrical black spots
+    const pal = resolvePetPalette(variantId, '#ef4444', '#090d16', '#ffffff', t);
+    const scuttle = Math.sin(t * 0.22) * 2;
+    targetCtx.translate(scuttle, -1);
+    targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.4;
+    // Little legs
+    [-5, 0, 5].forEach(lx => {
+      targetCtx.beginPath(); targetCtx.moveTo(lx, 5); targetCtx.lineTo(lx - 1.5, 9); targetCtx.stroke();
+    });
+    // Black head & curved antennae
+    targetCtx.fillStyle = '#090d16';
+    targetCtx.beginPath(); targetCtx.arc(8.5, 0, 4.5, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.beginPath();
+    targetCtx.moveTo(11, -3); targetCtx.quadraticCurveTo(14, -7, 16, -6);
+    targetCtx.moveTo(11, 2);  targetCtx.quadraticCurveTo(14, 5, 16, 4);
+    targetCtx.stroke();
+    // Red oval shell + center seam + symmetrical spots
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.ellipse(-1, 0, 9.5, 8.2, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.moveTo(-10.5, 0); targetCtx.lineTo(7.5, 0); targetCtx.stroke();
+    targetCtx.fillStyle = '#090d16';
+    [[-5, -3.5, 1.8], [1.5, -4, 1.9], [-5, 3.5, 1.8], [1.5, 4, 1.9], [-2, -1.6, 1.3], [-2, 1.6, 1.3]].forEach(([sx, sy, sr]) => {
+      targetCtx.beginPath(); targetCtx.arc(sx, sy, sr, 0, Math.PI * 2); targetCtx.fill();
+    });
 
   } else if (petId === 'strawberry_ele') {
     const pal = resolvePetPalette(variantId, '#fb7185', '#4ade80', '#0f172a', t);
@@ -3609,7 +3630,7 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, patternId, t) {
     targetCtx.beginPath(); targetCtx.arc(15.5, -4.5, 1.4, 0, Math.PI * 2); targetCtx.fill();
     } else if (petId === 'scrat') {
     // Ice Age Scrat forever chasing a constantly rolling acorn right in front of him!
-    const pal = resolvePetPalette(variantId, '#c27838', '#94a3b8', '#ffffff', t);
+    const pal = resolvePetPalette(variantId, '#c27838', '#9a5b25', '#ffffff', t);
     const scramble = Math.sin(t * 0.42);
     const hop = Math.abs(Math.sin(t * 0.28)) * -4.5;
     const acornRoll = t * 0.26;
@@ -3730,53 +3751,363 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, patternId, t) {
     targetCtx.fillStyle = pal.e;
     targetCtx.beginPath(); targetCtx.arc(-3, -4, 2.2, 0, Math.PI * 2); targetCtx.arc(4, -4, 2.2, 0, Math.PI * 2); targetCtx.fill();
 
+  } else if (petId === 'duckling') {
+    // #145 Classic Yellow Rubber Duck
+    const pal = resolvePetPalette(variantId, '#facc15', '#f97316', '#0f172a', t);
+    const bob = Math.abs(Math.sin(t * 0.18)) * -5;
+    targetCtx.translate(0, bob);
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#713f12'; targetCtx.lineWidth = 1.4;
+    // Rounded rubber-duck body with upturned tail tip
+    targetCtx.beginPath();
+    targetCtx.moveTo(-11, 1);
+    targetCtx.quadraticCurveTo(-13, 9, -2, 9);
+    targetCtx.quadraticCurveTo(9, 9, 9, 2);
+    targetCtx.quadraticCurveTo(9, -3, 2, -3);
+    targetCtx.quadraticCurveTo(-7, -3, -11, 1);
+    targetCtx.closePath();
+    targetCtx.fill(); targetCtx.stroke();
+    // Wing curve on side
+    targetCtx.beginPath(); targetCtx.arc(-1, 3, 4.5, 0.2, Math.PI * 1.1); targetCtx.stroke();
+    // Round duck head & bright orange duck bill
+    targetCtx.beginPath(); targetCtx.arc(5, -6, 6.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.s;
+    targetCtx.beginPath(); targetCtx.ellipse(11.5, -5, 4.2, 2.2, 0.1, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(7, -7.2, 1.5, 0, Math.PI * 2); targetCtx.fill();
+
+  } else if (petId === 'frog') {
+    // #147 Frog Emoji 🐸: wide green face with two big bulging eyes on top of head!
+    const pal = resolvePetPalette(variantId, '#22c55e', '#bef264', '#0f172a', t);
+    const hop = Math.abs(Math.sin(t * 0.17)) * -8;
+    targetCtx.translate(0, hop);
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#14532d'; targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.ellipse(0, 3, 10, 7, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.s;
+    targetCtx.beginPath(); targetCtx.ellipse(1, 4.5, 7, 4, 0, 0, Math.PI); targetCtx.fill();
+    // Two big raised bulging eye domes on top of head
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.arc(-4.5, -5.5, 4.2, 0, Math.PI * 2); targetCtx.arc(4.5, -5.5, 4.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.beginPath(); targetCtx.arc(-4.5, -5.5, 2.8, 0, Math.PI * 2); targetCtx.arc(4.5, -5.5, 2.8, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(-4.2, -5.5, 1.4, 0, Math.PI * 2); targetCtx.arc(4.8, -5.5, 1.4, 0, Math.PI * 2); targetCtx.fill();
+    // Wide happy frog smile
+    targetCtx.strokeStyle = '#14532d'; targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.arc(0.5, 1.5, 5.5, 0.12 * Math.PI, 0.88 * Math.PI); targetCtx.stroke();
+
+  } else if (petId === 'otter') {
+    // #155 Otter: sleek brown river otter with cream chest/muzzle & holding a smooth grey river pebble!
+    const pal = resolvePetPalette(variantId, '#78350f', '#fef3c7', '#0f172a', t);
+    const bob = Math.abs(Math.sin(t * 0.16)) * -4;
+    targetCtx.translate(0, bob);
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#291205'; targetCtx.lineWidth = 1.4;
+    // Thick tapered otter rudder tail
+    targetCtx.beginPath();
+    targetCtx.moveTo(-7, 5); targetCtx.quadraticCurveTo(-18, 4, -19, 9); targetCtx.quadraticCurveTo(-12, 11, -6, 8);
+    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+    // Upright sleek otter torso & cream belly
+    targetCtx.beginPath(); targetCtx.ellipse(0, 2, 7.5, 9, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.s;
+    targetCtx.beginPath(); targetCtx.ellipse(1.5, 3, 4.8, 6.5, 0, 0, Math.PI * 2); targetCtx.fill();
+    // Round otter head, small side ears & creamy muzzle
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.arc(1, -8, 6.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.arc(-4.5, -11, 2.0, 0, Math.PI * 2); targetCtx.arc(6.5, -11, 2.0, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = pal.s;
+    targetCtx.beginPath(); targetCtx.ellipse(2.5, -6.5, 4.2, 2.8, 0, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(-1, -9, 1.3, 0, Math.PI * 2); targetCtx.arc(4.5, -9, 1.3, 0, Math.PI * 2); targetCtx.arc(2.5, -7.2, 1.4, 0, Math.PI * 2); targetCtx.fill();
+    // Smooth grey river pebble held in paws!
+    targetCtx.fillStyle = '#94a3b8'; targetCtx.strokeStyle = '#334155'; targetCtx.lineWidth = 1.2;
+    targetCtx.beginPath(); targetCtx.ellipse(4.5, 2.5, 3.6, 2.6, -0.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+
+  } else if (petId === 'squirrel') {
+    // #157 Squirrel Emoji 🐿️: upright woodland squirrel with huge curled fluffy tail holding a nut!
+    const pal = resolvePetPalette(variantId, '#b45309', '#fde68a', '#0f172a', t);
+    const hop = Math.abs(Math.sin(t * 0.18)) * -6;
+    targetCtx.translate(0, hop);
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#451a03'; targetCtx.lineWidth = 1.4;
+    // Huge curled S-shaped fluffy squirrel tail
+    targetCtx.beginPath();
+    targetCtx.moveTo(-5, 6);
+    targetCtx.bezierCurveTo(-18, 7, -21, -13, -10, -16);
+    targetCtx.bezierCurveTo(-3, -17, -3, -7, -8, -6);
+    targetCtx.bezierCurveTo(-10, -2, -5, 1, -4, 5);
+    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+    // Upright body, cream belly, head & pointed ear
+    targetCtx.beginPath(); targetCtx.ellipse(1, 3, 6.2, 7.5, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.s;
+    targetCtx.beginPath(); targetCtx.ellipse(3, 3.5, 3.4, 5.2, 0, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.arc(3, -6.5, 5.6, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.ellipse(0.5, -12, 2.0, 3.8, -0.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    // Tiny acorn held in paws
+    targetCtx.fillStyle = '#d97706';
+    targetCtx.beginPath(); targetCtx.arc(8, 2, 2.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(5, -7.2, 1.4, 0, Math.PI * 2); targetCtx.fill();
+
+  } else if (petId === 'raccoon') {
+    // #159 Raccoon: authentic silver-grey fur, black bandit mask with white trim & striped ringed tail!
+    const pal = resolvePetPalette(variantId, '#64748b', '#0f172a', '#0f172a', t);
+    const hop = Math.abs(Math.sin(t * 0.16)) * -5;
+    targetCtx.translate(0, hop);
+    // Ringed black-and-grey bushy tail
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.ellipse(-11, 0, 4.5, 8, -0.55, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 2.4;
+    targetCtx.beginPath(); targetCtx.moveTo(-14, -4); targetCtx.lineTo(-8, -2); targetCtx.moveTo(-15, 0); targetCtx.lineTo(-9, 2); targetCtx.stroke();
+    // Grey torso & dark paws
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.roundRect(-8, -1, 16, 10, 5); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#090d16';
+    targetCtx.fillRect(-6, 7, 3.5, 3.5); targetCtx.fillRect(3, 7, 3.5, 3.5);
+    // Head + white-rimmed ears
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.arc(5, -6, 6.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.arc(1, -11.5, 2.4, 0, Math.PI * 2); targetCtx.arc(9, -11.5, 2.4, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    // White face trim + black bandit eye mask!
+    targetCtx.fillStyle = '#f8fafc';
+    targetCtx.beginPath(); targetCtx.ellipse(6, -5.5, 5.2, 3.6, 0, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#090d16';
+    targetCtx.beginPath(); targetCtx.ellipse(6, -6.5, 4.8, 2.1, 0, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.beginPath(); targetCtx.arc(4.2, -6.5, 1.1, 0, Math.PI * 2); targetCtx.arc(8.2, -6.5, 1.1, 0, Math.PI * 2); targetCtx.fill();
+
+  } else if (petId === 'red_panda') {
+    // #160 Red Panda: vibrant rust-orange fur, crisp white cheek/eyebrow/muzzle markings & ringed tail!
+    const pal = resolvePetPalette(variantId, '#ea580c', '#7c2d12', '#0f172a', t);
+    const hop = Math.abs(Math.sin(t * 0.17)) * -6;
+    targetCtx.translate(0, hop);
+    // Thick rust & dark-auburn ringed tail
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#431407'; targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.ellipse(-11, 1, 5, 8.5, -0.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.strokeStyle = pal.s; targetCtx.lineWidth = 2.4;
+    targetCtx.beginPath(); targetCtx.moveTo(-14, -3); targetCtx.lineTo(-8, -1); targetCtx.moveTo(-15, 2); targetCtx.lineTo(-9, 4); targetCtx.stroke();
+    // Rust torso & dark paws
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#431407'; targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.roundRect(-8, -1, 16, 10, 5); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#1c1917';
+    targetCtx.fillRect(-6, 7, 3.5, 3.5); targetCtx.fillRect(3, 7, 3.5, 3.5);
+    // Pointed white-rimmed ears & round head
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.beginPath(); targetCtx.arc(0.5, -11.5, 2.8, 0, Math.PI * 2); targetCtx.arc(9.5, -11.5, 2.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.arc(5, -6, 7, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    // Crisp white cheek patches, white eyebrows & white muzzle!
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.beginPath();
+    targetCtx.arc(2, -4.5, 2.2, 0, Math.PI * 2);
+    targetCtx.arc(8.5, -4.5, 2.2, 0, Math.PI * 2);
+    targetCtx.ellipse(5.5, -3.8, 2.8, 2.0, 0, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.fillRect(2.5, -9, 2, 1.3); targetCtx.fillRect(6.5, -9, 2, 1.3);
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(3.5, -6.8, 1.3, 0, Math.PI * 2); targetCtx.arc(7.5, -6.8, 1.3, 0, Math.PI * 2); targetCtx.arc(5.5, -4.4, 1.3, 0, Math.PI * 2); targetCtx.fill();
+
+  } else if (petId === 'axolotl') {
+    // #161 Pink Axolotl with 3 prominent feathery external gill antennae on EACH side (6 total)!
+    const pal = resolvePetPalette(variantId, '#f472b6', '#e11d48', '#0f172a', t);
+    const hop = Math.abs(Math.sin(t * 0.16)) * -5;
+    const gillWave = Math.sin(t * 0.18) * 1.4;
+    targetCtx.translate(0, hop);
+    // Finned aquatic tail
+    targetCtx.fillStyle = '#fbcfe8'; targetCtx.strokeStyle = '#9d174d'; targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath(); targetCtx.ellipse(-10, 2, 6, 4.2, -0.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    // Body & head
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.roundRect(-8, -1, 16, 10, 5); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.arc(4, -6, 7, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    // 3 feathery gill stalks on left & 3 on right (6 total!)
+    targetCtx.strokeStyle = pal.s; targetCtx.lineWidth = 2.2; targetCtx.lineCap = 'round';
+    [-11, -8, -5].forEach((gy, idx) => {
+      targetCtx.beginPath(); targetCtx.moveTo(-2, gy + 2); targetCtx.lineTo(-8 - idx * 0.5, gy - 1 + gillWave); targetCtx.stroke();
+      targetCtx.beginPath(); targetCtx.moveTo(10, gy + 2); targetCtx.lineTo(16 + idx * 0.5, gy - 1 - gillWave); targetCtx.stroke();
+    });
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(2.5, -6.5, 1.4, 0, Math.PI * 2); targetCtx.arc(7.5, -6.5, 1.4, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.strokeStyle = '#9d174d'; targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath(); targetCtx.arc(5, -4.5, 2.4, 0.1, Math.PI - 0.1); targetCtx.stroke();
+
+  } else if (petId === 'sloth') {
+    // #163 Sloth: shaggy brown fur, pale cream face disc, dark eye-patches & curved claws!
+    const pal = resolvePetPalette(variantId, '#854d0e', '#fef3c7', '#0f172a', t);
+    const sway = Math.sin(t * 0.10) * 2;
+    targetCtx.translate(sway, 0);
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#422006'; targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.roundRect(-8, -2, 16, 11, 5); targetCtx.fill(); targetCtx.stroke();
+    // Long curved sloth claws on paws
+    targetCtx.strokeStyle = '#e2e8f0'; targetCtx.lineWidth = 1.5;
+    targetCtx.beginPath(); targetCtx.arc(9, 4, 3, -0.5, 1.2); targetCtx.stroke();
+    // Round head + pale cream face disc
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#422006'; targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.arc(3, -6, 7.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.s;
+    targetCtx.beginPath(); targetCtx.ellipse(4, -5.5, 5.4, 4.6, 0, 0, Math.PI * 2); targetCtx.fill();
+    // Signature dark brown sloth eye patches!
+    targetCtx.fillStyle = '#451a03';
+    targetCtx.beginPath();
+    targetCtx.ellipse(1.5, -6.2, 2.2, 1.4, -0.35, 0, Math.PI * 2);
+    targetCtx.ellipse(6.8, -6.2, 2.2, 1.4, 0.35, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.beginPath(); targetCtx.arc(1.8, -6.2, 0.9, 0, Math.PI * 2); targetCtx.arc(6.5, -6.2, 0.9, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#0f172a';
+    targetCtx.beginPath(); targetCtx.arc(4.2, -4.5, 1.3, 0, Math.PI * 2); targetCtx.fill();
+
+  } else if (petId === 'barn_owl') {
+    // #164 Snowy Barn Owl: proper perched bird silhouette with folded wings, talons, heart-shaped white facial disc & hooked beak!
+    const pal = resolvePetPalette(variantId, '#f8fafc', '#cbd5e1', '#0f172a', t);
+    const bob = Math.sin(t * 0.14) * 1.5;
+    targetCtx.translate(0, bob);
+    // Little orange bird talons
+    targetCtx.strokeStyle = '#f59e0b'; targetCtx.lineWidth = 1.8;
+    targetCtx.beginPath(); targetCtx.moveTo(-3, 8); targetCtx.lineTo(-3, 11); targetCtx.moveTo(3, 8); targetCtx.lineTo(3, 11); targetCtx.stroke();
+    // Plump oval owl body & folded wings
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#475569'; targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.ellipse(0, 1, 8.5, 9.5, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.s;
+    targetCtx.beginPath();
+    targetCtx.ellipse(-7, 1, 3.2, 7.5, 0.18, 0, Math.PI * 2);
+    targetCtx.ellipse(7, 1, 3.2, 7.5, -0.18, 0, Math.PI * 2);
+    targetCtx.fill(); targetCtx.stroke();
+    // Owl head & heart-shaped white facial disc
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.arc(0, -8, 7.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.strokeStyle = '#94a3b8'; targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath();
+    targetCtx.arc(-2.6, -8, 3.2, 0.3, Math.PI * 1.6);
+    targetCtx.arc(2.6, -8, 3.2, -Math.PI * 0.6, Math.PI - 0.3);
+    targetCtx.stroke();
+    // Dark owl eyes & hooked golden beak
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(-2.6, -8.2, 1.5, 0, Math.PI * 2); targetCtx.arc(2.6, -8.2, 1.5, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#f59e0b';
+    targetCtx.beginPath(); targetCtx.moveTo(-1.5, -6.5); targetCtx.lineTo(1.5, -6.5); targetCtx.lineTo(0, -3.8); targetCtx.closePath(); targetCtx.fill();
+
+  } else if (petId === 'shark_pup') {
+    // #165 Shark Emoji 🦈: sleek slate-blue shark body, tall dorsal fin, tail fluke, white belly, gill slits & toothy grin!
+    const pal = resolvePetPalette(variantId, '#38bdf8', '#f8fafc', '#0f172a', t);
+    const swim = Math.sin(t * 0.18) * 3 - 2;
+    targetCtx.translate(0, swim);
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#0c4a6e'; targetCtx.lineWidth = 1.4;
+    // Tall dorsal fin on top
+    targetCtx.beginPath(); targetCtx.moveTo(-2, -4); targetCtx.lineTo(-5, -13); targetCtx.lineTo(3, -4); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+    // Tail fluke
+    targetCtx.beginPath(); targetCtx.moveTo(-10, 1); targetCtx.lineTo(-17, -6); targetCtx.lineTo(-14, 1); targetCtx.lineTo(-17, 7); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+    // Torpedo shark body + white underbelly
+    targetCtx.beginPath(); targetCtx.ellipse(1, 1, 12.5, 6.2, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.s;
+    targetCtx.beginPath(); targetCtx.ellipse(2, 3.2, 10, 3.2, 0, 0, Math.PI); targetCtx.fill();
+    // Pectoral fin, gill slits, eye & toothy grin
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.moveTo(0, 3); targetCtx.lineTo(-4, 9); targetCtx.lineTo(3, 4); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.strokeStyle = '#0c4a6e'; targetCtx.lineWidth = 1.1;
+    [-2, 0].forEach(gx => { targetCtx.beginPath(); targetCtx.moveTo(gx, -1); targetCtx.lineTo(gx, 2.5); targetCtx.stroke(); });
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(8, -1.2, 1.4, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.strokeStyle = '#090d16'; targetCtx.beginPath(); targetCtx.moveTo(6, 2.5); targetCtx.lineTo(12, 1.8); targetCtx.stroke();
+
+  } else if (petId === 'octopus') {
+    // #166 Octopus Emoji 🐙: big round bulbous head dome, cute eyes & smile, and 6 splayed curling tentacles!
+    const pal = resolvePetPalette(variantId, '#ec4899', '#fbcfe8', '#0f172a', t);
+    const bob = Math.sin(t * 0.16) * 3 - 3;
+    const wiggle = Math.sin(t * 0.22) * 1.8;
+    targetCtx.translate(0, bob);
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#831843'; targetCtx.lineWidth = 1.4;
+    // Splayed curling tentacles below head
+    [-9, -5.5, -2, 2, 5.5, 9].forEach((tx, idx) => {
+      const dir = tx < 0 ? -1 : 1;
+      targetCtx.beginPath();
+      targetCtx.moveTo(tx - 1.6, 3);
+      targetCtx.quadraticCurveTo(tx + dir * 3, 8 + (idx % 2) * wiggle, tx + dir * 5, 11);
+      targetCtx.lineTo(tx + dir * 2, 11.5);
+      targetCtx.quadraticCurveTo(tx + dir * 1, 7, tx + 1.6, 3);
+      targetCtx.closePath();
+      targetCtx.fill(); targetCtx.stroke();
+    });
+    // Big round bulbous octopus head dome
+    targetCtx.beginPath(); targetCtx.arc(0, -3, 9.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(-3.2, -3, 1.6, 0, Math.PI * 2); targetCtx.arc(3.2, -3, 1.6, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.strokeStyle = '#831843'; targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath(); targetCtx.arc(0, -0.5, 2.4, 0.1, Math.PI - 0.1); targetCtx.stroke();
+
+  } else if (petId === 'mini_dragon') {
+    // #184 Super Cute Chibi Baby Wyrmling (inspired by image_5.jpg!):
+    // Big adorable head, glossy starry eyes, rosy cheeks, tiny curved horns, scalloped belly & cute bat wings!
+    const pal = resolvePetPalette(variantId, '#6ee7b7', '#fbcfe8', '#0f172a', t);
+    const hop = Math.abs(Math.sin(t * 0.16)) * -5;
+    const wingFlap = Math.sin(t * 0.25) * 3;
+    targetCtx.translate(0, hop);
+
+    // Cute scalloped bat wings on both sides
+    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#065f46'; targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-5, 0); targetCtx.quadraticCurveTo(-16, -7 + wingFlap, -18, 2 + wingFlap);
+    targetCtx.quadraticCurveTo(-13, 1, -10, 4); targetCtx.quadraticCurveTo(-7, 2, -5, 4);
+    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath();
+    targetCtx.moveTo(5, 0); targetCtx.quadraticCurveTo(16, -7 + wingFlap, 18, 2 + wingFlap);
+    targetCtx.quadraticCurveTo(13, 1, 10, 4); targetCtx.quadraticCurveTo(7, 2, 5, 4);
+    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+
+    // Chibi sitting dragon body, soft pink scalloped belly & stubby clawed paws
+    targetCtx.beginPath(); targetCtx.roundRect(-6.5, -1, 13, 10, 5); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = pal.s;
+    targetCtx.beginPath(); targetCtx.ellipse(0, 4, 4.2, 4.8, 0, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.arc(-5.5, 8.5, 2.8, 0, Math.PI * 2); targetCtx.arc(5.5, 8.5, 2.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+
+    // Big adorable chibi dragon head + pointy side ears + tiny curved cream horns!
+    targetCtx.beginPath(); targetCtx.ellipse(0, -8, 8.5, 7.2, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    // Pointy dragon ears
+    targetCtx.beginPath();
+    targetCtx.moveTo(-7, -10); targetCtx.lineTo(-13, -12); targetCtx.lineTo(-8, -6);
+    targetCtx.moveTo(7, -10);  targetCtx.lineTo(13, -12);  targetCtx.lineTo(8, -6);
+    targetCtx.fill(); targetCtx.stroke();
+    // Tiny curved cream horns
+    targetCtx.fillStyle = '#fde68a';
+    targetCtx.beginPath();
+    targetCtx.moveTo(-4.5, -14); targetCtx.quadraticCurveTo(-6, -20, -2.5, -21); targetCtx.lineTo(-1.5, -14.5);
+    targetCtx.moveTo(4.5, -14);  targetCtx.quadraticCurveTo(6, -20, 2.5, -21);   targetCtx.lineTo(1.5, -14.5);
+    targetCtx.fill(); targetCtx.stroke();
+
+    // Large glossy anime eyes, white eye shine, rosy blush & happy open mouth!
+    targetCtx.fillStyle = pal.e;
+    targetCtx.beginPath(); targetCtx.arc(-3.5, -8.5, 2.1, 0, Math.PI * 2); targetCtx.arc(3.5, -8.5, 2.1, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.beginPath(); targetCtx.arc(-4.1, -9.2, 0.85, 0, Math.PI * 2); targetCtx.arc(2.9, -9.2, 0.85, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = 'rgba(244, 114, 182, 0.55)';
+    targetCtx.beginPath(); targetCtx.ellipse(-5.8, -6.2, 1.8, 1.0, 0, 0, Math.PI * 2); targetCtx.ellipse(5.8, -6.2, 1.8, 1.0, 0, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#fb7185';
+    targetCtx.beginPath(); targetCtx.arc(0, -5.5, 2.0, 0, Math.PI); targetCtx.closePath(); targetCtx.fill();
+
   } else {
-    // Universal Adopt-style renderer for remaining critters (duckling, bunny, frog, otter, red_panda, raccoon, squirrel, skunk, axolotl, koala, sloth, barn_owl, shark_pup, octopus, mini_dragon)
+    // Remaining standard adopt-style critters (bunny, koala)
     const speciesDefaults = {
-      duckling: ['#facc15', '#f97316'], bunny: ['#f8fafc', '#fbcfe8'], frog: ['#22c55e', '#bef264'],
-      otter: ['#92400e', '#fde68a'], red_panda: ['#ea580c', '#1e1b4b'], raccoon: ['#64748b', '#0f172a'],
-      squirrel: ['#b45309', '#fde68a'], skunk: ['#0f172a', '#f8fafc'], axolotl: ['#f472b6', '#be185d'],
-      koala: ['#94a3b8', '#f8fafc'], sloth: ['#a16207', '#fef3c7'], barn_owl: ['#f8fafc', '#cbd5e1'],
-      shark_pup: ['#38bdf8', '#f8fafc'], octopus: ['#c084fc', '#f3e8ff'], mini_dragon: ['#dc2626', '#facc15']
+      bunny: ['#f8fafc', '#fbcfe8'],
+      koala: ['#94a3b8', '#f8fafc']
     };
     const def = speciesDefaults[petId] || ['#38bdf8', '#f8fafc'];
     const pal = resolvePetPalette(variantId, def[0], def[1], '#0f172a', t);
     const hop = Math.abs(Math.sin(t * 0.16)) * -6;
     targetCtx.translate(0, hop);
 
-    // Signature tail / tentacles / wings
     targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#0f172a'; targetCtx.lineWidth = 1.3;
-    if (petId === 'octopus') {
-      for (let k = -8; k <= 8; k += 4) {
-        targetCtx.beginPath(); targetCtx.arc(k, 8, 2.3, 0, Math.PI * 2); targetCtx.fill();
-      }
-    } else if (petId === 'mini_dragon') {
-      targetCtx.fillStyle = pal.s;
-      targetCtx.beginPath(); targetCtx.moveTo(-2, -2); targetCtx.lineTo(-10, -12); targetCtx.lineTo(3, -6); targetCtx.closePath(); targetCtx.fill();
-    } else {
-      targetCtx.beginPath(); targetCtx.ellipse(-10, 0, 4.5, 7, -0.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    }
-
-    // Chubby critter body & head
-    targetCtx.fillStyle = pal.p;
+    targetCtx.beginPath(); targetCtx.ellipse(-9, 2, 3.5, 4.5, -0.4, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
     targetCtx.beginPath(); targetCtx.roundRect(-8, -2, 16, 11, 5); targetCtx.fill(); targetCtx.stroke();
     targetCtx.beginPath(); targetCtx.arc(4, -6, 6.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
 
-    // Species ears / gills / crest
     if (petId === 'bunny') {
       targetCtx.beginPath(); targetCtx.ellipse(1, -15, 2, 5.5, -0.2, 0, Math.PI * 2); targetCtx.ellipse(6, -15, 2, 5.5, 0.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    } else if (petId === 'axolotl') {
-      targetCtx.strokeStyle = pal.s; targetCtx.lineWidth = 2;
-      targetCtx.beginPath(); targetCtx.moveTo(-2, -9); targetCtx.lineTo(-6, -12); targetCtx.moveTo(9, -9); targetCtx.lineTo(13, -12); targetCtx.stroke();
     } else if (petId === 'koala') {
       targetCtx.beginPath(); targetCtx.arc(-2, -10, 3.2, 0, Math.PI * 2); targetCtx.arc(9, -10, 3.2, 0, Math.PI * 2); targetCtx.fill();
     }
 
-    // Cute eyes
     targetCtx.fillStyle = pal.e;
     targetCtx.beginPath(); targetCtx.arc(6.5, -6.5, 1.6, 0, Math.PI * 2); targetCtx.fill();
   }
-
   targetCtx.restore();
 }
 
