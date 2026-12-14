@@ -214,52 +214,66 @@
 </head>
 <body class="flex flex-col min-h-screen">
 
-  <!-- TOP HUD -->
-  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b-2 border-slate-800 px-3 sm:px-5 py-2">
-    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <a id="hud-home-btn" href="../" class="rpg-btn px-3 py-1.5 rounded-xl bg-slate-800 border-slate-950 text-slate-200 text-xs font-bold">🏠 Home</a>
-        <div class="bg-emerald-500/15 border-2 border-emerald-400/40 px-3 py-1 rounded-2xl">
-          <div class="text-sm font-bold text-white leading-none">⚔️ Physics Quest</div>
-          <div id="hud-subtitle" class="text-[10px] text-emerald-300">12-Realm Physics Roguelite</div>
+  <!-- TOP HUD (COLLAPSIBLE COMPACT DRAWER) -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b-2 border-slate-800 px-3 sm:px-5 py-1.5">
+    <div class="max-w-[1600px] mx-auto space-y-1.5">
+      <!-- Compact Always-Visible Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <a id="hud-home-btn" href="../" class="rpg-btn px-2.5 py-1 rounded-xl bg-slate-800 border-slate-950 text-slate-200 text-xs font-bold">🏠 Home</a>
+          <div class="bg-emerald-500/15 border border-emerald-400/40 px-2.5 py-1 rounded-xl flex items-center gap-2">
+            <span class="text-xs sm:text-sm font-bold text-white leading-none">⚔️ Physics Quest</span>
+            <span id="hud-subtitle" class="hidden md:inline text-[10px] text-emerald-300">12-Realm Physics Roguelite</span>
+          </div>
+          <button onclick="openModal('realms-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-emerald-900/60 border-emerald-950 text-emerald-200 font-bold text-xs flex items-center gap-1.5">
+            <span id="hud-realm-icon">🌲</span>
+            <span id="hud-realm-label">Realm 1: Whispering Forest</span>
+            <span id="hud-realms-pill" class="hidden sm:inline text-[10px] bg-emerald-500/30 px-1.5 py-0.5 rounded">12 Realms</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button onclick="openModal('armory-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-indigo-600/40 border-indigo-950 text-white font-bold text-xs flex items-center gap-1.5">
+            <span id="hud-class-name" class="hidden sm:inline">Vector Mage</span>
+            <span id="hud-level-pill" class="text-[10px] bg-amber-400 text-slate-950 font-mono-tech font-extrabold px-1.5 py-0.5 rounded">Lv. 1</span>
+            <span id="hud-skin-badge" class="hidden lg:inline text-[10px] bg-slate-900 px-1.5 py-0.5 rounded text-pink-300">Default Skin</span>
+          </button>
+          <div class="bg-slate-900 border border-amber-400/60 rounded-xl px-2.5 py-1 font-mono-tech font-extrabold text-xs text-amber-300">🪙 <span id="hud-coins">0</span></div>
+          <button id="hud-collapse-btn" onclick="toggleTopHud()" aria-expanded="true"
+            class="rpg-btn px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border-slate-950 text-cyan-300 font-extrabold text-xs flex items-center gap-1">
+            <span id="hud-collapse-icon">▲</span>
+            <span id="hud-collapse-label">Hide Menu</span>
+          </button>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="openModal('realms-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-emerald-900/60 border-emerald-950 text-emerald-200 font-bold text-xs flex items-center gap-1.5">
-          <span id="hud-realm-icon">🌲</span>
-          <span id="hud-realm-label">Realm 1: Whispering Forest</span>
-          <span id="hud-realms-pill" class="text-[10px] bg-emerald-500/30 px-1.5 py-0.5 rounded">12 Realms</span>
-        </button>
-        <button onclick="openModal('armory-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-indigo-600/40 border-indigo-950 text-white font-bold text-xs flex items-center gap-1.5">
-          <span id="hud-class-name">Vector Mage</span>
-          <span id="hud-level-pill" class="text-[10px] bg-amber-400 text-slate-950 font-mono-tech font-extrabold px-1.5 py-0.5 rounded">Lv. 1</span>
-          <span id="hud-skin-badge" class="text-[10px] bg-slate-900 px-1.5 py-0.5 rounded text-pink-300">Default Skin</span>
-        </button>
-      </div>
+      <!-- Collapsible Action Bar Drawer -->
+      <div id="hud-collapsible-drawer" class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="hud-inventory-btn" onclick="openModal('armory-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">🎒 Inventory</button>
+          <button id="hud-stats-btn" onclick="openModal('stats-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-cyan-600 border-cyan-900 text-white font-extrabold text-xs">📊 Player Stats</button>
+          <button id="hud-achievements-btn" onclick="openModal('achievements-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-amber-600 border-amber-900 text-white font-extrabold text-xs">🏅 Achievements (<span id="hud-ach-count">0</span>)</button>
+          <button id="hud-cheats-btn" onclick="openModal('cheat-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-slate-800 border-slate-950 text-amber-300 font-extrabold text-xs">🎟️ Codes</button>
+          <button id="hud-leaderboard-btn" onclick="openModal('leaderboard-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-amber-500/20 border-amber-700 text-amber-200 font-extrabold text-xs">🏆 Leaderboard</button>
+          <button id="hud-loot-btn" onclick="openModal('loot-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-purple-600 border-purple-900 text-white font-bold text-xs">🧰 Loot (<span id="hud-chest-count">1</span>)</button>
+          <button id="pet-room-btn" onclick="openPetRoom()" class="rpg-btn px-2.5 py-1 rounded-xl bg-pink-600 border-pink-900 text-white font-bold text-xs flex items-center gap-1.5">
+            <span>🐾 Pet Room</span>
+            <span id="hud-strawberries" class="bg-pink-950/80 px-1.5 py-0.5 rounded text-pink-200 font-mono-tech">🍓 0</span>
+            <span id="hud-pet-bonus" class="hidden bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded font-mono-tech font-extrabold">+0%</span>
+          </button>
+          <button id="hud-shop-btn" onclick="openModal('shop-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-bold text-xs">🏪 Shop</button>
+        </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="hud-inventory-btn" onclick="openModal('armory-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">🎒 Inventory</button>
-        <button id="hud-stats-btn" onclick="openModal('stats-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-cyan-600 border-cyan-900 text-white font-extrabold text-xs">📊 Player Stats</button>
-        <button id="hud-achievements-btn" onclick="openModal('achievements-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-600 border-amber-900 text-white font-extrabold text-xs">🏅 Achievements (<span id="hud-ach-count">0</span>)</button>
-        <button id="hud-cheats-btn" onclick="openModal('cheat-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-amber-300 font-extrabold text-xs">🎟️ Codes</button>
-        <button id="hud-leaderboard-btn" onclick="openModal('leaderboard-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-500/20 border-amber-700 text-amber-200 font-extrabold text-xs">🏆 Leaderboard</button>
-        <button id="quest-auth-btn" onclick="window.__questCloud.isSignedIn() ? window.__questCloud.signOutUser() : window.__questCloud.signInWithGoogle()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-slate-100 font-bold text-xs">🔑 Sign In</button>
-        <div class="bg-slate-900 border-2 border-amber-400/60 rounded-2xl px-3 py-1 font-mono-tech font-extrabold text-sm text-amber-300">🪙 <span id="hud-coins">0</span></div>
-        <button id="hud-loot-btn" onclick="openModal('loot-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-purple-600 border-purple-900 text-white font-bold text-xs">🧰 Loot (<span id="hud-chest-count">1</span>)</button>
-        <button id="pet-room-btn" onclick="openPetRoom()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-pink-600 border-pink-900 text-white font-bold text-xs flex items-center gap-1.5">
-          <span>🐾 Pet Room</span>
-          <span id="hud-strawberries" class="bg-pink-950/80 px-1.5 py-0.5 rounded text-pink-200 font-mono-tech">🍓 0</span>
-          <span id="hud-pet-bonus" class="hidden bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded font-mono-tech font-extrabold">+0%</span>
-        </button>
-        <button id="hud-shop-btn" onclick="openModal('shop-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-400 border-amber-600 text-slate-950 font-bold text-xs">🏪 Shop</button>
-        <button id="hud-settings-btn" onclick="openModal('settings-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">⚙️ Settings</button>
-        <div class="relative group flex items-center gap-1.5">
-          <button id="music-toggle-btn" onclick="openModal('music-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-violet-600 border-violet-900 text-white font-extrabold text-xs">🎵 Music: ON</button>
-          <button onclick="audio.muted=!audio.muted; if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.syncTrack(true); this.textContent=audio.muted?'🔇':'🔊'" class="rpg-btn w-8 h-8 rounded-xl bg-slate-800 border-slate-950 text-xs">🔊</button>
-          <!-- Hover Track Title Bar -->
-          <div id="music-hover-bar" class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-0 top-full mt-2 z-50 whitespace-nowrap bg-slate-950/95 border-2 border-violet-400/70 rounded-xl px-3.5 py-1.5 shadow-xl text-xs font-bold text-violet-200 flex items-center gap-2">
-            <span id="music-hover-title">🎶 Now Playing: xDeviruchi - And The Journey Begins (Intro → Loop)</span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="quest-auth-btn" onclick="window.__questCloud.isSignedIn() ? window.__questCloud.signOutUser() : window.__questCloud.signInWithGoogle()" class="rpg-btn px-2.5 py-1 rounded-xl bg-slate-800 border-slate-950 text-slate-100 font-bold text-xs">🔑 Sign In</button>
+          <button id="hud-settings-btn" onclick="openModal('settings-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">⚙️ Settings</button>
+          <div class="relative group flex items-center gap-1">
+            <button id="music-toggle-btn" onclick="openModal('music-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-violet-600 border-violet-900 text-white font-extrabold text-xs">🎵 Music: ON</button>
+            <button onclick="audio.muted=!audio.muted; if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.syncTrack(true); this.textContent=audio.muted?'🔇':'🔊'" class="rpg-btn w-7 h-7 rounded-xl bg-slate-800 border-slate-950 text-xs">🔊</button>
+            <!-- Hover Track Title Bar -->
+            <div id="music-hover-bar" class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-0 top-full mt-2 z-50 whitespace-nowrap bg-slate-950/95 border-2 border-violet-400/70 rounded-xl px-3.5 py-1.5 shadow-xl text-xs font-bold text-violet-200 flex items-center gap-2">
+              <span id="music-hover-title">🎶 Now Playing: xDeviruchi - And The Journey Begins (Intro → Loop)</span>
+            </div>
           </div>
         </div>
       </div>
@@ -992,6 +1006,22 @@
         [587.33, 739.99, 880].forEach((n, idx) => this.tone(n, 'sine', 0.18, idx * 0.06, 0.12));
       }
     };
+
+
+    function toggleTopHud(forceCollapsed = null) {
+      const drawer = document.getElementById('hud-collapsible-drawer');
+      const btn = document.getElementById('hud-collapse-btn');
+      const icon = document.getElementById('hud-collapse-icon');
+      const lbl = document.getElementById('hud-collapse-label');
+      if (!drawer) return;
+      const shouldCollapse = forceCollapsed !== null ? Boolean(forceCollapsed) : !drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', shouldCollapse);
+      if (btn) btn.setAttribute('aria-expanded', shouldCollapse ? 'false' : 'true');
+      if (icon) icon.textContent = shouldCollapse ? '▼' : '▲';
+      if (lbl) lbl.textContent = shouldCollapse ? 'Menu' : 'Hide Menu';
+      try { localStorage.setItem('pq_hud_collapsed', shouldCollapse ? '1' : '0'); } catch (_) {}
+      setTimeout(() => { if (typeof resizeCanvas === 'function') resizeCanvas(); }, 30);
+    }
 
     let desmosOpen = false;
     function toggleDesmos() {
@@ -4834,6 +4864,7 @@ function markBossDefeated(unitNum) {
   <script>
     // Boot Game
     loadQuest();
+    if (localStorage.getItem('pq_hud_collapsed') === '1') toggleTopHud(true);
     if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.init();
     resizeCanvas();
     startNewRun();
