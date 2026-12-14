@@ -6871,7 +6871,7 @@ function animate() {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#38bdf8';
     ctx.font = 'bold 11px "JetBrains Mono", monospace';
-    ctx.fillText('KLEINLESSONS • 12-REALM MODULAR ROGUELITE', cx, cy - 34);
+    ctx.fillText('KLEINLESSONS • 12-REALM PHYSICS ROGUELITE', cx, cy - 34);
 
     ctx.fillStyle = '#fde047';
     ctx.font = 'bold 26px "Fredoka", sans-serif';
