@@ -101,10 +101,30 @@
             await setDoc(ref, {
               displayName,
               physicsQuest: {
-                coins: s.coins, chests: s.chests, level: s.level, xp: s.xp,
-                activeRealm: s.activeRealm, selectedClass: s.selectedClass,
-                equippedArmor: s.equippedArmor, unlockedClasses: s.unlockedClasses,
-                unlockedArmors: s.unlockedArmors, upgrades: s.upgrades,
+                coins: s.coins,
+                chests: s.chests,
+                chestInventory: typeof ensureChestInventory === 'function' ? ensureChestInventory() : (s.chestInventory || {}),
+                level: s.level,
+                xp: s.xp,
+                activeRealm: s.activeRealm,
+                strawberries: s.strawberries,
+                activePetRoom: s.activePetRoom,
+                unlockedRooms: s.unlockedRooms,
+                petStats: s.petStats,
+                petRoomRoster: s.petRoomRoster,
+                unlockedTracks: s.unlockedTracks,
+                persistentStreak: s.persistentStreak,
+                allTimeStats: s.allTimeStats,
+                selectedClass: s.selectedClass,
+                equippedArmor: s.equippedArmor,
+                unlockedClasses: s.unlockedClasses,
+                unlockedArmors: s.unlockedArmors,
+                upgrades: s.upgrades,
+                defeatedBossUnits: s.defeatedBossUnits || [],
+                unlockedAchievements: s.unlockedAchievements || [],
+                flawlessRealms: s.flawlessRealms || [],
+                flawlessGauntletBest: s.flawlessGauntletBest || 0,
+                wardrobe: s.wardrobe,
                 cosmetics: s.cosmetics
               },
               updatedAt: Date.now()
@@ -575,6 +595,7 @@
         <span id="room-strawberry-count" class="text-xs bg-rose-950 border border-rose-700 text-rose-200 px-2 py-0.5 rounded-full font-bold">🍓 0</span>
       </div>
       <div class="flex items-center gap-1.5">
+        <button onclick="closePetRoom(); openModal('armory-modal', 'pets');" class="px-2.5 py-1 rounded-lg bg-pink-600 hover:bg-pink-500 text-white text-xs font-bold">🎒 Equip Pet</button>
         <select id="room-theme-select" onchange="changePetRoom(this.value)" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2 py-1 text-slate-200 font-semibold"></select>
         <button onclick="closePetRoom()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
       </div>
@@ -1565,7 +1586,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
         mouth: 'default',
         clothes: 'default',
         weapon: 'default',
-        pet: 'none',
+        pet: 'robson',
         petVariant: 'classic',
         petPattern: 'solid',
         unlockedSkins: ['default'],
@@ -1573,7 +1594,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
         unlockedMouths: ['default'],
         unlockedClothes: ['default'],
         unlockedWeapons: ['default'],
-        unlockedPets: ['none'],
+        unlockedPets: ['none', 'robson'],
         unlockedPetVariants: ['classic', 'golden', 'chocolate', 'snow_frost', 'dalmatian', 'calico']
       },
       encounterIdx: 0, heroHp: 100, heroMaxHp: 100, enemyHp: 55, enemyMaxHp: 55,
@@ -1935,18 +1956,75 @@ function markBossDefeated(unitNum) {
     }
 
     window.__onCloudQuestLoaded = (c) => {
-      state.coins = Math.max(state.coins, c.coins || 0);
-      state.chests = Math.max(state.chests, c.chests || 0);
-      state.level = Math.min(MAX_PLAYER_LEVEL, Math.max(state.level, c.level || 1));
-      if (c.cosmetics) {
-        state.cosmetics.unlockedSkins = Array.from(new Set([...state.cosmetics.unlockedSkins, ...(c.cosmetics.unlockedSkins || [])]));
-        state.cosmetics.unlockedFaces = Array.from(new Set([...state.cosmetics.unlockedFaces, ...(c.cosmetics.unlockedFaces || [])]));
-        state.cosmetics.unlockedMouths = Array.from(new Set([...state.cosmetics.unlockedMouths, ...(c.cosmetics.unlockedMouths || [])]));
-        state.cosmetics.unlockedClothes = Array.from(new Set([...state.cosmetics.unlockedClothes, ...(c.cosmetics.unlockedClothes || [])]));
-        state.cosmetics.unlockedWeapons = Array.from(new Set([...state.cosmetics.unlockedWeapons, ...(c.cosmetics.unlockedWeapons || [])]));
-        state.cosmetics.unlockedPets = Array.from(new Set([...state.cosmetics.unlockedPets, ...(c.cosmetics.unlockedPets || [])]));
+      if (!c) return;
+      state.coins = Math.max(state.coins || 0, c.coins || 0);
+      state.chests = Math.max(state.chests || 0, c.chests || 0);
+      state.level = Math.min(MAX_PLAYER_LEVEL, Math.max(state.level || 1, c.level || 1));
+      state.strawberries = Math.max(state.strawberries || 0, c.strawberries || 0);
+      if (c.activeRealm && isRealmUnlocked(c.activeRealm)) state.activeRealm = c.activeRealm;
+
+      const mergeArr = (a, b) => Array.from(new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])]));
+      state.unlockedClasses = mergeArr(state.unlockedClasses, c.unlockedClasses);
+      state.unlockedArmors = mergeArr(state.unlockedArmors, c.unlockedArmors);
+      state.unlockedRooms = mergeArr(state.unlockedRooms, c.unlockedRooms);
+      state.unlockedTracks = mergeArr(state.unlockedTracks, c.unlockedTracks);
+      state.defeatedBossUnits = mergeArr(state.defeatedBossUnits, c.defeatedBossUnits);
+      state.unlockedAchievements = mergeArr(state.unlockedAchievements, c.unlockedAchievements);
+      state.flawlessRealms = mergeArr(state.flawlessRealms, c.flawlessRealms);
+
+      if (c.chestInventory) {
+        const inv = ensureChestInventory();
+        Object.keys(c.chestInventory).forEach(k => {
+          inv[k] = Math.max(inv[k] || 0, Number(c.chestInventory[k]) || 0);
+        });
+        setChestCount(inv.unified);
       }
-      saveQuest(); refreshUI();
+
+      if (c.wardrobe) {
+        const w = state.wardrobe;
+        const cw = c.wardrobe;
+        [
+          'unlockedOutfits', 'unlockedTops', 'unlockedBottoms', 'unlockedHelmets',
+          'unlockedWeapons', 'unlockedMaterials', 'unlockedHairs', 'unlockedFaces',
+          'unlockedAccessories', 'unlockedColors', 'unlockedHairColors'
+        ].forEach(key => { w[key] = mergeArr(w[key], cw[key]); });
+
+        if (w.outfitId === 'custom' && w.topId === 'top_sailor' && cw.outfitId) {
+          Object.assign(w, {
+            outfitId: cw.outfitId, topId: cw.topId || w.topId, botId: cw.botId || w.botId,
+            helmetId: cw.helmetId || w.helmetId, helmetMetal: cw.helmetMetal || w.helmetMetal,
+            weaponId: cw.weaponId || w.weaponId, weaponMetal: cw.weaponMetal || w.weaponMetal,
+            hairId: cw.hairId || w.hairId, hairColor: cw.hairColor || w.hairColor,
+            shirtColor: cw.shirtColor || w.shirtColor, shirtTrim: cw.shirtTrim || w.shirtTrim,
+            pantsColor: cw.pantsColor || w.pantsColor, shoeColor: cw.shoeColor || w.shoeColor,
+            hatColor: cw.hatColor || w.hatColor, accColor: cw.accColor || w.accColor,
+            skinTone: cw.skinTone || w.skinTone, body: cw.body || w.body,
+            face: cw.face || w.face, accessory: cw.accessory || w.accessory
+          });
+        }
+      }
+
+      if (c.cosmetics) {
+        state.cosmetics.unlockedSkins = mergeArr(state.cosmetics.unlockedSkins, c.cosmetics.unlockedSkins);
+        state.cosmetics.unlockedFaces = mergeArr(state.cosmetics.unlockedFaces, c.cosmetics.unlockedFaces);
+        state.cosmetics.unlockedMouths = mergeArr(state.cosmetics.unlockedMouths, c.cosmetics.unlockedMouths);
+        state.cosmetics.unlockedClothes = mergeArr(state.cosmetics.unlockedClothes, c.cosmetics.unlockedClothes);
+        state.cosmetics.unlockedWeapons = mergeArr(state.cosmetics.unlockedWeapons, c.cosmetics.unlockedWeapons);
+        state.cosmetics.unlockedPets = mergeArr(state.cosmetics.unlockedPets, c.cosmetics.unlockedPets);
+        state.cosmetics.unlockedPetVariants = mergeArr(state.cosmetics.unlockedPetVariants, c.cosmetics.unlockedPetVariants);
+        if ((!state.cosmetics.pet || state.cosmetics.pet === 'none' || state.cosmetics.pet === 'robson') && c.cosmetics.pet && c.cosmetics.pet !== 'none') {
+          state.cosmetics.pet = c.cosmetics.pet;
+          state.cosmetics.petVariant = c.cosmetics.petVariant || 'classic';
+          state.cosmetics.petPattern = c.cosmetics.petPattern || 'solid';
+        }
+      }
+
+      if (c.petStats) state.petStats = Object.assign({}, c.petStats, state.petStats);
+      if (Array.isArray(c.petRoomRoster) && c.petRoomRoster.length) state.petRoomRoster = mergeArr(state.petRoomRoster, c.petRoomRoster);
+
+      saveQuest();
+      refreshUI();
+      if (!document.getElementById('armory-modal').classList.contains('hidden')) renderArmory();
     };
 
     /* ==================== 6. COMBAT, ICY WIND HAZARD & MONSTER-BASED HEALING ==================== */
@@ -3594,7 +3672,7 @@ function markBossDefeated(unitNum) {
     }
 
     /* ==================== 9. COMPACT DROPDOWN SOUNDTRACK SHOP, SLOT CHESTS & SUBMENU WARDROBE ==================== */
-    function openModal(id) {
+    function openModal(id, defaultTab = null) {
       if (id === 'leaderboard-modal') {
         loadLeaderboard();
       }
@@ -3606,7 +3684,7 @@ function markBossDefeated(unitNum) {
       }
       if (id === 'shop-modal') renderShop();
       if (id === 'armory-modal') {
-        setArmoryTab(currentArmoryTab);
+        setArmoryTab(defaultTab || currentArmoryTab);
       }
       if (id === 'music-modal' && typeof soundtrackEngine !== 'undefined') {
         soundtrackEngine.updateUI();
