@@ -1612,14 +1612,14 @@
             }
           });
         } else {
-          span.addEventListener("click", () => {
-            if (state.stage !== 1 || state.step1Done) return;
-            state.currentStreak = 0;
-            state.roundScore = Math.max(0, state.roundScore - 15);
-            updateHUD();
-            saveGameState();
-          });
-        }
+        span.addEventListener("click", () => {
+          if (state.stage !== 1 || state.step1Done) return;
+          state.currentStreak = 0;
+          state.roundScore = Math.max(0, state.roundScore - 15);
+          updateHUD();
+          saveGameState();
+        });
+      }
         }
         container.appendChild(span);
       });
