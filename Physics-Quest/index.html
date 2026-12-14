@@ -3213,13 +3213,21 @@ function markBossDefeated(unitNum) {
         body.innerHTML = `
           <div class="text-slate-300 font-bold">
             ${lang === 'es'
-              ? `📘 Guía de Estudio y Hoja de Ecuaciones de la Unidad ${unitNum} (${rm.titleEs || rm.title}): Próximamente (Unidades 1–5 ya disponibles).`
-              : `📘 Unit ${unitNum} (${rm.title}) Study Review & Equation Sheet: Coming soon (Units 1–5 are active now).`}
+              ? `📘 Guía de Estudio y Hoja de Ecuaciones de la Unidad ${unitNum} (${rm.titleEs || rm.title}).`
+              : `📘 Unit ${unitNum} (${rm.title}) Study Review & Equation Sheet.`}
           </div>`;
         return;
       }
 
       const data = guide[lang];
+      const renderInlineMath = (htmlStr) => {
+        if (!window.katex || !htmlStr || !htmlStr.includes('$')) return htmlStr;
+        return htmlStr.replace(/\$([^$]+)\$/g, (_, tex) => {
+          try { return window.katex.renderToString(tex.trim(), { throwOnError: false }); }
+          catch (_) { return tex; }
+        });
+      };
+
       if (currentUnitReviewTab === 'equations') {
         body.innerHTML = `
           <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
@@ -3238,30 +3246,68 @@ function markBossDefeated(unitNum) {
             `).join('')}
           </div>`;
       } else {
+        const solvedList = Array.isArray(data.solvedExamples) ? data.solvedExamples : [];
+        const practiceList = Array.isArray(data.practiceProblems) ? data.practiceProblems : [];
+
+        const sectionsHtml = data.sections.map(sec => `
+          <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-2.5 space-y-1">
+            <div class="font-extrabold text-indigo-300 text-xs">${sec.heading}</div>
+            <ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-200 leading-relaxed">
+              ${sec.bullets.map(b => `<li class="rev-math-item">${b}</li>`).join('')}
+            </ul>
+            ${sec.example ? `<div class="rev-math-item mt-1.5 p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-[11px] text-emerald-100">${sec.example}</div>` : ''}
+          </div>
+        `).join('');
+
+        const solvedHtml = solvedList.length ? `
+          <div class="bg-emerald-950/35 border border-emerald-500/40 rounded-xl p-2.5 space-y-2">
+            <div class="font-extrabold text-emerald-300 text-xs">
+              ${lang === 'es' ? '✅ Problemas de Práctica Resueltos' : '✅ Solved Practice Problems (Step-by-Step)'}
+            </div>
+            ${solvedList.map(ex => `
+              <div class="bg-slate-950/80 border border-emerald-500/25 rounded-lg p-2 space-y-1 text-[11px]">
+                <div class="rev-math-item text-slate-100">${ex.problem}</div>
+                <div class="rev-math-item text-emerald-200 border-t border-slate-800 pt-1">
+                  <strong>${lang === 'es' ? 'Solución:' : 'Solution:'}</strong> ${ex.solution}
+                </div>
+              </div>
+            `).join('')}
+          </div>` : '';
+
+        const practiceHtml = practiceList.length ? `
+          <div class="bg-amber-950/25 border border-amber-500/40 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-amber-300 text-xs">
+                ${lang === 'es' ? '✍️ Problemas de Práctica (Inténtalo Tú)' : '✍️ Practice Problems (Try It Yourself)'}
+              </span>
+              <button type="button" onclick="const el=document.getElementById('rev-practice-key'); if(el) el.classList.toggle('hidden');"
+                class="px-2 py-0.5 rounded bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 font-bold text-[10px]">
+                ${lang === 'es' ? 'Mostrar / Ocultar Respuestas' : 'Show / Hide Answers'}
+              </button>
+            </div>
+            <ol class="list-decimal pl-4 space-y-1.5 text-[11px] text-slate-200">
+              ${practiceList.map(pr => `<li class="rev-math-item">${pr.q}</li>`).join('')}
+            </ol>
+            <div id="rev-practice-key" class="hidden border-t border-amber-500/30 pt-1.5 space-y-1 text-[11px] text-amber-200">
+              <div class="font-extrabold text-[10px] uppercase tracking-wider text-amber-300">
+                ${lang === 'es' ? 'Clave de Respuestas:' : 'Answer Key:'}
+              </div>
+              ${practiceList.map((pr, idx) => `<div class="rev-math-item"><strong>${idx + 1}.</strong> ${pr.ans}</div>`).join('')}
+            </div>
+          </div>` : '';
+
         body.innerHTML = `
           <div class="border-b border-slate-800 pb-1.5">
             <div class="font-extrabold text-emerald-300">${data.title}</div>
             <div class="text-[10px] text-slate-400">${data.subtitle} • ${guide.teks}</div>
           </div>
-          ${data.sections.map(sec => `
-            <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-2.5 space-y-1">
-              <div class="font-extrabold text-indigo-300 text-xs">${sec.heading}</div>
-              <ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-200 leading-relaxed">
-                ${sec.bullets.map(b => `<li class="rev-math-item">${b}</li>`).join('')}
-              </ul>
-              ${sec.example ? `<div class="rev-math-item mt-1.5 p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-[11px] text-emerald-100">${sec.example}</div>` : ''}
-            </div>
-          `).join('')}`;
+          ${sectionsHtml}
+          ${solvedHtml}
+          ${practiceHtml}
+        `;
 
-        // Render KaTeX inside review bullets & worked examples
         body.querySelectorAll('.rev-math-item').forEach(el => {
-          const raw = el.innerHTML;
-          if (window.katex && raw.includes('$')) {
-            el.innerHTML = raw.replace(/\$([^$]+)\$/g, (_, tex) => {
-              try { return window.katex.renderToString(tex.trim(), { throwOnError: false }); }
-              catch (_) { return tex; }
-            });
-          }
+          el.innerHTML = renderInlineMath(el.innerHTML);
         });
       }
     }
@@ -3291,12 +3337,21 @@ function markBossDefeated(unitNum) {
           .replace(/\\le/g, '≤')
           .replace(/\\ge/g, '≥')
           .replace(/\\ne/g, '≠')
-          .replace(/\\vec\{([^}]+)\}/g, '$1')
+          .replace(/\\to/g, '→')
+          .replace(/\\rightarrow/g, '→')
           .replace(/\\Rightarrow/g, '⇒')
+          .replace(/\\implies/g, '⇒')
+          .replace(/\\vec\{([^}]+)\}/g, '$1')
+          .replace(/\\phi/g, 'φ')
+          .replace(/\\mu/g, 'μ')
+          .replace(/\\Omega/g, 'Ω')
+          .replace(/\\lambda/g, 'λ')
+          .replace(/\\hbar/g, 'ℏ')
+          .replace(/\\infty/g, '∞')
           .replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>')
           .replace(/_\{([^}]+)\}/g, '<sub>$1</sub>')}</em></strong>`);
 
-      const win = window.open('', '_blank', 'width=900,height=950');
+      const win = window.open('', '_blank', 'width=920,height=980');
       if (!win) return;
 
       const eqTableHtml = `
@@ -3320,6 +3375,9 @@ function markBossDefeated(unitNum) {
           </tbody>
         </table>`;
 
+      const solvedList = Array.isArray(data.solvedExamples) ? data.solvedExamples : [];
+      const practiceList = Array.isArray(data.practiceProblems) ? data.practiceProblems : [];
+
       const reviewSectionsHtml = isEqOnly ? '' : `
         <h2>${lang === 'es' ? '📖 Guía de Estudio Completa' : '📖 Comprehensive Unit Study Guide'}</h2>
         ${data.sections.map(sec => `
@@ -3330,7 +3388,31 @@ function markBossDefeated(unitNum) {
             </ul>
             ${sec.example ? `<div class="ex-box">${formatPrintMath(sec.example)}</div>` : ''}
           </div>
-        `).join('')}`;
+        `).join('')}
+
+        ${solvedList.length ? `
+          <h2>${lang === 'es' ? '✅ Problemas de Práctica Resueltos (Paso a Paso)' : '✅ Solved Practice Problems (Step-by-Step)'}</h2>
+          ${solvedList.map(ex => `
+            <div class="ex-box" style="margin-bottom:8px;">
+              <div>${formatPrintMath(ex.problem)}</div>
+              <div style="margin-top:4px;"><strong>${lang === 'es' ? 'Solución:' : 'Solution:'}</strong> ${formatPrintMath(ex.solution)}</div>
+            </div>
+          `).join('')}
+        ` : ''}
+
+        ${practiceList.length ? `
+          <h2>${lang === 'es' ? '✍️ Problemas de Práctica' : '✍️ Practice Problems'}</h2>
+          <div class="sec-box">
+            <ol style="margin:0;padding-left:20px;font-size:10pt;">
+              ${practiceList.map(pr => `<li style="margin-bottom:8px;">${formatPrintMath(pr.q)}<div style="margin-top:6px;border-bottom:1px dashed #94a3b8;height:14px;"></div></li>`).join('')}
+            </ol>
+            <div style="margin-top:10px;padding-top:6px;border-top:1px solid #cbd5e1;font-size:9pt;color:#334155;">
+              <strong>${lang === 'es' ? 'Clave de Respuestas:' : 'Answer Key:'}</strong>
+              ${practiceList.map((pr, i) => `(${i + 1}) ${formatPrintMath(pr.ans)}`).join(' &nbsp;|&nbsp; ')}
+            </div>
+          </div>
+        ` : ''}
+      `;
 
       win.document.write(`<!DOCTYPE html>
 <html>
@@ -3349,7 +3431,7 @@ function markBossDefeated(unitNum) {
     .sec-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; page-break-inside: avoid; }
     ul { margin: 0; padding-left: 18px; font-size: 10pt; }
     li { margin-bottom: 4px; }
-    .ex-box { margin-top: 8px; background: #f0fdf4; border-left: 4px solid #16a34a; padding: 6px 10px; font-size: 9.5pt; }
+    .ex-box { margin-top: 8px; background: #f0fdf4; border-left: 4px solid #16a34a; padding: 6px 10px; font-size: 9.5pt; page-break-inside: avoid; }
     table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-bottom: 14px; }
     th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; }
     th { background: #e2e8f0; font-weight: bold; }
