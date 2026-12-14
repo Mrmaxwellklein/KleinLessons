@@ -87,18 +87,39 @@
         }
       },
       async fetchLeaderboardRows() {
+        let resetAfter = Number(localStorage.getItem('pq_lb_reset_after') || 0);
+        try {
+          const metaRef = doc(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard_meta', 'config');
+          const metaSnap = await getDoc(metaRef);
+          if (metaSnap.exists() && metaSnap.data().resetAfter) {
+            resetAfter = Math.max(resetAfter, Number(metaSnap.data().resetAfter));
+          }
+        } catch (_) {}
         const lbCol = collection(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard');
-        const q = query(lbCol, orderBy('score', 'desc'), limit(25));
+        const q = query(lbCol, orderBy('score', 'desc'), limit(50));
         const snap = await getDocs(q);
-        return snap.docs.map(d => d.data());
+        return snap.docs
+          .map(d => d.data())
+          .filter(row => !resetAfter || (Number(row.updatedAt || 0) >= resetAfter))
+          .slice(0, 25);
       },
       async resetLeaderboardAll() {
+        const now = Date.now();
+        localStorage.setItem('pq_lb_reset_after', String(now));
         const lbCol = collection(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard');
         const snap = await getDocs(lbCol);
         let deleted = 0;
         for (const d of snap.docs) {
-          await deleteDoc(d.ref);
-          deleted++;
+          try {
+            await deleteDoc(d.ref);
+            deleted++;
+          } catch (_) {}
+        }
+        try {
+          const metaRef = doc(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard_meta', 'config');
+          await setDoc(metaRef, { resetAfter: now }, { merge: true });
+        } catch (metaErr) {
+          if (deleted === 0) throw metaErr;
         }
         return deleted;
       },
@@ -157,7 +178,7 @@
         <a id="hud-home-btn" href="../" class="rpg-btn px-3 py-1.5 rounded-xl bg-slate-800 border-slate-950 text-slate-200 text-xs font-bold">🏠 Home</a>
         <div class="bg-emerald-500/15 border-2 border-emerald-400/40 px-3 py-1 rounded-2xl">
           <div class="text-sm font-bold text-white leading-none">⚔️ Physics Quest</div>
-          <div id="hud-subtitle" class="text-[10px] text-emerald-300">12-Realm Modular Roguelite</div>
+          <div id="hud-subtitle" class="text-[10px] text-emerald-300">12-Realm Physics Roguelite</div>
         </div>
       </div>
 
@@ -208,7 +229,7 @@
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
         <div>
           <h2 id="lb-modal-title" class="text-base font-extrabold text-amber-300">🏆 Global Physics Quest Leaderboard</h2>
-          <p id="lb-modal-sub" class="text-[11px] text-slate-400">Filter rankings by Region, Stat Metric &amp; Rolling Timeframe</p>
+          <p id="lb-modal-sub" class="text-[11px] text-slate-400">Filter rankings by Region, Stat Metric &amp; Timeframe</p>
         </div>
         <div class="flex items-center gap-1.5">
           <button type="button" onclick="loadLeaderboard()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold">↻</button>
@@ -220,8 +241,8 @@
       <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 space-y-2 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex gap-1">
-            <button type="button" id="lb-tf-day" onclick="setLeaderboardTimeframe('day')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">Rolling Day</button>
-            <button type="button" id="lb-tf-week" onclick="setLeaderboardTimeframe('week')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">Rolling Week</button>
+            <button type="button" id="lb-tf-day" onclick="setLeaderboardTimeframe('day')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">Past 24 Hours</button>
+            <button type="button" id="lb-tf-week" onclick="setLeaderboardTimeframe('week')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">This Week</button>
             <button type="button" id="lb-tf-all" onclick="setLeaderboardTimeframe('all')" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px]">All Time</button>
           </div>
           <div class="flex items-center gap-1.5">
@@ -295,8 +316,8 @@
           <option value="12">🐱 Realm 12: Balerion’s Lair</option>
         </select>
         <div class="flex gap-1">
-          <button type="button" id="stats-tf-day" onclick="setPlayerStatsTimeframe('day')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">Rolling Day</button>
-          <button type="button" id="stats-tf-week" onclick="setPlayerStatsTimeframe('week')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">Rolling Week</button>
+          <button type="button" id="stats-tf-day" onclick="setPlayerStatsTimeframe('day')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">Past 24 Hours</button>
+          <button type="button" id="stats-tf-week" onclick="setPlayerStatsTimeframe('week')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">This Week</button>
           <button type="button" id="stats-tf-all" onclick="setPlayerStatsTimeframe('all')" class="px-2.5 py-1 rounded-lg bg-cyan-400 text-slate-950 font-extrabold text-[11px]">All Time</button>
         </div>
       </div>
@@ -327,8 +348,8 @@
             <span id="streak-badge" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono-tech text-xs font-bold">🔥 0x</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <span id="skins-module-status" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono-tech text-[10px] text-emerald-300">Default Renderer</span>
-            <span id="source-file-badge" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono-tech text-[10px] text-cyan-300">Unit1.txt</span>
+            <span id="skins-module-status" class="hidden">Default Renderer</span>
+            <span id="source-file-badge" class="hidden">Unit1.txt</span>
             <button id="restart-run-btn" onclick="startNewRun()" class="rpg-btn px-3 py-1 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">🔄 Restart</button>
           </div>
         </div>
@@ -745,8 +766,8 @@
     <div class="rpg-card max-w-4xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto border-emerald-400/50">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
         <div>
-          <h2 id="realms-modal-title" class="text-lg font-extrabold text-emerald-300">🗺️ All 12 Physics Realms (Modular Unit1.txt – Unit12.txt)</h2>
-          <p id="realms-modal-sub" class="text-xs text-slate-400">Unlock Realm N at Level (N - 1) × 5. Max Level: 60.</p>
+          <h2 id="realms-modal-title" class="text-lg font-extrabold text-emerald-300">🗺️ All 12 Physics Realms</h2>
+          <p id="realms-modal-sub" class="text-xs text-slate-400">Unlock each new realm every 5 levels (Max Level: 60).</p>
         </div>
         <button onclick="closeModal('realms-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
       </div>
@@ -2028,9 +2049,9 @@ function markBossDefeated(unitNum) {
               state.heroHp += actualHealed;
               audio.playHeal();
               setTimeout(() => toast(`+${healAmt} ${'HP Healed'}`, heroScreenX, rect.top + H * 0.40, '#4ade80'), 180);
-              healNote = ` • Healed +${healAmt} HP (${Math.round(healRatio * 100)}% of 3 attacks)`;
+              healNote = ` • Healed +${healAmt} HP`;
             }
-            const clearXpTag = atRealmXpCap ? ('0 XP (Realm Cap)') : `+${clearXp} XP (${xpBonusMult.toFixed(2)}x)`;
+            const clearXpTag = atRealmXpCap ? '0 XP (Realm Cap)' : `+${clearXp} XP`;
             document.getElementById('explanation-title').textContent = `🏆 Defeated ${enemy.name}! (+${gold} 🪙, ${clearXpTag}${healNote})`;
             document.getElementById('combat-log').textContent = `🏆 Defeated ${enemy.name}! +${gold} 🪙${healNote}`;
           }
@@ -2423,7 +2444,7 @@ function markBossDefeated(unitNum) {
         { title: 'Tops', slot: 'top', items: TOP_CATALOG, unlockedList: w.unlockedTops || [] },
         { title: 'Bottoms', slot: 'bottom', items: BOTTOM_CATALOG, unlockedList: w.unlockedBottoms || [] },
         { title: 'Hats & Helmets', slot: 'helmet', items: HELMET_CATALOG, unlockedList: w.unlockedHelmets || ['none'] },
-        { title: 'Forged Materials (For Weapons & Metal Helms)', slot: 'material', items: MATERIAL_LIST, unlockedList: w.unlockedMaterials || ['bronze', 'iron'] },
+        { title: 'Forged Materials', slot: 'material', items: MATERIAL_LIST, unlockedList: w.unlockedMaterials || ['bronze', 'iron'] },
         { title: 'Hairstyles', slot: 'hair', items: HAIR_CATALOG, unlockedList: w.unlockedHairs || [] },
         { title: 'Weapons', slot: 'weapon', items: WEAPON_CATALOG, unlockedList: w.unlockedWeapons || ['cutlass'] },
         { title: 'Faces', slot: 'face', items: FACES_CATALOG, unlockedList: w.unlockedFaces || [1] },
@@ -2652,7 +2673,7 @@ function markBossDefeated(unitNum) {
       }
 
       const tfLabel = document.getElementById('stats-table-tf-label');
-      if (tfLabel) tfLabel.textContent = tf === 'day' ? 'Rolling Day (24h)' : tf === 'week' ? 'Rolling Week (7d)' : 'All Time';
+      if (tfLabel) tfLabel.textContent = tf === 'day' ? 'Past 24 Hours' : tf === 'week' ? 'This Week' : 'All Time';
 
       const tableEl = document.getElementById('player-stats-realm-table');
       if (tableEl) {
