@@ -1,7937 +1,4915 @@
-/* ==================== 10. LAYERED RENDER PIPELINE (BG -> BG GRASS -> GROUND -> CHARS -> FG) ==================== */
-var canvas = document.getElementById('dungeonCanvas'), ctx = canvas.getContext('2d');
-var previewCanvas = document.getElementById('wardrobePreviewCanvas'), pctx = previewCanvas.getContext('2d');
-var W = 700, H = 330, tick = 0;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physics Quest: Summit Roguelite | KleinLessons Physics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
 
-function resizeCanvas() {
-  const container = document.getElementById('stage-container');
-  const rect = container.getBoundingClientRect();
-  if (!rect.width || !rect.height) return;
-  const dpr = window.devicePixelRatio || 1;
-  W = rect.width; H = rect.height;
-  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
+  <!-- KaTeX for Crisp LaTeX Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 
-window.addEventListener('resize', resizeCanvas);
-if (typeof ResizeObserver !== 'undefined') {
-  new ResizeObserver(() => resizeCanvas()).observe(document.getElementById('stage-container'));
-}
+  <!-- Firebase Cloud Sync (kleinlessons-4881d) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-function drawWindStreams(color = 'rgba(255, 255, 255, 0.16)', speedMult = 1) {
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1.6;
-  ctx.lineCap = 'round';
-  for (let i = 0; i < 6; i++) {
-    const y = 38 + i * 38 + Math.sin(tick * 0.03 + i) * 6;
-    const span = W + 220;
-    const x = ((tick * (1.8 + (i % 3) * 0.45) * speedMult + i * 190) % span) - 110;
-    const len = 48 + (i % 3) * 24;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo(x + len * 0.5, y - 5, x + len, y);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-// Organic prime-hashed grass blades (eliminates horizontal colored rows)
-function drawGrassBlades(color1, color2, swayAmp = 6.0, count = 420, heightBase = 14, scrollSpeed = 0.32, yBaseOverride = null) {
-  const groundTop = H - 40;
-  const span = W + 100;
-  const halfW = 1.65;
-  const totalBlades = Math.min(2600, count * 6);
-  const midColor = color1;
-  for (let i = 0; i < totalBlades; i++) {
-    const h1 = ((i * 2654435761) >>> 0);
-    const h2 = ((i * 2246822519) >>> 0);
-    const rawX = ((h1 % 10000) / 10000) * span - tick * scrollSpeed;
-    const bx = ((rawX % span) + span) % span - 50;
-    const depthFrac = (h2 % 1000) / 1000;
-    const spreadDepth = yBaseOverride !== null
-      ? (H - 22) + depthFrac * 18
-      : groundTop + depthFrac * 36;
-    const h = heightBase + (h1 % 7) * 1.9;
-    const sway = Math.sin(tick * 0.065 + (h2 % 628) * 0.01) * (swayAmp * (0.7 + depthFrac * 0.45));
-
-    const colPick = h2 % 3;
-    ctx.fillStyle = colPick === 0 ? color1 : colPick === 1 ? color2 : midColor;
-    ctx.beginPath();
-    ctx.moveTo(bx - halfW, spreadDepth);
-    ctx.quadraticCurveTo(bx - 0.25 + sway * 0.45, spreadDepth - h * 0.62, bx + sway, spreadDepth - h);
-    ctx.quadraticCurveTo(bx + 0.95 + sway * 0.45, spreadDepth - h * 0.62, bx + halfW, spreadDepth);
-    ctx.closePath();
-    ctx.fill();
-  }
-}
-
-function drawGroundTexture(r, groundY) {
-  ctx.fillStyle = r.ground;
-  ctx.fillRect(0, groundY, W, H - groundY);
-  for (let ty = groundY; ty < H; ty += 7) {
-    ctx.fillStyle = ((ty - groundY) / 7) % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.14)';
-    ctx.fillRect(0, ty, W, 3);
-  }
-  for (let gx = 0; gx < W; gx += 18) {
-    const gy = groundY + 4 + ((gx * 7) % Math.max(8, H - groundY - 6));
-    ctx.fillStyle = 'rgba(255,255,255,0.10)';
-    ctx.fillRect(gx, gy, 4, 2);
-  }
-}
-
-function drawForegroundGrass(color1, color2, swayAmp = 6.5, scrollSpeed = 0.42) {
-  const span = W + 120;
-  const count = 95;
-  for (let i = 0; i < count; i++) {
-    const h1 = ((i * 1597334677) >>> 0);
-    const h2 = ((i * 3812015801) >>> 0);
-    const rawX = ((h1 % 10000) / 10000) * span - tick * scrollSpeed;
-    const bx = ((rawX % span) + span) % span - 60;
-    const depthFrac = (h2 % 1000) / 1000;
-    const startY = (H - 34) + depthFrac * 26;
-    const h = 13 + (h1 % 6) * 2.4;
-    const sway = Math.sin(tick * 0.075 + (h2 % 628) * 0.01) * swayAmp;
-
-    ctx.fillStyle = (h2 % 2 === 0) ? color1 : color2;
-    ctx.beginPath();
-    ctx.moveTo(bx - 2.3, startY);
-    ctx.quadraticCurveTo(bx - 0.3 + sway * 0.5, startY - h * 0.6, bx + sway, startY - h);
-    ctx.quadraticCurveTo(bx + 1.4 + sway * 0.5, startY - h * 0.6, bx + 2.3, startY);
-    ctx.closePath();
-    ctx.fill();
-  }
-}
-
-function drawRockyGravel(scrollSpeed = 0.25) {
-  const groundY = H - 44;
-  const span = W + 80;
-  for (let i = 0; i < 42; i++) {
-    const rawX = (i * (span / 42) + ((i * 19) % 15) - tick * scrollSpeed);
-    const gx = ((rawX % span) + span) % span - 40;
-    const gy = groundY + 2 + ((i * 5) % 9);
-    const rw = 4 + (i % 4) * 2.2;
-    const rh = 2.5 + (i % 3) * 1.3;
-    ctx.fillStyle = i % 3 === 0 ? '#78716c' : i % 3 === 1 ? '#57534e' : '#a8a29e';
-    ctx.beginPath();
-    ctx.ellipse(gx, gy, rw, rh, (i % 5) * 0.2, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-function drawDriftingClouds(color = 'rgba(255, 255, 255, 0.22)', speed = 0.22) {
-  ctx.save();
-  ctx.fillStyle = color;
-  const span = W + 260;
-  for (let c = 0; c < 5; c++) {
-    const cx = ((c * 230 + tick * speed) % span) - 130;
-    const cy = 34 + (c % 3) * 26;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 20, 0, Math.PI * 2);
-    ctx.arc(cx + 18, cy - 6, 24, 0, Math.PI * 2);
-    ctx.arc(cx + 38, cy, 18, 0, Math.PI * 2);
-    ctx.arc(cx + 18, cy + 6, 20, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-function drawTexturedTree(x, baseY, h, palette = null) {
-  const c = palette || {
-    trunk: '#451a03', bark: '#78350f',
-    t1: '#14532d', h1: '#22c55e',
-    t2: '#166534', h2: '#4ade80',
-    t3: '#15803d', h3: '#86efac'
-  };
-  ctx.fillStyle = c.trunk;
-  ctx.fillRect(x - 7, baseY - 26, 14, 26);
-  ctx.strokeStyle = c.bark;
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.moveTo(x - 2, baseY - 24); ctx.lineTo(x - 2, baseY - 4);
-  ctx.moveTo(x + 3, baseY - 20); ctx.lineTo(x + 3, baseY - 2);
-  ctx.stroke();
-
-  const tiers = [
-    { yOff: 22, w: 42, tierH: h * 0.46, col: c.t1, hi: c.h1 },
-    { yOff: 46, w: 34, tierH: h * 0.42, col: c.t2, hi: c.h2 },
-    { yOff: 68, w: 24, tierH: h * 0.36, col: c.t3, hi: c.h3 }
-  ];
-  tiers.forEach(tr => {
-    const yBot = baseY - tr.yOff;
-    const yTop = yBot - tr.tierH;
-    ctx.fillStyle = tr.col;
-    ctx.beginPath();
-    ctx.moveTo(x, yTop);
-    ctx.lineTo(x - tr.w, yBot);
-    ctx.lineTo(x + tr.w, yBot);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = tr.hi;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(x, yTop + 3);
-    ctx.lineTo(x - tr.w * 0.72, yBot - 3);
-    ctx.stroke();
-
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    ctx.beginPath();
-    ctx.moveTo(x, yTop);
-    ctx.lineTo(x + tr.w, yBot);
-    ctx.lineTo(x + 2, yBot);
-    ctx.closePath();
-    ctx.fill();
-  });
-}
-
-function drawDetailedMountain(x, baseY, w, h, snowLine = 0.36, snowyBase = false) {
-  ctx.fillStyle = snowyBase ? '#94a3b8' : '#334155';
-  ctx.beginPath();
-  ctx.moveTo(x - w, baseY);
-  ctx.lineTo(x, baseY - h);
-  ctx.lineTo(x + w, baseY);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = snowyBase ? '#64748b' : '#1e293b';
-  ctx.beginPath();
-  ctx.moveTo(x, baseY - h);
-  ctx.lineTo(x + w, baseY);
-  ctx.lineTo(x + w * 0.12, baseY);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.strokeStyle = snowyBase ? '#cbd5e1' : '#475569';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(x, baseY - h);
-  ctx.lineTo(x - w * 0.14, baseY - h * 0.55);
-  ctx.lineTo(x + w * 0.06, baseY - h * 0.25);
-  ctx.stroke();
-
-  if (snowLine > 0) {
-    const sy = baseY - h * (1 - snowLine);
-    const sw = w * snowLine;
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.moveTo(x, baseY - h);
-    ctx.lineTo(x - sw, sy);
-    ctx.lineTo(x - sw * 0.45, sy + 9);
-    ctx.lineTo(x, sy - 4);
-    ctx.lineTo(x + sw * 0.45, sy + 10);
-    ctx.lineTo(x + sw, sy);
-    ctx.closePath();
-    ctx.fill();
-  }
-}
-
-function drawEyrieCastle(cx, baseY) {
-  ctx.fillStyle = '#44403c';
-  ctx.beginPath();
-  ctx.moveTo(cx - 88, baseY);
-  ctx.lineTo(cx - 46, baseY - 125);
-  ctx.lineTo(cx + 46, baseY - 125);
-  ctx.lineTo(cx + 88, baseY);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#292524';
-  ctx.beginPath();
-  ctx.moveTo(cx + 8, baseY - 125);
-  ctx.lineTo(cx + 46, baseY - 125);
-  ctx.lineTo(cx + 88, baseY);
-  ctx.lineTo(cx + 15, baseY);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.strokeStyle = '#d6d3d1';
-  ctx.lineWidth = 5;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(cx - 72, baseY - 2);
-  ctx.lineTo(cx + 44, baseY - 34);
-  ctx.lineTo(cx - 38, baseY - 68);
-  ctx.lineTo(cx + 30, baseY - 98);
-  ctx.lineTo(cx - 8, baseY - 124);
-  ctx.stroke();
-
-  const wallY = baseY - 125;
-  ctx.fillStyle = '#e7e5e4';
-  ctx.fillRect(cx - 36, wallY - 26, 72, 26);
-
-  const towers = [
-    { tx: cx - 34, w: 16, h: 46 },
-    { tx: cx - 11, w: 22, h: 62 },
-    { tx: cx + 18, w: 16, h: 46 }
-  ];
-  towers.forEach(tw => {
-    ctx.fillStyle = '#f5f5f4';
-    ctx.fillRect(tw.tx, wallY - tw.h, tw.w, tw.h);
-    ctx.strokeStyle = '#a8a29e';
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(tw.tx, wallY - tw.h, tw.w, tw.h);
-
-    ctx.fillStyle = '#1e3a8a';
-    ctx.beginPath();
-    ctx.moveTo(tw.tx - 2, wallY - tw.h);
-    ctx.lineTo(tw.tx + tw.w / 2, wallY - tw.h - 18);
-    ctx.lineTo(tw.tx + tw.w + 2, wallY - tw.h);
-    ctx.closePath();
-    ctx.fill();
-  });
-
-  ctx.fillStyle = '#fde047';
-  ctx.fillRect(cx - 3, wallY - 46, 6, 9);
-  ctx.fillRect(cx - 28, wallY - 32, 4, 7);
-  ctx.fillRect(cx + 24, wallY - 32, 4, 7);
-}
-
-function drawStripedPavilion(ctx, px, baseY, w, h, c1, c2) {
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(px - w * 0.42, baseY - h, 4, h);
-  ctx.fillRect(px + w * 0.42 - 4, baseY - h, 4, h);
-
-  const stripes = 8;
-  const sw = (w + 12) / stripes;
-  for (let i = 0; i < stripes; i++) {
-    ctx.fillStyle = i % 2 === 0 ? c1 : c2;
-    const sx0 = px - (w + 12) * 0.5 + i * sw;
-    const sx1 = sx0 + sw;
-    const topRatio = Math.abs((i - (stripes - 1) * 0.5) / ((stripes - 1) * 0.5));
-    const topY = baseY - h - 12 + topRatio * 6;
-    ctx.beginPath();
-    ctx.moveTo(px + (sx0 - px) * 0.62, topY);
-    ctx.lineTo(px + (sx1 - px) * 0.62, topY);
-    ctx.lineTo(sx1, baseY - h);
-    ctx.lineTo(sx0, baseY - h);
-    ctx.closePath();
-    ctx.fill();
-  }
-}
-
-function drawDocksideScene(groundY) {
-  const townSpan = W + 340;
-
-  // 1a. Wooden boardwalk ground directly beneath the 1st row of houses, scrolling at the EXACT SAME speed (-tick * 0.16)!
-  const baseY1 = groundY - 68;
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(0, baseY1, W, 10);
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(0, baseY1 + 8, W, 4);
-  const plankSpan1 = W + 64;
-  ctx.strokeStyle = '#451a03';
-  ctx.lineWidth = 1.5;
-  for (let pk = 0; pk < Math.ceil(plankSpan1 / 22); pk++) {
-    const px = (((pk * 22 - tick * 0.16) % plankSpan1) + plankSpan1) % plankSpan1 - 32;
-    ctx.beginPath(); ctx.moveTo(px, baseY1); ctx.lineTo(px, baseY1 + 10); ctx.stroke();
-  }
-
-  // 1b. Back row of houses & striped market pavilions standing on that wooden boardwalk
-  for (let b = 0; b < 11; b++) {
-    const bx = (((b * 105 - tick * 0.16) % townSpan) + townSpan) % townSpan - 170;
-    if (b % 3 === 2) {
-      drawStripedPavilion(ctx, bx + 30, baseY1, 56, 26, b % 6 === 2 ? '#ef4444' : '#0284c7', '#f8fafc');
-    } else {
-      const bh = 46 + (b % 3) * 10;
-      ctx.fillStyle = b % 2 === 0 ? '#64748b' : '#78350f';
-      ctx.fillRect(bx, baseY1 - bh, 64, bh);
-      ctx.fillStyle = b % 2 === 0 ? '#991b1b' : '#0369a1';
-      ctx.beginPath();
-      ctx.moveTo(bx - 4, baseY1 - bh);
-      ctx.lineTo(bx + 32, baseY1 - bh - 12);
-      ctx.lineTo(bx + 68, baseY1 - bh);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(bx + 12, baseY1 - bh + 10, 9, 9);
-      ctx.fillRect(bx + 42, baseY1 - bh + 10, 9, 9);
-    }
-  }
-
-  // 1c. Boxes & barrels at the EXACT SAME height level & scroll speed (-tick * 0.16) as the 1st level of houses!
-  for (let pr = 0; pr < 14; pr++) {
-    const px = (((pr * 82 + 68 - tick * 0.16) % townSpan) + townSpan) % townSpan - 170;
-    const py = baseY1;
-    ctx.fillStyle = '#b45309';
-    ctx.strokeStyle = '#451a03';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.rect(px - 10, py - 9, 9, 9);
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#78350f';
-    ctx.beginPath();
-    ctx.roundRect(px + 2, py - 9, 8, 9, 3);
-    ctx.fill(); ctx.stroke();
-  }
-
-  // 2. Rolling green hills & upper stone terrace moving at the EXACT SAME speed (-tick * 0.25) as the 2nd row of houses!
-  ctx.fillStyle = '#15803d';
-  ctx.beginPath();
-  ctx.moveTo(0, groundY - 42);
-  for (let hx = 0; hx <= W + 36; hx += 36) {
-    const worldX = hx + tick * 0.25;
-    ctx.lineTo(hx, groundY - 58 - Math.sin(worldX * 0.015) * 10);
-  }
-  ctx.lineTo(W, groundY - 42);
-  ctx.closePath();
-  ctx.fill();
-
-  // Solid wooden & stone seawall terrace directly beneath the 2nd layer of houses (baseY2 = groundY - 42), scrolling at -tick * 0.25!
-  ctx.fillStyle = '#5c2d16';
-  ctx.fillRect(0, groundY - 46, W, 10);
-  ctx.fillStyle = '#475569';
-  ctx.fillRect(0, groundY - 42, W, 6);
-  ctx.strokeStyle = '#291205';
-  ctx.lineWidth = 1.5;
-  const plankSpan2 = W + 72;
-  for (let sx = 0; sx < Math.ceil(plankSpan2 / 24); sx++) {
-    const px2 = (((sx * 24 - tick * 0.25) % plankSpan2) + plankSpan2) % plankSpan2 - 36;
-    ctx.strokeRect(px2, groundY - 46, 24, 9);
-  }
-
-  // 3. Front row (2nd layer) of houses & striped market pavilions standing on that stone ground terrace
-  for (let b2 = 0; b2 < 10; b2++) {
-    const bx2 = (((b2 * 116 + 48 - tick * 0.25) % townSpan) + townSpan) % townSpan - 170;
-    const baseY2 = groundY - 42;
-    if (b2 % 3 === 1) {
-      drawStripedPavilion(ctx, bx2 + 32, baseY2, 62, 28, b2 % 6 === 1 ? '#f59e0b' : '#10b981', '#ffffff');
-    } else {
-      const bh2 = 44 + (b2 % 2) * 10;
-      ctx.fillStyle = b2 % 2 === 0 ? '#94a3b8' : '#78350f';
-      ctx.fillRect(bx2, baseY2 - bh2, 66, bh2);
-      ctx.fillStyle = b2 % 2 === 0 ? '#b91c1c' : '#1d4ed8';
-      ctx.beginPath();
-      ctx.moveTo(bx2 - 4, baseY2 - bh2);
-      ctx.lineTo(bx2 + 33, baseY2 - bh2 - 12);
-      ctx.lineTo(bx2 + 70, baseY2 - bh2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(bx2 + 12, baseY2 - bh2 + 10, 10, 10);
-      ctx.fillRect(bx2 + 44, baseY2 - bh2 + 10, 10, 10);
-    }
-  }
-
-  // 4. Harbor water channel & shoreline IN FRONT of the 2nd layer of houses, with boats IN FRONT of the shoreline!
-  ctx.fillStyle = '#0369a1';
-  ctx.fillRect(0, groundY - 38, W, 18);
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(0, groundY - 31, W, 10);
-  // Crisp shoreline foam/edge line behind the boats
-  ctx.strokeStyle = '#bae6fd';
-  ctx.lineWidth = 1.6;
-  ctx.beginPath(); ctx.moveTo(0, groundY - 38); ctx.lineTo(W, groundY - 38); ctx.stroke();
-
-  for (let sh = 0; sh < 3; sh++) {
-    const shX = (((sh * 280 + tick * (sh % 2 === 0 ? 0.36 : -0.28)) % (W + 220)) + (W + 220)) % (W + 220) - 110;
-    const shY = groundY - 27 + Math.sin(tick * 0.06 + sh) * 1.5;
-    ctx.save();
-    ctx.translate(shX, shY);
-    ctx.scale(1.55, 1.55);
-    // Hull (drawn IN FRONT of the shoreline and houses!)
-    ctx.fillStyle = '#451a03';
-    ctx.strokeStyle = '#1c1917';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(-26, -4);
-    ctx.lineTo(26, -4);
-    ctx.lineTo(20, 5);
-    ctx.lineTo(-20, 5);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // Mast & billowing sail
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(-1.5, -26, 3, 22);
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.moveTo(1.5, -24);
-    ctx.quadraticCurveTo(18, -14, 1.5, -6);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(0, groundY - 24, W, 12);
-  ctx.fillStyle = '#451a03';
-  for (let p = 18; p < W; p += 58) {
-    ctx.fillRect(p, groundY - 26, 9, 28);
-  }
-
-  const shipLeft = W * 0.08;
-  const shipW = W * 0.92;
-  const deckY = groundY - 6;
-
-  // Huge Captain's Den on right side going off screen edge with door & planking
-  const denX = W * 0.80;
-  const denW = W - denX + 10;
-  const denH = 112;
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(denX, deckY - denH, denW, denH);
-  ctx.strokeStyle = '#451a03';
-  ctx.lineWidth = 2;
-  for (let py = deckY - denH + 14; py < deckY; py += 14) {
-    ctx.beginPath(); ctx.moveTo(denX, py); ctx.lineTo(W, py); ctx.stroke();
-  }
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(denX + 14, deckY - 66, 28, 66);
-  ctx.fillStyle = '#facc15';
-  ctx.beginPath(); ctx.arc(denX + 36, deckY - 32, 2.5, 0, Math.PI * 2); ctx.fill();
-
-  // Ship planks & railings
-  ctx.fillStyle = '#b45309';
-  ctx.fillRect(shipLeft, deckY, shipW, 12);
-  ctx.strokeStyle = '#fde68a';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.moveTo(shipLeft, deckY - 16); ctx.lineTo(denX, deckY - 16); ctx.stroke();
-  for (let rx = shipLeft; rx <= denX; rx += 28) {
-    ctx.beginPath(); ctx.moveTo(rx, deckY - 16); ctx.lineTo(rx, deckY); ctx.stroke();
-  }
-
-  // Gangplank to walk
-  ctx.fillStyle = '#92400e';
-  ctx.beginPath();
-  ctx.moveTo(shipLeft + 8, deckY + 2);
-  ctx.lineTo(shipLeft - 42, groundY + 14);
-  ctx.lineTo(shipLeft - 24, groundY + 14);
-  ctx.lineTo(shipLeft + 24, deckY + 2);
-  ctx.closePath();
-  ctx.fill();
-
-  // HUGE grainy wooden mast IN FRONT of railing layer & sail reaching above screen
-  const mastX = W * 0.46;
-  ctx.fillStyle = '#5c260a';
-  ctx.fillRect(mastX - 10, 0, 20, deckY + 4);
-  ctx.strokeStyle = '#3b1504';
-  ctx.lineWidth = 1.5;
-  [-5, 0, 5].forEach(gx => {
-    ctx.beginPath(); ctx.moveTo(mastX + gx, 0); ctx.lineTo(mastX + gx, deckY + 4); ctx.stroke();
-  });
-  ctx.fillStyle = '#f8fafc';
-  ctx.beginPath();
-  ctx.moveTo(mastX + 10, -10);
-  ctx.quadraticCurveTo(mastX + 78, deckY - 115, mastX + 10, deckY - 56);
-  ctx.closePath();
-  ctx.fill();
-}
-
-function drawSmaugsDenScene(groundY) {
-  // 1. Evenly spaced dark red full-height Ionic columns
-  const colCount = 5;
-  const colSpan = W + 200;
-  for (let c = 0; c < colCount; c++) {
-    const cx = (((c * (colSpan / colCount) - tick * 0.12) % colSpan) + colSpan) % colSpan - 100;
-    ctx.fillStyle = '#7f1d1d';
-    ctx.fillRect(cx - 14, 14, 28, groundY - 26);
-    ctx.strokeStyle = '#450a0a';
-    ctx.lineWidth = 1.3;
-    [-7, 0, 7].forEach(fl => {
-      ctx.beginPath(); ctx.moveTo(cx + fl, 16); ctx.lineTo(cx + fl, groundY - 28); ctx.stroke();
+    const app = initializeApp({
+      apiKey: "AIzaSyD9crMTHqdO30LV1DBEk60YFCaIjCcC1RM",
+      authDomain: "kleinlessons-4881d.firebaseapp.com",
+      projectId: "kleinlessons-4881d",
+      storageBucket: "kleinlessons-4881d.firebasestorage.app",
+      messagingSenderId: "457353156488",
+      appId: "1:457353156488:web:3a91c924f4015d26ab4c3d"
     });
-    ctx.fillStyle = '#991b1b';
-    ctx.fillRect(cx - 20, 0, 40, 14);
-    ctx.beginPath();
-    ctx.arc(cx - 18, 9, 6, 0, Math.PI * 2);
-    ctx.arc(cx + 18, 9, 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillRect(cx - 18, groundY - 14, 36, 14);
-  }
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
 
-  // 2. Three parallax gold layers — randomly clumped coins + rare slow goblin head peek behind a pile!
-  const goldLayers = [
-    { speed: 0.10, amp: 132, color: '#78350f', count: 6, yBase: groundY - 10 },
-    { speed: 0.20, amp: 102, color: '#ca8a04', count: 7, yBase: groundY - 4 },
-    { speed: 0.34, amp: 78,  color: '#facc15', count: 8, yBase: groundY + 2 }
-  ];
-  // Rare slow peek (~once every 32 seconds at 60fps; lasts 260 ticks = ~4.3s):
-  // slowly rises (0..75), watches steadily (75..185), then slowly sinks back below the hill (185..260)
-  const peekCycle = tick % 1920;
-  const peekActive = peekCycle < 260;
-  let peekRatio = 0;
-  if (peekActive) {
-    if (peekCycle < 75) peekRatio = peekCycle / 75;
-    else if (peekCycle < 185) peekRatio = 1;
-    else peekRatio = Math.max(0, 1 - (peekCycle - 185) / 75);
-  }
-  const peekLift = peekRatio * 14;
+    window.__questCloud = {
+      user: null,
+      isSignedIn() { return Boolean(this.user && !this.user.isAnonymous); },
+      async signInWithGoogle() {
+        try {
+          const res = await signInWithPopup(auth, provider);
+          this.user = res.user;
+          this.updateAuthUI();
+          await this.loadCloudQuest();
+          if (typeof state !== 'undefined') await this.syncCloudQuest(state);
+        } catch (e) { alert("Sign-In failed: " + e.message); }
+      },
+      async signOutUser() {
+        await signOut(auth);
+        try { await signInAnonymously(auth); } catch (_) {}
+        this.updateAuthUI();
+      },
+      async syncCloudQuest(s) {
+        if (!this.user || !s) return;
+        const uid = this.user.uid;
+        const rawDisp = this.isSignedIn()
+          ? (this.user.displayName || 'Student').slice(0, 18)
+          : `Scholar_${uid.slice(0, 5)}`;
+        const displayName = (typeof sanitizeLeaderboardName === 'function')
+          ? sanitizeLeaderboardName(rawDisp, uid)
+          : rawDisp;
+        const score = Math.min(50000000, Math.max(0, (s.level || 0) * 1000 + (s.coins || 0) + (s.runCorrect || 0) * 25));
 
-  goldLayers.forEach((lyr, lIdx) => {
-    const span = W + 280;
-    for (let p = 0; p < lyr.count; p++) {
-      const px = (((p * (span / lyr.count) + lIdx * 48 - tick * lyr.speed) % span) + span) % span - 140;
+        try {
+          const lbRef = doc(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard', uid);
+          const summary = (typeof buildFullStatsSummary === 'function') ? buildFullStatsSummary() : null;
+          const compactWardrobe = s.wardrobe ? {
+            outfitId: s.wardrobe.outfitId || 'custom',
+            topId: s.wardrobe.topId || 'top_sailor',
+            botId: s.wardrobe.botId || 'bot_trousers',
+            helmetId: s.wardrobe.helmetId || 'none',
+            helmetMetal: s.wardrobe.helmetMetal || 'iron',
+            weaponId: s.wardrobe.weaponId || 'cutlass',
+            weaponMetal: s.wardrobe.weaponMetal || 'iron',
+            hairId: s.wardrobe.hairId || 'hair_short',
+            hairColor: s.wardrobe.hairColor || 2,
+            shirtColor: s.wardrobe.shirtColor || 1,
+            shirtTrim: s.wardrobe.shirtTrim || 2,
+            pantsColor: s.wardrobe.pantsColor || 3,
+            shoeColor: s.wardrobe.shoeColor || 4,
+            hatColor: s.wardrobe.hatColor || 5,
+            accColor: s.wardrobe.accColor || 6,
+            skinTone: s.wardrobe.skinTone || 3,
+            body: s.wardrobe.body || 1,
+            face: s.wardrobe.face || 1,
+            accessory: s.wardrobe.accessory || 1
+          } : null;
+          await setDoc(lbRef, {
+            uid,
+            displayName,
+            level: s.level || 0,
+            coins: s.coins || 0,
+            score,
+            selectedClass: s.selectedClass || 'mage',
+            activeRealm: s.activeRealm || 1,
+            pet: (s.cosmetics && s.cosmetics.pet) || 'none',
+            petVariant: (s.cosmetics && s.cosmetics.petVariant) || 'classic',
+            petPattern: (s.cosmetics && s.cosmetics.petPattern) || 'solid',
+            wardrobe: compactWardrobe,
+            statsSummary: summary,
+            updatedAt: Date.now()
+          }, { merge: true });
 
-      // Rare Goblin head slowly rising behind the crest of middle pile (lIdx === 1, p === 2)
-      if (lIdx === 1 && p === 2 && peekActive) {
-        const crestY = lyr.yBase - lyr.amp * 0.50;
-        const gx = px + 2;
-        const gy = crestY + 7 - peekLift;
+          if (this.isSignedIn()) {
+            const ref = doc(db, 'artifacts', 'kleinlessons-live', 'users', uid, 'profile', 'saveData');
+            await setDoc(ref, {
+              displayName,
+              physicsQuest: {
+                coins: s.coins, chests: s.chests, level: s.level, xp: s.xp,
+                activeRealm: s.activeRealm, selectedClass: s.selectedClass,
+                equippedArmor: s.equippedArmor, unlockedClasses: s.unlockedClasses,
+                unlockedArmors: s.unlockedArmors, upgrades: s.upgrades,
+                cosmetics: s.cosmetics
+              },
+              updatedAt: Date.now()
+            }, { merge: true });
+          }
+        } catch (err) {
+          console.error('Leaderboard sync error:', err);
+        }
+      },
+      async fetchLeaderboardRows() {
+        let resetAfter = Number(localStorage.getItem('pq_lb_reset_after') || 0);
+        try {
+          const metaRef = doc(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard_meta', 'config');
+          const metaSnap = await getDoc(metaRef);
+          if (metaSnap.exists() && metaSnap.data().resetAfter) {
+            resetAfter = Math.max(resetAfter, Number(metaSnap.data().resetAfter));
+          }
+        } catch (_) {}
+        const lbCol = collection(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard');
+        const q = query(lbCol, orderBy('score', 'desc'), limit(50));
+        const snap = await getDocs(q);
+        const cleanRows = [];
+        for (const d of snap.docs) {
+          const data = d.data() || {};
+          const rowUid = data.uid || d.id;
+          if (resetAfter && Number(data.updatedAt || 0) < resetAfter) continue;
+          if (typeof isInappropriateLeaderboardName === 'function' && isInappropriateLeaderboardName(data.displayName)) {
+            // Auto-remove inappropriate names from Firestore & hide immediately
+            deleteDoc(d.ref).catch(() => {});
+            continue;
+          }
+          cleanRows.push({ ...data, uid: rowUid });
+        }
+        return cleanRows.slice(0, 25);
+      },
+      async deleteLeaderboardEntry(targetUid) {
+        if (!targetUid) return false;
+        const entryRef = doc(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard', targetUid);
+        await deleteDoc(entryRef);
+        return true;
+      },
+      async resetLeaderboardAll() {
+        const now = Date.now();
+        localStorage.setItem('pq_lb_reset_after', String(now));
+        const lbCol = collection(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard');
+        const snap = await getDocs(lbCol);
+        let deleted = 0;
+        for (const d of snap.docs) {
+          try {
+            await deleteDoc(d.ref);
+            deleted++;
+          } catch (_) {}
+        }
+        try {
+          const metaRef = doc(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard_meta', 'config');
+          await setDoc(metaRef, { resetAfter: now }, { merge: true });
+        } catch (metaErr) {
+          if (deleted === 0) throw metaErr;
+        }
+        return deleted;
+      },
+      async loadCloudQuest() {
+        if (!this.isSignedIn()) return;
+        try {
+          const ref = doc(db, 'artifacts', 'kleinlessons-live', 'users', this.user.uid, 'profile', 'saveData');
+          const snap = await getDoc(ref);
+          if (snap.exists() && snap.data().physicsQuest && window.__onCloudQuestLoaded) {
+            window.__onCloudQuestLoaded(snap.data().physicsQuest);
+          }
+        } catch (_) {}
+      },
+      updateAuthUI() {
+        const btn = document.getElementById('quest-auth-btn');
+        if (!btn) return;
+        btn.textContent = this.isSignedIn()
+          ? `🟢 ${this.user.displayName || 'Signed In'}`
+          : '🔑 Sign In';
+      }
+    };
 
-        // Small burst of gold coins popping out when he rises!
-        if (peekCycle < 95) {
-          const bp = peekCycle / 95;
-          const burstSeeds = [-14, -8, -3, 4, 10, 15];
-          burstSeeds.forEach((bxOff, bIdx) => {
-            const arcX = gx + bxOff * (0.4 + bp * 0.9);
-            const arcY = crestY - 4 - Math.sin(bp * Math.PI) * (14 + (bIdx % 3) * 5) + bp * bp * 12;
-            ctx.fillStyle = bIdx % 2 === 0 ? '#fef08a' : '#fde047';
-            ctx.strokeStyle = '#92400e'; ctx.lineWidth = 0.8;
-            ctx.beginPath(); ctx.ellipse(arcX, arcY, 2.7, 1.7, bp * 3 + bIdx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    onAuthStateChanged(auth, async (u) => {
+      if (u) {
+        window.__questCloud.user = u;
+        window.__questCloud.updateAuthUI();
+        if (!u.isAnonymous) await window.__questCloud.loadCloudQuest();
+        if (typeof state !== 'undefined' && window.__questCloud.syncCloudQuest) {
+          await window.__questCloud.syncCloudQuest(state);
+        }
+      } else { try { await signInAnonymously(auth); } catch (_) {} }
+    });
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Fredoka', sans-serif; background: radial-gradient(circle at top, #132a24 0%, #090d16 75%); color: #f8fafc; min-height: 100vh; margin: 0; user-select: none; }
+    input { user-select: text; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    .rpg-card { background: linear-gradient(180deg, rgba(22,33,56,0.96), rgba(12,19,34,0.98)); border: 3px solid rgba(148,163,184,0.25); border-radius: 1.3rem; box-shadow: 0 12px 28px rgba(0,0,0,0.45); }
+    .rpg-btn { border-bottom-width: 4px; transition: transform 0.1s ease, filter 0.1s ease; }
+    .rpg-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .rpg-btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 1px; }
+    .katex { font-size: 1.06em !important; color: inherit; }
+    @keyframes floatDmg { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -44px) scale(1.15); } }
+    .float-toast { position: fixed; pointer-events: none; font-weight: 800; z-index: 9999; text-shadow: 0 3px 10px #000; animation: floatDmg 1s ease-out forwards; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <!-- Full-Page 3-Second Boss Arrival Environmental Overlay -->
+  <canvas id="boss-arrival-canvas" class="pointer-events-none fixed inset-0 z-[60] hidden"></canvas>
+
+  <!-- TOP HUD (COLLAPSIBLE COMPACT DRAWER) -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b-2 border-slate-800 px-3 sm:px-5 py-1.5">
+    <div class="max-w-[1600px] mx-auto space-y-1.5">
+      <!-- Compact Always-Visible Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <a id="hud-home-btn" href="../" class="rpg-btn px-2.5 py-1 rounded-xl bg-slate-800 border-slate-950 text-slate-200 text-xs font-bold">🏠 Home</a>
+          <div class="bg-emerald-500/15 border border-emerald-400/40 px-2.5 py-1 rounded-xl flex items-center gap-2">
+            <span class="text-xs sm:text-sm font-bold text-white leading-none">⚔️ Physics Quest</span>
+            <span id="hud-subtitle" class="hidden md:inline text-[10px] text-emerald-300">12-Realm Physics Roguelite</span>
+          </div>
+          <button onclick="openModal('realms-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-emerald-900/60 border-emerald-950 text-emerald-200 font-bold text-xs flex items-center gap-1.5">
+            <span id="hud-realm-icon">🌲</span>
+            <span id="hud-realm-label">Realm 1: Whispering Forest</span>
+            <span id="hud-realms-pill" class="hidden sm:inline text-[10px] bg-emerald-500/30 px-1.5 py-0.5 rounded">12 Realms</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button onclick="openModal('armory-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-indigo-600/40 border-indigo-950 text-white font-bold text-xs flex items-center gap-1.5">
+            <span id="hud-class-name" class="hidden sm:inline">Vector Mage</span>
+            <span id="hud-level-pill" class="text-[10px] bg-amber-400 text-slate-950 font-mono-tech font-extrabold px-1.5 py-0.5 rounded">Lv. 1</span>
+            <span id="hud-skin-badge" class="hidden lg:inline text-[10px] bg-slate-900 px-1.5 py-0.5 rounded text-pink-300">Default Skin</span>
+          </button>
+          <div class="bg-slate-900 border border-amber-400/60 rounded-xl px-2.5 py-1 font-mono-tech font-extrabold text-xs text-amber-300">🪙 <span id="hud-coins">0</span></div>
+          <button id="hud-collapse-btn" onclick="toggleTopHud()" aria-expanded="true"
+            class="rpg-btn px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border-slate-950 text-cyan-300 font-extrabold text-xs flex items-center gap-1">
+            <span id="hud-collapse-icon">▲</span>
+            <span id="hud-collapse-label">Hide Menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Action Bar Drawer -->
+      <div id="hud-collapsible-drawer" class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="hud-inventory-btn" onclick="openModal('armory-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">🎒 Inventory</button>
+          <button id="hud-stats-btn" onclick="openModal('stats-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-cyan-600 border-cyan-900 text-white font-extrabold text-xs">📊 Player Stats</button>
+          <button id="hud-achievements-btn" onclick="openModal('achievements-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-amber-600 border-amber-900 text-white font-extrabold text-xs">🏅 Achievements (<span id="hud-ach-count">0</span>)</button>
+          <button id="hud-cheats-btn" onclick="openModal('cheat-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-slate-800 border-slate-950 text-amber-300 font-extrabold text-xs">🎟️ Codes</button>
+          <button id="hud-leaderboard-btn" onclick="openModal('leaderboard-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-amber-500/20 border-amber-700 text-amber-200 font-extrabold text-xs">🏆 Leaderboard</button>
+          <button id="hud-loot-btn" onclick="openModal('loot-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-purple-600 border-purple-900 text-white font-bold text-xs">🧰 Loot (<span id="hud-chest-count">1</span>)</button>
+          <button id="pet-room-btn" onclick="openPetRoom()" class="rpg-btn px-2.5 py-1 rounded-xl bg-pink-600 border-pink-900 text-white font-bold text-xs flex items-center gap-1.5">
+            <span>🐾 Pet Room</span>
+            <span id="hud-strawberries" class="bg-pink-950/80 px-1.5 py-0.5 rounded text-pink-200 font-mono-tech">🍓 0</span>
+            <span id="hud-pet-bonus" class="hidden bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded font-mono-tech font-extrabold">+0%</span>
+          </button>
+          <button id="hud-shop-btn" onclick="openModal('shop-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-bold text-xs">🏪 Shop</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="quest-auth-btn" onclick="window.__questCloud.isSignedIn() ? window.__questCloud.signOutUser() : window.__questCloud.signInWithGoogle()" class="rpg-btn px-2.5 py-1 rounded-xl bg-slate-800 border-slate-950 text-slate-100 font-bold text-xs">🔑 Sign In</button>
+          <button id="hud-settings-btn" onclick="openModal('settings-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">⚙️ Settings</button>
+          <div class="relative group flex items-center gap-1">
+            <button id="music-toggle-btn" onclick="openModal('music-modal')" class="rpg-btn px-2.5 py-1 rounded-xl bg-violet-600 border-violet-900 text-white font-extrabold text-xs">🎵 Music: ON</button>
+            <button onclick="audio.muted=!audio.muted; if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.syncTrack(true); this.textContent=audio.muted?'🔇':'🔊'" class="rpg-btn w-7 h-7 rounded-xl bg-slate-800 border-slate-950 text-xs">🔊</button>
+            <!-- Hover Track Title Bar -->
+            <div id="music-hover-bar" class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-0 top-full mt-2 z-50 whitespace-nowrap bg-slate-950/95 border-2 border-violet-400/70 rounded-xl px-3.5 py-1.5 shadow-xl text-xs font-bold text-violet-200 flex items-center gap-2">
+              <span id="music-hover-title">🎶 Now Playing: xDeviruchi - And The Journey Begins (Intro → Loop)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- GLOBAL LEADERBOARD MODAL (WITH REGION, STAT & TIMEFRAME CONTROLS) -->
+  <div id="leaderboard-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-2xl w-full p-4 space-y-3 max-h-[88vh] overflow-y-auto border-amber-400/60">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <div>
+          <h2 id="lb-modal-title" class="text-base font-extrabold text-amber-300">🏆 Global Physics Quest Leaderboard</h2>
+          <p id="lb-modal-sub" class="text-[11px] text-slate-400">Filter rankings by Region, Stat Metric &amp; Timeframe</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="loadLeaderboard()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold">↻</button>
+          <button type="button" onclick="closeModal('leaderboard-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Toggleable Timeframe Pills + Region & Metric Dropdowns -->
+      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 space-y-2 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex gap-1">
+            <button type="button" id="lb-tf-day" onclick="setLeaderboardTimeframe('day')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">Past 24 Hours</button>
+            <button type="button" id="lb-tf-week" onclick="setLeaderboardTimeframe('week')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">This Week</button>
+            <button type="button" id="lb-tf-all" onclick="setLeaderboardTimeframe('all')" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px]">All Time</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="lb-post-status" class="text-[10px] text-slate-400"></span>
+            <button type="button" onclick="postScoreNow()" class="rpg-btn px-3 py-1 rounded-lg bg-cyan-400 border-cyan-700 text-slate-950 font-extrabold text-[11px]">Post Stats</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 block mb-0.5">Region / Realm:</label>
+            <select id="lb-region-select" onchange="loadLeaderboard()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white">
+              <option value="all">🌍 All Regions (Overall)</option>
+              <option value="1">🌲 Realm 1: Whispering Forest</option>
+              <option value="2">🐸 Realm 2: Toxic Dusk Swamp</option>
+              <option value="3">🏔️ Realm 3: Parabolic Peaks</option>
+              <option value="4">❄️ Realm 4: Frostbite Summit</option>
+              <option value="5">🏰 Realm 5: Vale of the Arryns</option>
+              <option value="6">🏴‍☠️ Realm 6: Portside Corsair Deck</option>
+              <option value="7">🌋 Realm 7: Magma Joule Foundry</option>
+              <option value="8">💎 Realm 8: Gemstone Impulse Cavern</option>
+              <option value="9">🧚 Realm 9: Twilight Fae Forest</option>
+              <option value="10">🪦 Realm 10: Moonlit Boneyard</option>
+              <option value="11">🕷️ Realm 11: Overgrown Optic Jungle</option>
+              <option value="12">🐱 Realm 12: Balerion’s Lair</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 block mb-0.5">Rank By Stat:</label>
+            <select id="lb-metric-select" onchange="loadLeaderboard()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white">
+              <option value="score">🏆 Quest Score</option>
+              <option value="accuracy">🎯 Highest Accuracy (%)</option>
+              <option value="answered">📚 Questions Answered</option>
+              <option value="streak">🔥 Highest Correct Streak</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="leaderboard-rows" class="space-y-1.5 text-xs">
+        <div class="text-center text-slate-400 py-6">Loading global rankings...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYER STATS MODAL -->
+  <div id="stats-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-xl w-full p-4 space-y-3 max-h-[90vh] overflow-y-auto border-cyan-400/60">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <div>
+          <h2 class="text-base font-extrabold text-cyan-300">📊 Player &amp; Realm Performance Stats</h2>
+          <p class="text-[11px] text-slate-400">Streaks &amp; stats persist across logouts and breaks.</p>
+        </div>
+        <button type="button" onclick="closeModal('stats-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+
+      <!-- Region Dropdown + Rolling Timeframe Toggle Pills -->
+      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <select id="stats-region-select" onchange="renderPlayerStatsModal()" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+          <option value="all">🌍 All Realms (Overall)</option>
+          <option value="1">🌲 Realm 1: Whispering Forest</option>
+          <option value="2">🐸 Realm 2: Toxic Dusk Swamp</option>
+          <option value="3">🏔️ Realm 3: Parabolic Peaks</option>
+          <option value="4">❄️ Realm 4: Frostbite Summit</option>
+          <option value="5">🏰 Realm 5: Vale of the Arryns</option>
+          <option value="6">🏴‍☠️ Realm 6: Portside Corsair Deck</option>
+          <option value="7">🌋 Realm 7: Magma Joule Foundry</option>
+          <option value="8">💎 Realm 8: Gemstone Impulse Cavern</option>
+          <option value="9">🧚 Realm 9: Twilight Fae Forest</option>
+          <option value="10">🪦 Realm 10: Moonlit Boneyard</option>
+          <option value="11">🕷️ Realm 11: Overgrown Optic Jungle</option>
+          <option value="12">🐱 Realm 12: Balerion’s Lair</option>
+        </select>
+        <div class="flex gap-1">
+          <button type="button" id="stats-tf-day" onclick="setPlayerStatsTimeframe('day')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">Past 24 Hours</button>
+          <button type="button" id="stats-tf-week" onclick="setPlayerStatsTimeframe('week')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">This Week</button>
+          <button type="button" id="stats-tf-all" onclick="setPlayerStatsTimeframe('all')" class="px-2.5 py-1 rounded-lg bg-cyan-400 text-slate-950 font-extrabold text-[11px]">All Time</button>
+        </div>
+      </div>
+
+      <!-- 3 Headline Stat Cards -->
+      <div id="player-stats-cards" class="grid grid-cols-3 gap-2 text-center"></div>
+
+      <!-- Active Streak & Happy Pet Bonus Strip -->
+      <div id="player-stats-banners" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+
+      <!-- Per-Realm Summary Table -->
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+        <div class="text-[11px] font-bold text-slate-300 mb-1.5">Per-Region Breakdown (<span id="stats-table-tf-label">All Time</span>)</div>
+        <div id="player-stats-realm-table" class="max-h-44 overflow-y-auto divide-y divide-slate-800/80 text-[11px]"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ACHIEVEMENTS & FLAWLESS CHALLENGES MODAL -->
+  <div id="achievements-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-3xl w-full p-4 space-y-3 max-h-[90vh] overflow-y-auto border-amber-400/60">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <div>
+          <h2 class="text-base font-extrabold text-amber-300">🏅 Achievements &amp; Flawless Challenges</h2>
+          <p id="ach-summary-sub" class="text-[11px] text-slate-400">Unlock milestones and flawless realm challenges for bonus Coins &amp; Chests!</p>
+        </div>
+        <button type="button" onclick="closeModal('achievements-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-xl p-2 text-xs">
+        <div class="flex gap-1">
+          <button type="button" id="ach-tab-all" onclick="setAchievementsFilter('all')" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px]">All</button>
+          <button type="button" id="ach-tab-milestone" onclick="setAchievementsFilter('milestone')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">🎯 Milestones</button>
+          <button type="button" id="ach-tab-challenge" onclick="setAchievementsFilter('challenge')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">👑 Flawless Challenges</button>
+        </div>
+        <div id="ach-gauntlet-pill" class="text-[11px] font-mono-tech font-bold text-emerald-300 bg-emerald-950/70 border border-emerald-500/40 px-2.5 py-1 rounded-lg">
+          Flawless Gauntlet: Realm 1 / 12
+        </div>
+      </div>
+
+      <div id="achievements-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- WORKSPACE: ARENA + DESMOS SCIENTIFIC SIDEBAR -->
+  <div class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 flex flex-col xl:flex-row gap-4 items-start">
+    <main class="flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT (7 cols): CANVAS STAGE -->
+      <section class="lg:col-span-7 rpg-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="stage-badge" class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold">UNIT 1 • ENCOUNTER 1/5</span>
+            <span id="streak-badge" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono-tech text-xs font-bold">🔥 0x</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="skins-module-status" class="hidden">Default Renderer</span>
+            <span id="source-file-badge" class="hidden">Unit1.txt</span>
+            <button id="restart-run-btn" onclick="startNewRun()" class="rpg-btn px-3 py-1 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">🔄 Restart</button>
+          </div>
+        </div>
+
+        <!-- Stage Canvas Container -->
+        <div id="stage-container" class="relative w-full h-[310px] sm:h-[345px] rounded-2xl overflow-hidden border-2 border-slate-700 bg-slate-950">
+          <canvas id="dungeonCanvas" class="block w-full h-full"></canvas>
+
+          <!-- Hero HUD -->
+          <div class="absolute top-2.5 left-2.5 bg-slate-950/85 border border-emerald-400/50 rounded-xl p-2 w-44 sm:w-52 pointer-events-none">
+            <div class="flex justify-between items-center text-[11px] font-bold">
+              <span id="canvas-hero-name" class="text-emerald-300 truncate">Vector Mage</span>
+              <span id="canvas-hero-lvl" class="font-mono-tech text-[10px] bg-amber-400/20 text-amber-300 px-1.5 rounded">LV 1/5</span>
+            </div>
+            <div class="flex justify-between text-[10px] font-mono-tech text-white mt-1"><span id="hero-hp-label">HP</span><span id="canvas-hero-hp-text">100/100</span></div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-0.5"><div id="canvas-hero-hp-bar" class="h-full bg-emerald-400 transition-all" style="width:100%"></div></div>
+            <div class="flex justify-between text-[9px] font-mono-tech text-amber-300 mt-1">
+              <span>XP (<span id="xp-bonus-tag">+0%</span>)</span>
+              <span id="canvas-hero-xp-text">0/125</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-0.5"><div id="canvas-hero-xp-bar" class="h-full bg-amber-400 transition-all" style="width:0%"></div></div>
+            <div class="flex justify-between text-[10px] text-slate-300 font-mono-tech mt-1">
+              <span>⚔️ <strong id="stat-atk" class="text-amber-300">28</strong></span>
+              <span>🛡️ <strong id="stat-def" class="text-cyan-300">0%</strong></span>
+            </div>
+          </div>
+
+          <!-- Enemy HUD -->
+          <div class="absolute top-2.5 right-2.5 bg-slate-950/85 border border-rose-400/50 rounded-xl p-2 w-40 sm:w-52 pointer-events-none">
+            <div class="flex justify-between text-[11px] font-bold">
+              <span id="canvas-enemy-name" class="text-rose-300 truncate">Forest Slime</span>
+              <span id="canvas-enemy-hp-text" class="font-mono-tech text-white">55/55</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-1"><div id="canvas-enemy-hp-bar" class="h-full bg-rose-500 transition-all" style="width:100%"></div></div>
+            <div class="flex justify-between text-[10px] text-slate-300 font-mono-tech mt-1">
+              <span>💥 <strong id="enemy-dmg-stat" class="text-rose-300">22</strong></span>
+              <span id="enemy-tier-tag" class="text-amber-300">MINION</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+          <button id="class-skill-btn" onclick="useClassSkill()" class="sm:col-span-4 rpg-btn px-3 py-2.5 rounded-2xl bg-cyan-500 border-cyan-700 text-slate-950 font-extrabold text-xs flex justify-between">
+            <span id="skill-btn-label">⚡ Eliminate 2 Choices</span>
+            <span id="skill-charges" class="px-1.5 rounded bg-slate-950 text-cyan-300 font-mono-tech">1/1</span>
+          </button>
+          <div class="sm:col-span-4 grid grid-cols-2 gap-1.5">
+            <button id="mode-strike-btn" onclick="setCombatStance('strike')" class="rpg-btn px-2.5 py-2.5 rounded-2xl bg-amber-400 border-amber-700 text-slate-950 font-extrabold text-xs">
+              ⚔️ Strike
+            </button>
+            <button id="mode-defend-btn" onclick="setCombatStance('defend')" class="rpg-btn px-2.5 py-2.5 rounded-2xl bg-slate-800 border-slate-950 text-emerald-300 font-extrabold text-xs">
+              🛡️ Defend (+5%)
+            </button>
+          </div>
+          <div id="combat-log" class="sm:col-span-4 bg-slate-950/85 border border-slate-800 rounded-2xl px-3 py-2.5 text-xs text-slate-200 font-semibold truncate">
+            Ready for battle! Questions load dynamically from Unit1.txt.
+          </div>
+        </div>
+
+        <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-2.5">
+          <div class="flex justify-between text-[11px] font-bold text-slate-400 mb-1.5">
+            <span id="dungeon-path-label">REALM PATH</span>
+            <span id="run-accuracy-label" class="font-mono-tech text-cyan-300">Accuracy: 100% (0/0)</span>
+          </div>
+          <div id="dungeon-nodes" class="grid grid-cols-5 gap-1.5 text-center text-xs font-bold"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT (5 cols): MODULAR QUESTION CARD + PROCEDURAL DIAGRAM CANVAS -->
+      <section class="lg:col-span-5 rpg-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span id="q-topic-badge" class="px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/50 text-indigo-200 text-xs font-bold">Unit1.txt</span>
+          <div class="flex items-center gap-1.5">
+            <button id="q-calc-btn" onclick="toggleDesmos()" class="px-2.5 py-1 rounded-full bg-teal-500/20 border border-teal-400/50 text-teal-200 text-xs font-bold">🧮 Sci Calc</button>
+            <span id="q-difficulty-badge" class="px-2.5 py-1 rounded-full bg-slate-800 text-amber-300 font-mono-tech text-xs font-bold">WAVE 1</span>
+          </div>
+        </div>
+
+        <!-- Procedural Graph / Vector Diagram Box -->
+        <div id="question-diagram-box" class="hidden bg-white rounded-2xl p-2 border-2 border-slate-600 shadow-inner">
+          <canvas id="questionCanvas" width="420" height="215" class="w-full h-auto block rounded-xl"></canvas>
+        </div>
+
+        <div class="bg-slate-950/85 border-2 border-slate-800 rounded-2xl p-3.5">
+          <div id="question-prompt" class="text-sm sm:text-base font-bold text-white leading-snug">Loading Unit1.txt...</div>
+        </div>
+
+        <div id="answer-options" class="space-y-2"></div>
+
+        <div id="explanation-box" class="hidden rounded-2xl p-3 text-xs space-y-2 border-2">
+          <div id="explanation-title" class="font-extrabold text-sm"></div>
+          <div id="explanation-text" class="leading-relaxed"></div>
+          <button id="next-turn-btn" onclick="advanceTurn()" class="rpg-btn w-full py-2 rounded-xl bg-emerald-400 border-emerald-600 text-slate-950 font-extrabold text-xs">Continue →</button>
+        </div>
+
+        <!-- PRINTABLE UNIT REVIEW & EQUATION SHEET (BILINGUAL EN / ES) -->
+        <div id="unit-review-panel" class="mt-3 pt-3 border-t-2 border-slate-800 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" id="rev-tab-review" onclick="setUnitReviewTab('review')" class="px-2.5 py-1 rounded-lg bg-indigo-500 text-white font-extrabold text-[11px]">📖 Unit Review</button>
+              <button type="button" id="rev-tab-equations" onclick="setUnitReviewTab('equations')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">📐 Equation Sheet</button>
+              <button type="button" id="desmos-toggle-btn" onclick="toggleDesmos()" class="px-2.5 py-1 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-[11px]">🧮 Desmos</button>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" id="rev-lang-en" onclick="setUnitReviewLang('en')" class="px-2 py-1 rounded-lg bg-emerald-400 text-slate-950 font-extrabold text-[10px]">EN</button>
+              <button type="button" id="rev-lang-es" onclick="setUnitReviewLang('es')" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[10px]">ES</button>
+              <button type="button" onclick="printCurrentUnitSheet()" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[10px]">🖨️ Print</button>
+            </div>
+          </div>
+          <div id="unit-review-body" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 max-h-[340px] overflow-y-auto space-y-2.5 text-xs"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- OPENABLE DESMOS SCIENTIFIC SIDEBAR -->
+    <aside id="desmos-sidebar" class="hidden w-full xl:w-[430px] shrink-0 rpg-card p-3 flex flex-col border-teal-400/50">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-2">
+        <span id="desmos-title" class="text-sm font-extrabold text-teal-300">🧮 Desmos Scientific Calculator</span>
+        <div class="flex gap-1.5">
+          <a id="desmos-full-link" href="https://www.desmos.com/calculator" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-slate-800 text-teal-200 text-[11px] font-bold hover:bg-slate-700">Full Graph ↗</a>
+          <button onclick="toggleDesmos()" class="px-2 py-1 rounded bg-rose-500/20 text-rose-200 text-xs font-bold">✕</button>
+        </div>
+      </div>
+      <div class="w-full h-[500px] rounded-xl overflow-hidden border-2 border-slate-700 bg-white">
+        <iframe id="desmos-iframe" src="https://www.desmos.com/scientific" class="w-full h-full border-0" title="Desmos Scientific Calculator"></iframe>
+      </div>
+    </aside>
+  </div>
+<!-- Petting Room Modal (Compact with Visible Pets) -->
+<div id="pet-room-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-3 max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col gap-2 text-slate-100">
+    
+    <!-- Compact Header & Room Theme Dropdown -->
+    <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2 shrink-0">
+      <div class="flex items-center gap-2">
+        <h2 class="text-base font-extrabold text-pink-300">🐾 Pet Sanctuary</h2>
+        <span id="room-strawberry-count" class="text-xs bg-rose-950 border border-rose-700 text-rose-200 px-2 py-0.5 rounded-full font-bold">🍓 0</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <select id="room-theme-select" onchange="changePetRoom(this.value)" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2 py-1 text-slate-200 font-semibold"></select>
+        <button onclick="closePetRoom()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
+      </div>
+    </div>
+
+    <!-- Interactive Pet Canvas (Explicit Height so Little Pets are Always Visible!) -->
+    <div class="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shrink-0" style="height: 210px;">
+      <canvas id="pet-room-canvas" width="640" height="210" class="w-full h-full block cursor-pointer"></canvas>
+      <div id="pet-room-toast" class="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 bg-slate-900/90 border border-pink-500/40 text-pink-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full opacity-0 transition-opacity"></div>
+    </div>
+
+    <!-- Compact Controls & Strawberry Quiz -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 shrink-0">
+      <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-2.5 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <div id="selected-pet-name" class="font-bold text-sm text-white">Select a pet</div>
+            <div id="selected-pet-pets-left" class="text-[10px] text-slate-400">Total pets left: 5 / 5</div>
+          </div>
+          <span id="selected-pet-mood" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-900 text-pink-300">Happiness: 20%</span>
+        </div>
+        <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-700">
+          <div id="selected-pet-bar" class="bg-gradient-to-r from-pink-500 to-rose-400 h-full transition-all duration-300" style="width: 20%"></div>
+        </div>
+        <div class="flex gap-1.5">
+          <button onclick="petSelectedCompanion()" class="flex-1 py-1 px-2 rounded-lg bg-pink-600 hover:bg-pink-500 text-[11px] font-bold transition">✋ Pet (+10 ❤️)</button>
+          <button onclick="feedSelectedCompanion()" class="flex-1 py-1 px-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-[11px] font-bold transition">🍓 Feed (+25 ❤️)</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-2.5 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">📚 Earn Strawberries (+2 🍓)</span>
+          <button onclick="loadNextReviewQuestion()" class="text-[10px] text-slate-400 hover:text-white underline">Skip</button>
+        </div>
+        <div id="quiz-question-text" class="text-[11px] font-semibold text-slate-100 leading-tight line-clamp-3">Loading...</div>
+        <div id="quiz-options" class="grid grid-cols-2 gap-1"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+  <!-- SOUNDTRACK / MUSIC MODAL -->
+  <div id="music-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-lg w-full p-5 space-y-4 border-violet-400/60">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-violet-300">🎵 Physics Quest Soundtrack Studio</h2>
+          <p class="text-[11px] text-slate-400">Auto-switches by realm &amp; boss, or upload your own <code>.mp3</code> / <code>.ogg</code> tracks.</p>
+        </div>
+        <button onclick="closeModal('music-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="bg-violet-950/50 border border-violet-500/40 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-slate-300">Now Playing:</span>
+          <strong id="music-modal-now-playing" class="text-violet-200 font-mono-tech text-[11px] truncate">xDeviruchi - And The Journey Begins</strong>
+        </div>
+        <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <span class="font-bold text-slate-200">Background Music</span>
+          <button onclick="soundtrackEngine.toggleEnabled()" class="rpg-btn px-3.5 py-1.5 rounded-xl bg-violet-600 border-violet-900 text-white font-extrabold text-xs">Toggle On / Off</button>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+          <label class="font-bold text-violet-300 block">Select Active Track</label>
+          <select id="music-track-select" onchange="soundtrackEngine.selectTrack(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-white"></select>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+          <div class="flex justify-between font-bold text-slate-300">
+            <span>Music Volume</span>
+            <span id="music-vol-label" class="font-mono-tech text-violet-300">35%</span>
+          </div>
+          <input id="music-vol-slider" type="range" min="0" max="100" value="35"
+            oninput="soundtrackEngine.setVolume(this.value / 100); document.getElementById('music-vol-label').textContent = this.value + '%';"
+            class="w-full accent-violet-500" />
+          <div class="flex justify-between font-bold text-slate-300 pt-2">
+            <span>Game SFX Volume</span>
+            <span id="sfx-vol-label" class="font-mono-tech text-cyan-300">100%</span>
+          </div>
+          <input id="sfx-vol-slider" type="range" min="0" max="100" value="100"
+            oninput="audio.sfxVolume = this.value / 100; document.getElementById('sfx-vol-label').textContent = this.value + '%';"
+            class="w-full accent-cyan-400" />
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="font-bold text-emerald-300">📂 Load Custom Audio File (.mp3, .wav, .ogg)</div>
+          <input type="file" accept="audio/*" onchange="soundtrackEngine.addUploadedFile(this.files[0])"
+            class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400" />
+          <p class="text-[10px] text-slate-400">Tip for GitHub: Place permanent tracks in <code>Physics-Quest/audio/realm1.mp3</code> … <code>realm12.mp3</code>, <code>boss.mp3</code>, and <code>petroom.mp3</code> and they will auto-play for all students!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-md w-full p-5 space-y-4 border-slate-400/60">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <h2 class="text-lg font-extrabold text-slate-100">⚙️ Game Settings</h2>
+        <button onclick="closeModal('settings-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <label class="flex items-center justify-between gap-3 bg-slate-950 border border-cyan-500/40 rounded-xl p-3.5 cursor-pointer">
+          <div>
+            <div class="font-extrabold text-white text-sm">🌪️ Lasting Boss Effects</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Keep sparse boss weather &amp; particle effects active across the screen while a Boss is alive (no screen tints).</div>
+          </div>
+          <input id="setting-lasting-boss-effects" type="checkbox" onchange="toggleLastingBossEffects(this.checked)"
+            class="w-5 h-5 accent-cyan-400 rounded cursor-pointer shrink-0" />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3.5 cursor-pointer">
+          <div>
+            <div class="font-extrabold text-white text-sm">🧰 Auto-Equip Chest Loot</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">When OFF, items opened from chests go straight to your Inventory without replacing your current outfit.</div>
+          </div>
+          <input id="setting-auto-equip-chests" type="checkbox" onchange="toggleAutoEquipChests(this.checked)"
+            class="w-5 h-5 accent-emerald-400 rounded cursor-pointer shrink-0" />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3.5 cursor-pointer">
+          <div>
+            <div class="font-extrabold text-white text-sm">🐾 Auto-play Pet Room Music</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Automatically switch to the Pet Sanctuary soundtrack when opening the Pet Room.</div>
+          </div>
+          <input id="setting-auto-pet-music" type="checkbox" onchange="toggleAutoPlayPetRoomMusic(this.checked)"
+            class="w-5 h-5 accent-pink-400 rounded cursor-pointer shrink-0" />
+        </label>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+          <div class="font-extrabold text-white text-sm">🎚️ Volume Mixer</div>
+          <div class="space-y-1">
+            <div class="flex justify-between font-bold text-slate-300">
+              <span>🎵 Music Volume</span>
+              <span id="settings-music-vol-label" class="font-mono-tech text-violet-300">35%</span>
+            </div>
+            <input id="settings-music-vol-slider" type="range" min="0" max="100" value="35"
+              oninput="setMusicVolumeFromUI(this.value)"
+              class="w-full accent-violet-500" />
+          </div>
+          <div class="space-y-1 pt-1">
+            <div class="flex justify-between font-bold text-slate-300">
+              <span>🔊 Game SFX Volume</span>
+              <span id="settings-sfx-vol-label" class="font-mono-tech text-cyan-300">100%</span>
+            </div>
+            <input id="settings-sfx-vol-slider" type="range" min="0" max="100" value="100"
+              oninput="setSfxVolumeFromUI(this.value)"
+              class="w-full accent-cyan-400" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHEAT CODE MODAL -->
+  <div id="cheat-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-md w-full p-5 space-y-4 border-amber-400/60">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <h2 id="cheat-modal-title" class="text-lg font-extrabold text-amber-300">🎟️ Enter Secret Code</h2>
+        <button onclick="closeModal('cheat-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <p id="cheat-modal-desc" class="text-xs text-slate-300">Type a secret code below and press <strong>Redeem</strong>:</p>
+      <div class="flex gap-2">
+        <input id="cheat-code-input" type="text" placeholder="Enter code..." autocomplete="off"
+          onkeydown="if(event.key==='Enter') submitCheatCode()"
+          class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border-2 border-slate-700 focus:border-amber-400 focus:outline-none text-sm font-mono-tech font-bold text-white" />
+        <button id="cheat-redeem-btn" onclick="submitCheatCode()" class="rpg-btn px-4 py-2.5 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">Redeem</button>
+      </div>
+      <div id="cheat-feedback" class="hidden rounded-xl px-3 py-2 text-xs font-bold border"></div>
+    </div>
+  </div>
+
+  <!-- QUICK VIEW CATALOG & RARITY INSPECTOR MODAL -->
+  <div id="quickview-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-5xl w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto border-pink-400/60">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700 pb-3">
+        <div>
+          <h2 id="qv-modal-title" class="text-lg sm:text-xl font-extrabold text-pink-300">👁️ Quick View: All Loot Items &amp; Rarities</h2>
+          <p id="qv-modal-sub" class="text-xs text-slate-300">Click any item below to preview it live on your character.</p>
+        </div>
+        <button onclick="closeModal('quickview-modal')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-4 bg-slate-950 border-2 border-pink-500/40 rounded-2xl p-4 flex flex-col items-center text-center sticky top-2">
+          <div class="flex items-center justify-between w-full mb-2">
+            <span id="qv-category-tag" class="text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-300">FULL SKIN</span>
+            <span id="qv-rarity-badge" class="text-[10px] font-mono-tech font-extrabold px-2 py-0.5 rounded border">COMMON</span>
+          </div>
+          <canvas id="quickViewCanvas" width="210" height="190" class="rounded-xl bg-slate-900 border border-slate-800"></canvas>
+          <div id="qv-item-title" class="text-base font-extrabold text-white mt-2">Classic Adventurer</div>
+          <div id="qv-item-desc" class="text-xs text-slate-400 mt-0.5">Standard starting look.</div>
+          <div id="qv-item-status" class="text-[11px] font-bold text-emerald-300 mt-1.5">✓ Unlocked</div>
+
+          <div class="flex gap-2 w-full mt-3">
+            <button id="qv-action-btn" onclick="applyQuickViewItem()" class="rpg-btn flex-1 py-2 rounded-xl bg-pink-500 border-pink-800 text-white font-extrabold text-xs">Equip Look</button>
+            <button onclick="resetQuickViewPreview()" class="rpg-btn px-3 py-2 rounded-xl bg-slate-800 border-slate-950 text-slate-200 font-bold text-xs">Reset</button>
+          </div>
+        </div>
+
+        <div id="quickview-catalog-list" class="lg:col-span-8 space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOP MODAL (COLORED CHESTS, SEASONAL CHEST, PET CRATES & JUKEBOX WITH SLOT REEL) -->
+  <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="rpg-card max-w-xl w-full p-4 space-y-3 max-h-[92vh] overflow-y-auto border-amber-400/50">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <h2 id="shop-modal-title" class="text-base font-extrabold text-amber-300">🏪 Royal Armory, Seasonal &amp; Jukebox Shop</h2>
+        <button onclick="closeModal('shop-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+
+      <!-- Shared Shop Slot-Machine Reel Window & Reward Banner -->
+      <div id="shop-slot-section" class="hidden bg-slate-950/95 border-2 border-amber-400/60 rounded-2xl p-2.5 space-y-2">
+        <div id="shop-slot-window" class="relative w-full h-24 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden shadow-inner"></div>
+        <div id="shop-reward-banner" class="hidden w-full px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold text-xs text-center"></div>
+      </div>
+
+      <div id="shop-items-grid" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- LOOT CHEST MODAL (ALL CHEST TYPES + FAST OPEN X AMOUNT) -->
+  <div id="loot-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="rpg-card max-w-xl w-full p-4 space-y-3 text-center max-h-[92vh] overflow-y-auto border-purple-500/60">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <h2 id="loot-modal-title" class="text-base font-extrabold text-purple-300">🧰 Relic, Seasonal &amp; Pet Loot Chests</h2>
+        <button onclick="closeModal('loot-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+
+      <!-- Owned Chest Type Selector -->
+      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <label class="font-bold text-purple-300 shrink-0">Chest Type:</label>
+        <select id="loot-chest-type-select" onchange="selectLootChestType(this.value)"
+          class="flex-1 min-w-[180px] bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white"></select>
+        <span class="font-mono-tech font-extrabold text-amber-300 shrink-0">Owned: <span id="modal-chest-num">1</span></span>
+      </div>
+
+      <div class="py-2.5 px-3 bg-slate-950/90 rounded-2xl border border-slate-800 flex flex-col items-center space-y-2">
+        <canvas id="chestCanvas" width="220" height="96" class="rounded-xl"></canvas>
+
+        <!-- Fast Slot-Machine Reel Window -->
+        <div id="chest-slot-window" class="hidden relative w-full h-24 rounded-xl bg-slate-900/95 border-2 border-purple-400/60 overflow-hidden shadow-inner">
+          <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-1 bg-amber-400 z-20 shadow-[0_0_12px_#facc15]"></div>
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 text-[10px] text-amber-300 font-extrabold z-20 leading-none">▼</div>
+          <div class="absolute bottom-0 left-1/2 -translate-x-1/2 text-[10px] text-amber-300 font-extrabold z-20 leading-none">▲</div>
+          <div class="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-slate-950 to-transparent z-10"></div>
+          <div class="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-slate-950 to-transparent z-10"></div>
+          <div id="chest-slot-track" class="flex items-center h-full will-change-transform"></div>
+        </div>
+
+        <div id="chest-reward-banner" class="hidden w-full px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold text-xs text-left max-h-44 overflow-y-auto"></div>
+      </div>
+
+      <!-- Custom Open X Amount Controls -->
+      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 flex flex-wrap items-center justify-center gap-1.5 text-xs">
+        <button type="button" onclick="setLootOpenQty(1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 font-mono-tech font-bold text-[11px]">1</button>
+        <button type="button" onclick="setLootOpenQty(10)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 font-mono-tech font-bold text-[11px]">10</button>
+        <button type="button" onclick="setLootOpenQty(100)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 font-mono-tech font-bold text-[11px]">100</button>
+        <button type="button" onclick="setLootOpenQty('all')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 font-mono-tech font-bold text-[11px] text-amber-300">All</button>
+        <input id="loot-open-qty-input" type="number" min="1" max="99999" value="1"
+          oninput="updateLootOpenBtnLabel()"
+          class="w-20 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-center font-mono-tech font-extrabold text-white text-xs" />
+        <button id="open-custom-chest-btn" onclick="openCustomAmountChests()" class="rpg-btn px-4 py-1.5 rounded-xl bg-purple-500 border-purple-800 text-white font-extrabold text-xs">⚡ Open 1</button>
+        <button onclick="closeModal('loot-modal'); openModal('armory-modal');" class="rpg-btn px-3 py-1.5 rounded-xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">🎒 Inventory</button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80 text-[11px] text-slate-300">
+        <label class="flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="loot-auto-equip-toggle" type="checkbox" onchange="toggleAutoEquipChests(this.checked)" class="w-3.5 h-3.5 accent-emerald-400 rounded" />
+          <span>Auto-equip loot</span>
+        </label>
+        <span>Buy any amount in the <strong>🏪 Shop</strong></span>
+      </div>
+    </div>
+  </div>
+
+        <div class="text-xs font-bold"><span id="loot-avail-label">Chests Available:</span> <span id="modal-chest-num" class="text-amber-300 text-sm">1</span></div>
+        <div id="chest-reward-banner" class="hidden w-full px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold text-xs text-left max-h-40 overflow-y-auto"></div>
+      </div>
+      <div class="flex flex-wrap gap-2 justify-center">
+        <button id="open-chest-btn" onclick="openTreasureChest()" class="rpg-btn px-4 py-2 rounded-xl bg-purple-500 border-purple-800 text-white font-extrabold text-xs">🎰 Open 1</button>
+        <button id="open-10-chest-btn" onclick="openTenStackedChests()" class="rpg-btn px-4 py-2 rounded-xl bg-indigo-500 border-indigo-800 text-white font-extrabold text-xs">🎰 Open 10 (Stacked)</button>
+        <button id="open-100-chest-btn" onclick="openHundredChests()" class="rpg-btn px-4 py-2 rounded-xl bg-amber-400 border-amber-700 text-slate-950 font-extrabold text-xs">⚡ Open 100</button>
+        <button onclick="closeModal('loot-modal'); openModal('armory-modal');" class="rpg-btn px-3.5 py-2 rounded-xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">🎒 Inventory</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80 text-[11px] text-slate-300">
+        <label class="flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="loot-auto-equip-toggle" type="checkbox" onchange="toggleAutoEquipChests(this.checked)" class="w-3.5 h-3.5 accent-emerald-400 rounded" />
+          <span>Auto-equip loot</span>
+        </label>
+        <span>Buy more chests in the <strong>🏪 Shop</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPACT SUBMENU DROPDOWN CHARACTER CUSTOMIZER -->
+  <div id="armory-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="rpg-card max-w-2xl w-full p-4 space-y-3 max-h-[90vh] overflow-y-auto border-indigo-400/50">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <h2 id="armory-modal-title" class="text-base font-extrabold text-indigo-300">⚔️ Character Customizer &amp; Armory</h2>
+        <div class="flex items-center gap-1.5">
+          <button onclick="closeModal('armory-modal'); openModal('quickview-modal');" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-pink-300 text-xs font-bold">📖 Full Catalog</button>
+          <button onclick="closeModal('armory-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Compact Category Submenu Pills -->
+      <div class="flex flex-wrap gap-1">
+        <button onclick="setArmoryTab('outfits')" id="tab-btn-outfits" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-xs">🌟 Outfits</button>
+        <button onclick="setArmoryTab('tops')" id="tab-btn-tops" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs">👕 Tops</button>
+        <button onclick="setArmoryTab('bottoms')" id="tab-btn-bottoms" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs">👖 Bottoms</button>
+        <button onclick="setArmoryTab('hats')" id="tab-btn-hats" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs">🪖 Hats &amp; Helms</button>
+        <button onclick="setArmoryTab('hair')" id="tab-btn-hair" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs">💇 Hair &amp; Body</button>
+        <button onclick="setArmoryTab('face')" id="tab-btn-face" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs">😎 Face &amp; Skin</button>
+        <button onclick="setArmoryTab('weapons')" id="tab-btn-weapons" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs">🗡️ Weapons</button>
+        <button onclick="setArmoryTab('accessories')" id="tab-btn-accessories" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs">🪔 Accessories</button>
+        <button onclick="setArmoryTab('pets')" id="tab-btn-pets" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs">🐾 Pets</button>
+      </div>
+
+      <!-- Compact Preview + Dropdown Submenu Panel -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+        <div class="sm:col-span-5 flex flex-col items-center">
+          <canvas id="wardrobePreviewCanvas" width="165" height="155" class="rounded-xl bg-slate-900 border border-slate-800"></canvas>
+          <button onclick="resetToDefaultSkin()" class="mt-2 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-[11px]">♻️ Reset Look</button>
+        </div>
+        <div id="armory-submenu-panel" class="sm:col-span-7 space-y-2.5 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12 REALMS MODAL -->
+  <div id="realms-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-4xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto border-emerald-400/50">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <div>
+          <h2 id="realms-modal-title" class="text-lg font-extrabold text-emerald-300">🗺️ All 12 Physics Realms</h2>
+          <p id="realms-modal-sub" class="text-xs text-slate-400">Defeat the previous realm’s Boss (or reach every 5 levels) to unlock the next realm (Max Level: 60).</p>
+        </div>
+        <button onclick="closeModal('realms-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <div id="realms-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- RUN END / BOSS VICTORY CHEST MODAL -->
+  <div id="run-end-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-md w-full p-6 space-y-4 text-center border-amber-400/60">
+      <div id="run-end-icon" class="text-5xl">🏆</div>
+      <h2 id="run-end-title" class="text-xl font-extrabold text-white">Run Complete!</h2>
+      <p id="run-end-desc" class="text-xs text-slate-300"></p>
+
+      <!-- Boss Chest Opening Animation Box -->
+      <div id="boss-chest-box" class="hidden py-3 px-3 bg-slate-950/90 rounded-2xl border-2 border-amber-400/50 flex flex-col items-center space-y-2">
+        <canvas id="bossChestCanvas" width="260" height="175" class="rounded-xl"></canvas>
+        <div id="boss-chest-reward-text" class="hidden w-full px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold text-xs"></div>
+        <button id="boss-open-chest-btn" onclick="openBossVictoryChest()" class="rpg-btn px-5 py-2.5 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs animate-pulse">✨ Open Boss Reward Chest!</button>
+      </div>
+
+      <div class="flex gap-2 justify-center">
+        <button id="run-end-shop-btn" onclick="closeModal('run-end-modal'); openModal('shop-modal');" class="rpg-btn px-4 py-2 rounded-xl bg-amber-400 border-amber-600 text-slate-950 font-extrabold text-xs">🏪 Shop</button>
+        <button id="run-end-again-btn" onclick="closeModal('run-end-modal'); startNewRun();" class="rpg-btn px-4 py-2 rounded-xl bg-emerald-400 border-emerald-600 text-slate-950 font-extrabold text-xs">⚔️ Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/wardrobe.js"></script>
+  <script src="./js/music.js"></script>
+  <script src="./js/unit-reviews.js"></script>
+  <script>
+    
+    /* ==================== LEADERBOARD NAME MODERATION & SELECTIVE DELETE ==================== */
+    const BLOCKED_NAME_ROOTS = [
+      'fuck', 'fuk', 'fck', 'fuq', 'shit', 'sh1t', 'bitch', 'btch', 'asshole', 'azzhole',
+      'bastard', 'dick', 'd1ck', 'cock', 'c0ck', 'pussy', 'cunt', 'whore', 'slut',
+      'nigger', 'nigga', 'n1gger', 'n1gga', 'faggot', 'fag', 'retard', 'retarded',
+      'chink', 'spic', 'kike', 'wetback', 'tranny', 'dyke',
+      'penis', 'vagina', 'boob', 'titties', 'titty', 'dildo', 'porn', 'xxx', 'hentai',
+      'cum', 'jizz', 'blowjob', 'handjob', 'anal', 'rape', 'rapist', 'molest', 'pedo',
+      'hitler', 'nazi', 'kkk', 'swastika', 'isis', 'schoolshooter', 'kys', 'suicide'
+    ];
+    const EXACT_BLOCKED_WORDS = new Set(['ass', 'cum', 'fag', 'sex', 'tit', 'kkk', 'std']);
+
+    function normalizeForModeration(raw) {
+      const leetMap = { '@': 'a', '4': 'a', '3': 'e', '1': 'i', '!': 'i', '0': 'o', '$': 's', '5': 's', '7': 't', '+': 't', '8': 'b' };
+      const lower = String(raw || '').toLowerCase().replace(/[@431!0$57+8]/g, ch => leetMap[ch] || ch);
+      const collapsed = lower.replace(/[^a-z]/g, '');
+      const deduped = collapsed.replace(/(.)\1{2,}/g, '$1$1');
+      const tokens = lower.split(/[^a-z]+/).filter(Boolean);
+      return { collapsed, deduped, tokens };
+    }
+
+    function isInappropriateLeaderboardName(name) {
+      if (!name) return false;
+      const { collapsed, deduped, tokens } = normalizeForModeration(name);
+      if (!collapsed) return false;
+      for (const tok of tokens) {
+        if (EXACT_BLOCKED_WORDS.has(tok)) return true;
+      }
+      for (const root of BLOCKED_NAME_ROOTS) {
+        if (collapsed.includes(root) || deduped.includes(root)) return true;
+      }
+      return false;
+    }
+
+    function sanitizeLeaderboardName(rawName, uid = '') {
+      const cleaned = String(rawName || '').trim().replace(/\s+/g, ' ').slice(0, 18);
+      if (!cleaned || isInappropriateLeaderboardName(cleaned)) {
+        return `Scholar_${String(uid || '00000').slice(0, 5)}`;
+      }
+      return cleaned;
+    }
+
+    /* ==================== 1. AUDIO SYNTHESIZER & DESMOS ==================== */
+    const audio = {
+      ctx: null, muted: false, sfxVolume: 1,
+      tone(f, type = 'triangle', dur = 0.14, delay = 0, vol = 0.14) {
+        if (this.muted) return;
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(vol * (this.sfxVolume ?? 1), t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur + 0.01);
+      },
+      playLevelUp() {
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        notes.forEach((n, idx) => this.tone(n, 'triangle', 0.22, idx * 0.075, 0.17));
+        this.tone(1046.50, 'sine', 0.45, 0.38, 0.15);
+      },
+      playChestOpen() {
+        this.tone(190, 'sawtooth', 0.14, 0, 0.1);
+        const fanfare = [440, 554.37, 659.25, 880, 1108.73];
+        fanfare.forEach((n, idx) => this.tone(n, 'triangle', 0.2, 0.14 + idx * 0.06, 0.16));
+      },
+      playHeal() {
+        [587.33, 739.99, 880].forEach((n, idx) => this.tone(n, 'sine', 0.18, idx * 0.06, 0.12));
+      }
+    };
+
+
+    function toggleTopHud(forceCollapsed = null) {
+      const drawer = document.getElementById('hud-collapsible-drawer');
+      const btn = document.getElementById('hud-collapse-btn');
+      const icon = document.getElementById('hud-collapse-icon');
+      const lbl = document.getElementById('hud-collapse-label');
+      if (!drawer) return;
+      const shouldCollapse = forceCollapsed !== null ? Boolean(forceCollapsed) : !drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', shouldCollapse);
+      if (btn) btn.setAttribute('aria-expanded', shouldCollapse ? 'false' : 'true');
+      if (icon) icon.textContent = shouldCollapse ? '▼' : '▲';
+      if (lbl) lbl.textContent = shouldCollapse ? 'Menu' : 'Hide Menu';
+      try { localStorage.setItem('pq_hud_collapsed', shouldCollapse ? '1' : '0'); } catch (_) {}
+      setTimeout(() => { if (typeof resizeCanvas === 'function') resizeCanvas(); }, 30);
+    }
+
+    let desmosOpen = false;
+    function toggleDesmos() {
+      desmosOpen = !desmosOpen;
+      document.getElementById('desmos-sidebar').classList.toggle('hidden', !desmosOpen);
+      setTimeout(resizeCanvas, 50);
+    }
+
+    let externalSkinsEngine = null;
+    let skinsLoadPromise = null;
+
+    function isUsingCustomCosmetics() {
+      const c = state.cosmetics;
+      return c.skin !== 'default' || c.face !== 'default' || c.mouth !== 'default' || c.clothes !== 'default' || c.weapon !== 'default';
+    }
+
+    function drawFallbackCustomHero(ctx, x, y, t, opts) {
+      const bob = Math.sin(t * 0.1) * 3;
+      ctx.save();
+      ctx.translate(x, y + bob);
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath(); ctx.ellipse(0, 31 - bob, 21, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-10, 14, 7, 16); ctx.fillRect(3, 14, 7, 16);
+
+      ctx.fillStyle = opts.skin === 'solarknight' ? '#ea580c'
+                    : opts.skin === 'celestial' ? '#312e81'
+                    : opts.skin === 'mecha' ? '#475569'
+                    : opts.skin === 'voidninja' ? '#090d16'
+                    : '#4f46e5';
+      ctx.beginPath(); ctx.roundRect(-15, -12, 30, 28, 7); ctx.fill();
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.stroke();
+
+      const emojis = { emoji_cool: '😎', emoji_fox: '🦊', emoji_alien: '👾', emoji_bolt: '⚡', emoji_robot: '🤖', emoji_skull: '💀' };
+      if (emojis[opts.face]) {
+        ctx.font = '25px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(emojis[opts.face], 1, -22);
+      } else {
+        ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(0, -22, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(3, -24, 3, 4); ctx.fillRect(8, -24, 3, 4);
+      }
+
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(19, -24, 4, 36);
+      ctx.restore();
+    }
+
+    async function ensureSkinsModuleLoaded() {
+      if (externalSkinsEngine) return externalSkinsEngine;
+      if (skinsLoadPromise) return skinsLoadPromise;
+
+      const statusEl = document.getElementById('skins-module-status');
+      if (statusEl) statusEl.textContent = 'Loading Skins.html...';
+
+      skinsLoadPromise = (async () => {
+        for (const fileName of ['Skins.html', 'skins.html']) {
+          try {
+            const res = await fetch(`./${fileName}`, { cache: 'no-store' });
+            if (!res.ok) continue;
+            const htmlText = await res.text();
+            const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+            doc.querySelectorAll('script').forEach(sc => {
+              if (sc.textContent.trim()) {
+                const runFn = new Function(sc.textContent);
+                runFn();
+              }
+            });
+            if (window.QuestSkins) {
+              externalSkinsEngine = window.QuestSkins;
+              if (statusEl) statusEl.textContent = `${fileName} Active`;
+              return externalSkinsEngine;
+            }
+          } catch (_) {}
+        }
+
+        externalSkinsEngine = { drawCustomHero: drawFallbackCustomHero };
+        if (statusEl) statusEl.textContent = 'Local Custom Renderer';
+        return externalSkinsEngine;
+      })();
+
+      return skinsLoadPromise;
+    }
+
+    /* ==================== 4. PARAMETERIZED QUESTION COMPILER, LATEX RENDERER & DIAGRAMS ==================== */
+    const unitTemplateCache = {};
+    const recentTemplateKeys = [];
+
+    function randInt(min, max, step = 1) {
+      const steps = Math.floor((max - min) / step);
+      return min + Math.floor(Math.random() * (steps + 1)) * step;
+    }
+    function randDec(min, max) {
+      const tenths = randInt(Math.round(min * 10), Math.round(max * 10), 5);
+      return Number((tenths / 10).toFixed(1));
+    }
+    function round1(v) { return Math.round(v * 10) / 10; }
+    function round2(v) { return Math.round(v * 100) / 100; }
+    function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function renderMathText(el, rawText) {
+      if (!el) return;
+      const text = String(rawText || '');
+
+      const escapeHtml = (s) => s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      const formatPlainSegment = (seg) => {
+        let out = escapeHtml(seg);
+        out = out.replace(/\\Delta\b/g, 'Δ')
+                 .replace(/\\theta\b/g, 'θ')
+                 .replace(/\\pi\b/g, 'π')
+                 .replace(/\\times\b/g, '×')
+                 .replace(/\\approx\b/g, '≈')
+                 .replace(/\\le\b/g, '≤')
+                 .replace(/\\ge\b/g, '≥')
+                 .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
+                 .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)');
+        out = out.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
+        out = out.replace(/\^(-?\d+)/g, '<sup>$1</sup>');
+        out = out.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
+        out = out.replace(/\b([vxatFd])_([if0-9]+)\b/g, '$1<sub>$2</sub>');
+        return out;
+      };
+
+      const tokenRegex = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\))/g;
+      const parts = text.split(tokenRegex);
+
+      el.innerHTML = parts.map(part => {
+        if (!part) return '';
+        let mathBody = null;
+        let displayMode = false;
+
+        if (part.startsWith('$$') && part.endsWith('$$')) {
+          mathBody = part.slice(2, -2);
+          displayMode = false;
+        } else if (part.startsWith('$') && part.endsWith('$')) {
+          mathBody = part.slice(1, -1);
+        } else if (part.startsWith('\\[') && part.endsWith('\\]')) {
+          mathBody = part.slice(2, -2);
+          displayMode = true;
+        } else if (part.startsWith('\\(') && part.endsWith('\\)')) {
+          mathBody = part.slice(2, -2);
+        }
+
+        if (mathBody !== null) {
+          if (window.katex && typeof window.katex.renderToString === 'function') {
+            try {
+              return window.katex.renderToString(mathBody.trim(), { throwOnError: false, displayMode });
+            } catch (_) {}
+          }
+          return `<span class="font-mono-tech text-cyan-200">${formatPlainSegment(mathBody)}</span>`;
+        }
+        return formatPlainSegment(part);
+      }).join('');
+    }
+
+    function buildHydratedDiagram(diagTag, vars) {
+      if (!diagTag) return null;
+      if (typeof diagTag === 'object') return diagTag;
+      const type = String(diagTag).trim().toUpperCase();
+      if (type === 'VECTOR_ADD') {
+        const vDir = pickRandom(['N', 'S']);
+        const hDir = pickRandom(['E', 'W']);
+        // Screen Y grows downward: N = up (-y), S = down (+y), E = right (+x), W = left (-x)
+        // W = SW (down-left), X = NW (up-left), Y = NE (up-right), Z = SE (down-right)
+        const ans = (vDir === 'N' && hDir === 'W') ? 'X'
+                  : (vDir === 'S' && hDir === 'W') ? 'W'
+                  : (vDir === 'N' && hDir === 'E') ? 'Y' : 'Z';
+        const d1 = vDir === 'N' ? 'north' : 'south';
+        const d2 = hDir === 'W' ? 'west' : 'east';
+        return {
+          type: 'VECTOR_ADD',
+          vDir,
+          hDir,
+          ans,
+          overridePrompt: `Which arrow shows the resultant of adding a ${d1}ward vector and an ${d2}ward vector?`,
+          overrideExplain: `Combining a ${d1}ward vector and an ${d2}ward vector produces resultant arrow ${ans}.`
+        };
+      }
+      if (type === 'PT_PIECEWISE') {
+        const p1 = (vars && vars.p1) || 45;
+        const peak = (vars && vars.peak) || 60;
+        const mid = (vars && vars.mid) || 30;
+        return {
+          type: 'PT_PIECEWISE',
+          pts: [
+            { t: 0, x: 0 }, { t: 30, x: p1 }, { t: 60, x: peak },
+            { t: 70, x: peak }, { t: 100, x: mid }, { t: 110, x: mid }, { t: 140, x: 0 }
+          ],
+          maxY: peak + 10
+        };
+      }
+      if (type === 'PT_CURVED') {
+        return {
+          type: 'PT_CURVED',
+          plateau: (vars && vars.plateau) || 10,
+          peak: (vars && vars.peak) || 25
+        };
+      }
+      if (type === 'BUS_PATH') {
+        return {
+          type: 'BUS_PATH',
+          leg1: (vars && vars.a) || 60,
+          leg2: (vars && vars.b) || 100,
+          leg3: (vars && vars.c) || (vars && vars.a) || 60
+        };
+      }
+      if (type === 'PYTHAG') {
+        return {
+          type: 'PYTHAG',
+          dEast: (vars && vars.a) || 7.0,
+          dSouth: (vars && vars.b) || 3.0
+        };
+      }
+      return null;
+    }
+
+    function instantiateTemplateLine(rawObj) {
+      const vars = {};
+      if (rawObj.varsSpec) {
+        rawObj.varsSpec.split(';').forEach(pair => {
+          const eqIdx = pair.indexOf('=');
+          if (eqIdx === -1) return;
+          const k = pair.slice(0, eqIdx).trim();
+          const expr = pair.slice(eqIdx + 1).trim();
+          if (!k || !expr) return;
+          try {
+            const fn = new Function('randInt', 'randDec', 'round1', 'round2', 'pickRandom', 'sqrt', 'abs', 'hypot', `return (${expr});`);
+            vars[k] = fn(randInt, randDec, round1, round2, pickRandom, Math.sqrt, Math.abs, Math.hypot);
+          } catch (_) { vars[k] = 5; }
+        });
+      }
+
+      const interpolate = (str) => {
+        if (!str) return '';
+        let out = str.replace(/\{=([^}]+)\}/g, (_, expr) => {
+          try {
+            const keys = Object.keys(vars);
+            const vals = Object.values(vars);
+            const fn = new Function(...keys, 'round1', 'round2', 'hypot', 'abs', 'sqrt', `return (${expr.trim()});`);
+            const res = fn(...vals, round1, round2, Math.hypot, Math.abs, Math.sqrt);
+            return typeof res === 'number' ? String(round2(res)) : String(res);
+          } catch (_) { return '0'; }
+        });
+
+        if (Object.keys(vars).length > 0) {
+          out = out.replace(/(?<![\\^_])\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g, (match, name) => {
+            return Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : match;
           });
         }
-
-        // Detailed peeking goblin head (pointed ears, green brow, glowing eyes) emerging from behind the hill
-        ctx.save();
-        ctx.fillStyle = '#4d7c0f';
-        ctx.strokeStyle = '#1a2e05';
-        ctx.lineWidth = 1.4;
-        // Pointed goblin ears
-        ctx.beginPath();
-        ctx.moveTo(gx - 6, gy - 3); ctx.lineTo(gx - 13, gy - 6); ctx.lineTo(gx - 6, gy + 1);
-        ctx.moveTo(gx + 6, gy - 3); ctx.lineTo(gx + 13, gy - 6); ctx.lineTo(gx + 6, gy + 1);
-        ctx.fill(); ctx.stroke();
-        // Rounded goblin head
-        ctx.beginPath(); ctx.arc(gx, gy, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Glowing yellow-red eyes watching the hero
-        ctx.fillStyle = '#fde047';
-        ctx.fillRect(gx - 4.2, gy - 2.5, 2.6, 2.2);
-        ctx.fillRect(gx + 1.6, gy - 2.5, 2.6, 2.2);
-        ctx.fillStyle = '#dc2626';
-        ctx.fillRect(gx - 3.6, gy - 2.0, 1.2, 1.2);
-        ctx.fillRect(gx + 2.0, gy - 2.0, 1.2, 1.2);
-        ctx.restore();
-      }
-
-      // Gold mound silhouette
-      ctx.fillStyle = lyr.color;
-      ctx.beginPath();
-      ctx.moveTo(px - 76, lyr.yBase);
-      ctx.quadraticCurveTo(px, lyr.yBase - lyr.amp, px + 76, lyr.yBase);
-      ctx.closePath();
-      ctx.fill();
-
-      // Evenly distributed coins across the entire surface of each gold pile (with natural organic jitter)
-      const pileSeed = (lIdx * 97 + p * 31) >>> 0;
-      const cols = 7;
-      const rows = 3;
-      for (let row = 0; row < rows; row++) {
-        for (let col = 0; col < cols; col++) {
-          const h = ((pileSeed + row * 41 + col * 17) * 2654435761) >>> 0;
-          const u = (col + 0.5) / cols; // 0..1 across width
-          const baseOx = (u - 0.5) * 116 + (((h % 11) - 5) * 1.3);
-          const normX = Math.min(0.92, Math.abs(baseOx) / 72);
-          const domeEnvelope = Math.max(0.12, 1 - normX * normX);
-          const v = (row + 0.45) / rows; // 0..1 vertically within pile
-          const maxRise = lyr.amp * 0.46 * domeEnvelope;
-          const oy = lyr.yBase - Math.max(3, maxRise * (0.22 + v * 0.72) + (((h >> 8) % 7) - 3));
-          ctx.fillStyle = (row + col) % 3 === 0 ? '#fef08a' : (row + col) % 2 === 0 ? '#fde047' : '#fbbf24';
-          ctx.strokeStyle = 'rgba(120, 53, 15, 0.55)';
-          ctx.lineWidth = 0.7;
-          ctx.beginPath();
-          ctx.ellipse(px + baseOx, oy, 2.8, 1.7, ((h >> 4) % 5 - 2) * 0.14, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        }
-      }
-    }
-  });
-
-  // 3. Full-floor brick tiling + crisp, bright gold coins scattered across the floor!
-  ctx.fillStyle = '#44403c';
-  ctx.fillRect(0, groundY, W, H - groundY);
-  for (let by = groundY; by < H; by += 8) {
-    const rowShift = (((by - groundY) / 8) % 2) * 14;
-    for (let bx = -14; bx < W + 14; bx += 28) {
-      ctx.strokeStyle = '#292524';
-      ctx.lineWidth = 1.4;
-      ctx.strokeRect(bx + rowShift, by, 28, 8);
-    }
-  }
-  const floorCoinSpan = W + 120;
-  for (let cSeed = 0; cSeed < 220; cSeed++) {
-    const h1 = ((cSeed * 2654435761) >>> 0);
-    const h2 = ((cSeed * 2246822519) >>> 0);
-    const rawCx = ((h1 % 10000) / 10000) * floorCoinSpan - tick * 0.25;
-    const cx = ((rawCx % floorCoinSpan) + floorCoinSpan) % floorCoinSpan - 60;
-    const cy = groundY + 2.5 + ((h2 % 1000) / 1000) * Math.max(6, H - groundY - 5);
-    ctx.fillStyle = cSeed % 3 === 0 ? '#fef08a' : cSeed % 2 === 0 ? '#fde047' : '#facc15';
-    ctx.strokeStyle = '#78350f';
-    ctx.lineWidth = 0.85;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 3.1, 1.9, (h2 % 7 - 3) * 0.16, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-}
-
-function drawMegacityCastle(ctx, x, groundY, scale = 0.88) {
-  ctx.save();
-  ctx.translate(x, groundY);
-  ctx.scale(scale, scale);
-
-  // Soft circular atmospheric glow behind spires (no rectangular bounding box)
-
-  const p = {
-    skyTint: 0.22,
-    wallBack: '#cbd5e1', wallFront: '#e2e8f0', trim: '#94a3b8',
-    roof: '#1e3a8a', gold: '#facc15', gate: '#1e293b'
-  };
-
-  // Citadel core & 7 high towers
-  const highTowers = [
-    { tx: -92, w: 18, h: 145, roofH: 26 },
-    { tx: -58, w: 24, h: 178, roofH: 34 },
-    { tx: -24, w: 28, h: 205, roofH: 40 },
-    { tx:  10, w: 34, h: 232, roofH: 46 },
-    { tx:  48, w: 26, h: 192, roofH: 36 },
-    { tx:  82, w: 22, h: 162, roofH: 30 },
-    { tx: 112, w: 18, h: 135, roofH: 24 }
-  ];
-
-  ctx.fillStyle = p.wallBack;
-  ctx.fillRect(-105, -135, 225, 135);
-
-  highTowers.forEach((tw, idx) => {
-    ctx.fillStyle = idx % 2 === 0 ? p.wallBack : p.wallFront;
-    ctx.fillRect(tw.tx, -tw.h, tw.w, tw.h);
-    ctx.strokeStyle = p.trim;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(tw.tx, -tw.h, tw.w, tw.h);
-
-    ctx.fillStyle = p.wallFront;
-    for (let bx = tw.tx; bx < tw.tx + tw.w - 2; bx += 6) {
-      ctx.fillRect(bx, -tw.h - 4, 4, 4);
-    }
-
-    ctx.fillStyle = p.roof;
-    ctx.beginPath();
-    ctx.moveTo(tw.tx - 3, -tw.h - 3);
-    ctx.lineTo(tw.tx + tw.w / 2, -tw.h - tw.roofH);
-    ctx.lineTo(tw.tx + tw.w + 3, -tw.h - 3);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = p.gold;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(tw.tx + tw.w / 2, -tw.h - tw.roofH);
-    ctx.lineTo(tw.tx + tw.w / 2, -tw.h - tw.roofH - 10);
-    ctx.stroke();
-    if (idx === 3 || idx === 1) {
-      ctx.fillStyle = p.gold;
-      ctx.beginPath();
-      ctx.moveTo(tw.tx + tw.w / 2, -tw.h - tw.roofH - 10);
-      ctx.lineTo(tw.tx + tw.w / 2 + 10, -tw.h - tw.roofH - 7);
-      ctx.lineTo(tw.tx + tw.w / 2, -tw.h - tw.roofH - 4);
-      ctx.fill();
-    }
-
-    ctx.fillStyle = p.gold;
-    for (let wy = -tw.h + 14; wy < -75; wy += 22) {
-      ctx.fillRect(tw.tx + tw.w / 2 - 1.5, wy, 3, 6);
-    }
-  });
-
-  // Layer 1 City Wall (Upper / Inner Ring Wall + Bastion Towers)
-  const wall1Y = -88;
-  ctx.fillStyle = p.wallFront;
-  ctx.fillRect(-155, wall1Y, 325, 88);
-  ctx.strokeStyle = p.trim;
-  ctx.lineWidth = 1.2;
-  ctx.strokeRect(-155, wall1Y, 325, 88);
-  for (let cx = -155; cx <= 165; cx += 9) {
-    ctx.fillStyle = p.wallFront;
-    ctx.fillRect(cx, wall1Y - 5, 5, 5);
-  }
-  [-155, -102, -45, 22, 85, 148].forEach((bx, bIdx) => {
-    const bh = 106 + (bIdx % 2) * 10;
-    ctx.fillStyle = p.wallFront;
-    ctx.fillRect(bx - 9, -bh, 18, bh);
-    ctx.strokeRect(bx - 9, -bh, 18, bh);
-    ctx.fillStyle = p.roof;
-    ctx.beginPath();
-    ctx.moveTo(bx - 11, -bh);
-    ctx.lineTo(bx, -bh - 16);
-    ctx.lineTo(bx + 11, -bh);
-    ctx.closePath();
-    ctx.fill();
-  });
-
-  // Layer 2 City Wall (Lower / Outer Megacity Curtain Wall + Twin Gatehouse)
-  const wall2Y = -52;
-  ctx.fillStyle = p.wallBack;
-  ctx.fillRect(-205, wall2Y, 425, 52);
-  ctx.strokeStyle = p.trim;
-  ctx.lineWidth = 1.4;
-  ctx.strokeRect(-205, wall2Y, 425, 52);
-  ctx.fillStyle = p.trim;
-  ctx.fillRect(-205, wall2Y + 6, 425, 4);
-  for (let cx = -205; cx <= 215; cx += 8) {
-    ctx.fillStyle = p.wallFront;
-    ctx.fillRect(cx, wall2Y - 5, 4.5, 5);
-  }
-  [-205, -142, -78, 72, 138, 202].forEach(ox => {
-    ctx.fillStyle = p.wallFront;
-    ctx.fillRect(ox - 8, -68, 16, 68);
-    ctx.strokeRect(ox - 8, -68, 16, 68);
-    ctx.fillStyle = p.roof;
-    ctx.beginPath();
-    ctx.moveTo(ox - 10, -68);
-    ctx.lineTo(ox, -81);
-    ctx.lineTo(ox + 10, -68);
-    ctx.closePath();
-    ctx.fill();
-  });
-
-  ctx.fillStyle = p.wallFront;
-  ctx.fillRect(-26, -74, 16, 74);
-  ctx.fillRect(10, -74, 16, 74);
-  ctx.strokeRect(-26, -74, 16, 74);
-  ctx.strokeRect(10, -74, 16, 74);
-  ctx.fillStyle = p.gate;
-  ctx.beginPath();
-  ctx.arc(0, -24, 11, Math.PI, 0);
-  ctx.lineTo(11, 0);
-  ctx.lineTo(-11, 0);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.restore();
-}
-
-function drawOakTree(x, baseY, h, pal) {
-  ctx.fillStyle = pal.trunk;
-  ctx.beginPath();
-  ctx.moveTo(x - 9, baseY);
-  ctx.lineTo(x - 5, baseY - h * 0.45);
-  ctx.lineTo(x + 5, baseY - h * 0.45);
-  ctx.lineTo(x + 9, baseY);
-  ctx.closePath();
-  ctx.fill();
-
-  const cy = baseY - h * 0.62;
-  const r = h * 0.34;
-  ctx.fillStyle = pal.t1;
-  ctx.beginPath();
-  ctx.arc(x - r * 0.68, cy + 6, r * 0.72, 0, Math.PI * 2);
-  ctx.arc(x + r * 0.68, cy + 6, r * 0.72, 0, Math.PI * 2);
-  ctx.arc(x, cy - 6, r * 0.92, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = pal.h3;
-  ctx.beginPath();
-  ctx.arc(x - r * 0.25, cy - 10, r * 0.55, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function drawCypressTree(x, baseY, h, pal) {
-  ctx.fillStyle = pal.trunk;
-  ctx.fillRect(x - 4, baseY - 18, 8, 18);
-  ctx.fillStyle = pal.t1;
-  ctx.beginPath();
-  ctx.moveTo(x, baseY - h * 1.15);
-  ctx.quadraticCurveTo(x - 20, baseY - h * 0.45, x - 12, baseY - 14);
-  ctx.lineTo(x + 12, baseY - 14);
-  ctx.quadraticCurveTo(x + 20, baseY - h * 0.45, x, baseY - h * 1.15);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = pal.h2;
-  ctx.beginPath();
-  ctx.moveTo(x, baseY - h * 1.12);
-  ctx.quadraticCurveTo(x - 11, baseY - h * 0.45, x - 5, baseY - 16);
-  ctx.lineTo(x, baseY - 16);
-  ctx.closePath();
-  ctx.fill();
-}
-
-function drawForestSpeciesTree(species, x, baseY, h, pal) {
-  // All woodland species EXCEPT birch (oak, pine, cypress)
-  if (species === 'oak') drawOakTree(x, baseY, h, pal);
-  else if (species === 'cypress') drawCypressTree(x, baseY, h, pal);
-  else drawTexturedTree(x, baseY, h, pal);
-}
-
-function drawRoadsideBoulder(x, groundY, styleId) {
-  ctx.save();
-  ctx.translate(x, groundY + 3);
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-  ctx.beginPath();
-  ctx.ellipse(0, 2, 22, 5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  if (styleId === 1) {
-    // #01 Mossy River Boulders
-    ctx.fillStyle = '#64748b';
-    ctx.strokeStyle = '#1e293b';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(-18, 1);
-    ctx.quadraticCurveTo(-20, -16, -4, -18);
-    ctx.quadraticCurveTo(14, -19, 17, 1);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = '#22c55e';
-    ctx.beginPath();
-    ctx.moveTo(-14, -9);
-    ctx.quadraticCurveTo(-4, -19, 11, -11);
-    ctx.quadraticCurveTo(3, -7, -14, -9);
-    ctx.fill();
-
-    ctx.fillStyle = '#475569';
-    ctx.beginPath();
-    ctx.ellipse(17, 0, 7, 5, 0, Math.PI, 0);
-    ctx.fill(); ctx.stroke();
-  } else if (styleId === 2) {
-    // #02 Craggy Granite Outcrops
-    ctx.fillStyle = '#57534e';
-    ctx.strokeStyle = '#1c1917';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(-20, 1); ctx.lineTo(-14, -18); ctx.lineTo(-2, -24);
-    ctx.lineTo(12, -16); ctx.lineTo(19, 1);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = '#a8a29e';
-    ctx.beginPath();
-    ctx.moveTo(-14, -18); ctx.lineTo(-2, -24); ctx.lineTo(-4, -6); ctx.lineTo(-17, -4);
-    ctx.closePath();
-    ctx.fill();
-  } else {
-    // #03 Ancient Carved Waystones
-    ctx.fillStyle = '#78716c';
-    ctx.strokeStyle = '#292524';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(-12, 1); ctx.lineTo(-9, -24); ctx.quadraticCurveTo(0, -30, 9, -24); ctx.lineTo(12, 1);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(0, -13, 4.5, 0, Math.PI * 1.65);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function drawDoubleArmRoadSign(x, groundY) {
-  // #02 Double-Arm Crossroads Sign
-  ctx.save();
-  ctx.translate(x, groundY + 3);
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-  ctx.beginPath();
-  ctx.ellipse(0, 2, 13, 3.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#78350f';
-  ctx.strokeStyle = '#291205';
-  ctx.lineWidth = 1.5;
-  ctx.fillRect(-3, -44, 6, 45);
-  ctx.strokeRect(-3, -44, 6, 45);
-
-  ctx.fillStyle = '#b45309';
-  ctx.beginPath();
-  ctx.moveTo(-10, -41); ctx.lineTo(14, -41); ctx.lineTo(20, -36); ctx.lineTo(14, -31); ctx.lineTo(-10, -31);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#92400e';
-  ctx.beginPath();
-  ctx.moveTo(10, -29); ctx.lineTo(-14, -29); ctx.lineTo(-20, -24); ctx.lineTo(-14, -19); ctx.lineTo(10, -19);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.restore();
-}
-
-function drawBackgroundLayers(r) {
-  const groundY = H - 38;
-
-  if (r.prop === 'forest') {
-    // 1. Drifting soft clouds
-    drawDriftingClouds('rgba(255, 255, 255, 0.32)', 0.20);
-
-    // 2. Further background layer: distant rolling foothills
-    ctx.fillStyle = '#4ade80';
-    ctx.beginPath();
-    ctx.moveTo(0, groundY);
-    for (let hx = 0; hx <= W + 40; hx += 40) {
-      const wx = hx + tick * 0.05;
-      ctx.lineTo(hx, groundY - 74 - Math.sin(wx * 0.008) * 16 - Math.cos(wx * 0.019) * 8);
-    }
-    ctx.lineTo(W, groundY);
-    ctx.closePath();
-    ctx.fill();
-
-    // 3. Deep unmoving Royal White-Stone Megacity Citadel on hero's side (left)
-    drawMegacityCastle(ctx, W * 0.22, groundY - 20, 0.85);
-
-    // 4. Closer rolling meadow hills
-    ctx.fillStyle = '#22c55e';
-    ctx.beginPath();
-    ctx.moveTo(0, groundY);
-    for (let mx = 0; mx <= W + 32; mx += 32) {
-      const wx = mx + tick * 0.09;
-      ctx.lineTo(mx, groundY - 38 - Math.sin(wx * 0.012 + 1.2) * 11);
-    }
-    ctx.lineTo(W, groundY);
-    ctx.closePath();
-    ctx.fill();
-
-    // 5. Distant bird silhouettes
-    ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
-    ctx.lineWidth = 1.5;
-    for (let bd = 0; bd < 5; bd++) {
-      const bx = (((bd * 165 + tick * 0.35) % (W + 100)) + (W + 100)) % (W + 100) - 50;
-      const by = 36 + (bd % 3) * 18 + Math.sin(tick * 0.05 + bd) * 5;
-      const flap = Math.sin(tick * 0.16 + bd) * 4;
-      ctx.beginPath();
-      ctx.moveTo(bx - 7, by - flap); ctx.quadraticCurveTo(bx - 3, by - 4, bx, by);
-      ctx.quadraticCurveTo(bx + 3, by - 4, bx + 7, by - flap);
-      ctx.stroke();
-    }
-
-    // 6. Four parallax layers of trees (all woodland species EXCEPT birch: oak, pine, cypress)
-    const treeLayers = [
-      {
-        count: 14, speed: 0.09, yOff: -12, hBase: 54, hVar: 9,
-        species: ['oak', 'cypress', 'pine'],
-        pal: { trunk: '#3f2305', bark: '#5c2d16', t1: '#15803d', h1: '#4ade80', t2: '#16a34a', h2: '#86efac', t3: '#22c55e', h3: '#bbf7d0' }
-      },
-      {
-        count: 12, speed: 0.13, yOff: -7, hBase: 68, hVar: 11,
-        species: ['pine', 'oak', 'cypress', 'oak'],
-        pal: { trunk: '#3f2305', bark: '#78350f', t1: '#166534', h1: '#22c55e', t2: '#15803d', h2: '#4ade80', t3: '#16a34a', h3: '#86efac' }
-      },
-      {
-        count: 10, speed: 0.18, yOff: -2, hBase: 86, hVar: 14,
-        species: ['oak', 'pine', 'cypress'],
-        pal: { trunk: '#451a03', bark: '#78350f', t1: '#14532d', h1: '#22c55e', t2: '#166534', h2: '#4ade80', t3: '#15803d', h3: '#86efac' }
-      },
-      {
-        count: 8, speed: 0.24, yOff: 2, hBase: 104, hVar: 16,
-        species: ['pine', 'oak', 'pine', 'cypress'],
-        pal: { trunk: '#451a03', bark: '#92400e', t1: '#064e3b', h1: '#16a34a', t2: '#14532d', h2: '#22c55e', t3: '#166534', h3: '#4ade80' }
-      }
-    ];
-
-    treeLayers.forEach((lyr, lIdx) => {
-      const span = W + 280;
-      for (let i = 0; i < lyr.count; i++) {
-        const tx = (((i * (span / lyr.count) + lIdx * 37 - tick * lyr.speed) % span) + span) % span - 140;
-        const sp = lyr.species[(i + lIdx) % lyr.species.length];
-        drawForestSpeciesTree(sp, tx, groundY + lyr.yOff, lyr.hBase + (i % 3) * lyr.hVar, lyr.pal);
-      }
-    });
-
-    // 7. Occasional roadside boulders (#01 mossy, #02 granite, #03 waystone) & double-arm crossroad signs
-    const propSpan = W + 620;
-    [1, 2, 3].forEach((bStyle, idx) => {
-      const bx = (((idx * (propSpan / 3) + 110 - tick * 0.25) % propSpan) + propSpan) % propSpan - 310;
-      drawRoadsideBoulder(bx, groundY, bStyle);
-    });
-    for (let s = 0; s < 2; s++) {
-      const sx = (((s * (propSpan / 2) + 290 - tick * 0.25) % propSpan) + propSpan) % propSpan - 310;
-      drawDoubleArmRoadSign(sx, groundY);
-    }
-
-    // Ray-traced-esque slanted daylight shadows on ground
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
-    ctx.beginPath();
-    ctx.moveTo(W * 0.18, groundY); ctx.lineTo(W * 0.32, groundY); ctx.lineTo(W * 0.38, H); ctx.lineTo(W * 0.22, H);
-    ctx.closePath(); ctx.fill();
-    drawWindStreams('rgba(255, 255, 255, 0.25)', 1.0);
-  } else if (r.prop === 'swamp') {
-    // Dark swamp ambient (no sun glow — light comes from fireflies)
-    ctx.fillStyle = 'rgba(7, 15, 18, 0.55)';
-    ctx.fillRect(0, 0, W, groundY);
-
-    // Swamp water strip along base
-    ctx.fillStyle = '#0f3b2e';
-    ctx.fillRect(0, groundY - 12, W, 14);
-    ctx.strokeStyle = 'rgba(134, 239, 172, 0.25)';
-    ctx.lineWidth = 1.4;
-    for (let wv = 0; wv < 9; wv++) {
-      const wx = (((wv * 95 + tick * 0.35) % (W + 80)) + (W + 80)) % (W + 80) - 40;
-      ctx.beginPath(); ctx.moveTo(wx, groundY - 6); ctx.lineTo(wx + 28, groundY - 6); ctx.stroke();
-    }
-
-    // Rare Witch Huts perched on stilts in the murky swamp background!
-    const hutSpan = (W + 420) * 2.6;
-    const hutX = (((W * 0.68 - tick * 0.14) % hutSpan) + hutSpan) % hutSpan - 210;
-    const hutY = groundY - 26;
-    ctx.save();
-    // Wooden stilts into swamp water
-    ctx.strokeStyle = '#291509'; ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(hutX - 18, hutY); ctx.lineTo(hutX - 21, groundY + 4);
-    ctx.moveTo(hutX + 18, hutY); ctx.lineTo(hutX + 21, groundY + 4);
-    ctx.moveTo(hutX, hutY);      ctx.lineTo(hutX, groundY + 4);
-    ctx.stroke();
-    // Porch deck & crooked timber cabin
-    ctx.fillStyle = '#451a03';
-    ctx.fillRect(hutX - 25, hutY - 3, 50, 4);
-    ctx.fillStyle = '#3b1d0e';
-    ctx.strokeStyle = '#1c0a00'; ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(hutX - 20, hutY - 3); ctx.lineTo(hutX - 22, hutY - 30);
-    ctx.lineTo(hutX + 22, hutY - 28); ctx.lineTo(hutX + 20, hutY - 3);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Crooked witch-hat shingled roof & smoking chimney
-    ctx.fillStyle = '#1e1b4b';
-    ctx.beginPath();
-    ctx.moveTo(hutX - 28, hutY - 28);
-    ctx.quadraticCurveTo(hutX - 6, hutY - 46, hutX + 4, hutY - 56);
-    ctx.quadraticCurveTo(hutX + 12, hutY - 40, hutX + 28, hutY - 27);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Warm glowing eerie window
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(hutX - 8, hutY - 20, 7, 7);
-    ctx.fillStyle = '#f97316';
-    ctx.fillRect(hutX - 6, hutY - 18, 3, 3);
-    // Wispy chimney smoke
-    for (let sm = 0; sm < 3; sm++) {
-      const age = (tick * 0.35 + sm * 16) % 48;
-      ctx.fillStyle = `rgba(148, 163, 184, ${(0.35 * (1 - age / 48)).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(hutX + 12 + Math.sin(tick * 0.03 + sm) * 4, hutY - 44 - age, 2.5 + age * 0.08, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-
-    // Denser mangrove trees with sporadic branches & roots extending well below
-    const span = W + 220;
-    for (let i = 0; i < 14; i++) {
-      const isBack = i % 2 === 0;
-      const speed = isBack ? 0.12 : 0.22;
-      const sx = (((i * (span / 14) - tick * speed) % span) + span) % span - 110;
-      const treeH = isBack ? 68 + (i % 4) * 14 : 92 + (i % 4) * 18;
-      const rustle = Math.sin(tick * 0.14 + i * 1.9) * (Math.sin(tick * 0.03 + i) > 0.65 ? 4.5 : 1.0);
-
-      // Roots extending well below groundY into swamp water/mud
-      ctx.strokeStyle = isBack ? '#090d16' : '#1c1917';
-      ctx.lineWidth = isBack ? 2.5 : 4;
-      [-22, -12, -4, 4, 12, 22].forEach(rx => {
-        ctx.beginPath();
-        ctx.moveTo(sx, groundY - treeH * 0.32);
-        ctx.quadraticCurveTo(sx + rx * 0.85, groundY - 4, sx + rx * 1.1, groundY + 14);
-        ctx.stroke();
-      });
-
-      // Trunk & sporadic branches
-      ctx.fillStyle = isBack ? '#090d16' : '#1c1917';
-      ctx.fillRect(sx - 5, groundY - treeH, 10, treeH * 0.78);
-      ctx.strokeStyle = isBack ? '#090d16' : '#292524';
-      ctx.lineWidth = 3;
-      if (i % 2 === 0) {
-        ctx.beginPath(); ctx.moveTo(sx, groundY - treeH * 0.65); ctx.lineTo(sx - 24, groundY - treeH * 0.82); ctx.stroke();
-      }
-      if (i % 3 === 0) {
-        ctx.beginPath(); ctx.moveTo(sx, groundY - treeH * 0.52); ctx.lineTo(sx + 25, groundY - treeH * 0.70); ctx.stroke();
-      }
-
-      ctx.fillStyle = isBack ? '#14532d' : '#166534';
-      ctx.beginPath();
-      ctx.ellipse(sx + rustle, groundY - treeH - 8, isBack ? 30 : 42, isBack ? 17 : 23, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Peeking eyes: ~90% less frequent, ~2x longer duration when visible
-      const eyeWave = Math.sin(tick * 0.008 + i * 4.1);
-      if (eyeWave > 0.90) {
-        ctx.fillStyle = '#fde047';
-        ctx.fillRect(sx - 5 + rustle, groundY - treeH - 8, 2.4, 2.4);
-        ctx.fillRect(sx + 2 + rustle, groundY - treeH - 8, 2.4, 2.4);
-      }
-    }
-
-    // Denser cattails with random height variance
-    for (let ct = 0; ct < 30; ct++) {
-      const cx = (((ct * (span / 30) + 18 - tick * 0.28) % span) + span) % span - 110;
-      const catH = 18 + ((ct * 17) % 24);
-      const sway = Math.sin(tick * 0.06 + ct) * 3;
-      ctx.strokeStyle = '#365314';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(cx, groundY + 2); ctx.lineTo(cx + sway, groundY - catH); ctx.stroke();
-      ctx.fillStyle = '#451a03';
-      ctx.beginPath(); ctx.roundRect(cx + sway - 2.2, groundY - catH + 2, 4.4, Math.min(11, catH * 0.42), 2); ctx.fill();
-    }
-
-    // Lighting coming from fireflies themselves
-    for (let ff = 0; ff < 16; ff++) {
-      const fx = (ff * 67 + Math.sin(tick * 0.025 + ff) * 32 + W) % W;
-      const fy = groundY - 22 - ((ff * 29) % 130) + Math.cos(tick * 0.04 + ff) * 10;
-      // 3x slower cycle (3x interval) with a wider lit window (~3x duration)
-      const phase = ((tick * 0.011 + ff * 0.37) % 1 + 1) % 1;
-      const pulse = phase < 0.36 ? Math.sin((phase / 0.36) * Math.PI) : 0.06;
-      ctx.save();
-      ctx.globalAlpha = pulse;
-      const glow = ctx.createRadialGradient(fx, fy, 1, fx, fy, 26);
-      glow.addColorStop(0, 'rgba(253, 224, 71, 0.65)');
-      glow.addColorStop(1, 'rgba(253, 224, 71, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(fx, fy, 26, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath(); ctx.arc(fx, fy, 2.6, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-
-    ctx.fillStyle = '#090d16';
-    for (let fl = 0; fl < 10; fl++) {
-      const bx = (fl * 83 + Math.cos(tick * 0.18 + fl * 2) * 14 + W) % W;
-      const by = groundY - 18 - ((fl * 23) % 90) + Math.sin(tick * 0.25 + fl) * 9;
-      ctx.fillRect(bx, by, 2.2, 2.2);
-    }
-    drawWindStreams('rgba(163, 230, 53, 0.14)', 0.8);
-  } else if (r.prop === 'peaks') {
-    const span = W + 340;
-    // 1. Connected multi-peak mountain chains (no lonely single peaks)
-    const peakRanges = [
-      { off: 0.16, subPeaks: [{ dx: -64, w: 72, h: 125, s: 0.34 }, { dx: -8, w: 96, h: 185, s: 0.44 }, { dx: 52, w: 76, h: 148, s: 0.38 }] },
-      { off: 0.56, subPeaks: [{ dx: -72, w: 78, h: 135, s: 0.36 }, { dx: -14, w: 104, h: 198, s: 0.46 }, { dx: 42, w: 88, h: 162, s: 0.40 }, { dx: 92, w: 64, h: 115, s: 0.30 }] },
-      { off: 0.92, subPeaks: [{ dx: -54, w: 68, h: 120, s: 0.32 }, { dx: 6, w: 92, h: 172, s: 0.42 }, { dx: 58, w: 66, h: 112, s: 0.28 }] }
-    ];
-    peakRanges.forEach(rng => {
-      const baseX = (((W * rng.off - tick * 0.10) % span) + span) % span - 170;
-      rng.subPeaks.forEach(sp => {
-        drawDetailedMountain(baseX + sp.dx, groundY + 2, sp.w, sp.h, sp.s, false);
-      });
-    });
-    // 2. Multi-layered rolling & rocky hills + gold mines
-    const hillLayers = [
-      { speed: 0.18, baseH: 52, amp: 14, col: '#3f6212' },
-      { speed: 0.28, baseH: 32, amp: 10, col: '#4d7c0f' }
-    ];
-    hillLayers.forEach((hl, hIdx) => {
-      ctx.fillStyle = hl.col;
-      ctx.beginPath();
-      ctx.moveTo(0, groundY + 2);
-      for (let hx = 0; hx <= W + 20; hx += 24) {
-        const wx = hx + tick * hl.speed + hIdx * 120;
-        ctx.lineTo(hx, groundY - hl.baseH - Math.sin(wx * 0.015) * hl.amp);
-      }
-      ctx.lineTo(W, groundY + 2);
-      ctx.closePath();
-      ctx.fill();
-    });
-    // Unified world-scroll loop where wide 2-layer wheat fields & clumped burning towns are strictly separated!
-    const villageSpan = Math.max(1280, W + 620);
-
-    // 1. Wide 2-Layer Golden Wheat Fields (placed at offsets 0.25 and 0.78, far away from towns at 0.04, 0.50, 0.96!)
-    const wheatFields = [
-      { centerFrac: 0.26, width: 195, burning: true },
-      { centerFrac: 0.75, width: 210, burning: true }
-    ];
-    wheatFields.forEach((fld, wf) => {
-      const fx0 = (((villageSpan * fld.centerFrac - fld.width * 0.5 - tick * 0.20) % villageSpan) + villageSpan) % villageSpan - 180;
-      const fw = fld.width;
-      const backY = groundY - 31;
-      const frontY = groundY - 23;
-
-      // Back Layer of Wheat Field (darker warm gold, slightly higher on slope for depth)
-      ctx.fillStyle = '#5c2d16';
-      ctx.fillRect(fx0 + 6, backY - 2, fw - 12, 5);
-      for (let st = 6; st < fw - 6; st += 4.2) {
-        const sx = fx0 + st;
-        const sway = Math.sin(tick * 0.07 + sx * 0.08) * 2.6;
-        const stalkH = 11 + ((Math.round(st) * 5) % 5);
-        const onFire = fld.burning && (st > fw * 0.30 && st < fw * 0.72);
-        ctx.strokeStyle = onFire ? '#92400e' : '#ca8a04';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(sx, backY); ctx.quadraticCurveTo(sx + sway * 0.5, backY - stalkH * 0.6, sx + sway, backY - stalkH); ctx.stroke();
-        ctx.fillStyle = onFire ? '#78350f' : '#fde047';
-        ctx.beginPath(); ctx.ellipse(sx + sway, backY - stalkH, 1.3, 2.7, 0.2, 0, Math.PI * 2); ctx.fill();
-      }
-
-      // Front Layer of Wheat Field (bright golden stalks + catching fire!)
-      ctx.fillStyle = '#713f12';
-      ctx.fillRect(fx0, frontY - 2, fw, 6);
-      for (let st = 0; st < fw; st += 3.5) {
-        const sx = fx0 + st;
-        const sway = Math.sin(tick * 0.085 + sx * 0.09 + 1.1) * 3.4;
-        const stalkH = 13 + ((Math.round(st) * 7) % 6);
-        const onFire = fld.burning && (st > fw * 0.28 && st < fw * 0.74);
-        ctx.strokeStyle = onFire ? '#b45309' : '#eab308';
-        ctx.lineWidth = 1.7;
-        ctx.beginPath(); ctx.moveTo(sx, frontY); ctx.quadraticCurveTo(sx + sway * 0.5, frontY - stalkH * 0.6, sx + sway, frontY - stalkH); ctx.stroke();
-        ctx.fillStyle = onFire ? '#78350f' : '#fef08a';
-        ctx.beginPath(); ctx.ellipse(sx + sway, frontY - stalkH, 1.5, 3.2, 0.2, 0, Math.PI * 2); ctx.fill();
-
-        if (onFire && Math.round(st) % 8 === 0) {
-          const flH = 11 + Math.sin(tick * 0.25 + st) * 4;
-          ctx.fillStyle = '#f97316';
-          ctx.beginPath(); ctx.moveTo(sx - 4.5, frontY); ctx.quadraticCurveTo(sx, frontY - flH - 5, sx + 4.5, frontY); ctx.fill();
-          ctx.fillStyle = '#fde047';
-          ctx.beginPath(); ctx.moveTo(sx - 2.2, frontY); ctx.quadraticCurveTo(sx, frontY - flH * 0.65, sx + 2.2, frontY); ctx.fill();
-        }
-      }
-    });
-
-    // 2. Clumped village clusters (more common: 3 clusters at 0.03, 0.50, 0.96, strictly separated from the fields!)
-    const villageClusters = [
-      {
-        cx: 0.04,
-        houses: [
-          { dx: -26, w: 22, h: 16, roofH: 11, wall: '#5c2d16', roof: '#92400e', burning: true },
-          { dx: -6,  w: 30, h: 28, roofH: 16, wall: '#451a03', roof: '#78350f', burning: true },
-          { dx: 20,  w: 18, h: 14, roofH: 10, wall: '#713f12', roof: '#9a3412', burning: false },
-          { dx: 36,  w: 14, h: 34, roofH: 14, wall: '#57534e', roof: '#1e3a8a', burning: true }
-        ]
-      },
-      {
-        cx: 0.50,
-        houses: [
-          { dx: -32, w: 34, h: 20, roofH: 13, wall: '#78350f', roof: '#991b1b', burning: true },
-          { dx: -4,  w: 20, h: 24, roofH: 14, wall: '#5c2d16', roof: '#713f12', burning: true },
-          { dx: 16,  w: 24, h: 15, roofH: 11, wall: '#451a03', roof: '#92400e', burning: false },
-          { dx: 36,  w: 19, h: 21, roofH: 13, wall: '#5c2d16', roof: '#78350f', burning: true }
-        ]
-      },
-      {
-        cx: 0.95,
-        houses: [
-          { dx: -24, w: 26, h: 22, roofH: 14, wall: '#451a03', roof: '#78350f', burning: true },
-          { dx: 2,   w: 18, h: 30, roofH: 15, wall: '#57534e', roof: '#991b1b', burning: true },
-          { dx: 24,  w: 24, h: 16, roofH: 11, wall: '#713f12', roof: '#92400e', burning: false }
-        ]
-      }
-    ];
-
-    villageClusters.forEach((cl, cIdx) => {
-      const baseClX = (((villageSpan * cl.cx - tick * 0.20) % villageSpan) + villageSpan) % villageSpan - 180;
-      const vy = groundY - 28;
-
-      cl.houses.forEach((hs, hIdx) => {
-        const hx = baseClX + hs.dx;
-        ctx.fillStyle = hs.wall;
-        ctx.fillRect(hx - hs.w / 2, vy - hs.h, hs.w, hs.h + 2);
-        // Glowing cottage windows
-        ctx.fillStyle = hs.burning ? '#fb923c' : '#fde047';
-        ctx.fillRect(hx - hs.w * 0.28, vy - hs.h * 0.65, 4, 4);
-        if (hs.w > 22) ctx.fillRect(hx + hs.w * 0.12, vy - hs.h * 0.65, 4, 4);
-
-        // Pitched roof
-        ctx.fillStyle = hs.roof;
-        ctx.beginPath();
-        ctx.moveTo(hx - hs.w / 2 - 3, vy - hs.h);
-        ctx.lineTo(hx, vy - hs.h - hs.roofH);
-        ctx.lineTo(hx + hs.w / 2 + 3, vy - hs.h);
-        ctx.closePath(); ctx.fill();
-
-        if (hs.burning) {
-          const fPulse = Math.sin(tick * 0.22 + hIdx * 1.7 + cIdx) * 3.5;
-          ctx.fillStyle = '#f97316';
-          ctx.beginPath();
-          ctx.moveTo(hx - hs.w * 0.42, vy - hs.h);
-          ctx.quadraticCurveTo(hx - 4, vy - hs.h - hs.roofH - 12 - fPulse, hx + 1, vy - hs.h - 4);
-          ctx.quadraticCurveTo(hx + 6, vy - hs.h - hs.roofH - 15 + fPulse, hx + hs.w * 0.42, vy - hs.h);
-          ctx.closePath(); ctx.fill();
-
-          ctx.fillStyle = '#fde047';
-          ctx.beginPath();
-          ctx.moveTo(hx - hs.w * 0.22, vy - hs.h);
-          ctx.quadraticCurveTo(hx, vy - hs.h - hs.roofH - 6 + fPulse, hx + hs.w * 0.22, vy - hs.h);
-          ctx.closePath(); ctx.fill();
-
-          // Rising smoke plumes
-          for (let sm = 0; sm < 3; sm++) {
-            const smAge = ((tick * 0.45 + hIdx * 19 + sm * 18) % 56);
-            const smX = hx + Math.sin(tick * 0.04 + sm + hIdx) * 9 + smAge * 0.24;
-            const smY = vy - hs.h - hs.roofH - smAge;
-            ctx.fillStyle = `rgba(30, 41, 59, ${(0.58 * (1 - smAge / 56)).toFixed(2)})`;
-            ctx.beginPath(); ctx.arc(smX, smY, 5 + smAge * 0.17, 0, Math.PI * 2); ctx.fill();
-          }
-        }
-      });
-
-      // Multiple pairs of Dwarves & Goblins clashing in front of each clumped village!
-      [-18, 18].forEach((pairOff, pIdx) => {
-        const clash = Math.sin(tick * 0.17 + cIdx * 2.1 + pIdx * 1.4);
-        const dwX = baseClX + pairOff - 9 + clash * 3.5;
-        const gbX = baseClX + pairOff + 9 - clash * 3.5;
-
-        // Dwarf
-        ctx.fillStyle = pIdx === 0 ? '#1d4ed8' : '#b45309';
-        ctx.fillRect(dwX - 4, vy - 10, 8, 11);
-        ctx.fillStyle = '#fed7aa';
-        ctx.beginPath(); ctx.arc(dwX, vy - 14, 4, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(dwX - 4, vy - 13, 8, 5);
-        ctx.fillStyle = '#94a3b8';
-        ctx.beginPath(); ctx.arc(dwX, vy - 16, 4.5, Math.PI, 0); ctx.fill();
-        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.moveTo(dwX + 3, vy - 8); ctx.lineTo(dwX + 11, vy - 15 + clash * 5); ctx.stroke();
-
-        // Goblin
-        ctx.fillStyle = '#4d7c0f';
-        ctx.fillRect(gbX - 3.5, vy - 9, 7, 10);
-        ctx.beginPath(); ctx.arc(gbX, vy - 13, 3.8, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(gbX - 3, vy - 14); ctx.lineTo(gbX - 8, vy - 16); ctx.lineTo(gbX - 3, vy - 12);
-        ctx.moveTo(gbX + 3, vy - 14); ctx.lineTo(gbX + 8, vy - 16); ctx.lineTo(gbX + 3, vy - 12);
-        ctx.fill();
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(gbX - 2, vy - 14, 1.5, 1.5); ctx.fillRect(gbX + 0.5, vy - 14, 1.5, 1.5);
-        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.moveTo(gbX - 3, vy - 7); ctx.lineTo(gbX - 11, vy - 14 - clash * 5); ctx.stroke();
-
-        if (clash > 0.65) {
-          ctx.fillStyle = '#fde047';
-          ctx.beginPath(); ctx.arc((dwX + gbX) * 0.5, vy - 12, 3.2, 0, Math.PI * 2); ctx.fill();
-        }
-      });
-    });
-    drawWindStreams('rgba(224, 242, 254, 0.24)', 1.25);
-  } else if (r.prop === 'icy_peaks') {
-    const span = W + 380;
-
-    // 1. Far background parallax mountains
-    for (let bp = 0; bp < 5; bp++) {
-      const bx = (((bp * (span / 5) - tick * 0.07) % span) + span) % span - 190;
-      drawDetailedMountain(bx, groundY, 130, 145, 0.45, false);
-      drawDetailedMountain(bx + 78, groundY, 95, 112, 0.40, false);
-    }
-
-    // 2. Foreground multi-peak mountain chains (far fewer single peaks)
-    const chains = [
-      { off: 0.14, peaks: [{ dx: -52, w: 72, h: 125 }, { dx: 0, w: 92, h: 185 }, { dx: 54, w: 68, h: 118 }], cavePeakIdx: 1, hasSnowTrail: true },
-      { off: 0.56, peaks: [{ dx: -64, w: 80, h: 140 }, { dx: -8, w: 105, h: 205 }, { dx: 48, w: 84, h: 155 }, { dx: 96, w: 62, h: 105 }], cavePeakIdx: -1 },
-      { off: 0.92, peaks: [{ dx: -46, w: 68, h: 130 }, { dx: 6, w: 88, h: 170 }], cavePeakIdx: -1 }
-    ];
-    chains.forEach(ch => {
-      const baseX = (((W * ch.off - tick * 0.16) % span) + span) % span - 190;
-      ch.peaks.forEach((pk, pIdx) => {
-        const mx = baseX + pk.dx;
-        drawDetailedMountain(mx, groundY, pk.w, pk.h, 0.65, true);
-
-        // Tiny footsteps (2 offset rows of dots) ONLY over the white snow cap, and 3x rarer!
-        if (pIdx === 1 && ch.hasSnowTrail) {
-          const rareSpan = span * 3;
-          const rareMx = (((W * ch.off + pk.dx - tick * 0.16) % rareSpan) + rareSpan) % rareSpan - 190;
-          if (Math.abs(rareMx - mx) < 12) {
-            const snowLine = 0.65;
-            const sy = groundY - pk.h * (1 - snowLine);
-            const sw = pk.w * snowLine;
-
-            ctx.save();
-            // Clip strictly to the white snow cap polygon so dots NEVER appear on grey rock!
-            ctx.beginPath();
-            ctx.moveTo(mx, groundY - pk.h);
-            ctx.lineTo(mx - sw, sy);
-            ctx.lineTo(mx - sw * 0.45, sy + 9);
-            ctx.lineTo(mx, sy - 4);
-            ctx.lineTo(mx + sw * 0.45, sy + 10);
-            ctx.lineTo(mx + sw, sy);
-            ctx.closePath();
-            ctx.clip();
-
-            const trailPts = [
-              [mx - sw * 0.42, sy - 2],
-              [mx + sw * 0.24, groundY - pk.h * 0.52],
-              [mx - sw * 0.18, groundY - pk.h * 0.68],
-              [mx + sw * 0.08, groundY - pk.h * 0.82],
-              [mx - sw * 0.03, groundY - pk.h * 0.91]
-            ];
-            ctx.fillStyle = '#334155';
-            for (let seg = 0; seg < trailPts.length - 1; seg++) {
-              const [x1, y1] = trailPts[seg];
-              const [x2, y2] = trailPts[seg + 1];
-              const segLen = Math.hypot(x2 - x1, y2 - y1);
-              const nx = -(y2 - y1) / segLen;
-              const ny = (x2 - x1) / segLen;
-              const steps = Math.floor(segLen / 5.0);
-              for (let st = 1; st < steps; st++) {
-                const f = st / steps;
-                const side = (st % 2 === 0) ? 1.6 : -1.6;
-                const fx = x1 + (x2 - x1) * f + nx * side;
-                const fy = y1 + (y2 - y1) * f + ny * side;
-                ctx.beginPath();
-                ctx.arc(fx, fy, 1.15, 0, Math.PI * 2);
-                ctx.fill();
-              }
-            }
-            ctx.restore();
-          }
-        }
-
-        // Rare distant campfire & rising smoke plume on the snowy slope (exactly as rare as the ice-caves: 1 per chain set!)
-        if (pIdx === 2 && ch.cavePeakIdx === 1) {
-          const fireX = mx - 4;
-          const fireY = groundY - pk.h * 0.34;
-          const flick = Math.sin(tick * 0.25) * 2.2;
-          // Warm firelight halo on the snow
-          const fGlow = ctx.createRadialGradient(fireX, fireY - 3, 1, fireX, fireY - 3, 18);
-          fGlow.addColorStop(0, 'rgba(251, 146, 60, 0.55)');
-          fGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
-          ctx.fillStyle = fGlow;
-          ctx.beginPath(); ctx.arc(fireX, fireY - 3, 18, 0, Math.PI * 2); ctx.fill();
-
-          ctx.fillStyle = '#f97316';
-          ctx.beginPath();
-          ctx.moveTo(fireX - 4.5, fireY);
-          ctx.lineTo(fireX, fireY - 9 - flick);
-          ctx.lineTo(fireX + 4.5, fireY);
-          ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#fde047';
-          ctx.beginPath();
-          ctx.moveTo(fireX - 2.2, fireY);
-          ctx.lineTo(fireX, fireY - 5.5 + flick * 0.5);
-          ctx.lineTo(fireX + 2.2, fireY);
-          ctx.closePath(); ctx.fill();
-
-          // Wispy smoke column rising high above the snowy peak
-          for (let sm = 0; sm < 5; sm++) {
-            const age = (tick * 0.38 + sm * 13) % 64;
-            ctx.fillStyle = `rgba(226, 232, 240, ${(0.55 * (1 - age / 64)).toFixed(2)})`;
-            ctx.beginPath();
-            ctx.arc(fireX + Math.sin(tick * 0.03 + sm) * 5 + age * 0.16, fireY - 9 - age, 2.8 + age * 0.09, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        // Rare, small cave in the snowy upper slope with icicles clipped cleanly to the arch roof
-        if (pIdx === ch.cavePeakIdx) {
-          const rad = 6.5;
-          const caveX = mx - 4;
-          const caveY = groundY - pk.h * 0.44;
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(caveX, caveY, rad, Math.PI, 0);
-          ctx.closePath();
-          ctx.fillStyle = '#0f172a';
-          ctx.fill();
-          ctx.clip();
-
-          // Small icicles inside/along upper cliff roof, clipped to the semicircle roof
-          ctx.fillStyle = '#bae6fd';
-          for (let ic = -4.5; ic <= 4.5; ic += 3) {
-            const roofYAtX = caveY - Math.sqrt(Math.max(0, rad * rad - ic * ic));
-            ctx.beginPath();
-            ctx.moveTo(caveX + ic - 1.1, roofYAtX);
-            ctx.lineTo(caveX + ic, roofYAtX + 4.2);
-            ctx.lineTo(caveX + ic + 1.1, roofYAtX);
-            ctx.closePath();
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-      });
-    });
-
-
-
-    // 4. Clear diagonal snow trajectory + occasional swirling motion
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-    ctx.lineWidth = 1.6;
-    for (let s = 0; s < 42; s++) {
-      const seedX = (s * 97 + ((s * 31) % 29)) % (W + 120);
-      const seedY = (s * 53 + ((s * 19) % 23)) % (groundY + 20);
-      const swirl = (s % 7 === 0) ? Math.sin(tick * 0.09 + s) * 14 : Math.sin(tick * 0.03 + s) * 2.5;
-      const sx = (((seedX + tick * 2.4 + swirl) % (W + 120)) + (W + 120)) % (W + 120) - 60;
-      const sy = (((seedY + tick * 1.45) % (groundY + 20)) + (groundY + 20)) % (groundY + 20) - 10;
-
-      // Clear diagonal streak
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(sx - 7, sy - 4.2);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(sx, sy, 1.5 + (s % 2) * 0.7, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    drawWindStreams('rgba(186, 230, 253, 0.25)', 1.55);
-  } else if (r.prop === 'vale') {
-    const dawnGlow = ctx.createRadialGradient(W * 0.5, groundY - 85, 12, W * 0.5, groundY - 85, 210);
-    dawnGlow.addColorStop(0, 'rgba(253, 224, 71, 0.45)');
-    dawnGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
-    ctx.fillStyle = dawnGlow;
-    ctx.fillRect(0, 0, W, H);
-
-    drawDriftingClouds('rgba(254, 243, 199, 0.24)', 0.24);
-
-    // 1. Back continuous multi-peak mountain range (100% across width)
-    const backSpan = W + 360;
-    for (let m = -1; m <= 6; m++) {
-      const mx = (((m * 135 - tick * 0.08) % backSpan) + backSpan) % backSpan - 180;
-      const mh = 135 + Math.abs(Math.sin(m * 1.7)) * 68;
-      drawDetailedMountain(mx, groundY, 95 + (m % 3) * 20, mh, 0.16, false);
-    }
-
-    // 2. Castle positioned between the back mountain layer and the closer mountain ridge
-    drawEyrieCastle(W * 0.50, groundY - 12);
-
-    // 3. Closer continuous multi-peak ridge behind the castle's lower base
-    ctx.fillStyle = '#3f3f46';
-    ctx.beginPath();
-    ctx.moveTo(0, groundY + 2);
-    for (let rx = 0; rx <= W + 32; rx += 32) {
-      const wx = rx + tick * 0.14;
-      const ridgeH = 44 + Math.abs(Math.sin(wx * 0.014)) * 28 + Math.cos(wx * 0.031) * 10;
-      ctx.lineTo(rx, groundY - ridgeH);
-    }
-    ctx.lineTo(W, groundY + 2);
-    ctx.closePath();
-    ctx.fill();
-    drawWindStreams('rgba(254, 240, 138, 0.24)', 1.2);
-  } else if (r.prop === 'dockside') {
-    drawDriftingClouds('rgba(255, 255, 255, 0.28)', 0.22);
-    drawDocksideScene(groundY);
-    drawWindStreams('rgba(224, 242, 254, 0.22)', 1.1);
-  } else if (r.prop === 'lava') {
-    // 1. Deep volcanic twilight-night upper sky with twinkling stars & shooting stars
-    const nightGrad = ctx.createLinearGradient(0, 0, 0, groundY);
-    nightGrad.addColorStop(0, '#05030a');
-    nightGrad.addColorStop(0.55, '#1f0708');
-    nightGrad.addColorStop(1, '#7c2d12');
-    ctx.fillStyle = nightGrad;
-    ctx.fillRect(0, 0, W, groundY);
-
-    for (let st = 0; st < 42; st++) {
-      const sx = ((st * 137 + 19) % Math.max(20, W));
-      const sy = 10 + ((st * 53) % Math.max(30, Math.round(groundY * 0.55)));
-      const tw = 0.35 + 0.65 * Math.abs(Math.sin(tick * 0.05 + st * 1.9));
-      ctx.fillStyle = `rgba(254, 249, 195, ${tw.toFixed(2)})`;
-      ctx.fillRect(sx, sy, st % 4 === 0 ? 2 : 1.3, st % 4 === 0 ? 2 : 1.3);
-    }
-
-    // Shooting stars across the starry upper sky
-    for (let ss = 0; ss < 2; ss++) {
-      const cycle = (tick * 1.9 + ss * 230) % 420;
-      if (cycle < 75) {
-        const prog = cycle / 75;
-        const sx = W * (0.18 + ss * 0.45) + prog * 170;
-        const sy = 18 + ss * 22 + prog * 68;
-        const grad = ctx.createLinearGradient(sx, sy, sx - 36, sy - 14);
-        grad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-        grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
-        ctx.strokeStyle = grad; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 36, sy - 14); ctx.stroke();
-      }
-    }
-
-    // 2. Blazing Meteors streaking down through the sky!
-    for (let mt = 0; mt < 3; mt++) {
-      const mCycle = (tick * 1.35 + mt * 155) % 360;
-      if (mCycle < 140) {
-        const p = mCycle / 140;
-        const mx = W * (0.15 + mt * 0.32) + p * 145;
-        const my = -10 + p * (groundY * 0.72);
-        const tailGrad = ctx.createLinearGradient(mx, my, mx - 48, my - 42);
-        tailGrad.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
-        tailGrad.addColorStop(0.45, 'rgba(249, 115, 22, 0.65)');
-        tailGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
-        ctx.strokeStyle = tailGrad; ctx.lineWidth = 6; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx - 48, my - 42); ctx.stroke();
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath(); ctx.arc(mx, my, 4.2, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-
-    // 3. Multiple Erupting Volcanoes with glowing magma craters & lava streams
-    const volcanoes = [
-      { vx: W * 0.20, w: 125, h: 142, speed: 0.08 },
-      { vx: W * 0.54, w: 155, h: 175, speed: 0.11 },
-      { vx: W * 0.84, w: 118, h: 132, speed: 0.09 }
-    ];
-    const vSpan = W + 260;
-    volcanoes.forEach((vl, idx) => {
-      const cx = (((vl.vx - tick * vl.speed) % vSpan) + vSpan) % vSpan - 130;
-      const topY = groundY - vl.h;
-
-      // Smoke plume above crater
-      for (let sm = 0; sm < 3; sm++) {
-        const age = (tick * 0.4 + idx * 19 + sm * 20) % 60;
-        ctx.fillStyle = `rgba(41, 37, 36, ${(0.55 * (1 - age / 60)).toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(cx + Math.sin(tick * 0.03 + sm) * 10, topY - 8 - age, 10 + age * 0.25, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Volcano cone
-      ctx.fillStyle = idx === 1 ? '#1c1917' : '#0c0a09';
-      ctx.beginPath();
-      ctx.moveTo(cx - vl.w, groundY);
-      ctx.lineTo(cx - 22, topY);
-      ctx.lineTo(cx + 22, topY);
-      ctx.lineTo(cx + vl.w, groundY);
-      ctx.closePath(); ctx.fill();
-
-      // Glowing magma rim & flowing lava veins down the volcano slope
-      ctx.fillStyle = '#f97316';
-      ctx.beginPath(); ctx.ellipse(cx, topY, 22, 5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath(); ctx.ellipse(cx, topY, 14, 3, 0, 0, Math.PI * 2); ctx.fill();
-
-      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(cx - 6, topY + 2);
-      ctx.quadraticCurveTo(cx - 24, topY + vl.h * 0.45, cx - 42, groundY);
-      ctx.moveTo(cx + 8, topY + 2);
-      ctx.quadraticCurveTo(cx + 28, topY + vl.h * 0.5, cx + 48, groundY);
-      ctx.stroke();
-    });
-
-    // 4. Jagged obsidian ridges in midground
-    ctx.fillStyle = '#18181b';
-    ctx.beginPath();
-    ctx.moveTo(0, groundY);
-    for (let rx = 0; rx <= W + 40; rx += 40) {
-      const wx = rx + tick * 0.18;
-      ctx.lineTo(rx, groundY - 26 - Math.abs(Math.sin(wx * 0.02)) * 22);
-    }
-    ctx.lineTo(W, groundY); ctx.closePath(); ctx.fill();
-
-    // 5. Bubbling molten lava river along base
-    const lavaGrad = ctx.createLinearGradient(0, groundY - 6, 0, groundY + 14);
-    lavaGrad.addColorStop(0, '#facc15');
-    lavaGrad.addColorStop(0.5, '#f97316');
-    lavaGrad.addColorStop(1, '#b91c1c');
-    ctx.fillStyle = lavaGrad;
-    ctx.fillRect(0, groundY - 4, W, 14);
-
-    ctx.strokeStyle = '#fef08a';
-    ctx.lineWidth = 2;
-    for (let lv = 0; lv < 8; lv++) {
-      const lx = ((lv * 110 + tick * 1.4) % (W + 80)) - 40;
-      ctx.beginPath();
-      ctx.moveTo(lx, groundY + 2);
-      ctx.quadraticCurveTo(lx + 20, groundY - 2, lx + 40, groundY + 2);
-      ctx.stroke();
-    }
-
-    // 6. Rising glowing embers
-    for (let em = 0; em < 34; em++) {
-      const seedX = ((em * 197 + ((em * 89) % 73)) % Math.max(20, W - 10)) + 5;
-      const driftX = Math.sin(tick * 0.03 + em * 2.7) * 28 + Math.cos(tick * 0.017 + em) * 14;
-      const ex = (((seedX + driftX) % W) + W) % W;
-      const riseSpeed = 0.65 + (em % 5) * 0.22;
-      const ey = groundY - 6 - (((tick * riseSpeed + em * 131) % Math.max(30, groundY - 14)));
-      ctx.fillStyle = em % 3 === 0 ? '#fef08a' : (em % 2 === 0 ? '#fb923c' : '#ef4444');
-      ctx.beginPath();
-      ctx.arc(ex, ey, 1.5 + (em % 3) * 0.7, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    drawWindStreams('rgba(253, 186, 116, 0.2)', 1.15);
-  } else if (r.prop === 'cavern') {
-    // Pitch-black terrifying cavern:
-    // 1) Very back rock wall with MORE COMMON wall torches (strictly between cave entrances!)
-    // 2) Varied cave entrance holes
-    // 3) Environmental storytelling (slumped skeletons & discarded unlit torches)
-    // 4) Lots of hanging bats (barely visible without torchlight) that occasionally fly off in groups
-    // 5) Stalactites & stalagmites with gemstones embedded ON them
-    const gemColors = ['#38bdf8', '#f472b6', '#34d399', '#fde047', '#c084fc'];
-    const span = Math.max(960, W + 320);
-
-    // Solid pitch-black deep cavern rock wall
-    ctx.fillStyle = '#030609';
-    ctx.fillRect(0, 0, W, groundY);
-
-    // Subtle textured back rock wall striations
-    ctx.fillStyle = '#060c10';
-    for (let rw = 0; rw < 14; rw++) {
-      const rx = (((rw * (span / 14) - tick * 0.08) % span) + span) % span - 160;
-      ctx.beginPath();
-      ctx.moveTo(rx - 36, 0);
-      ctx.lineTo(rx + 12, groundY * 0.45);
-      ctx.lineTo(rx - 22, groundY);
-      ctx.lineTo(rx - 52, groundY);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // VERY BACK LAYER: Wall torches mounted strictly on solid rock wall pillars (NEVER on cave entrances!), 3x rarer!
-    // Cave entrances sit at fractions [0.14, 0.34, 0.56, 0.76, 0.92]; wall torches sit cleanly between them over a 3x wider span!
-    const torchFracs = [0.04, 0.24, 0.45, 0.66, 0.84];
-    const torchSpan = span * 3;
-    state._cavernTorches = [];
-    torchFracs.forEach((tf, tIdx) => {
-      const tx = (((torchSpan * tf - tick * 0.12) % torchSpan) + torchSpan) % torchSpan - 160;
-      const ty = groundY - 56 - (tIdx % 2) * 10;
-      const flick = Math.sin(tick * 0.28 + tIdx * 1.9) * 3;
-      state._cavernTorches.push({ x: tx, y: ty - 8, flick });
-
-      // Iron wall bracket + wooden torch shaft
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(tx - 4, ty + 2, 8, 3);
-      ctx.fillStyle = '#451a03';
-      ctx.fillRect(tx - 2, ty - 5, 4, 17);
-
-      // Flickering flame
-      ctx.fillStyle = '#f97316';
-      ctx.beginPath();
-      ctx.moveTo(tx - 5.5, ty - 5);
-      ctx.quadraticCurveTo(tx, ty - 20 - flick, tx + 5.5, ty - 5);
-      ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath();
-      ctx.moveTo(tx - 2.6, ty - 5);
-      ctx.quadraticCurveTo(tx, ty - 13 + flick * 0.5, tx + 2.6, ty - 5);
-      ctx.closePath(); ctx.fill();
-    });
-
-    // Layer 0: Deep distant dark cavern pillars (slowest parallax)
-    for (let d = 0; d < 7; d++) {
-      const dx = (((d * (span / 7) - tick * 0.05) % span) + span) % span - 160;
-      const dTop = 64 + (d % 3) * 24;
-      const dBot = 48 + ((d + 2) % 3) * 20;
-      ctx.fillStyle = '#050b0e';
-      ctx.beginPath(); ctx.moveTo(dx - 28, 0); ctx.lineTo(dx, dTop); ctx.lineTo(dx + 28, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(dx - 30, groundY); ctx.lineTo(dx, groundY - dBot); ctx.lineTo(dx + 30, groundY); ctx.closePath(); ctx.fill();
-    }
-
-    // 2. Varied Cave Entrance Holes (placed strictly at [0.14, 0.34, 0.56, 0.76, 0.92], never overlapping wall torches!)
-    const caveEntrances = [
-      { frac: 0.14, kind: 'tall_jagged', w: 34, h: 96, eyes: true,  eyeCol: '#ef4444' },
-      { frac: 0.34, kind: 'wide_low',    w: 58, h: 54, eyes: false, eyeCol: '#fde047' },
-      { frac: 0.56, kind: 'crooked_arch',w: 44, h: 84, eyes: true,  eyeCol: '#fde047' },
-      { frac: 0.76, kind: 'split_crack', w: 26, h: 108,eyes: false, eyeCol: '#ef4444' },
-      { frac: 0.92, kind: 'boulder_mouth',w: 52, h: 68, eyes: true,  eyeCol: '#38bdf8' }
-    ];
-    caveEntrances.forEach((ce, idx) => {
-      const cx = (((span * ce.frac - tick * 0.12) % span) + span) % span - 160;
-      ctx.fillStyle = '#000000';
-      ctx.strokeStyle = '#0a1418';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      if (ce.kind === 'tall_jagged') {
-        ctx.moveTo(cx - ce.w, groundY);
-        ctx.lineTo(cx - ce.w * 0.85, groundY - ce.h * 0.55);
-        ctx.lineTo(cx - ce.w * 0.25, groundY - ce.h * 0.92);
-        ctx.lineTo(cx + ce.w * 0.10, groundY - ce.h);
-        ctx.lineTo(cx + ce.w * 0.75, groundY - ce.h * 0.62);
-        ctx.lineTo(cx + ce.w, groundY);
-      } else if (ce.kind === 'wide_low') {
-        ctx.moveTo(cx - ce.w, groundY);
-        ctx.quadraticCurveTo(cx - ce.w * 0.7, groundY - ce.h, cx, groundY - ce.h * 0.92);
-        ctx.quadraticCurveTo(cx + ce.w * 0.75, groundY - ce.h * 1.05, cx + ce.w, groundY);
-      } else if (ce.kind === 'crooked_arch') {
-        ctx.moveTo(cx - ce.w, groundY);
-        ctx.lineTo(cx - ce.w * 0.9, groundY - ce.h * 0.52);
-        ctx.quadraticCurveTo(cx - ce.w * 0.2, groundY - ce.h * 1.08, cx + ce.w * 0.65, groundY - ce.h * 0.78);
-        ctx.lineTo(cx + ce.w, groundY);
-      } else if (ce.kind === 'split_crack') {
-        ctx.moveTo(cx - ce.w, groundY);
-        ctx.lineTo(cx - ce.w * 0.5, groundY - ce.h * 0.48);
-        ctx.lineTo(cx - ce.w * 0.8, groundY - ce.h * 0.78);
-        ctx.lineTo(cx, groundY - ce.h);
-        ctx.lineTo(cx + ce.w * 0.65, groundY - ce.h * 0.65);
-        ctx.lineTo(cx + ce.w, groundY);
-      } else {
-        ctx.arc(cx, groundY - ce.h * 0.45, ce.w * 0.85, Math.PI, 0);
-        ctx.lineTo(cx + ce.w, groundY);
-        ctx.lineTo(cx - ce.w, groundY);
-      }
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-
-      if (ce.eyes) {
-        const blink = Math.sin(tick * 0.016 + idx * 2.3);
-        if (blink > 0.25) {
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, (blink - 0.25) * 3.0);
-          ctx.fillStyle = ce.eyeCol;
-          const ey = groundY - ce.h * 0.42;
-          ctx.beginPath();
-          ctx.ellipse(cx - 7, ey, 2.8, 1.8, 0, 0, Math.PI * 2);
-          ctx.ellipse(cx + 7, ey, 2.8, 1.8, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-      }
-    });
-
-    // 3. Environmental Storytelling: Fallen Adventurer Skeletons & Discarded Unlit Torches along the cavern floor!
-    const relicSpots = [0.19, 0.48, 0.79];
-    relicSpots.forEach((rf, rIdx) => {
-      const rx = (((span * rf - tick * 0.14) % span) + span) % span - 160;
-      const ry = groundY - 2;
-
-      // Slumped skeleton skull, ribcage & scattered bones
-      ctx.fillStyle = '#cbd5e1';
-      ctx.strokeStyle = '#090d16';
-      ctx.lineWidth = 1.2;
-      // Skull tilted on ground
-      ctx.beginPath(); ctx.arc(rx - 8, ry - 5, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#090d16';
-      ctx.fillRect(rx - 10, ry - 6, 1.8, 1.8);
-      ctx.fillRect(rx - 6.5, ry - 6, 1.8, 1.8);
-      // Ribcage & limb bones
-      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(rx - 2, ry - 3); ctx.lineTo(rx + 12, ry - 2);
-      ctx.moveTo(rx + 1, ry - 6); ctx.lineTo(rx + 3, ry - 1);
-      ctx.moveTo(rx + 5, ry - 6); ctx.lineTo(rx + 7, ry - 1);
-      ctx.moveTo(rx + 10, ry - 2); ctx.lineTo(rx + 20, ry - 5);
-      ctx.stroke();
-
-      // Discarded burnt-out wooden torch lying beside the skeleton!
-      ctx.save();
-      ctx.translate(rx + 16 + (rIdx % 2) * 8, ry - 2);
-      ctx.rotate(0.22);
-      ctx.fillStyle = '#451a03';
-      ctx.fillRect(-9, -1.5, 16, 3);
-      ctx.fillStyle = '#1c1917'; // Charred unlit torch head
-      ctx.beginPath(); ctx.roundRect(6, -2.5, 5, 5, 1.5); ctx.fill();
-      ctx.restore();
-    });
-
-    // 4. Detailed dark stalactites & stalagmites with gemstones embedded ON them!
-    for (let i = 0; i < 8; i++) {
-      const sx = (((i * (span / 8) - tick * 0.16) % span) + span) % span - 160;
-      const topH = 56 + (i % 3) * 22;
-      const botH = 46 + ((i + 1) % 3) * 18;
-
-      ctx.fillStyle = '#0c1f21';
-      ctx.beginPath();
-      ctx.moveTo(sx - 20, 0); ctx.lineTo(sx, topH); ctx.lineTo(sx, 0);
-      ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#050e10';
-      ctx.beginPath();
-      ctx.moveTo(sx, 0); ctx.lineTo(sx, topH); ctx.lineTo(sx + 20, 0);
-      ctx.closePath(); ctx.fill();
-
-      ctx.fillStyle = '#0e2426';
-      ctx.beginPath();
-      ctx.moveTo(sx - 20, groundY); ctx.lineTo(sx, groundY - botH); ctx.lineTo(sx, groundY);
-      ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#050e10';
-      ctx.beginPath();
-      ctx.moveTo(sx, groundY); ctx.lineTo(sx, groundY - botH); ctx.lineTo(sx + 20, groundY);
-      ctx.closePath(); ctx.fill();
-
-      // Gemstone embedded directly ON stalactite
-      const frac1 = 0.35 + ((i * 7) % 3) * 0.12;
-      const maxHalfW1 = 15 * (1 - frac1);
-      const g1x = sx + (((i % 2 === 0) ? -1 : 1) * maxHalfW1 * 0.45);
-      const g1y = topH * frac1;
-      ctx.save();
-      ctx.globalAlpha = 0.72;
-      ctx.fillStyle = gemColors[i % gemColors.length];
-      ctx.beginPath();
-      ctx.moveTo(g1x, g1y - 3.4); ctx.lineTo(g1x + 3.0, g1y);
-      ctx.lineTo(g1x, g1y + 3.4); ctx.lineTo(g1x - 3.0, g1y);
-      ctx.closePath(); ctx.fill();
-      ctx.restore();
-
-      // Gemstone embedded directly ON stalagmite
-      if (i % 2 === 0) {
-        const frac2 = 0.38;
-        const maxHalfW2 = 15 * (1 - frac2);
-        const g2x = sx + (i % 4 === 0 ? -maxHalfW2 * 0.45 : maxHalfW2 * 0.45);
-        const g2y = groundY - botH * frac2;
-        ctx.save();
-        ctx.globalAlpha = 0.65;
-        ctx.fillStyle = gemColors[(i + 2) % gemColors.length];
-        ctx.beginPath();
-        ctx.moveTo(g2x, g2y - 3.5); ctx.lineTo(g2x + 3.0, g2y);
-        ctx.lineTo(g2x, g2y + 3.5); ctx.lineTo(g2x - 3.0, g2y);
-        ctx.closePath(); ctx.fill();
-        ctx.restore();
-      }
-
-      // Water drips falling from hanging stalactite tips
-      const dropCycle = (tick * 0.75 + i * 47) % (groundY - topH);
-      const dropY = topH + dropCycle;
-      ctx.fillStyle = 'rgba(125, 211, 252, 0.55)';
-      ctx.beginPath();
-      ctx.arc(sx, dropY, 1.8, 0, Math.PI * 2);
-      ctx.moveTo(sx - 1.8, dropY);
-      ctx.lineTo(sx, dropY - 4.8);
-      ctx.lineTo(sx + 1.8, dropY);
-      ctx.fill();
-    }
-
-    // 5. Lots of Hanging Bats on the ceiling & stalactites (barely visible without torchlight!) that occasionally fly off in groups!
-    const batGroupCycle = tick % 380;
-    const groupFlying = batGroupCycle > 220;
-    const flyProg = groupFlying ? (batGroupCycle - 220) / 160 : 0;
-
-    for (let bt = 0; bt < 22; bt++) {
-      const isFlyerGroup = bt < 8;
-      const baseBx = (((bt * (span / 22) + 18 - tick * 0.14) % span) + span) % span - 160;
-      const baseBy = 12 + ((bt * 19) % 28);
-
-      if (isFlyerGroup && groupFlying) {
-        // Swooping flock flying off together across the upper cavern!
-        const fx = baseBx - flyProg * (W * 0.85) + Math.sin(tick * 0.15 + bt) * 14;
-        const fy = baseBy + Math.sin(flyProg * Math.PI) * 34 + Math.cos(tick * 0.22 + bt * 1.4) * 8;
-        const flap = Math.sin(tick * 0.45 + bt * 1.3) * 5;
-        ctx.fillStyle = '#111827';
-        ctx.beginPath();
-        ctx.moveTo(fx, fy);
-        ctx.lineTo(fx - 7, fy - 4 + flap);
-        ctx.lineTo(fx - 3, fy + 2);
-        ctx.lineTo(fx + 3, fy + 2);
-        ctx.lineTo(fx + 7, fy - 4 + flap);
-        ctx.closePath();
-        ctx.fill();
-        // Tiny glinting bat eyes
-        ctx.fillStyle = 'rgba(248, 113, 113, 0.65)';
-        ctx.fillRect(fx - 2, fy - 1, 1.2, 1.2);
-        ctx.fillRect(fx + 1, fy - 1, 1.2, 1.2);
-      } else {
-        // Hanging upside-down from ceiling/stalactites with folded wings (revealed when passing torchlight hits them!)
-        const sway = Math.sin(tick * 0.05 + bt * 1.7) * 1.5;
-        ctx.save();
-        ctx.translate(baseBx + sway, baseBy);
-        // Little clawed feet gripping ceiling
-        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(-2, -4); ctx.lineTo(-1, 0); ctx.moveTo(2, -4); ctx.lineTo(1, 0); ctx.stroke();
-        // Folded dark bat body & pointed ears
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.ellipse(0, 5, 3.6, 6.2, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(-2.5, 9); ctx.lineTo(-3.5, 13); ctx.lineTo(-0.5, 10);
-        ctx.moveTo(2.5, 9);  ctx.lineTo(3.5, 13);  ctx.lineTo(0.5, 10);
-        ctx.fill();
-        // Subtle glinting eyes
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
-        ctx.fillRect(-1.8, 8, 1.1, 1.1);
-        ctx.fillRect(0.8, 8, 1.1, 1.1);
-        ctx.restore();
-      }
-    }
-  } else if (r.prop === 'fae') {
-    // Darker woodland base so light from the canopy stands out
-    ctx.fillStyle = 'rgba(7, 3, 16, 0.82)';
-    ctx.fillRect(0, 0, W, groundY + 2);
-
-    const span = W + 280;
-
-    // 1. Backdrop river & cascading waterfall
-    const rivX = (((W * 0.48 - tick * 0.10) % span) + span) % span - 140;
-    ctx.fillStyle = '#0e7490';
-    ctx.beginPath();
-    ctx.moveTo(rivX - 26, groundY - 56);
-    ctx.lineTo(rivX + 26, groundY - 56);
-    ctx.lineTo(rivX + 46, groundY + 2);
-    ctx.lineTo(rivX - 42, groundY + 2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(224, 242, 254, 0.75)';
-    ctx.lineWidth = 2;
-    for (let wf = -14; wf <= 14; wf += 7) {
-      const flowY = ((tick * 2.2 + Math.abs(wf) * 9) % 52);
-      ctx.beginPath();
-      ctx.moveTo(rivX + wf, groundY - 54 + flowY);
-      ctx.lineTo(rivX + wf * 1.2, groundY - 40 + flowY);
-      ctx.stroke();
-    }
-
-    // 2. Rising twisting vines & woody foliage across the backdrop
-    for (let tv = 0; tv < 12; tv++) {
-      const tvX = (((tv * (span / 12) - tick * 0.13) % span) + span) % span - 140;
-      ctx.strokeStyle = '#451a03';
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      for (let yStep = 0; yStep <= groundY; yStep += 14) {
-        const drawY = groundY - yStep;
-        const twistX = tvX + Math.sin(yStep * 0.065 + tick * 0.03 + tv) * 12;
-        if (yStep === 0) ctx.moveTo(twistX, drawY);
-        else ctx.lineTo(twistX, drawY);
-      }
-      ctx.stroke();
-
-      // Woody foliage sprigs along the rising vine
-      ctx.fillStyle = '#5c260a';
-      for (let br = 24; br < groundY - 12; br += 36) {
-        const dir = (tv + br) % 2 === 0 ? 1 : -1;
-        const anchorX = tvX + Math.sin(br * 0.065 + tick * 0.03 + tv) * 12;
-        const anchorY = groundY - br;
-        ctx.beginPath();
-        ctx.moveTo(anchorX, anchorY);
-        ctx.lineTo(anchorX + dir * 14, anchorY - 8);
-        ctx.lineTo(anchorX + dir * 8, anchorY - 1);
-        ctx.closePath();
-        ctx.fill();
-      }
-    }
-
-    // 3. Semicircle canopy shapes scattered throughout all height levels covering most of the background
-    const semiCols = ['#3b0764', '#581c87', '#701a75', '#312e81', '#4c1d95'];
-    for (let sc = 0; sc < 28; sc++) {
-      const layerSpeed = 0.09 + (sc % 3) * 0.05;
-      const sx = (((sc * (span / 28) + ((sc * 29) % 23) - tick * layerSpeed) % span) + span) % span - 140;
-      const sy = 14 + ((sc * 37 + ((sc * 13) % 19)) % Math.max(40, groundY - 22));
-      const radX = 34 + (sc % 4) * 16;
-      const radY = 16 + (sc % 3) * 7;
-      ctx.fillStyle = semiCols[sc % semiCols.length];
-      ctx.beginPath();
-      ctx.ellipse(sx, sy, radX, radY, (sc % 5 - 2) * 0.06, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 3. Ever-changing canopy gaps & light rays (primary light source)
-    for (let lr = 0; lr < 5; lr++) {
-      const shiftGap = Math.sin(tick * 0.015 + lr * 2.1) * 34;
-      const rx = (((lr * (span / 5) + 60 + shiftGap - tick * 0.12) % span) + span) % span - 130;
-      const rayGrad = ctx.createLinearGradient(rx, 0, rx + 26, groundY);
-      const rayAlpha = 0.22 + 0.12 * Math.sin(tick * 0.03 + lr * 1.7);
-      rayGrad.addColorStop(0, `rgba(253, 244, 215, ${rayAlpha.toFixed(3)})`);
-      rayGrad.addColorStop(0.65, `rgba(192, 132, 252, ${(rayAlpha * 0.45).toFixed(3)})`);
-      rayGrad.addColorStop(1, 'rgba(192, 132, 252, 0)');
-      ctx.fillStyle = rayGrad;
-      ctx.beginPath();
-      ctx.moveTo(rx - 14, 0);
-      ctx.lineTo(rx + 18, 0);
-      ctx.lineTo(rx + 56, groundY);
-      ctx.lineTo(rx - 6, groundY);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // 2b. Dense background leaves & shelf mushrooms on boughs/trunks
-    const leafCols = ['#a855f7', '#ec4899', '#14b8a6', '#84cc16', '#f472b6'];
-    for (let lf = 0; lf < 64; lf++) {
-      const lx = (((lf * 36 - tick * 0.16) % span) + span) % span - 130;
-      const ly = 16 + ((lf * 23) % Math.max(40, groundY - 24));
-      ctx.fillStyle = leafCols[lf % leafCols.length];
-      ctx.save();
-      ctx.translate(lx, ly);
-      ctx.rotate(Math.sin(tick * 0.04 + lf) * 0.35 + (lf % 5) * 0.25);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 6.5, 2.6, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // Shelf mushrooms jutting from boughs/trunks
-    for (let sh = 0; sh < 18; sh++) {
-      const shX = (((sh * 78 - tick * 0.14) % span) + span) % span - 130;
-      const shY = 34 + ((sh * 37) % Math.max(45, groundY - 42));
-      const side = sh % 2 === 0 ? 1 : -1;
-      ctx.fillStyle = sh % 3 === 0 ? '#f472b6' : '#f59e0b';
-      ctx.beginPath();
-      ctx.moveTo(shX, shY);
-      ctx.quadraticCurveTo(shX + side * 12, shY - 4, shX + side * 15, shY + 3);
-      ctx.lineTo(shX, shY + 4);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // 4. Far more mushrooms: standard, upturned/curving cups, and tree-tall mushrooms
-    const mushCaps = ['#e879f9', '#f43f5e', '#38bdf8', '#facc15', '#c084fc', '#34d399'];
-    for (let m = 0; m < 36; m++) {
-      const mx = (((m * (span / 36) - tick * 0.20) % span) + span) % span - 130;
-      const isTreeTall = m % 7 === 0;
-      const isCurvedUp = !isTreeTall && m % 3 === 1;
-      const stemH = isTreeTall ? 128 + (m % 3) * 22 : (11 + (m % 5) * 7);
-      const capRx = isTreeTall ? 32 : (8 + (m % 3) * 3);
-      const capRy = isTreeTall ? 13 : (4.5 + (m % 2) * 1.5);
-      const capCol = mushCaps[m % mushCaps.length];
-      const topY = groundY + 2 - stemH;
-
-      // Stem (slightly curved for upturned mushrooms)
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = isTreeTall ? 7 : 3;
-      ctx.beginPath();
-      ctx.moveTo(mx, groundY + 2);
-      ctx.quadraticCurveTo(mx + (isCurvedUp ? 6 : -3), groundY - stemH * 0.5, mx + (isCurvedUp ? 4 : 0), topY);
-      ctx.stroke();
-
-      ctx.fillStyle = capCol;
-      ctx.beginPath();
-      if (isCurvedUp) {
-        // Upturned / bowl-like mushroom curving upward at the edges
-        ctx.moveTo(mx - capRx, topY - capRy * 0.8);
-        ctx.quadraticCurveTo(mx, topY + capRy * 0.9, mx + capRx, topY - capRy * 0.8);
-        ctx.quadraticCurveTo(mx, topY - capRy * 0.1, mx - capRx, topY - capRy * 0.8);
-      } else {
-        ctx.ellipse(mx, topY, capRx, capRy, 0, Math.PI, 0);
-      }
-      ctx.closePath();
-      ctx.fill();
-
-      if (!isCurvedUp) {
-        ctx.fillStyle = 'rgba(255,255,255,0.65)';
-        ctx.beginPath();
-        ctx.arc(mx - capRx * 0.35, topY - capRy * 0.45, isTreeTall ? 2.6 : 1.1, 0, Math.PI * 2);
-        ctx.arc(mx + capRx * 0.25, topY - capRy * 0.55, isTreeTall ? 2.2 : 1.0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Mostly-still poison dart frogs along the ground (tiny occasional twitch)
-    const dartCols = ['#38bdf8', '#f97316', '#facc15', '#a855f7'];
-    for (let df = 0; df < 7; df++) {
-      const dfX = (((df * 145 + 35 - tick * 0.20) % span) + span) % span - 130;
-      const twitch = (tick % 360 < 16 && df % 2 === 0) ? Math.sin(tick * 0.8) * 1.5 : 0;
-      const dfY = groundY + 1 + twitch;
-      ctx.fillStyle = dartCols[df % dartCols.length];
-      ctx.beginPath();
-      ctx.ellipse(dfX, dfY - 2, 5.5, 3.5, 0, Math.PI, 0);
-      ctx.fill();
-      ctx.fillStyle = '#090d16';
-      ctx.beginPath(); ctx.arc(dfX + 1.5, dfY - 3.5, 1.1, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // Floating glowing spores
-    for (let sp = 0; sp < 28; sp++) {
-      const sx = (((sp * 47 - tick * 0.18 + Math.sin(tick * 0.04 + sp) * 16) % (W + 80)) + (W + 80)) % (W + 80) - 40;
-      const sy = 22 + ((sp * 29 + tick * 0.22) % Math.max(36, groundY - 28));
-      const litByRay = 0.35 + 0.65 * Math.abs(Math.sin(tick * 0.05 + sp * 1.3));
-      ctx.save();
-      ctx.globalAlpha = litByRay;
-      ctx.fillStyle = sp % 2 === 0 ? '#fde047' : '#f0abfc';
-      ctx.beginPath(); ctx.arc(sx, sy, 1.8 + (sp % 2), 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-
-    // Parallax scrolling pixies
-    for (let pxIdx = 0; pxIdx < 10; pxIdx++) {
-      const pSpeed = 0.16 + (pxIdx % 3) * 0.07;
-      const pxX = (((pxIdx * 105 - tick * pSpeed + Math.sin(tick * 0.04 + pxIdx) * 12) % (W + 100)) + (W + 100)) % (W + 100) - 50;
-      const pxY = 52 + ((pxIdx * 37) % Math.max(40, groundY - 58)) + Math.cos(tick * 0.07 + pxIdx) * 9;
-      const wing = Math.sin(tick * 0.35 + pxIdx) * 4;
-      ctx.fillStyle = '#e0f2fe';
-      ctx.beginPath();
-      ctx.ellipse(pxX - 3, pxY - 1, 3.2, 1.6 + Math.abs(wing) * 0.2, -0.4, 0, Math.PI * 2);
-      ctx.ellipse(pxX + 3, pxY - 1, 3.2, 1.6 + Math.abs(wing) * 0.2, 0.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fde047';
-      ctx.beginPath(); ctx.arc(pxX, pxY, 2.0, 0, Math.PI * 2); ctx.fill();
-    }
-  } else if (r.prop === 'jungle') {
-    ctx.fillStyle = 'rgba(4, 24, 14, 0.62)';
-    ctx.fillRect(0, 0, W, groundY + 2);
-
-    const jSpan = W + 260;
-
-    // Backdrop green-tinted river & waterfall
-    const jRivX = (((W * 0.52 - tick * 0.10) % jSpan) + jSpan) % jSpan - 130;
-    ctx.fillStyle = '#0d9488';
-    ctx.beginPath();
-    ctx.moveTo(jRivX - 24, groundY - 54);
-    ctx.lineTo(jRivX + 24, groundY - 54);
-    ctx.lineTo(jRivX + 42, groundY + 2);
-    ctx.lineTo(jRivX - 38, groundY + 2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(167, 243, 208, 0.72)';
-    ctx.lineWidth = 2;
-    for (let wf = -12; wf <= 12; wf += 6) {
-      const flowY = ((tick * 2.1 + Math.abs(wf) * 8) % 50);
-      ctx.beginPath();
-      ctx.moveTo(jRivX + wf, groundY - 52 + flowY);
-      ctx.lineTo(jRivX + wf * 1.15, groundY - 38 + flowY);
-      ctx.stroke();
-    }
-
-    // Small stretched-out snakes slithering at ~5x slower wiggle with varied Y behind grass
-    for (let sn = 0; sn < 4; sn++) {
-      const baseSnX = (((sn * 195 + tick * 0.36) % (W + 140)) + (W + 140)) % (W + 140) - 70;
-      const snY = groundY - 4 + (sn % 3) * 5;
-      ctx.strokeStyle = sn % 2 === 0 ? '#22c55e' : '#a3e635';
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      for (let k = 0; k <= 20; k += 2) {
-        const sx = baseSnX - k * 2.8;
-        const sy = snY - Math.abs(Math.sin(tick * 0.036 + k * 0.32 + sn * 1.4)) * 3.5;
-        if (k === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-      }
-      ctx.stroke();
-    }
-
-    // Dense jungle boughs & emerald canopy
-    const jCanopyCols = ['#14532d', '#15803d', '#065f46', '#166534'];
-    for (let jb = 0; jb < 10; jb++) {
-      const bx = (((jb * (jSpan / 10) - tick * 0.14) % jSpan) + jSpan) % jSpan - 130;
-      ctx.strokeStyle = '#3f2305';
-      ctx.lineWidth = 10;
-      ctx.beginPath();
-      ctx.moveTo(bx, groundY + 2);
-      ctx.quadraticCurveTo(bx + Math.cos(tick * 0.02 + jb) * 12, groundY - 70, bx + 14, 10);
-      ctx.stroke();
-
-      ctx.fillStyle = jCanopyCols[jb % jCanopyCols.length];
-      ctx.beginPath();
-      ctx.ellipse(bx, 15 + (jb % 3) * 8, 72, 20, (jb % 2 === 0 ? -0.07 : 0.07), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Shifting sunlight rays through jungle canopy
-    for (let lr = 0; lr < 5; lr++) {
-      const shiftGap = Math.sin(tick * 0.016 + lr * 2.0) * 32;
-      const rx = (((lr * (jSpan / 5) + 55 + shiftGap - tick * 0.12) % jSpan) + jSpan) % jSpan - 130;
-      const rayGrad = ctx.createLinearGradient(rx, 0, rx + 24, groundY);
-      const rayAlpha = 0.20 + 0.12 * Math.sin(tick * 0.03 + lr * 1.6);
-      rayGrad.addColorStop(0, `rgba(220, 252, 231, ${rayAlpha.toFixed(3)})`);
-      rayGrad.addColorStop(0.7, `rgba(74, 222, 128, ${(rayAlpha * 0.35).toFixed(3)})`);
-      rayGrad.addColorStop(1, 'rgba(74, 222, 128, 0)');
-      ctx.fillStyle = rayGrad;
-      ctx.beginPath();
-      ctx.moveTo(rx - 14, 0);
-      ctx.lineTo(rx + 18, 0);
-      ctx.lineTo(rx + 52, groundY);
-      ctx.lineTo(rx - 8, groundY);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Jungle mushrooms & glowing spores
-    const jMushCols = ['#4ade80', '#a3e635', '#34d399', '#84cc16'];
-    for (let m = 0; m < 15; m++) {
-      const mx = (((m * (jSpan / 15) - tick * 0.20) % jSpan) + jSpan) % jSpan - 130;
-      const isGiant = m % 4 === 0;
-      const stemH = isGiant ? 44 + (m % 3) * 12 : 13 + (m % 3) * 5;
-      const capRx = isGiant ? 22 : 8.5;
-      const capRy = isGiant ? 11 : 4.5;
-      ctx.fillStyle = '#d9f99d';
-      ctx.fillRect(mx - (isGiant ? 3 : 1.5), groundY + 2 - stemH, isGiant ? 6 : 3, stemH);
-      ctx.fillStyle = jMushCols[m % jMushCols.length];
-      ctx.beginPath();
-      ctx.ellipse(mx, groundY + 2 - stemH, capRx, capRy, 0, Math.PI, 0);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Long hanging vines anchored from the upper jungle canopy with pendulum angular motion + monkeys swinging ON them!
-    const vineCount = 7;
-    const vineAnchors = [];
-    for (let vn = 0; vn < vineCount; vn++) {
-      const anchorX = (((vn * (jSpan / vineCount) + 45 - tick * 0.14) % jSpan) + jSpan) % jSpan - 130;
-      const vineLen = 92 + (vn % 3) * 26;
-      const theta = Math.sin(tick * 0.055 + vn * 1.35) * 0.42; // Pendulum angular motion (radians)
-      const tipX = anchorX + Math.sin(theta) * vineLen;
-      const tipY = Math.cos(theta) * vineLen;
-      vineAnchors.push({ anchorX, vineLen, theta, tipX, tipY });
-
-      // Draw long hanging vine with leafy nodes
-      ctx.strokeStyle = '#365314';
-      ctx.lineWidth = 2.8;
-      ctx.beginPath();
-      ctx.moveTo(anchorX, 0);
-      ctx.quadraticCurveTo(
-        anchorX + Math.sin(theta * 0.7) * (vineLen * 0.52),
-        Math.cos(theta * 0.7) * (vineLen * 0.52),
-        tipX,
-        tipY
-      );
-      ctx.stroke();
-
-      // Small leaves along the hanging vine
-      ctx.fillStyle = '#22c55e';
-      [0.35, 0.68].forEach((frac, lIdx) => {
-        const lx = anchorX + Math.sin(theta * frac) * (vineLen * frac);
-        const ly = Math.cos(theta * frac) * (vineLen * frac);
-        ctx.beginPath();
-        ctx.ellipse(lx + (lIdx === 0 ? 4 : -4), ly, 4.5, 2.0, theta + (lIdx === 0 ? 0.5 : -0.5), 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-
-    // Group rushes of monkeys swinging directly on those hanging vines with angular momentum!
-    const rushCycle = tick % 440;
-    if (rushCycle < 300) {
-      const rushProg = rushCycle / 300;
-      for (let mk = 0; mk < 6; mk++) {
-        const groupX = -60 + rushProg * (W + 220) - mk * 44;
-        // Find the nearest hanging vine and cling to it, or leap mid-air between vines!
-        let bestVine = null;
-        let bestDist = 999;
-        for (const v of vineAnchors) {
-          const d = Math.abs(v.tipX - groupX);
-          if (d < bestDist) { bestDist = d; bestVine = v; }
-        }
-
-        let mx = groupX;
-        let my = 76 + (mk % 3) * 14 - Math.abs(Math.sin(groupX * 0.045)) * 22;
-        let bodyRot = 0.35;
-
-        if (bestVine && bestDist < 38) {
-          const gripFrac = 0.72 + (mk % 3) * 0.11;
-          mx = bestVine.anchorX + Math.sin(bestVine.theta) * (bestVine.vineLen * gripFrac);
-          my = Math.cos(bestVine.theta) * (bestVine.vineLen * gripFrac) + 8;
-          bodyRot = -bestVine.theta * 1.15;
-        }
-
-        ctx.save();
-        ctx.translate(mx, my);
-        ctx.rotate(bodyRot);
-
-        // Raised arm gripping the hanging vine
-        ctx.strokeStyle = '#5c2d16'; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(2, -13); ctx.stroke();
-
-        // Monkey body, head, face & curling tail
-        ctx.fillStyle = '#5c2d16';
-        ctx.beginPath(); ctx.ellipse(0, 1, 5.2, 6.8, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(2, -7, 4.3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fed7aa';
-        ctx.beginPath(); ctx.arc(3.5, -6.5, 2.5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#5c2d16'; ctx.lineWidth = 1.9;
-        ctx.beginPath(); ctx.moveTo(-4, 5); ctx.quadraticCurveTo(-13, 3, -11, -5); ctx.stroke();
-
-        ctx.restore();
-      }
-    }
-
-    // Bats flying across the upper jungle canopy
-    for (let bt = 0; bt < 5; bt++) {
-      const bx = (((bt * 190 - tick * 1.15) % (W + 140)) + (W + 140)) % (W + 140) - 70;
-      const by = 28 + (bt % 3) * 20 + Math.sin(tick * 0.12 + bt * 2) * 7;
-      const flap = Math.sin(tick * 0.35 + bt) * 5;
-      ctx.fillStyle = '#1e1b4b';
-      ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.lineTo(bx - 8, by - 4 + flap);
-      ctx.lineTo(bx - 4, by + 2);
-      ctx.lineTo(bx + 4, by + 2);
-      ctx.lineTo(bx + 8, by - 4 + flap);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Dense random floating bioluminescent jungle spores across all heights
-    for (let sp = 0; sp < 58; sp++) {
-      const h1 = ((sp * 2654435761) >>> 0);
-      const h2 = ((sp * 2246822519) >>> 0);
-      const sx = ((((h1 % 10000) / 10000) * (W + 80) - tick * (0.14 + (sp % 4) * 0.05) + Math.sin(tick * 0.04 + sp) * 16) % (W + 80) + (W + 80)) % (W + 80) - 40;
-      const sy = 14 + (((h2 % 10000) / 10000) * Math.max(36, groundY - 20) + tick * 0.18) % Math.max(36, groundY - 20);
-      const pulse = 0.4 + 0.6 * Math.abs(Math.sin(tick * 0.06 + sp));
-      ctx.save();
-      ctx.globalAlpha = pulse;
-      ctx.fillStyle = sp % 3 === 0 ? '#bef264' : sp % 3 === 1 ? '#fde047' : '#34d399';
-      ctx.beginPath(); ctx.arc(sx, sy, 1.5 + (sp % 3) * 0.6, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-  } else if (r.prop === 'graveyard') {
-    // Deep pitch-black night sky with diagonal Milky Way star-band, twinkling stars & shooting stars!
-    ctx.fillStyle = '#020308';
-    ctx.fillRect(0, 0, W, groundY);
-
-    // Diagonal Milky Way galactic nebula band
-    ctx.save();
-    ctx.translate(W * 0.5, groundY * 0.42);
-    ctx.rotate(-0.32);
-    const mwGrad = ctx.createLinearGradient(0, -46, 0, 46);
-    mwGrad.addColorStop(0, 'rgba(99, 102, 241, 0)');
-    mwGrad.addColorStop(0.35, 'rgba(129, 140, 248, 0.14)');
-    mwGrad.addColorStop(0.5, 'rgba(224, 231, 255, 0.24)');
-    mwGrad.addColorStop(0.65, 'rgba(168, 85, 247, 0.14)');
-    mwGrad.addColorStop(1, 'rgba(99, 102, 241, 0)');
-    ctx.fillStyle = mwGrad;
-    ctx.fillRect(-W * 0.8, -46, W * 1.6, 92);
-
-    // Dense Milky Way star dust
-    for (let mw = 0; mw < 95; mw++) {
-      const mx = ((mw * 67) % Math.max(40, Math.round(W * 1.4))) - W * 0.7;
-      const my = (((mw * 29) % 64) - 32) * 0.85;
-      ctx.fillStyle = mw % 3 === 0 ? 'rgba(224, 242, 254, 0.75)' : 'rgba(255, 255, 255, 0.55)';
-      ctx.fillRect(mx, my, 1.3, 1.3);
-    }
-    ctx.restore();
-
-    // Twinkling stars across the entire night sky
-    for (let st = 0; st < 68; st++) {
-      const sx = (st * 113 + 29) % Math.max(20, W);
-      const sy = 8 + ((st * 47) % Math.max(25, groundY - 24));
-      const tw = 0.3 + 0.7 * Math.abs(Math.sin(tick * 0.045 + st * 1.7));
-      ctx.fillStyle = `rgba(248, 250, 252, ${tw.toFixed(2)})`;
-      const sz = st % 5 === 0 ? 2.1 : 1.3;
-      ctx.fillRect(sx, sy, sz, sz);
-    }
-
-    // Glowing Full Moon
-    const moonX = W * 0.82, moonY = 44;
-    const moonGlow = ctx.createRadialGradient(moonX, moonY, 6, moonX, moonY, 46);
-    moonGlow.addColorStop(0, 'rgba(254, 249, 195, 0.45)');
-    moonGlow.addColorStop(1, 'rgba(254, 249, 195, 0)');
-    ctx.fillStyle = moonGlow;
-    ctx.beginPath(); ctx.arc(moonX, moonY, 46, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fef9c3';
-    ctx.beginPath(); ctx.arc(moonX, moonY, 16, 0, Math.PI * 2); ctx.fill();
-
-    // Shooting stars streaking across the black night sky
-    for (let ss = 0; ss < 3; ss++) {
-      const cycle = (tick * 1.8 + ss * 150) % 390;
-      if (cycle < 70) {
-        const p = cycle / 70;
-        const sx = W * (0.12 + ss * 0.28) + p * 185;
-        const sy = 14 + ss * 24 + p * 74;
-        const sGrad = ctx.createLinearGradient(sx, sy, sx - 42, sy - 17);
-        sGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-        sGrad.addColorStop(1, 'rgba(186, 230, 253, 0)');
-        ctx.strokeStyle = sGrad; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 42, sy - 17); ctx.stroke();
-      }
-    }
-
-    const span = W + 320;
-    const drawTombstoneShape = (tx, ty, kind, sc, shade) => {
-      ctx.save();
-      ctx.translate(tx, ty);
-      ctx.scale(sc, sc);
-      ctx.fillStyle = shade;
-      ctx.strokeStyle = '#090d16';
-      ctx.lineWidth = 1.6;
-
-      if (kind === 0) {
-        ctx.beginPath();
-        ctx.roundRect(-11, -34, 22, 34, [10, 10, 2, 2]);
-        ctx.fill(); ctx.stroke();
-      } else if (kind === 1) {
-        ctx.beginPath();
-        ctx.rect(-4.5, -40, 9, 40);
-        ctx.rect(-13, -30, 26, 8);
-        ctx.fill(); ctx.stroke();
-      } else if (kind === 2) {
-        ctx.beginPath();
-        ctx.moveTo(-11, 0); ctx.lineTo(-7, -38); ctx.lineTo(0, -48); ctx.lineTo(7, -38); ctx.lineTo(11, 0);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-      } else if (kind === 3) {
-        ctx.beginPath();
-        ctx.roundRect(-20, -20, 40, 20, 4);
-        ctx.fill(); ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.moveTo(-14, 0); ctx.lineTo(-10, -24); ctx.lineTo(0, -30); ctx.lineTo(11, -22); ctx.lineTo(14, 0);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-      }
-      ctx.restore();
-    };
-
-    // Far background layer of larger tombstones
-    for (let i = 0; i < 12; i++) {
-      const tx = (((i * (span / 12) - tick * 0.10) % span) + span) % span - 160;
-      drawTombstoneShape(tx, groundY - 12, i % 5, 1.15, '#334155');
-    }
-
-    // Distant wandering ghosts floating between the far and mid graves
-    for (let gh = 0; gh < 4; gh++) {
-      const dir = gh % 2 === 0 ? 1 : -1;
-      const gx = (((gh * 240 + tick * 0.34 * dir) % (W + 180)) + (W + 180)) % (W + 180) - 90;
-      const gy = groundY - 38 - (gh % 3) * 14 + Math.sin(tick * 0.05 + gh * 1.8) * 6;
-      ctx.save();
-      ctx.translate(gx, gy);
-      ctx.scale(dir * 0.68, 0.68);
-      ctx.globalAlpha = 0.45;
-      ctx.fillStyle = '#cbd5e1';
-      ctx.beginPath();
-      ctx.arc(0, -8, 12, Math.PI, 0);
-      ctx.lineTo(12, 12); ctx.lineTo(5, 8); ctx.lineTo(0, 13); ctx.lineTo(-5, 8); ctx.lineTo(-12, 12);
-      ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#090d16';
-      ctx.beginPath(); ctx.arc(3, -9, 2, 0, Math.PI * 2); ctx.arc(8, -9, 2, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-
-    // Distant wandering skeletons walking among the headstones
-    for (let sk = 0; sk < 4; sk++) {
-      const dir = sk % 2 === 0 ? -1 : 1;
-      const sx = (((sk * 265 + 90 + tick * 0.28 * dir) % (W + 200)) + (W + 200)) % (W + 200) - 100;
-      const sy = groundY - 18;
-      const step = Math.sin(tick * 0.11 + sk * 2.1) * 4;
-      ctx.save();
-      ctx.translate(sx, sy);
-      ctx.scale(dir * 0.62, 0.62);
-      ctx.globalAlpha = 0.65;
-      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(0, -10); ctx.lineTo(0, 8);
-      ctx.moveTo(0, 8); ctx.lineTo(-5 + step, 20);
-      ctx.moveTo(0, 8); ctx.lineTo(5 - step, 20);
-      ctx.moveTo(-7, -4); ctx.lineTo(8, -2 - step * 0.4);
-      ctx.stroke();
-      ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath(); ctx.arc(0, -16, 6.5, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-
-    // Dark dirt earth-mound strip directly beneath the 2nd tombstone layer
-    ctx.fillStyle = '#291d14';
-    ctx.beginPath();
-    ctx.moveTo(0, groundY + 2);
-    for (let dx = 0; dx <= W + 32; dx += 32) {
-      const wx = dx + tick * 0.18;
-      ctx.lineTo(dx, groundY - 8 - Math.abs(Math.sin(wx * 0.03)) * 5);
-    }
-    ctx.lineTo(W, groundY + 2);
-    ctx.closePath();
-    ctx.fill();
-
-    // Midground layer of large tombstones standing on the dark dirt layer
-    for (let j = 0; j < 10; j++) {
-      const jx = (((j * (span / 10) + 48 - tick * 0.18) % span) + span) % span - 160;
-      drawTombstoneShape(jx, groundY - 4, (j + 2) % 5, 1.42, '#475569');
-    }
-
-    // Rare spawn: a grave being actively dug out!
-    const digSpan = W + 640;
-    const digX = (((W * 0.62 - tick * 0.18) % digSpan) + digSpan) % digSpan - 320;
-    const digY = groundY - 3;
-    // Headstone behind the open grave
-    drawTombstoneShape(digX - 24, digY, 0, 1.25, '#64748b');
-    // Rectangular dug-out grave pit
-    ctx.fillStyle = '#090705';
-    ctx.strokeStyle = '#451a03';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.roundRect(digX - 14, digY - 3, 28, 7, 2);
-    ctx.fill(); ctx.stroke();
-    // Growing mound of fresh dark dirt beside the pit
-    ctx.fillStyle = '#3f2305';
-    ctx.beginPath();
-    ctx.moveTo(digX + 12, digY + 2);
-    ctx.quadraticCurveTo(digX + 26, digY - 14, digX + 40, digY + 2);
-    ctx.closePath();
-    ctx.fill();
-    // Silhouetted gravedigger actively shoveling dirt out!
-    const digSwing = Math.sin(tick * 0.16);
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(digX - 4, digY - 15, 7, 13);
-    ctx.beginPath(); ctx.arc(digX, digY - 19, 4.5, 0, Math.PI * 2); ctx.fill();
-    // Shovel shaft & blade
-    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(digX - 2, digY - 11);
-    ctx.lineTo(digX + 12, digY - 4 - digSwing * 6);
-    ctx.stroke();
-    // Tossed dirt clods flying onto the mound when shovel lifts!
-    if (digSwing > 0.35) {
-      ctx.fillStyle = '#5c2d16';
-      ctx.beginPath();
-      ctx.arc(digX + 18 + digSwing * 6, digY - 12 - digSwing * 8, 2.2, 0, Math.PI * 2);
-      ctx.arc(digX + 23 + digSwing * 5, digY - 9 - digSwing * 6, 1.8, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Foreground-edge monumental tombstones
-    for (let k = 0; k < 6; k++) {
-      const kx = (((k * (span / 6) + 82 - tick * 0.25) % span) + span) % span - 160;
-      drawTombstoneShape(kx, groundY + 6, (k + 4) % 5, 1.62, '#64748b');
-    }
-
-    // Drifting eerie fog across the graveyard
-    for (let fg = 0; fg < 6; fg++) {
-      const fogX = (((fg * 165 + tick * (0.28 + (fg % 2) * 0.12)) % (W + 240)) + (W + 240)) % (W + 240) - 120;
-      const fogY = groundY - 22 - (fg % 3) * 18 + Math.sin(tick * 0.02 + fg) * 6;
-      const fogGrad = ctx.createRadialGradient(fogX, fogY, 6, fogX, fogY, 72);
-      fogGrad.addColorStop(0, 'rgba(186, 230, 253, 0.22)');
-      fogGrad.addColorStop(1, 'rgba(186, 230, 253, 0)');
-      ctx.fillStyle = fogGrad;
-      ctx.beginPath();
-      ctx.ellipse(fogX, fogY, 76, 22, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  } else if (r.prop === 'smaug_den') {
-    drawSmaugsDenScene(groundY);
-  } else {
-    ctx.fillStyle = r.accent + '33';
-    const span = W + 120;
-    for (let i = 0; i < 6; i++) {
-      const x = (((i * 150 - tick * 0.22) % span) + span) % span - 60;
-      if (r.prop === 'planets' || r.prop === 'atoms') {
-        ctx.beginPath(); ctx.arc(x, 115 + (i % 3) * 24, 14, 0, Math.PI * 2); ctx.fill();
-      } else if (r.prop === 'waves') {
-        ctx.beginPath(); ctx.arc(x, groundY - 1, 36, Math.PI, 0); ctx.fill();
-      } else {
-        ctx.fillRect(x, groundY - 78 - (i % 3) * 20, 22, 78 + (i % 3) * 20);
-      }
-    }
-    drawWindStreams('rgba(255, 255, 255, 0.15)', 1.0);
-  }
-}
-
-function drawBackgroundGrassLayer(r) {
-  if (r.prop === 'vale') {
-    drawRockyGravel(0.28);
-  } else if (r.prop === 'forest') {
-    drawGrassBlades('#22c55e', '#4ade80', 6.5, 48, 16, UNIFIED_GRASS_SPEED);
-  } else if (r.prop === 'swamp') {
-    drawGrassBlades('#14532d', '#365314', 4.5, 48, 15, UNIFIED_GRASS_SPEED);
-  } else if (r.prop === 'peaks') {
-    drawGrassBlades('#22c55e', '#86efac', 6, 44, 15, UNIFIED_GRASS_SPEED);
-  } else if (r.prop === 'fae') {
-    drawGrassBlades('#c084fc', '#f472b6', 5.5, 52, 17, UNIFIED_GRASS_SPEED);
-  } else if (r.prop === 'icy_peaks') {
-    // Visible boot/paw footsteps pressed into the snow ground!
-    const fpSpan = W + 80;
-    for (let fp = 0; fp < 26; fp++) {
-      const fx = (((fp * 36 - tick * 0.28) % fpSpan) + fpSpan) % fpSpan - 40;
-      const fy = H - 31 + (fp % 2) * 7 + ((fp * 5) % 6);
-      ctx.fillStyle = 'rgba(71, 85, 105, 0.45)';
-      ctx.beginPath();
-      ctx.ellipse(fx, fy, 4.2, 2.0, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-      ctx.beginPath();
-      ctx.ellipse(fx, fy + 1.2, 3.8, 1.2, 0, 0, Math.PI);
-      ctx.fill();
-    }
-  } else if (r.prop !== 'dockside' && r.prop !== 'lava' && r.prop !== 'cavern' && r.prop !== 'smaug_den') {
-    drawGrassBlades(r.accent, '#94a3b8', 4.5, 40, 14, 0.25);
-  }
-}
-	UNIFIED_GRASS_SPEED = 0.25
-function drawForegroundLayer(r) {
-  if (r.prop === 'forest') {
-    drawForegroundGrass('#4ade80', '#86efac', 7.0, UNIFIED_GRASS_SPEED);
-  } else if (r.prop === 'swamp') {
-    drawForegroundGrass('#3f6212', '#65a30d', 5.0, UNIFIED_GRASS_SPEED);
-  } else if (r.prop === 'peaks') {
-    drawForegroundGrass('#4ade80', '#bbf7d0', 6.5, UNIFIED_GRASS_SPEED);
-  } else if (r.prop === 'jungle') {
-    // Stretched-out slow-wiggling snakes at varied Y positioned behind the foreground grass layer
-    for (let fsn = 0; fsn < 4; fsn++) {
-      const sxBase = (((fsn * 210 - tick * 0.34 + 70) % (W + 160)) + (W + 160)) % (W + 160) - 80;
-      const syBase = H - 22 + (fsn % 3) * 5;
-      ctx.strokeStyle = fsn % 2 === 0 ? '#16a34a' : '#bef264';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      for (let k = 0; k <= 20; k += 2) {
-        const xPt = sxBase + k * 2.8;
-        const yPt = syBase - Math.abs(Math.sin(tick * 0.04 + k * 0.32 + fsn * 1.5)) * 3.5;
-        if (k === 0) ctx.moveTo(xPt, yPt); else ctx.lineTo(xPt, yPt);
-      }
-      ctx.stroke();
-    }
-    drawForegroundGrass('#22c55e', '#4ade80', 6.5, UNIFIED_GRASS_SPEED);
-  } else if (r.prop === 'fae') {
-    drawForegroundGrass('#e879f9', '#f9a8d4', 6.0, UNIFIED_GRASS_SPEED);
-    const petalCols = ['#fde047', '#38bdf8', '#f472b6', '#c084fc', '#fbcfe8'];
-    const pSpan = W + 140;
-    for (let fl = 0; fl < 48; fl++) {
-      const h1 = ((fl * 2654435761) >>> 0);
-      const h2 = ((fl * 2246822519) >>> 0);
-      const speed = 0.16 + (h1 % 20) * 0.012;
-      const drift = Math.sin(tick * 0.03 + (h2 % 100)) * 16;
-      const fx = ((((h1 % 10000) / 10000) * pSpan - tick * speed + drift) % pSpan + pSpan) % pSpan - 70;
-      const fy = 18 + ((h2 % 10000) / 10000) * (H - 24);
-      const rot = tick * 0.035 * (fl % 2 === 0 ? 1 : -1) + (h1 % 628) * 0.01;
-      ctx.save();
-      ctx.translate(fx, fy);
-      ctx.rotate(rot);
-      ctx.globalAlpha = 0.85;
-      ctx.fillStyle = petalCols[(h1 + h2) % petalCols.length];
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 2.8 + (h2 % 2) * 0.9, 1.5 + (h1 % 2) * 0.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-  }
-}
-
-function drawDefaultHero(targetCtx, x, y, t, opts) {
-  const bob = Math.sin(t * 0.1) * 3;
-  targetCtx.save();
-  targetCtx.translate(x, y + bob);
-
-  targetCtx.fillStyle = 'rgba(0,0,0,0.45)';
-  targetCtx.beginPath(); targetCtx.ellipse(0, 31 - bob, 20, 5, 0, 0, Math.PI * 2); targetCtx.fill();
-
-  targetCtx.fillStyle = '#1e293b';
-  targetCtx.fillRect(-10, 14, 7, 16); targetCtx.fillRect(3, 14, 7, 16);
-
-  targetCtx.fillStyle = opts.armor === 'aegis' ? '#f59e0b'
-                       : opts.armor === 'titanium' ? '#38bdf8'
-                       : opts.armor === 'leather' ? '#b45309'
-                       : '#4f46e5';
-  targetCtx.beginPath(); targetCtx.roundRect(-15, -12, 30, 28, 7); targetCtx.fill();
-  targetCtx.strokeStyle = '#fff'; targetCtx.lineWidth = 2; targetCtx.stroke();
-
-  targetCtx.fillStyle = '#fde68a';
-  targetCtx.beginPath(); targetCtx.arc(0, -22, 11, 0, Math.PI * 2); targetCtx.fill();
-  targetCtx.strokeStyle = '#92400e'; targetCtx.lineWidth = 1.5; targetCtx.stroke();
-
-  targetCtx.fillStyle = '#0f172a';
-  targetCtx.fillRect(3, -24, 3, 4); targetCtx.fillRect(8, -24, 3, 4);
-
-  if (opts.cls === 'mage') {
-    targetCtx.fillStyle = '#6366f1';
-    targetCtx.beginPath(); targetCtx.moveTo(-13, -30); targetCtx.lineTo(13, -30); targetCtx.lineTo(0, -48); targetCtx.closePath(); targetCtx.fill();
-    targetCtx.fillStyle = '#92400e'; targetCtx.fillRect(19, -24, 4, 36);
-    targetCtx.fillStyle = '#38bdf8'; targetCtx.beginPath(); targetCtx.arc(21, -27, 6, 0, Math.PI * 2); targetCtx.fill();
-  } else if (opts.cls === 'knight') {
-    targetCtx.fillStyle = '#cbd5e1'; targetCtx.fillRect(-11, -33, 22, 6);
-    targetCtx.fillStyle = '#e2e8f0'; targetCtx.fillRect(19, -28, 5, 36);
-    targetCtx.fillStyle = '#f59e0b'; targetCtx.fillRect(14, -4, 15, 4);
-  } else {
-    targetCtx.fillStyle = '#1e293b'; targetCtx.beginPath(); targetCtx.arc(0, -24, 12, Math.PI, 0); targetCtx.fill();
-    targetCtx.fillStyle = '#a855f7'; targetCtx.fillRect(18, -14, 14, 4);
-  }
-  targetCtx.restore();
-}
-
-function renderHeroEntity(targetCtx, x, y, scale = 1, customOpts = null) {
-  targetCtx.save();
-  targetCtx.translate(x, y);
-  targetCtx.scale(scale, scale);
-
-  if (state.levelUpAnim > 0 && targetCtx === ctx) {
-    targetCtx.save();
-    targetCtx.globalAlpha = state.levelUpAnim * 0.7;
-    const beam = targetCtx.createLinearGradient(0, 32, 0, -140);
-    beam.addColorStop(0, '#fde047'); beam.addColorStop(1, 'rgba(253, 224, 71, 0)');
-    targetCtx.fillStyle = beam; targetCtx.fillRect(-26, -140, 52, 172);
-    targetCtx.strokeStyle = '#fde047'; targetCtx.lineWidth = 3;
-    targetCtx.beginPath(); targetCtx.arc(0, 0, 22 + (1 - state.levelUpAnim) * 58, 0, Math.PI * 2); targetCtx.stroke();
-    targetCtx.restore();
-  }
-
-  const opts = customOpts || {
-    pet: state.cosmetics.pet,
-    petVariant: state.cosmetics.petVariant,
-    petPattern: state.cosmetics.petPattern || 'solid',
-    wardrobe: state.wardrobe
-  };
-
-  const activeWardrobe = opts.wardrobe || state.wardrobe;
-  if (typeof drawWardrobeHero === 'function' && activeWardrobe) {
-    const isAttacking = targetCtx === ctx && state.heroDash > 4;
-    drawWardrobeHero(targetCtx, 0, 0, tick, activeWardrobe, isAttacking);
-  }
-
-  if (opts.pet && opts.pet !== 'none') {
-    drawPetCompanion(targetCtx, -36, 20, opts.pet, opts.petVariant || 'classic', opts.petPattern || 'solid', tick);
-    const pStat = (state.petStats && state.petStats[opts.pet]) || { happiness: 0 };
-    if (targetCtx === ctx && pStat.happiness >= 70 && (pStat.heartsRemainingRealms || 0) > 0) {
-      drawCompanionRealmHearts(targetCtx, -36, 2, tick);
-    }
-  }
-
-  const lvlPrefix = 'Lv.';
-  targetCtx.font = 'bold 11px "JetBrains Mono", monospace';
-  targetCtx.textAlign = 'center';
-  targetCtx.fillStyle = state.levelUpAnim > 0 && targetCtx === ctx ? '#ffffff' : '#fde047';
-  targetCtx.fillText(state.levelUpAnim > 0 && targetCtx === ctx ? `★ ${lvlPrefix.toUpperCase()}${state.level} ★` : `${lvlPrefix}${state.level}`, 0, -56);
-  targetCtx.restore();
-}
-
-function resolvePetPalette(variantId, defPrimary, defSecondary, defEye, t) {
-  const v = PET_VARIANTS.find(x => x.id === variantId) || PET_VARIANTS[0];
-  if (!v || v.id === 'classic') return { p: defPrimary, s: defSecondary, e: defEye, id: 'classic' };
-  const p = v.primary === 'RAINBOW' ? `hsl(${(t * 4) % 360}, 85%, 60%)` : (v.primary || defPrimary);
-  return { p, s: v.secondary || defSecondary, e: v.eye || defEye, id: v.id };
-}
-
-function applyCoatPattern(targetCtx, patternId, bx, by, bw, bh, pal) {
-  if (!patternId || patternId === 'solid') return;
-  targetCtx.save();
-  if (patternId === 'spots') {
-    targetCtx.fillStyle = '#0f172a';
-    targetCtx.beginPath();
-    targetCtx.arc(bx + bw * 0.28, by + bh * 0.4, 1.9, 0, Math.PI * 2);
-    targetCtx.arc(bx + bw * 0.62, by + bh * 0.35, 2.2, 0, Math.PI * 2);
-    targetCtx.arc(bx + bw * 0.48, by + bh * 0.72, 1.7, 0, Math.PI * 2);
-    targetCtx.fill();
-  } else if (patternId === 'stripes') {
-    targetCtx.fillStyle = 'rgba(15, 23, 42, 0.65)';
-    targetCtx.fillRect(bx + bw * 0.22, by + 1, 2.2, bh * 0.65);
-    targetCtx.fillRect(bx + bw * 0.48, by + 1, 2.2, bh * 0.7);
-    targetCtx.fillRect(bx + bw * 0.72, by + 1, 2.2, bh * 0.6);
-  } else if (patternId === 'tuxedo') {
-    targetCtx.fillStyle = '#f8fafc';
-    targetCtx.beginPath();
-    targetCtx.ellipse(bx + bw * 0.78, by + bh * 0.6, 3.2, 3.8, 0, 0, Math.PI * 2);
-    targetCtx.fill();
-  } else if (patternId === 'calico') {
-    targetCtx.fillStyle = '#ea580c';
-    targetCtx.beginPath(); targetCtx.arc(bx + bw * 0.3, by + bh * 0.45, 3, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#0f172a';
-    targetCtx.beginPath(); targetCtx.arc(bx + bw * 0.68, by + bh * 0.5, 2.8, 0, Math.PI * 2); targetCtx.fill();
-  } else if (patternId === 'siamese') {
-    targetCtx.fillStyle = '#3b1d0e';
-    targetCtx.fillRect(bx + bw - 3, by + 2, 4, bh - 3);
-  }
-  targetCtx.restore();
-}
-
-function drawHedgehogPet(targetCtx, spineCol, faceCol, style, t) {
-  const trot = Math.sin(t * 0.24) * 1.8;
-  targetCtx.translate(0, Math.abs(trot) * -1.2);
-
-  if (style === 'volt') {
-    targetCtx.strokeStyle = '#fef08a'; targetCtx.lineWidth = 1.4;
-    for (let sp = 0; sp < 4; sp++) {
-      const ang = t * 0.16 + sp * 1.57;
-      targetCtx.beginPath();
-      targetCtx.moveTo(Math.cos(ang) * 10, -2 + Math.sin(ang) * 8);
-      targetCtx.lineTo(Math.cos(ang + 0.3) * 15, -2 + Math.sin(ang + 0.3) * 12);
-      targetCtx.stroke();
-    }
-  } else if (style === 'silver') {
-    targetCtx.strokeStyle = 'rgba(34, 211, 238, 0.7)'; targetCtx.lineWidth = 1.5;
-    targetCtx.beginPath(); targetCtx.arc(0, -1, 14 + Math.sin(t * 0.15) * 1.8, 0, Math.PI * 2); targetCtx.stroke();
-  }
-
-  // Four cute side-profile legs (matching the reference hedgehog silhouette)
-  targetCtx.fillStyle = faceCol;
-  targetCtx.fillRect(-7 + trot * 0.6, 5, 3.4, 5);
-  targetCtx.fillRect(-1 - trot * 0.6, 5, 3.4, 5);
-  targetCtx.fillRect(4 + trot * 0.6, 5, 3.4, 5);
-  targetCtx.fillRect(9 - trot * 0.6, 5, 3.4, 5);
-
-  // Tan/cream face snout, belly & round ear (facing right toward monster)
-  targetCtx.fillStyle = faceCol;
-  targetCtx.beginPath();
-  targetCtx.moveTo(-8, 6);
-  targetCtx.lineTo(12, 6);
-  targetCtx.quadraticCurveTo(17, 6, 17, 2);
-  targetCtx.quadraticCurveTo(17, -2, 11, -3);
-  targetCtx.lineTo(8, -7);
-  targetCtx.lineTo(-8, -4);
-  targetCtx.closePath();
-  targetCtx.fill();
-
-  // Scalloped spiny dome back (matching reference image)
-  targetCtx.fillStyle = spineCol;
-  targetCtx.beginPath();
-  targetCtx.moveTo(-11, 5);
-  targetCtx.quadraticCurveTo(-15, 0, -12, -4);
-  targetCtx.quadraticCurveTo(-13, -9, -8, -10);
-  targetCtx.quadraticCurveTo(-6, -15, -1, -13);
-  targetCtx.quadraticCurveTo(4, -15, 7, -10);
-  targetCtx.quadraticCurveTo(11, -9, 10, -5);
-  targetCtx.quadraticCurveTo(3, -5, 1, 2);
-  targetCtx.quadraticCurveTo(-4, 6, -11, 5);
-  targetCtx.closePath();
-  targetCtx.fill();
-
-  // Three little spine accent dashes on the back dome
-  targetCtx.strokeStyle = style === 'dark' ? '#ef4444' : faceCol;
-  targetCtx.lineWidth = 1.7;
-  targetCtx.lineCap = 'round';
-  targetCtx.beginPath();
-  targetCtx.moveTo(-3, -10); targetCtx.lineTo(-3, -7.5);
-  targetCtx.moveTo(-7, -7); targetCtx.lineTo(-9, -5.5);
-  targetCtx.moveTo(-8, -2.5); targetCtx.lineTo(-10.5, -2);
-  targetCtx.stroke();
-
-  // Round side ear + inner ear
-  targetCtx.fillStyle = faceCol;
-  targetCtx.beginPath(); targetCtx.arc(4.5, -5.5, 3.2, 0, Math.PI * 2); targetCtx.fill();
-  targetCtx.fillStyle = 'rgba(120, 53, 15, 0.35)';
-  targetCtx.beginPath(); targetCtx.arc(4.5, -5.5, 1.7, 0, Math.PI * 2); targetCtx.fill();
-
-  // Round black button nose at tip of snout & cute round eye
-  targetCtx.fillStyle = '#0f172a';
-  targetCtx.beginPath();
-  targetCtx.arc(16.5, 1.5, 2.1, 0, Math.PI * 2);
-  targetCtx.arc(10.5, 0.5, 1.7, 0, Math.PI * 2);
-  targetCtx.fill();
-}
-
-function drawPonyPet(targetCtx, coatCol, hairCol, hasHorn, hasWings, t) {
-  const prance = Math.abs(Math.sin(t * 0.17)) * -6;
-  const hairWave = Math.sin(t * 0.15) * 2.5;
-  targetCtx.translate(0, prance);
-
-  // Long flowing pastel/royal tail
-  targetCtx.fillStyle = hairCol;
-  targetCtx.beginPath();
-  targetCtx.moveTo(-9, 0);
-  targetCtx.quadraticCurveTo(-18, -2 + hairWave, -16, 8);
-  targetCtx.quadraticCurveTo(-12, 11, -8, 4);
-  targetCtx.closePath();
-  targetCtx.fill();
-
-  // Pony body & four slender legs
-  targetCtx.fillStyle = coatCol; targetCtx.strokeStyle = '#475569'; targetCtx.lineWidth = 1.3;
-  targetCtx.fillRect(-7, 6, 3, 5); targetCtx.fillRect(-2, 6, 3, 5);
-  targetCtx.fillRect(3, 6, 3, 5); targetCtx.fillRect(7, 6, 3, 5);
-  targetCtx.beginPath(); targetCtx.roundRect(-9, -1, 18, 9, 4); targetCtx.fill(); targetCtx.stroke();
-
-  // Optional feathered Pegasus/Alicorn wing
-  if (hasWings) {
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.beginPath();
-    targetCtx.ellipse(-1, 1, 5.5, 3, -0.35, 0, Math.PI * 2);
-    targetCtx.fill(); targetCtx.stroke();
-  }
-
-  // Pony head & muzzle
-  targetCtx.fillStyle = coatCol;
-  targetCtx.beginPath(); targetCtx.arc(8, -7, 6.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-  targetCtx.beginPath(); targetCtx.ellipse(12, -5.5, 3.2, 2.4, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-
-  // Long cascading mane down neck
-  targetCtx.fillStyle = hairCol;
-  targetCtx.beginPath();
-  targetCtx.moveTo(6, -13);
-  targetCtx.quadraticCurveTo(0, -11, -2, -1 + hairWave * 0.5);
-  targetCtx.quadraticCurveTo(3, 1, 5, -7);
-  targetCtx.quadraticCurveTo(10, -10, 11, -11);
-  targetCtx.closePath();
-  targetCtx.fill();
-
-  // Optional Unicorn/Alicorn spiral horn
-  if (hasHorn) {
-    targetCtx.fillStyle = '#fde047';
-    targetCtx.beginPath(); targetCtx.moveTo(9, -12); targetCtx.lineTo(13, -20); targetCtx.lineTo(12, -11); targetCtx.closePath(); targetCtx.fill();
-  }
-
-  // Big expressive pony eye
-  targetCtx.fillStyle = '#0f172a';
-  targetCtx.beginPath(); targetCtx.arc(10, -7.5, 1.7, 0, Math.PI * 2); targetCtx.fill();
-  targetCtx.fillStyle = '#ffffff';
-  targetCtx.beginPath(); targetCtx.arc(10.5, -8, 0.7, 0, Math.PI * 2); targetCtx.fill();
-}
-
-function drawCompanionRealmHearts(targetCtx, hx, hy, t) {
-  for (let i = 0; i < 3; i++) {
-    const cycle = ((t * 0.022 + i * 0.33) % 1);
-    const alpha = Math.sin(cycle * Math.PI);
-    const driftX = Math.sin(t * 0.07 + i * 2.1) * 6;
-    const riseY = hy - cycle * 24;
-    targetCtx.save();
-    targetCtx.globalAlpha = Math.max(0, alpha);
-    targetCtx.fillStyle = i % 2 === 0 ? '#fb7185' : '#f43f5e';
-    targetCtx.translate(hx + driftX, riseY);
-    targetCtx.scale(0.55, 0.55);
-    targetCtx.beginPath();
-    targetCtx.moveTo(0, 3);
-    targetCtx.bezierCurveTo(-6, -3, -12, 2, 0, 11);
-    targetCtx.bezierCurveTo(12, 2, 6, -3, 0, 3);
-    targetCtx.fill();
-    targetCtx.restore();
-  }
-}
-
-function drawRobsonDog(targetCtx, variantId, t) {
-  const pal = resolvePetPalette(variantId, '#ffffff', '#f8fafc', '#0f172a', t);
-  const hop = Math.abs(Math.sin(t * 0.19)) * -7;
-  const tailWag = Math.sin(t * 0.38) * 5;
-  targetCtx.translate(0, hop);
-
-  // Fluffy curled pure-white tail
-  targetCtx.strokeStyle = pal.p;
-  targetCtx.lineWidth = 3.4;
-  targetCtx.lineCap = 'round';
-  targetCtx.beginPath();
-  targetCtx.moveTo(-9, 2);
-  targetCtx.quadraticCurveTo(-15, -4, -12 + tailWag * 0.4, -9);
-  targetCtx.stroke();
-
-  // Pure-white torso & four stubby paws
-  targetCtx.fillStyle = pal.p;
-  targetCtx.strokeStyle = '#94a3b8';
-  targetCtx.lineWidth = 1.3;
-  targetCtx.beginPath();
-  targetCtx.roundRect(-10, -2, 19, 11, 5.5);
-  targetCtx.fill();
-  targetCtx.stroke();
-  targetCtx.fillRect(-7, 7, 4, 4.2);
-  targetCtx.fillRect(3, 7, 4, 4.2);
-
-  // Pink collar + gold tag
-  targetCtx.fillStyle = '#ec4899';
-  targetCtx.fillRect(4, -3, 5.5, 3);
-  targetCtx.fillStyle = '#fde047';
-  targetCtx.beginPath();
-  targetCtx.arc(8.5, 0.5, 1.5, 0, Math.PI * 2);
-  targetCtx.fill();
-
-  // Big fluffy round pure-white head
-  targetCtx.fillStyle = pal.p;
-  targetCtx.beginPath();
-  targetCtx.arc(7, -7, 8, 0, Math.PI * 2);
-  targetCtx.fill();
-  targetCtx.stroke();
-
-  // Curly fluffy hair tufts on top of Robson's head
-  targetCtx.fillStyle = pal.p;
-  [
-    [3.5, -14.2, 2.4],
-    [6.5, -15.0, 2.7],
-    [9.8, -14.0, 2.4],
-    [5.0, -12.8, 2.2],
-    [8.6, -12.6, 2.2]
-  ].forEach(([cx, cy, r]) => {
-    targetCtx.beginPath();
-    targetCtx.arc(cx, cy, r, 0, Math.PI * 2);
-    targetCtx.fill();
-    targetCtx.stroke();
-  });
-
-  // Floppy pure-white curly ears on both sides
-  targetCtx.fillStyle = pal.p;
-  targetCtx.beginPath();
-  targetCtx.ellipse(0.8, -6, 3.2, 6.2, 0.25, 0, Math.PI * 2);
-  targetCtx.ellipse(13.2, -6, 2.9, 5.8, -0.22, 0, Math.PI * 2);
-  targetCtx.fill();
-  targetCtx.stroke();
-
-  // Curly scallop puffs along both white ears
-  [
-    [-0.5, -8.5, 1.7], [-0.8, -5.0, 1.8], [0.2, -1.5, 1.7],
-    [14.4, -8.2, 1.7], [14.7, -4.8, 1.8], [13.8, -1.5, 1.7]
-  ].forEach(([ex, ey, er]) => {
-    targetCtx.beginPath();
-    targetCtx.arc(ex, ey, er, 0, Math.PI * 2);
-    targetCtx.fill();
-  });
-
-  // Pure-white round muzzle, button nose & glossy dark eyes
-  targetCtx.fillStyle = '#ffffff';
-  targetCtx.beginPath();
-  targetCtx.ellipse(10.5, -5.2, 4.2, 3.1, 0, 0, Math.PI * 2);
-  targetCtx.fill();
-
-  targetCtx.fillStyle = pal.e;
-  targetCtx.beginPath();
-  targetCtx.arc(6.5, -8.2, 1.6, 0, Math.PI * 2);
-  targetCtx.arc(11.8, -8.2, 1.6, 0, Math.PI * 2);
-  targetCtx.arc(11.2, -5.6, 1.7, 0, Math.PI * 2);
-  targetCtx.fill();
-
-  // Eye shine dots
-  targetCtx.fillStyle = '#ffffff';
-  targetCtx.beginPath();
-  targetCtx.arc(7.0, -8.7, 0.6, 0, Math.PI * 2);
-  targetCtx.arc(12.3, -8.7, 0.6, 0, Math.PI * 2);
-  targetCtx.fill();
-}
-
-function drawPetCompanion(targetCtx, px, py, petId, variantId, patternId, t) {
-  targetCtx.save();
-  targetCtx.translate(px, py);
-
-  targetCtx.fillStyle = 'rgba(0,0,0,0.4)';
-  targetCtx.beginPath();
-  targetCtx.ellipse(0, 11, 12, 3, 0, 0, Math.PI * 2);
-  targetCtx.fill();
-
-  if (petId === 'robson') {
-    drawRobsonDog(targetCtx, variantId, t);
-  } else if (petId === 'puppy' || petId === 'weiner_dog' || petId === 'house_cat') {
-    const isWeiner = petId === 'weiner_dog';
-    const isCat = petId === 'house_cat';
-    const pal = resolvePetPalette(variantId,
-      isWeiner ? '#92400e' : isCat ? '#f59e0b' : '#d97706',
-      isWeiner ? '#d97706' : isCat ? '#fef3c7' : '#78350f', '#0f172a', t);
-    const hop = Math.abs(Math.sin(t * 0.18)) * (isWeiner ? -4 : -8);
-    const tailWag = Math.sin(t * 0.32) * 4;
-    const bodyLen = isWeiner ? 28 : 18;
-    const bodyX = isWeiner ? -14 : -9;
-    targetCtx.translate(0, hop);
-
-    // Tail
-    targetCtx.strokeStyle = pal.p; targetCtx.lineWidth = 2.8; targetCtx.lineCap = 'round';
-    targetCtx.beginPath();
-    if (isCat) {
-      targetCtx.moveTo(bodyX, 3); targetCtx.quadraticCurveTo(bodyX - 7, -3, bodyX - 4 + tailWag * 0.4, -10);
-    } else {
-      targetCtx.moveTo(bodyX, 3); targetCtx.lineTo(bodyX - 5, -2 + tailWag);
-    }
-    targetCtx.stroke();
-
-    // Body & paws
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#1c1917'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.roundRect(bodyX, isWeiner ? 1 : -1, bodyLen, isWeiner ? 8 : 10, 4); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(bodyX + 2, 7, 3.8, 4); targetCtx.fillRect(bodyX + bodyLen - 6, 7, 3.8, 4);
-
-    // Apply Coat Texture (Spots, Stripes, Tuxedo, Calico, Siamese)
-    applyCoatPattern(targetCtx, patternId, bodyX, isWeiner ? 1 : -1, bodyLen, isWeiner ? 8 : 10, pal);
-
-    // Head & ears
-    const headX = bodyX + bodyLen - 2;
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.arc(headX, -5, 7, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    if (isCat) {
-      targetCtx.beginPath();
-      targetCtx.moveTo(headX - 5, -9); targetCtx.lineTo(headX - 6, -15); targetCtx.lineTo(headX - 1, -11);
-      targetCtx.moveTo(headX + 4, -9); targetCtx.lineTo(headX + 6, -15); targetCtx.lineTo(headX + 1, -11);
-      targetCtx.fill(); targetCtx.stroke();
-    } else {
-      if (isWeiner) {
-        targetCtx.beginPath(); targetCtx.ellipse(headX + 6, -4, 4.5, 3, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-      }
-      targetCtx.fillStyle = pal.s;
-      targetCtx.beginPath(); targetCtx.ellipse(headX - 4, -4, 2.6, 5.5, 0.25, 0, Math.PI * 2); targetCtx.fill();
-    }
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(headX + 2, -6, 1.4, 0, Math.PI * 2); targetCtx.arc(headX + (isWeiner ? 9 : 6), -4.5, 1.5, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'blue_hedgehog') {
-    const pal = resolvePetPalette(variantId, '#2563eb', '#fed7aa', '#0f172a', t);
-    drawHedgehogPet(targetCtx, pal.p, pal.s, 'cobalt', t);
-  } else if (petId === 'dark_hedgehog') {
-    const pal = resolvePetPalette(variantId, '#1e1b4b', '#fed7aa', '#0f172a', t);
-    drawHedgehogPet(targetCtx, pal.p, pal.s, 'dark', t);
-  } else if (petId === 'silver_hedgehog') {
-    const pal = resolvePetPalette(variantId, '#cbd5e1', '#fed7aa', '#0f172a', t);
-    drawHedgehogPet(targetCtx, pal.p, pal.s, 'silver', t);
-  } else if (petId === 'volt_hedgehog') {
-    const pal = resolvePetPalette(variantId, '#facc15', '#fed7aa', '#0f172a', t);
-    drawHedgehogPet(targetCtx, pal.p, pal.s, 'volt', t);
-
-  } else if (petId === 'pastel_pony') {
-    const pal = resolvePetPalette(variantId, '#f9a8d4', '#38bdf8', '#0f172a', t);
-    drawPonyPet(targetCtx, pal.p, pal.s, false, false, t);
-  } else if (petId === 'baby_unicorn') {
-    const pal = resolvePetPalette(variantId, '#f8fafc', '#f472b6', '#0f172a', t);
-    drawPonyPet(targetCtx, pal.p, pal.s, true, false, t);
-  } else if (petId === 'pegasus_pony') {
-    const pal = resolvePetPalette(variantId, '#7dd3fc', '#fde047', '#0f172a', t);
-    drawPonyPet(targetCtx, pal.p, pal.s, false, true, t);
-  } else if (petId === 'royal_pony') {
-    const pal = resolvePetPalette(variantId, '#c084fc', '#f43f5e', '#0f172a', t);
-    drawPonyPet(targetCtx, pal.p, pal.s, true, true, t);
-
-  } else if (petId === 'spark_mouse') {
-    // Chubby vintage-style yellow electric mouse matching reference
-    const pal = resolvePetPalette(variantId, '#facc15', '#ef4444', '#0f172a', t);
-    const hop = Math.abs(Math.sin(t * 0.17)) * -5;
-    targetCtx.translate(0, hop);
-
-    // Jagged lightning bolt tail with brown base
-    targetCtx.lineWidth = 1.4; targetCtx.strokeStyle = '#1c1917';
-    targetCtx.fillStyle = '#78350f';
-    targetCtx.beginPath();
-    targetCtx.moveTo(-7, 5); targetCtx.lineTo(-13, 3); targetCtx.lineTo(-10, 0); targetCtx.lineTo(-6, 2);
-    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath();
-    targetCtx.moveTo(-10, 0); targetCtx.lineTo(-17, -2); targetCtx.lineTo(-13, -7);
-    targetCtx.lineTo(-20, -10); targetCtx.lineTo(-14, -14); targetCtx.lineTo(-8, -7); targetCtx.lineTo(-11, -3);
-    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-
-    // Plump pear-shaped body & little feet/arms
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.ellipse(0, 1, 9.5, 10.5, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(-6, 9, 4, 2.5); targetCtx.fillRect(3, 9, 4, 2.5);
-
-    // Two brown back stripes
-    targetCtx.fillStyle = '#78350f';
-    targetCtx.fillRect(-9, -2, 4, 2); targetCtx.fillRect(-9, 2, 4, 2);
-
-    // Long pointed ears with black tips
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.ellipse(-3, -13, 2.3, 6.5, -0.35, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.ellipse(5, -13, 2.3, 6.5, 0.35, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = '#0f172a';
-    targetCtx.beginPath(); targetCtx.arc(-5.2, -17.5, 2.1, 0, Math.PI * 2); targetCtx.arc(7.2, -17.5, 2.1, 0, Math.PI * 2); targetCtx.fill();
-
-    // Chubby cheeks, round eyes with shine, tiny nose & wavy mouth
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.arc(6.5, -3.5, 2.3, 0, Math.PI * 2); targetCtx.arc(-3.5, -3.5, 1.8, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(4.5, -6.5, 1.8, 0, Math.PI * 2); targetCtx.arc(-1, -6.5, 1.7, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.beginPath(); targetCtx.arc(5, -7, 0.7, 0, Math.PI * 2); targetCtx.arc(-0.5, -7, 0.7, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'puffle') {
-    // Spiky-tufted fuzz-ball with connected white eyes matching reference
-    const pal = resolvePetPalette(variantId, '#38bdf8', '#ffffff', '#0f172a', t);
-    const bounce = Math.abs(Math.sin(t * 0.17)) * -8;
-    targetCtx.translate(0, bounce);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#0f172a'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.arc(0, 1, 9.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    // Spiky hair tufts on top
-    targetCtx.beginPath();
-    targetCtx.moveTo(-7, -6); targetCtx.lineTo(-9, -12); targetCtx.lineTo(-3, -9);
-    targetCtx.lineTo(-1, -15); targetCtx.lineTo(3, -9); targetCtx.lineTo(8, -13); targetCtx.lineTo(7, -6);
-    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-    // Big connected white eyes & happy smile
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.beginPath(); targetCtx.arc(-2.5, 0, 3.6, 0, Math.PI * 2); targetCtx.arc(3, 0, 3.6, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(-2, 0, 1.5, 0, Math.PI * 2); targetCtx.arc(3.5, 0, 1.5, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.beginPath(); targetCtx.arc(0.5, 4.5, 3, 0.15, Math.PI - 0.15); targetCtx.stroke();
-
-  } else if (petId === 'balerion') {
-    // Clean Little Balerion (no outer ring)
-    const pal = resolvePetPalette(variantId, '#090d16', '#f472b6', '#4ade80', t);
-    const pounce = Math.abs(Math.sin(t * 0.15)) * -6;
-    const tailSwish = Math.sin(t * 0.2) * 5;
-    targetCtx.translate(0, pounce);
-    targetCtx.strokeStyle = pal.p; targetCtx.lineWidth = 2.8; targetCtx.lineCap = 'round';
-    targetCtx.beginPath(); targetCtx.moveTo(-9, 4); targetCtx.quadraticCurveTo(-16, -2, -13 + tailSwish * 0.5, -9); targetCtx.stroke();
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#475569'; targetCtx.lineWidth = 1.2;
-    targetCtx.beginPath(); targetCtx.ellipse(0, 4, 9, 7, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(-6, 8, 3.5, 4); targetCtx.fillRect(3, 8, 3.5, 4);
-    targetCtx.beginPath(); targetCtx.arc(3, -6, 7.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath();
-    targetCtx.moveTo(-3, -10); targetCtx.lineTo(-4, -17); targetCtx.lineTo(1, -12);
-    targetCtx.moveTo(8, -10); targetCtx.lineTo(10, -17); targetCtx.lineTo(5, -12);
-    targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(1, -6, 1.9, 0, Math.PI * 2); targetCtx.arc(7, -6, 1.9, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.fillRect(3.5, -4, 2, 1.5);
-  } else if (petId === 'christmas_balerion') {
-    const pal = resolvePetPalette(variantId, '#090d16', '#f472b6', '#4ade80', t);
-    const pounce = Math.abs(Math.sin(t * 0.15)) * -6;
-    const tailSwish = Math.sin(t * 0.2) * 5;
-    targetCtx.translate(0, pounce);
-    targetCtx.strokeStyle = pal.p; targetCtx.lineWidth = 2.8; targetCtx.lineCap = 'round';
-    targetCtx.beginPath(); targetCtx.moveTo(-9, 4); targetCtx.quadraticCurveTo(-16, -2, -13 + tailSwish * 0.5, -9); targetCtx.stroke();
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#475569'; targetCtx.lineWidth = 1.2;
-    targetCtx.beginPath(); targetCtx.ellipse(0, 4, 9, 7, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(-6, 8, 3.5, 4); targetCtx.fillRect(3, 8, 3.5, 4);
-    targetCtx.beginPath(); targetCtx.arc(3, -6, 7.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath();
-    targetCtx.moveTo(-3, -10); targetCtx.lineTo(-4, -17); targetCtx.lineTo(1, -12);
-    targetCtx.moveTo(8, -10); targetCtx.lineTo(10, -17); targetCtx.lineTo(5, -12);
-    targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(1, -6, 1.9, 0, Math.PI * 2); targetCtx.arc(7, -6, 1.9, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.fillRect(3.5, -4, 2, 1.5);
-    // Festive Santa hat perched atop Balerion's head!
-    targetCtx.fillStyle = '#dc2626'; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.2;
-    targetCtx.beginPath();
-    targetCtx.moveTo(-3, -12); targetCtx.quadraticCurveTo(2, -24, 12, -19); targetCtx.lineTo(9, -12);
-    targetCtx.closePath();
-    targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.beginPath(); targetCtx.roundRect(-4, -13.5, 14, 3.2, 1.5); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.arc(13, -18, 2.4, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-
-  } else if (petId === 'snowball_pet') {
-    const hop = Math.abs(Math.sin(t * 0.18)) * -7;
-    targetCtx.translate(0, hop);
-    targetCtx.fillStyle = '#f8fafc'; targetCtx.strokeStyle = '#38bdf8'; targetCtx.lineWidth = 1.6;
-    targetCtx.beginPath(); targetCtx.arc(0, 1, 9.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = '#bae6fd';
-    targetCtx.beginPath(); targetCtx.arc(-3.5, -3, 2.3, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#fb7185';
-    targetCtx.beginPath(); targetCtx.arc(0, 2.5, 1.7, 0, Math.PI * 2); targetCtx.arc(6.5, 2.5, 1.7, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#0f172a';
-    targetCtx.beginPath(); targetCtx.arc(1.5, -0.5, 1.5, 0, Math.PI * 2); targetCtx.arc(5.5, -0.5, 1.5, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'snowman_pet') {
-    const wobble = Math.sin(t * 0.14) * 0.10;
-    targetCtx.rotate(wobble);
-    targetCtx.fillStyle = '#f8fafc'; targetCtx.strokeStyle = '#64748b'; targetCtx.lineWidth = 1.4;
-    // Bottom, middle & head snow spheres
-    targetCtx.beginPath(); targetCtx.arc(0, 4, 7.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.arc(0, -4.5, 5.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.arc(0, -12, 4.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    // Red scarf & carrot nose
-    targetCtx.fillStyle = '#dc2626';
-    targetCtx.fillRect(-5, -8.5, 10, 2.4);
-    targetCtx.fillStyle = '#f97316';
-    targetCtx.beginPath(); targetCtx.moveTo(2, -12); targetCtx.lineTo(8.5, -11); targetCtx.lineTo(2, -10); targetCtx.closePath(); targetCtx.fill();
-    // Black top hat & coal eyes/buttons
-    targetCtx.fillStyle = '#0f172a';
-    targetCtx.fillRect(-6, -16.5, 12, 2);
-    targetCtx.fillRect(-3.8, -22, 7.6, 6);
-    targetCtx.beginPath();
-    targetCtx.arc(1.5, -13, 1.1, 0, Math.PI * 2);
-    targetCtx.arc(0, -5.5, 1.1, 0, Math.PI * 2);
-    targetCtx.arc(0, -2.5, 1.1, 0, Math.PI * 2);
-    targetCtx.fill();
-
-  } else if (petId === 'present_pet') {
-    const hop = Math.abs(Math.sin(t * 0.18)) * -8;
-    targetCtx.translate(0, hop);
-    targetCtx.fillStyle = '#dc2626'; targetCtx.strokeStyle = '#7f1d1d'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.roundRect(-8.5, -6, 17, 15, 2.5); targetCtx.fill(); targetCtx.stroke();
-    // Lid
-    targetCtx.fillStyle = '#ef4444';
-    targetCtx.beginPath(); targetCtx.roundRect(-9.5, -9, 19, 4, 2); targetCtx.fill(); targetCtx.stroke();
-    // Golden ribbons & bow
-    targetCtx.fillStyle = '#facc15';
-    targetCtx.fillRect(-2, -9, 4, 18);
-    targetCtx.fillRect(-8.5, 0, 17, 3.2);
-    targetCtx.beginPath();
-    targetCtx.ellipse(-3.5, -11, 3.5, 2, -0.35, 0, Math.PI * 2);
-    targetCtx.ellipse(3.5, -11, 3.5, 2, 0.35, 0, Math.PI * 2);
-    targetCtx.fill();
-    // Cute eyes peeking above horizontal ribbon
-    targetCtx.fillStyle = '#0f172a';
-    targetCtx.beginPath(); targetCtx.arc(-3.5, -2.5, 1.3, 0, Math.PI * 2); targetCtx.arc(3.5, -2.5, 1.3, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'max_grinch_dog') {
-    // Max from The Grinch: scruffy warm-brown pup with floppy ears, red ribbon & single tied-on reindeer antler!
-    const hop = Math.abs(Math.sin(t * 0.18)) * -6;
-    const tailWag = Math.sin(t * 0.34) * 5;
-    targetCtx.translate(0, hop);
-    targetCtx.strokeStyle = '#78350f'; targetCtx.lineWidth = 2.6; targetCtx.lineCap = 'round';
-    targetCtx.beginPath(); targetCtx.moveTo(-9, 3); targetCtx.lineTo(-15, -2 + tailWag); targetCtx.stroke();
-    targetCtx.fillStyle = '#92400e'; targetCtx.strokeStyle = '#451a03'; targetCtx.lineWidth = 1.3;
-    targetCtx.beginPath(); targetCtx.roundRect(-9, -1, 18, 10, 4.5); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(-7, 7, 3.8, 4); targetCtx.fillRect(4, 7, 3.8, 4);
-    targetCtx.beginPath(); targetCtx.arc(7, -6, 7, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    // Floppy brown ear
-    targetCtx.fillStyle = '#78350f';
-    targetCtx.beginPath(); targetCtx.ellipse(2.5, -4.5, 2.5, 5.8, 0.25, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    // Bright red ribbon tied around head + single crooked reindeer antler!
-    targetCtx.strokeStyle = '#dc2626'; targetCtx.lineWidth = 2.2;
-    targetCtx.beginPath(); targetCtx.moveTo(2, -11); targetCtx.lineTo(11, -10); targetCtx.stroke();
-    targetCtx.strokeStyle = '#d97706'; targetCtx.lineWidth = 2.4;
-    targetCtx.beginPath();
-    targetCtx.moveTo(6.5, -11); targetCtx.lineTo(7, -21);
-    targetCtx.moveTo(6.8, -16); targetCtx.lineTo(11, -19);
-    targetCtx.moveTo(6.8, -18); targetCtx.lineTo(3, -21);
-    targetCtx.stroke();
-    // Red nose & happy dark eyes
-    targetCtx.fillStyle = '#0f172a';
-    targetCtx.beginPath(); targetCtx.arc(8.5, -7, 1.5, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#dc2626';
-    targetCtx.beginPath(); targetCtx.arc(13.5, -5.5, 1.8, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'crab') {
-    const pal = resolvePetPalette(variantId, '#ef4444', '#fca5a5', '#0f172a', t);
-    const scuttle = Math.sin(t * 0.25) * 3;
-    targetCtx.translate(scuttle, 0);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#7f1d1d'; targetCtx.lineWidth = 1.3;
-    targetCtx.beginPath(); targetCtx.ellipse(0, 3, 9, 6, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.arc(-9, -3, 3.5, 0.3, Math.PI * 1.7); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.arc(9, -3, 3.5, 0.3, Math.PI * 1.7); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.fillRect(-3.5, -4, 2, 3); targetCtx.fillRect(2, -4, 2, 3);
-
-  } else if (petId === 'cute_cow') {
-    const pal = resolvePetPalette(variantId, '#f8fafc', '#fb7185', '#0f172a', t);
-    const hop = Math.abs(Math.sin(t * 0.15)) * -4;
-    targetCtx.translate(0, hop);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#334155'; targetCtx.lineWidth = 1.3;
-    targetCtx.beginPath(); targetCtx.roundRect(-9, -1, 18, 10, 4); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(-7, 7, 3.5, 4); targetCtx.fillRect(4, 7, 3.5, 4);
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.arc(-3, 3, 2.6, 0, Math.PI * 2); targetCtx.arc(3, 5, 2.2, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.arc(7, -6, 6.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = '#fda4af';
-    targetCtx.beginPath(); targetCtx.ellipse(9, -4, 4.5, 3, 0, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#fde047';
-    targetCtx.beginPath(); targetCtx.moveTo(4, -12); targetCtx.lineTo(3, -16); targetCtx.lineTo(6, -12); targetCtx.fill();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(8, -7, 1.4, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'cute_fawn') {
-    const pal = resolvePetPalette(variantId, '#d97706', '#fef3c7', '#0f172a', t);
-    const prance = Math.abs(Math.sin(t * 0.17)) * -6;
-    targetCtx.translate(0, prance);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#78350f'; targetCtx.lineWidth = 1.3;
-    targetCtx.beginPath(); targetCtx.roundRect(-8, -1, 16, 9, 4); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(-6, 7, 3, 5); targetCtx.fillRect(4, 7, 3, 5);
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.arc(-3, 2, 1.4, 0, Math.PI * 2); targetCtx.arc(1, 3, 1.4, 0, Math.PI * 2); targetCtx.arc(-1, 5, 1.2, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.arc(7, -7, 6, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.ellipse(3, -12, 2, 4.5, -0.3, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(9, -7, 1.5, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'cute_bee') {
-    const pal = resolvePetPalette(variantId, '#facc15', '#0f172a', '#0f172a', t);
-    const hover = Math.sin(t * 0.16) * 4 - 5;
-    const wingFlap = Math.sin(t * 0.6) * 3;
-    targetCtx.translate(0, hover);
-    targetCtx.fillStyle = 'rgba(224, 242, 254, 0.85)';
-    targetCtx.beginPath(); targetCtx.ellipse(-2, -8 + wingFlap * 0.4, 4.5, 6, -0.3, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#0f172a'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.ellipse(0, 0, 9.5, 7.5, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.fillRect(-4, -6.5, 2.5, 13); targetCtx.fillRect(1, -6.5, 2.5, 13);
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.beginPath(); targetCtx.arc(6.5, -1.5, 2, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(7, -1.5, 1, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'cute_ladybug') {
-    // #153 Ladybug emoji-style: glossy scarlet shell, black head + antennae, center seam & symmetrical black spots
-    const pal = resolvePetPalette(variantId, '#ef4444', '#090d16', '#ffffff', t);
-    const scuttle = Math.sin(t * 0.22) * 2;
-    targetCtx.translate(scuttle, -1);
-    targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.4;
-    // Little legs
-    [-5, 0, 5].forEach(lx => {
-      targetCtx.beginPath(); targetCtx.moveTo(lx, 5); targetCtx.lineTo(lx - 1.5, 9); targetCtx.stroke();
-    });
-    // Black head & curved antennae
-    targetCtx.fillStyle = '#090d16';
-    targetCtx.beginPath(); targetCtx.arc(8.5, 0, 4.5, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.beginPath();
-    targetCtx.moveTo(11, -3); targetCtx.quadraticCurveTo(14, -7, 16, -6);
-    targetCtx.moveTo(11, 2);  targetCtx.quadraticCurveTo(14, 5, 16, 4);
-    targetCtx.stroke();
-    // Red oval shell + center seam + symmetrical spots
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.ellipse(-1, 0, 9.5, 8.2, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.moveTo(-10.5, 0); targetCtx.lineTo(7.5, 0); targetCtx.stroke();
-    targetCtx.fillStyle = '#090d16';
-    [[-5, -3.5, 1.8], [1.5, -4, 1.9], [-5, 3.5, 1.8], [1.5, 4, 1.9], [-2, -1.6, 1.3], [-2, 1.6, 1.3]].forEach(([sx, sy, sr]) => {
-      targetCtx.beginPath(); targetCtx.arc(sx, sy, sr, 0, Math.PI * 2); targetCtx.fill();
-    });
-
-  } else if (petId === 'strawberry_ele') {
-    const pal = resolvePetPalette(variantId, '#fb7185', '#4ade80', '#0f172a', t);
-    const step = Math.sin(t * 0.15) * 2;
-    targetCtx.translate(0, -Math.abs(step));
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#881337'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.ellipse(-2, 2, 10, 8, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(-8, 6, 4, 4); targetCtx.fillRect(2, 6, 4, 4);
-    targetCtx.beginPath(); targetCtx.arc(7, -3, 6.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.ellipse(3, -3, 3.5, 5.5, 0.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.strokeStyle = pal.p; targetCtx.lineWidth = 3.2; targetCtx.lineCap = 'round';
-    targetCtx.beginPath(); targetCtx.moveTo(12, -2); targetCtx.quadraticCurveTo(17, -2, 16, -7); targetCtx.stroke();
-    targetCtx.fillStyle = '#fef08a';
-    targetCtx.fillRect(-4, 0, 1.5, 1.5); targetCtx.fillRect(0, 3, 1.5, 1.5); targetCtx.fillRect(-6, 4, 1.5, 1.5);
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.moveTo(3, -9); targetCtx.lineTo(7, -13); targetCtx.lineTo(11, -9); targetCtx.closePath(); targetCtx.fill();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(9, -4.5, 1.3, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'baby_slime') {
-    const pal = resolvePetPalette(variantId, '#4ade80', '#bbf7d0', '#0f172a', t);
-    const hop = Math.abs(Math.sin(t * 0.14)) * -8;
-    const squish = Math.sin(t * 0.14) * 1.5;
-    targetCtx.translate(0, hop);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#0f172a'; targetCtx.lineWidth = 1.5;
-    targetCtx.beginPath();
-    targetCtx.moveTo(-11 - squish, 9);
-    targetCtx.quadraticCurveTo(-11, -9 + squish, 0, -9 + squish);
-    targetCtx.quadraticCurveTo(11, -9 + squish, 11 + squish, 9);
-    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.arc(-4, -3, 2, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.fillRect(-4, 1, 2.2, 2.5); targetCtx.fillRect(3, 1, 2.2, 2.5);
-
-  } else if (petId === 'turtle') {
-    const pal = resolvePetPalette(variantId, '#15803d', '#86efac', '#0f172a', t);
-    targetCtx.fillStyle = pal.s; targetCtx.strokeStyle = '#052e16'; targetCtx.lineWidth = 1.4;
-    targetCtx.fillRect(-8, 5, 4, 4); targetCtx.fillRect(4, 5, 4, 4);
-    targetCtx.beginPath(); targetCtx.arc(11, 2, 4, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.arc(-1, 5, 10, Math.PI, 0); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.fillRect(12, 0.5, 1.5, 1.5);
-
-  } else if (petId === 'penguin') {
-    const pal = resolvePetPalette(variantId, '#0f172a', '#f8fafc', '#0f172a', t);
-    targetCtx.rotate(Math.sin(t * 0.18) * 0.14);
-    targetCtx.fillStyle = '#f59e0b';
-    targetCtx.fillRect(-6, 8, 4.5, 2.5); targetCtx.fillRect(1.5, 8, 4.5, 2.5);
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.ellipse(0, -1, 8.5, 11, 0, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.ellipse(1, 0, 5.5, 8, 0, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#f59e0b';
-    targetCtx.beginPath(); targetCtx.moveTo(6, -5); targetCtx.lineTo(11, -3.5); targetCtx.lineTo(6, -2); targetCtx.closePath(); targetCtx.fill();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(3, -6, 1.4, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'spork_buddy') {
-    targetCtx.rotate(Math.sin(t * 0.16) * 0.18);
-    targetCtx.fillStyle = '#38bdf8';
-    targetCtx.beginPath(); targetCtx.ellipse(0, 8, 8, 3.5, 0, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.strokeStyle = '#ef4444'; targetCtx.lineWidth = 2;
-    targetCtx.beginPath(); targetCtx.moveTo(-10, -2); targetCtx.lineTo(10, -2); targetCtx.stroke();
-    targetCtx.fillStyle = '#f8fafc'; targetCtx.strokeStyle = '#94a3b8'; targetCtx.lineWidth = 1.2;
-    targetCtx.fillRect(-2, -4, 4, 11);
-    targetCtx.beginPath();
-    targetCtx.moveTo(-5, -15); targetCtx.lineTo(-3, -11); targetCtx.lineTo(-1, -15);
-    targetCtx.lineTo(1, -11); targetCtx.lineTo(3, -15); targetCtx.lineTo(5, -11);
-    targetCtx.lineTo(5, -4); targetCtx.lineTo(-5, -4);
-    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = '#ef4444'; targetCtx.fillRect(-4, -10.5, 8, 1.5);
-    targetCtx.fillStyle = '#0f172a';
-    targetCtx.beginPath(); targetCtx.arc(-2.2, -8, 1.5, 0, Math.PI * 2); targetCtx.arc(2.4, -7.5, 1.1, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'rubber_chicken') {
-    const pal = resolvePetPalette(variantId, '#facc15', '#ef4444', '#0f172a', t);
-    const squawk = Math.abs(Math.sin(t * 0.22));
-    targetCtx.translate(0, -squawk * 5);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#713f12'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.ellipse(0, 2, 6, 8, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(-2, -10, 4, 7);
-    targetCtx.beginPath(); targetCtx.arc(0, -12, 5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.arc(0, -17.5, 2.5, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#f97316';
-    targetCtx.beginPath(); targetCtx.ellipse(5, -11, 4, 2 + squawk * 2.2, 0, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.beginPath(); targetCtx.arc(1.5, -13, 2.2, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(2, -13, 1, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'baby_golem') {
-    const pal = resolvePetPalette(variantId, '#94a3b8', '#475569', '#f472b6', t);
-    targetCtx.translate(0, Math.sin(t * 0.12) * 2);
-    targetCtx.fillStyle = pal.s; targetCtx.strokeStyle = '#0f172a'; targetCtx.lineWidth = 1.5;
-    targetCtx.fillRect(-7, 4, 5, 6); targetCtx.fillRect(2, 4, 5, 6);
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.roundRect(-9, -7, 18, 12, 3); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(-13, -5, 4, 10); targetCtx.fillRect(9, -5, 4, 10);
-    targetCtx.beginPath(); targetCtx.roundRect(-6, -15, 12, 8, 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.fillRect(-3.5, -12, 2.5, 2.5); targetCtx.fillRect(1, -12, 2.5, 2.5);
-
-  } else if (petId === 'yellow_guy') {
-    const pal = resolvePetPalette(variantId, '#facc15', '#2563eb', '#0f172a', t);
-    targetCtx.translate(0, Math.abs(Math.sin(t * 0.18)) * -6);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#422006'; targetCtx.lineWidth = 1.5;
-    targetCtx.beginPath(); targetCtx.roundRect(-7, -11, 14, 19, 7); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.roundRect(-7, 0, 14, 8, [0, 0, 6, 6]); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = '#1e293b'; targetCtx.fillRect(-7, -6, 14, 2.5);
-    targetCtx.fillStyle = '#cbd5e1';
-    targetCtx.beginPath(); targetCtx.arc(0, -5, 4.5, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.beginPath(); targetCtx.arc(0, -5, 3.2, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(0.5, -5, 1.4, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'skunk') {
-    const pal = resolvePetPalette(variantId, '#090d16', '#ffffff', '#0f172a', t);
-    const waddle = Math.abs(Math.sin(t * 0.16)) * -4;
-    const tailSway = Math.sin(t * 0.14) * 3.5;
-    targetCtx.translate(0, waddle);
-
-    // Big fluffy arching skunk tail with thick white center plume
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#334155'; targetCtx.lineWidth = 1.3;
-    targetCtx.beginPath();
-    targetCtx.moveTo(-7, 4);
-    targetCtx.bezierCurveTo(-18, 2, -20 + tailSway, -14, -10 + tailSway, -17);
-    targetCtx.bezierCurveTo(-3 + tailSway, -18, -3, -5, -6, 2);
-    targetCtx.closePath();
-    targetCtx.fill(); targetCtx.stroke();
-
-    // Thick white stripe running up the fluffy tail
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath();
-    targetCtx.moveTo(-8, 1);
-    targetCtx.bezierCurveTo(-15, -2, -16 + tailSway, -12, -10 + tailSway, -15);
-    targetCtx.bezierCurveTo(-6 + tailSway, -14, -6, -4, -7, 1);
-    targetCtx.closePath();
-    targetCtx.fill();
-
-    // Low-slung skunk body & stubby paws
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.roundRect(-9, -1, 18, 10, 5); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(-7, 7, 3.5, 4); targetCtx.fillRect(4, 7, 3.5, 4);
-
-    // White dorsal stripe along back
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.ellipse(-1, -1.2, 8.5, 2.2, -0.05, 0, Math.PI * 2); targetCtx.fill();
-
-    // Pointed skunk head, white forehead blaze, rounded ears & pink nose
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath();
-    targetCtx.arc(7, -5, 6.2, 0, Math.PI * 2);
-    targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath();
-    targetCtx.moveTo(10, -7); targetCtx.lineTo(15.5, -4.5); targetCtx.lineTo(10, -2);
-    targetCtx.closePath(); targetCtx.fill();
-
-    // White stripe from nose/forehead over crown
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath();
-    targetCtx.moveTo(14.5, -5);
-    targetCtx.quadraticCurveTo(9, -10.5, 3, -9.5);
-    targetCtx.quadraticCurveTo(8, -7, 14.5, -5);
-    targetCtx.closePath(); targetCtx.fill();
-
-    // Cute ear, eye & pink nose tip
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.arc(4, -9.5, 2.4, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.beginPath(); targetCtx.arc(9.5, -5.5, 1.5, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#f472b6';
-    targetCtx.beginPath(); targetCtx.arc(15.5, -4.5, 1.4, 0, Math.PI * 2); targetCtx.fill();
-    } else if (petId === 'scrat') {
-    // Ice Age Scrat forever chasing a constantly rolling acorn right in front of him!
-    const pal = resolvePetPalette(variantId, '#c27838', '#9a5b25', '#ffffff', t);
-    const scramble = Math.sin(t * 0.42);
-    const hop = Math.abs(Math.sin(t * 0.28)) * -4.5;
-    const acornRoll = t * 0.26;
-    const acornBob = Math.abs(Math.sin(t * 0.34)) * -2.2;
-
-    // 1. Constantly rolling acorn just in front of Scrat (x = +19)
-    targetCtx.save();
-    targetCtx.translate(19 + Math.sin(t * 0.12) * 2.5, 4 + acornBob);
-    targetCtx.rotate(acornRoll);
-    // Acorn nut body
-    targetCtx.fillStyle = '#d97706';
-    targetCtx.strokeStyle = '#451a03';
-    targetCtx.lineWidth = 1.2;
-    targetCtx.beginPath();
-    targetCtx.ellipse(0, 1, 5.2, 6.2, 0, 0, Math.PI * 2);
-    targetCtx.fill(); targetCtx.stroke();
-    // Textured acorn cap & stem
-    targetCtx.fillStyle = '#78350f';
-    targetCtx.beginPath();
-    targetCtx.ellipse(0, -3.5, 5.8, 3.2, 0, Math.PI, 0);
-    targetCtx.closePath();
-    targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(-1, -7.8, 2, 2.5);
-    targetCtx.restore();
-
-    // 2. Scrat scrambling after the acorn
-    targetCtx.save();
-    targetCtx.translate(-2, hop);
-
-    // Huge bushy grey-brown squirrel tail curving up behind
-    targetCtx.fillStyle = pal.s;
-    targetCtx.strokeStyle = '#334155';
-    targetCtx.lineWidth = 1.3;
-    targetCtx.beginPath();
-    targetCtx.moveTo(-7, 3);
-    targetCtx.bezierCurveTo(-19, 2, -23, -15, -13, -20);
-    targetCtx.bezierCurveTo(-6, -22, -5, -11, -10, -10);
-    targetCtx.bezierCurveTo(-12, -5, -7, -1, -5, 2);
-    targetCtx.closePath();
-    targetCtx.fill(); targetCtx.stroke();
-
-    // Scrambling hind & front legs
-    targetCtx.strokeStyle = '#78350f';
-    targetCtx.lineWidth = 2.4;
-    targetCtx.lineCap = 'round';
-    targetCtx.beginPath();
-    targetCtx.moveTo(-4, 5); targetCtx.lineTo(-7 - scramble * 3.5, 11);
-    targetCtx.moveTo(2, 5);  targetCtx.lineTo(5 + scramble * 3.5, 11);
-    targetCtx.moveTo(5, 0);  targetCtx.lineTo(11 + scramble * 2.5, 2);
-    targetCtx.stroke();
-
-    // Lean golden-brown fur body & cream belly
-    targetCtx.fillStyle = pal.p;
-    targetCtx.strokeStyle = '#451a03';
-    targetCtx.lineWidth = 1.3;
-    targetCtx.beginPath();
-    targetCtx.ellipse(-1, 2, 7.5, 5.2, -0.25, 0, Math.PI * 2);
-    targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = '#fef3c7';
-    targetCtx.beginPath();
-    targetCtx.ellipse(0, 3.5, 5.2, 2.8, -0.2, 0, Math.PI * 2);
-    targetCtx.fill();
-
-    // Long pointed snout & dark button nose
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath();
-    targetCtx.moveTo(3, -6);
-    targetCtx.lineTo(15, -5);
-    targetCtx.quadraticCurveTo(16.5, -3.5, 14.5, -2.2);
-    targetCtx.lineTo(4, -1.5);
-    targetCtx.closePath();
-    targetCtx.fill(); targetCtx.stroke();
-
-    targetCtx.fillStyle = '#1c1917';
-    targetCtx.beginPath();
-    targetCtx.arc(15.3, -4.3, 1.7, 0, Math.PI * 2);
-    targetCtx.fill();
-
-    // Twin prominent white saber-tooth fangs!
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.strokeStyle = '#334155';
-    targetCtx.lineWidth = 0.9;
-    targetCtx.beginPath();
-    targetCtx.moveTo(10.5, -2.2); targetCtx.lineTo(11.3, 3.2); targetCtx.lineTo(12.6, -2.2);
-    targetCtx.moveTo(12.8, -2.2); targetCtx.lineTo(13.6, 2.8); targetCtx.lineTo(14.6, -2.2);
-    targetCtx.fill(); targetCtx.stroke();
-
-    // Huge expressive bulging eyes!
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.strokeStyle = '#1c1917';
-    targetCtx.lineWidth = 1.2;
-    targetCtx.beginPath();
-    targetCtx.arc(5.5, -6.5, 3.6, 0, Math.PI * 2);
-    targetCtx.arc(9.2, -6.2, 3.3, 0, Math.PI * 2);
-    targetCtx.fill(); targetCtx.stroke();
-
-    targetCtx.fillStyle = '#78350f';
-    targetCtx.beginPath();
-    targetCtx.arc(6.6, -6.3, 1.5, 0, Math.PI * 2);
-    targetCtx.arc(10.2, -6.0, 1.4, 0, Math.PI * 2);
-    targetCtx.fill();
-    targetCtx.fillStyle = '#090d16';
-    targetCtx.beginPath();
-    targetCtx.arc(6.8, -6.3, 0.8, 0, Math.PI * 2);
-    targetCtx.arc(10.4, -6.0, 0.8, 0, Math.PI * 2);
-    targetCtx.fill();
-
-    targetCtx.restore();
-  } else if (petId === 'skull') {
-    const pal = resolvePetPalette(variantId, '#f8fafc', '#334155', '#22d3ee', t);
-    const hover = Math.sin(t * 0.1) * 4 - 6;
-    const jawChatter = Math.abs(Math.sin(t * 0.25)) * 2;
-    targetCtx.translate(0, hover);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = pal.s; targetCtx.lineWidth = 1.5;
-    targetCtx.beginPath(); targetCtx.arc(0, -4, 8.5, Math.PI * 0.85, Math.PI * 2.15); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillRect(-4.5, 2 + jawChatter, 9, 4);
-    targetCtx.strokeRect(-4.5, 2 + jawChatter, 9, 4);
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(-3, -4, 2.2, 0, Math.PI * 2); targetCtx.arc(4, -4, 2.2, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'duckling') {
-    // #145 Classic Yellow Rubber Duck
-    const pal = resolvePetPalette(variantId, '#facc15', '#f97316', '#0f172a', t);
-    const bob = Math.abs(Math.sin(t * 0.18)) * -5;
-    targetCtx.translate(0, bob);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#713f12'; targetCtx.lineWidth = 1.4;
-    // Rounded rubber-duck body with upturned tail tip
-    targetCtx.beginPath();
-    targetCtx.moveTo(-11, 1);
-    targetCtx.quadraticCurveTo(-13, 9, -2, 9);
-    targetCtx.quadraticCurveTo(9, 9, 9, 2);
-    targetCtx.quadraticCurveTo(9, -3, 2, -3);
-    targetCtx.quadraticCurveTo(-7, -3, -11, 1);
-    targetCtx.closePath();
-    targetCtx.fill(); targetCtx.stroke();
-    // Wing curve on side
-    targetCtx.beginPath(); targetCtx.arc(-1, 3, 4.5, 0.2, Math.PI * 1.1); targetCtx.stroke();
-    // Round duck head & bright orange duck bill
-    targetCtx.beginPath(); targetCtx.arc(5, -6, 6.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.ellipse(11.5, -5, 4.2, 2.2, 0.1, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(7, -7.2, 1.5, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'frog') {
-    // #147 Frog Emoji 🐸: wide green face with two big bulging eyes on top of head!
-    const pal = resolvePetPalette(variantId, '#22c55e', '#bef264', '#0f172a', t);
-    const hop = Math.abs(Math.sin(t * 0.17)) * -8;
-    targetCtx.translate(0, hop);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#14532d'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.ellipse(0, 3, 10, 7, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.ellipse(1, 4.5, 7, 4, 0, 0, Math.PI); targetCtx.fill();
-    // Two big raised bulging eye domes on top of head
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.arc(-4.5, -5.5, 4.2, 0, Math.PI * 2); targetCtx.arc(4.5, -5.5, 4.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.beginPath(); targetCtx.arc(-4.5, -5.5, 2.8, 0, Math.PI * 2); targetCtx.arc(4.5, -5.5, 2.8, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(-4.2, -5.5, 1.4, 0, Math.PI * 2); targetCtx.arc(4.8, -5.5, 1.4, 0, Math.PI * 2); targetCtx.fill();
-    // Wide happy frog smile
-    targetCtx.strokeStyle = '#14532d'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.arc(0.5, 1.5, 5.5, 0.12 * Math.PI, 0.88 * Math.PI); targetCtx.stroke();
-
-  } else if (petId === 'otter') {
-    // #155 Otter: sleek brown river otter with cream chest/muzzle & holding a smooth grey river pebble!
-    const pal = resolvePetPalette(variantId, '#78350f', '#fef3c7', '#0f172a', t);
-    const bob = Math.abs(Math.sin(t * 0.16)) * -4;
-    targetCtx.translate(0, bob);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#291205'; targetCtx.lineWidth = 1.4;
-    // Thick tapered otter rudder tail
-    targetCtx.beginPath();
-    targetCtx.moveTo(-7, 5); targetCtx.quadraticCurveTo(-18, 4, -19, 9); targetCtx.quadraticCurveTo(-12, 11, -6, 8);
-    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-    // Upright sleek otter torso & cream belly
-    targetCtx.beginPath(); targetCtx.ellipse(0, 2, 7.5, 9, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.ellipse(1.5, 3, 4.8, 6.5, 0, 0, Math.PI * 2); targetCtx.fill();
-    // Round otter head, small side ears & creamy muzzle
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.arc(1, -8, 6.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.arc(-4.5, -11, 2.0, 0, Math.PI * 2); targetCtx.arc(6.5, -11, 2.0, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.ellipse(2.5, -6.5, 4.2, 2.8, 0, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(-1, -9, 1.3, 0, Math.PI * 2); targetCtx.arc(4.5, -9, 1.3, 0, Math.PI * 2); targetCtx.arc(2.5, -7.2, 1.4, 0, Math.PI * 2); targetCtx.fill();
-    // Smooth grey river pebble held in paws!
-    targetCtx.fillStyle = '#94a3b8'; targetCtx.strokeStyle = '#334155'; targetCtx.lineWidth = 1.2;
-    targetCtx.beginPath(); targetCtx.ellipse(4.5, 2.5, 3.6, 2.6, -0.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-
-  } else if (petId === 'squirrel') {
-    // #157 Squirrel Emoji 🐿️: upright woodland squirrel with huge curled fluffy tail holding a nut!
-    const pal = resolvePetPalette(variantId, '#b45309', '#fde68a', '#0f172a', t);
-    const hop = Math.abs(Math.sin(t * 0.18)) * -6;
-    targetCtx.translate(0, hop);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#451a03'; targetCtx.lineWidth = 1.4;
-    // Huge curled S-shaped fluffy squirrel tail
-    targetCtx.beginPath();
-    targetCtx.moveTo(-5, 6);
-    targetCtx.bezierCurveTo(-18, 7, -21, -13, -10, -16);
-    targetCtx.bezierCurveTo(-3, -17, -3, -7, -8, -6);
-    targetCtx.bezierCurveTo(-10, -2, -5, 1, -4, 5);
-    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-    // Upright body, cream belly, head & pointed ear
-    targetCtx.beginPath(); targetCtx.ellipse(1, 3, 6.2, 7.5, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.ellipse(3, 3.5, 3.4, 5.2, 0, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.arc(3, -6.5, 5.6, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.ellipse(0.5, -12, 2.0, 3.8, -0.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    // Tiny acorn held in paws
-    targetCtx.fillStyle = '#d97706';
-    targetCtx.beginPath(); targetCtx.arc(8, 2, 2.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(5, -7.2, 1.4, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'raccoon') {
-    // #159 Raccoon: authentic silver-grey fur, black bandit mask with white trim & striped ringed tail!
-    const pal = resolvePetPalette(variantId, '#64748b', '#0f172a', '#0f172a', t);
-    const hop = Math.abs(Math.sin(t * 0.16)) * -5;
-    targetCtx.translate(0, hop);
-    // Ringed black-and-grey bushy tail
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.ellipse(-11, 0, 4.5, 8, -0.55, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 2.4;
-    targetCtx.beginPath(); targetCtx.moveTo(-14, -4); targetCtx.lineTo(-8, -2); targetCtx.moveTo(-15, 0); targetCtx.lineTo(-9, 2); targetCtx.stroke();
-    // Grey torso & dark paws
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.roundRect(-8, -1, 16, 10, 5); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = '#090d16';
-    targetCtx.fillRect(-6, 7, 3.5, 3.5); targetCtx.fillRect(3, 7, 3.5, 3.5);
-    // Head + white-rimmed ears
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.arc(5, -6, 6.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.arc(1, -11.5, 2.4, 0, Math.PI * 2); targetCtx.arc(9, -11.5, 2.4, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    // White face trim + black bandit eye mask!
-    targetCtx.fillStyle = '#f8fafc';
-    targetCtx.beginPath(); targetCtx.ellipse(6, -5.5, 5.2, 3.6, 0, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#090d16';
-    targetCtx.beginPath(); targetCtx.ellipse(6, -6.5, 4.8, 2.1, 0, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.beginPath(); targetCtx.arc(4.2, -6.5, 1.1, 0, Math.PI * 2); targetCtx.arc(8.2, -6.5, 1.1, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'red_panda') {
-    // #160 Red Panda: vibrant rust-orange fur, crisp white cheek/eyebrow/muzzle markings & ringed tail!
-    const pal = resolvePetPalette(variantId, '#ea580c', '#7c2d12', '#0f172a', t);
-    const hop = Math.abs(Math.sin(t * 0.17)) * -6;
-    targetCtx.translate(0, hop);
-    // Thick rust & dark-auburn ringed tail
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#431407'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.ellipse(-11, 1, 5, 8.5, -0.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.strokeStyle = pal.s; targetCtx.lineWidth = 2.4;
-    targetCtx.beginPath(); targetCtx.moveTo(-14, -3); targetCtx.lineTo(-8, -1); targetCtx.moveTo(-15, 2); targetCtx.lineTo(-9, 4); targetCtx.stroke();
-    // Rust torso & dark paws
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#431407'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.roundRect(-8, -1, 16, 10, 5); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = '#1c1917';
-    targetCtx.fillRect(-6, 7, 3.5, 3.5); targetCtx.fillRect(3, 7, 3.5, 3.5);
-    // Pointed white-rimmed ears & round head
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.beginPath(); targetCtx.arc(0.5, -11.5, 2.8, 0, Math.PI * 2); targetCtx.arc(9.5, -11.5, 2.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.arc(5, -6, 7, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    // Crisp white cheek patches, white eyebrows & white muzzle!
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.beginPath();
-    targetCtx.arc(2, -4.5, 2.2, 0, Math.PI * 2);
-    targetCtx.arc(8.5, -4.5, 2.2, 0, Math.PI * 2);
-    targetCtx.ellipse(5.5, -3.8, 2.8, 2.0, 0, 0, Math.PI * 2);
-    targetCtx.fill();
-    targetCtx.fillRect(2.5, -9, 2, 1.3); targetCtx.fillRect(6.5, -9, 2, 1.3);
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(3.5, -6.8, 1.3, 0, Math.PI * 2); targetCtx.arc(7.5, -6.8, 1.3, 0, Math.PI * 2); targetCtx.arc(5.5, -4.4, 1.3, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'axolotl') {
-    // #161 Pink Axolotl with 3 prominent feathery external gill antennae on EACH side (6 total)!
-    const pal = resolvePetPalette(variantId, '#f472b6', '#e11d48', '#0f172a', t);
-    const hop = Math.abs(Math.sin(t * 0.16)) * -5;
-    const gillWave = Math.sin(t * 0.18) * 1.4;
-    targetCtx.translate(0, hop);
-    // Finned aquatic tail
-    targetCtx.fillStyle = '#fbcfe8'; targetCtx.strokeStyle = '#9d174d'; targetCtx.lineWidth = 1.3;
-    targetCtx.beginPath(); targetCtx.ellipse(-10, 2, 6, 4.2, -0.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    // Body & head
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.roundRect(-8, -1, 16, 10, 5); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.arc(4, -6, 7, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    // 3 feathery gill stalks on left & 3 on right (6 total!)
-    targetCtx.strokeStyle = pal.s; targetCtx.lineWidth = 2.2; targetCtx.lineCap = 'round';
-    [-11, -8, -5].forEach((gy, idx) => {
-      targetCtx.beginPath(); targetCtx.moveTo(-2, gy + 2); targetCtx.lineTo(-8 - idx * 0.5, gy - 1 + gillWave); targetCtx.stroke();
-      targetCtx.beginPath(); targetCtx.moveTo(10, gy + 2); targetCtx.lineTo(16 + idx * 0.5, gy - 1 - gillWave); targetCtx.stroke();
-    });
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(2.5, -6.5, 1.4, 0, Math.PI * 2); targetCtx.arc(7.5, -6.5, 1.4, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.strokeStyle = '#9d174d'; targetCtx.lineWidth = 1.3;
-    targetCtx.beginPath(); targetCtx.arc(5, -4.5, 2.4, 0.1, Math.PI - 0.1); targetCtx.stroke();
-
-  } else if (petId === 'sloth') {
-    // #163 Sloth: shaggy brown fur, pale cream face disc, dark eye-patches & curved claws!
-    const pal = resolvePetPalette(variantId, '#854d0e', '#fef3c7', '#0f172a', t);
-    const sway = Math.sin(t * 0.10) * 2;
-    targetCtx.translate(sway, 0);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#422006'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.roundRect(-8, -2, 16, 11, 5); targetCtx.fill(); targetCtx.stroke();
-    // Long curved sloth claws on paws
-    targetCtx.strokeStyle = '#e2e8f0'; targetCtx.lineWidth = 1.5;
-    targetCtx.beginPath(); targetCtx.arc(9, 4, 3, -0.5, 1.2); targetCtx.stroke();
-    // Round head + pale cream face disc
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#422006'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.arc(3, -6, 7.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.ellipse(4, -5.5, 5.4, 4.6, 0, 0, Math.PI * 2); targetCtx.fill();
-    // Signature dark brown sloth eye patches!
-    targetCtx.fillStyle = '#451a03';
-    targetCtx.beginPath();
-    targetCtx.ellipse(1.5, -6.2, 2.2, 1.4, -0.35, 0, Math.PI * 2);
-    targetCtx.ellipse(6.8, -6.2, 2.2, 1.4, 0.35, 0, Math.PI * 2);
-    targetCtx.fill();
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.beginPath(); targetCtx.arc(1.8, -6.2, 0.9, 0, Math.PI * 2); targetCtx.arc(6.5, -6.2, 0.9, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#0f172a';
-    targetCtx.beginPath(); targetCtx.arc(4.2, -4.5, 1.3, 0, Math.PI * 2); targetCtx.fill();
-
-  } else if (petId === 'barn_owl') {
-    // #164 Snowy Barn Owl: proper perched bird silhouette with folded wings, talons, heart-shaped white facial disc & hooked beak!
-    const pal = resolvePetPalette(variantId, '#f8fafc', '#cbd5e1', '#0f172a', t);
-    const bob = Math.sin(t * 0.14) * 1.5;
-    targetCtx.translate(0, bob);
-    // Little orange bird talons
-    targetCtx.strokeStyle = '#f59e0b'; targetCtx.lineWidth = 1.8;
-    targetCtx.beginPath(); targetCtx.moveTo(-3, 8); targetCtx.lineTo(-3, 11); targetCtx.moveTo(3, 8); targetCtx.lineTo(3, 11); targetCtx.stroke();
-    // Plump oval owl body & folded wings
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#475569'; targetCtx.lineWidth = 1.4;
-    targetCtx.beginPath(); targetCtx.ellipse(0, 1, 8.5, 9.5, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath();
-    targetCtx.ellipse(-7, 1, 3.2, 7.5, 0.18, 0, Math.PI * 2);
-    targetCtx.ellipse(7, 1, 3.2, 7.5, -0.18, 0, Math.PI * 2);
-    targetCtx.fill(); targetCtx.stroke();
-    // Owl head & heart-shaped white facial disc
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.arc(0, -8, 7.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.strokeStyle = '#94a3b8'; targetCtx.lineWidth = 1.3;
-    targetCtx.beginPath();
-    targetCtx.arc(-2.6, -8, 3.2, 0.3, Math.PI * 1.6);
-    targetCtx.arc(2.6, -8, 3.2, -Math.PI * 0.6, Math.PI - 0.3);
-    targetCtx.stroke();
-    // Dark owl eyes & hooked golden beak
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(-2.6, -8.2, 1.5, 0, Math.PI * 2); targetCtx.arc(2.6, -8.2, 1.5, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#f59e0b';
-    targetCtx.beginPath(); targetCtx.moveTo(-1.5, -6.5); targetCtx.lineTo(1.5, -6.5); targetCtx.lineTo(0, -3.8); targetCtx.closePath(); targetCtx.fill();
-
-  } else if (petId === 'shark_pup') {
-    // #165 Shark Emoji 🦈: sleek slate-blue shark body, tall dorsal fin, tail fluke, white belly, gill slits & toothy grin!
-    const pal = resolvePetPalette(variantId, '#38bdf8', '#f8fafc', '#0f172a', t);
-    const swim = Math.sin(t * 0.18) * 3 - 2;
-    targetCtx.translate(0, swim);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#0c4a6e'; targetCtx.lineWidth = 1.4;
-    // Tall dorsal fin on top
-    targetCtx.beginPath(); targetCtx.moveTo(-2, -4); targetCtx.lineTo(-5, -13); targetCtx.lineTo(3, -4); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-    // Tail fluke
-    targetCtx.beginPath(); targetCtx.moveTo(-10, 1); targetCtx.lineTo(-17, -6); targetCtx.lineTo(-14, 1); targetCtx.lineTo(-17, 7); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-    // Torpedo shark body + white underbelly
-    targetCtx.beginPath(); targetCtx.ellipse(1, 1, 12.5, 6.2, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.ellipse(2, 3.2, 10, 3.2, 0, 0, Math.PI); targetCtx.fill();
-    // Pectoral fin, gill slits, eye & toothy grin
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.moveTo(0, 3); targetCtx.lineTo(-4, 9); targetCtx.lineTo(3, 4); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.strokeStyle = '#0c4a6e'; targetCtx.lineWidth = 1.1;
-    [-2, 0].forEach(gx => { targetCtx.beginPath(); targetCtx.moveTo(gx, -1); targetCtx.lineTo(gx, 2.5); targetCtx.stroke(); });
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(8, -1.2, 1.4, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.strokeStyle = '#090d16'; targetCtx.beginPath(); targetCtx.moveTo(6, 2.5); targetCtx.lineTo(12, 1.8); targetCtx.stroke();
-
-  } else if (petId === 'octopus') {
-    // #166 Octopus Emoji 🐙: big round bulbous head dome, cute eyes & smile, and 6 splayed curling tentacles!
-    const pal = resolvePetPalette(variantId, '#ec4899', '#fbcfe8', '#0f172a', t);
-    const bob = Math.sin(t * 0.16) * 3 - 3;
-    const wiggle = Math.sin(t * 0.22) * 1.8;
-    targetCtx.translate(0, bob);
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#831843'; targetCtx.lineWidth = 1.4;
-    // Splayed curling tentacles below head
-    [-9, -5.5, -2, 2, 5.5, 9].forEach((tx, idx) => {
-      const dir = tx < 0 ? -1 : 1;
-      targetCtx.beginPath();
-      targetCtx.moveTo(tx - 1.6, 3);
-      targetCtx.quadraticCurveTo(tx + dir * 3, 8 + (idx % 2) * wiggle, tx + dir * 5, 11);
-      targetCtx.lineTo(tx + dir * 2, 11.5);
-      targetCtx.quadraticCurveTo(tx + dir * 1, 7, tx + 1.6, 3);
-      targetCtx.closePath();
-      targetCtx.fill(); targetCtx.stroke();
-    });
-    // Big round bulbous octopus head dome
-    targetCtx.beginPath(); targetCtx.arc(0, -3, 9.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(-3.2, -3, 1.6, 0, Math.PI * 2); targetCtx.arc(3.2, -3, 1.6, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.strokeStyle = '#831843'; targetCtx.lineWidth = 1.3;
-    targetCtx.beginPath(); targetCtx.arc(0, -0.5, 2.4, 0.1, Math.PI - 0.1); targetCtx.stroke();
-
-  } else if (petId === 'mini_dragon') {
-    // #184 Super Cute Chibi Baby Wyrmling (inspired by image_5.jpg!):
-    // Big adorable head, glossy starry eyes, rosy cheeks, tiny curved horns, scalloped belly & cute bat wings!
-    const pal = resolvePetPalette(variantId, '#6ee7b7', '#fbcfe8', '#0f172a', t);
-    const hop = Math.abs(Math.sin(t * 0.16)) * -5;
-    const wingFlap = Math.sin(t * 0.25) * 3;
-    targetCtx.translate(0, hop);
-
-    // Cute scalloped bat wings on both sides
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#065f46'; targetCtx.lineWidth = 1.3;
-    targetCtx.beginPath();
-    targetCtx.moveTo(-5, 0); targetCtx.quadraticCurveTo(-16, -7 + wingFlap, -18, 2 + wingFlap);
-    targetCtx.quadraticCurveTo(-13, 1, -10, 4); targetCtx.quadraticCurveTo(-7, 2, -5, 4);
-    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath();
-    targetCtx.moveTo(5, 0); targetCtx.quadraticCurveTo(16, -7 + wingFlap, 18, 2 + wingFlap);
-    targetCtx.quadraticCurveTo(13, 1, 10, 4); targetCtx.quadraticCurveTo(7, 2, 5, 4);
-    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-
-    // Chibi sitting dragon body, soft pink scalloped belly & stubby clawed paws
-    targetCtx.beginPath(); targetCtx.roundRect(-6.5, -1, 13, 10, 5); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = pal.s;
-    targetCtx.beginPath(); targetCtx.ellipse(0, 4, 4.2, 4.8, 0, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = pal.p;
-    targetCtx.beginPath(); targetCtx.arc(-5.5, 8.5, 2.8, 0, Math.PI * 2); targetCtx.arc(5.5, 8.5, 2.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-
-    // Big adorable chibi dragon head + pointy side ears + tiny curved cream horns!
-    targetCtx.beginPath(); targetCtx.ellipse(0, -8, 8.5, 7.2, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    // Pointy dragon ears
-    targetCtx.beginPath();
-    targetCtx.moveTo(-7, -10); targetCtx.lineTo(-13, -12); targetCtx.lineTo(-8, -6);
-    targetCtx.moveTo(7, -10);  targetCtx.lineTo(13, -12);  targetCtx.lineTo(8, -6);
-    targetCtx.fill(); targetCtx.stroke();
-    // Tiny curved cream horns
-    targetCtx.fillStyle = '#fde68a';
-    targetCtx.beginPath();
-    targetCtx.moveTo(-4.5, -14); targetCtx.quadraticCurveTo(-6, -20, -2.5, -21); targetCtx.lineTo(-1.5, -14.5);
-    targetCtx.moveTo(4.5, -14);  targetCtx.quadraticCurveTo(6, -20, 2.5, -21);   targetCtx.lineTo(1.5, -14.5);
-    targetCtx.fill(); targetCtx.stroke();
-
-    // Large glossy anime eyes, white eye shine, rosy blush & happy open mouth!
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(-3.5, -8.5, 2.1, 0, Math.PI * 2); targetCtx.arc(3.5, -8.5, 2.1, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#ffffff';
-    targetCtx.beginPath(); targetCtx.arc(-4.1, -9.2, 0.85, 0, Math.PI * 2); targetCtx.arc(2.9, -9.2, 0.85, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = 'rgba(244, 114, 182, 0.55)';
-    targetCtx.beginPath(); targetCtx.ellipse(-5.8, -6.2, 1.8, 1.0, 0, 0, Math.PI * 2); targetCtx.ellipse(5.8, -6.2, 1.8, 1.0, 0, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#fb7185';
-    targetCtx.beginPath(); targetCtx.arc(0, -5.5, 2.0, 0, Math.PI); targetCtx.closePath(); targetCtx.fill();
-
-  } else {
-    // Remaining standard adopt-style critters (bunny, koala)
-    const speciesDefaults = {
-      bunny: ['#f8fafc', '#fbcfe8'],
-      koala: ['#94a3b8', '#f8fafc']
-    };
-    const def = speciesDefaults[petId] || ['#38bdf8', '#f8fafc'];
-    const pal = resolvePetPalette(variantId, def[0], def[1], '#0f172a', t);
-    const hop = Math.abs(Math.sin(t * 0.16)) * -6;
-    targetCtx.translate(0, hop);
-
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#0f172a'; targetCtx.lineWidth = 1.3;
-    targetCtx.beginPath(); targetCtx.ellipse(-9, 2, 3.5, 4.5, -0.4, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.roundRect(-8, -2, 16, 11, 5); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.arc(4, -6, 6.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-
-    if (petId === 'bunny') {
-      targetCtx.beginPath(); targetCtx.ellipse(1, -15, 2, 5.5, -0.2, 0, Math.PI * 2); targetCtx.ellipse(6, -15, 2, 5.5, 0.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    } else if (petId === 'koala') {
-      targetCtx.beginPath(); targetCtx.arc(-2, -10, 3.2, 0, Math.PI * 2); targetCtx.arc(9, -10, 3.2, 0, Math.PI * 2); targetCtx.fill();
-    }
-
-    targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(6.5, -6.5, 1.6, 0, Math.PI * 2); targetCtx.fill();
-  }
-  targetCtx.restore();
-}
-
-function drawBlockyGolem(palette) {
-  ctx.fillStyle = palette.tissue;
-  ctx.beginPath();
-  ctx.roundRect(-24, -22, 48, 44, 10);
-  ctx.fill();
-
-  // Segmented legs (thigh + shin)
-  ctx.fillStyle = palette.rockDark;
-  ctx.strokeStyle = palette.crack;
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.roundRect(-19, 10, 13, 9, 3);
-  ctx.roundRect(-19, 20, 13, 9, 3);
-  ctx.roundRect(6, 10, 13, 9, 3);
-  ctx.roundRect(6, 20, 13, 9, 3);
-  ctx.fill(); ctx.stroke();
-
-  // Clear pectoral plates + abdominal plate
-  ctx.fillStyle = palette.rock;
-  ctx.strokeStyle = palette.crack;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.roundRect(-22, -17, 20, 14, 4);
-  ctx.roundRect(2, -17, 20, 14, 4);
-  ctx.roundRect(-16, -1, 32, 10, 3);
-  ctx.fill(); ctx.stroke();
-
-  // Segmented arms (shoulder/bicep + forearm)
-  ctx.fillStyle = palette.rockLight;
-  ctx.beginPath();
-  ctx.roundRect(-35, -18, 13, 13, 4);
-  ctx.roundRect(-36, -3, 14, 14, 4);
-  ctx.roundRect(22, -18, 13, 13, 4);
-  ctx.roundRect(22, -3, 14, 14, 4);
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = palette.rock;
-  ctx.beginPath();
-  ctx.roundRect(-14, -34, 28, 20, 4);
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = palette.eye;
-  ctx.fillRect(-9, -28, 6, 4);
-  ctx.fillRect(3, -28, 6, 4);
-
-  ctx.fillStyle = palette.tissue;
-  ctx.fillRect(-9, -21, 18, 5);
-  ctx.fillStyle = palette.eye;
-  ctx.fillRect(-7, -21, 3, 2);
-  ctx.fillRect(-1, -18, 3, 2);
-  ctx.fillRect(5, -21, 3, 2);
-}
-
-const GOLEM_VARIANTS = {
-  golem: { outline: '#1e1b18', hi: '#cab39e', mid: '#b0967f', sh: '#8c725b', eye: '#f6a3f6' },
-  ice:   { outline: '#082f49', hi: '#e0f2fe', mid: '#7dd3fc', sh: '#0284c7', eye: '#fef08a' },
-  lava:  { outline: '#1c0a00', hi: '#fde047', mid: '#f97316', sh: '#9a3412', eye: '#fef9c3' }
-};
-
-function drawShapeGolem(variantKey = 'golem') {
-  const pal = GOLEM_VARIANTS[variantKey] || GOLEM_VARIANTS.golem;
-  const legBob = Math.sin(tick * 0.08 + 3.0) * 2.5;
-  const torsoBob = Math.sin(tick * 0.08 + 0.4) * 3.5;
-  const leftArmBob = Math.sin(tick * 0.08 + 1.0) * 5.0;
-  const rightArmBob = Math.sin(tick * 0.08 + 2.2) * 5.0;
-  const headBob = Math.sin(tick * 0.08) * 4.5;
-
-  ctx.save();
-  ctx.scale(1.45, 1.45);
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = pal.outline;
-
-  // Legs (grounded at y = 28)
-  ctx.fillStyle = pal.sh;
-  ctx.beginPath();
-  ctx.roundRect(-18, 6 + legBob, 13, 22 - legBob, 4);
-  ctx.roundRect(5, 6 + legBob, 13, 22 - legBob, 4);
-  ctx.fill(); ctx.stroke();
-
-  // Torso + connected shoulders & clavicle bridge (no seam gap)
-  ctx.fillStyle = pal.mid;
-  ctx.beginPath();
-  ctx.roundRect(-24, -18 + torsoBob, 48, 28, 7);
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = pal.hi;
-  ctx.beginPath();
-  ctx.roundRect(-21, -16 + torsoBob, 22, 11, 4);
-  ctx.fill();
-
-  // Left & right arms
-  ctx.fillStyle = pal.mid;
-  ctx.beginPath();
-  ctx.roundRect(-34, -14 + leftArmBob, 11, 26, 5);
-  ctx.roundRect(23, -14 + rightArmBob, 11, 26, 5);
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = pal.sh;
-  ctx.beginPath();
-  ctx.roundRect(-35, 6 + leftArmBob, 13, 10, 4);
-  ctx.roundRect(22, 6 + rightArmBob, 13, 10, 4);
-  ctx.fill(); ctx.stroke();
-
-  // Head + glowing eyes
-  ctx.fillStyle = pal.mid;
-  ctx.beginPath();
-  ctx.roundRect(-13, -38 + headBob, 26, 20, 5);
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = pal.hi;
-  ctx.beginPath();
-  ctx.roundRect(-11, -36 + headBob, 12, 6, 3);
-  ctx.fill();
-  ctx.fillStyle = pal.eye;
-  ctx.fillRect(-8, -30 + headBob, 5, 5);
-  ctx.fillRect(3, -30 + headBob, 5, 5);
-
-  ctx.restore();
-}
-
-function drawShapeWitch() {
-  // Only hands and head+hat together as one bob up and down; cloak & body stay stationary
-  const headHatBob = Math.sin(tick * 0.08) * 2.4;
-  const handBob = Math.sin(tick * 0.08 + 1.2) * 2.6;
-
-  ctx.save();
-  ctx.lineWidth = 1.6;
-  ctx.strokeStyle = '#0f172a';
-
-  // Stationary outer blue-slate cloak & inner dark robe panel (feet at y = 28)
-  ctx.fillStyle = '#244763';
-  ctx.beginPath();
-  ctx.moveTo(-14, -14);
-  ctx.lineTo(14, -14);
-  ctx.lineTo(31, 28);
-  ctx.lineTo(-31, 28);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#181520';
-  ctx.beginPath();
-  ctx.rect(-10, -14, 20, 42);
-  ctx.fill(); ctx.stroke();
-
-  // Bobbing green hands (left & right)
-  ctx.fillStyle = '#9dd42b';
-  ctx.beginPath();
-  ctx.rect(-18, -2 + handBob, 9, 9);
-  ctx.rect(9, -1 + handBob, 9, 9);
-  ctx.fill(); ctx.stroke();
-
-  // Head + Hat moving together as one single unit
-  ctx.save();
-  ctx.translate(0, headHatBob);
-
-  // Lime-green rounded head
-  ctx.fillStyle = '#9dd42b';
-  ctx.beginPath();
-  ctx.roundRect(-10, -31, 20, 18, 4);
-  ctx.fill(); ctx.stroke();
-
-  // Diamond eyes & crescent smile
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.moveTo(-5, -26); ctx.lineTo(-3, -24); ctx.lineTo(-5, -22); ctx.lineTo(-7, -24);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(5, -26); ctx.lineTo(7, -24); ctx.lineTo(5, -22); ctx.lineTo(3, -24);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#cbd5e1';
-  ctx.beginPath();
-  ctx.arc(0, -15, 5.5, Math.PI * 1.15, Math.PI * 1.85);
-  ctx.arc(0, -13, 3.2, Math.PI * 1.85, Math.PI * 1.15, true);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  // Dark navy witch hat (brim + pointed crown with swept tip)
-  ctx.fillStyle = '#191b33';
-  ctx.beginPath();
-  ctx.ellipse(0, -31, 23, 5.2, 0, 0, Math.PI * 2);
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#16384d';
-  ctx.beginPath();
-  ctx.ellipse(0, -32, 9.5, 1.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#191b33';
-  ctx.beginPath();
-  ctx.moveTo(-9, -32);
-  ctx.lineTo(-17, -47);
-  ctx.lineTo(9, -44);
-  ctx.lineTo(9, -32);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  ctx.restore();
-  ctx.restore();
-}
-
-function drawShapeSlime(variantKey = 'slime', accentCol = '#22c55e') {
-  const pulse = Math.sin(tick * 0.14);
-  const sx = 1 + pulse * 0.08;
-  const sy = 1 - pulse * 0.08;
-  const hop = Math.abs(Math.sin(tick * 0.09)) * -5;
-  const fillCol = variantKey === 'ice_slime' ? '#38bdf8'
-                : variantKey === 'magma_slime' ? '#f97316'
-                : (accentCol || '#22c55e');
-
-  ctx.save();
-  ctx.translate(0, 28 + hop);
-  ctx.scale(sx * 1.35, sy * 1.35);
-  ctx.lineWidth = 2.4;
-  ctx.strokeStyle = '#052e16';
-
-  // Slime dome body
-  ctx.fillStyle = fillCol;
-  ctx.beginPath();
-  ctx.moveTo(-20, 0);
-  ctx.quadraticCurveTo(-20, -24, 0, -24);
-  ctx.quadraticCurveTo(20, -24, 20, 0);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  // Inner skull & tiny bone accents
-  ctx.fillStyle = '#d9f99d';
-  ctx.beginPath();
-  ctx.arc(0, -10, 6.5, 0, Math.PI * 2);
-  ctx.fillRect(-4, -5, 8, 4);
-  ctx.fill();
-  ctx.fillStyle = '#14532d';
-  ctx.fillRect(-3.5, -11, 2.2, 2.5);
-  ctx.fillRect(1.3, -11, 2.2, 2.5);
-
-  ctx.fillStyle = '#ecfccb';
-  ctx.fillRect(-26, -4, 5, 2.2);
-  ctx.fillRect(21, -4, 5, 2.2);
-
-  ctx.restore();
-}
-
-function getEncounterVariantSeed(en) {
-  const src = `${state.activeRealm}-${state.encounterIdx}-${en.name}-${en.visualType}`;
-  let h = 0;
-  for (let i = 0; i < src.length; i++) {
-    h = (h * 31 + src.charCodeAt(i)) % 997;
-  }
-  return h;
-}
-
-function drawNewWolf(boost = 0) {
-  const stride = tick * (0.11 + boost * 0.08);
-  const hop = Math.abs(Math.sin(stride)) * -10;
-  const legA = Math.sin(stride) * 8;
-  const legB = Math.sin(stride + Math.PI) * 8;
-  const tailWag = Math.cos(stride * 1.4) * 7;
-
-  ctx.save();
-  ctx.translate(0, hop + 8);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#090d16';
-
-  ctx.strokeStyle = '#64748b';
-  ctx.lineWidth = 4.5;
-  ctx.beginPath();
-  ctx.moveTo(20, -4);
-  ctx.quadraticCurveTo(33, -11 + tailWag, 37, -18 + tailWag);
-  ctx.stroke();
-
-  ctx.fillStyle = '#334155';
-  ctx.strokeStyle = '#090d16';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.roundRect(9 + legB * 0.5, 2, 7, 15, 3);
-  ctx.roundRect(-15 + legA * 0.5, 2, 7, 15, 3);
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#475569';
-  ctx.beginPath();
-  ctx.roundRect(13 + legA * 0.6, 3, 7, 15, 3);
-  ctx.roundRect(-11 + legB * 0.6, 3, 7, 15, 3);
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#64748b';
-  ctx.beginPath();
-  ctx.roundRect(-21, -13, 44, 19, 8);
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#cbd5e1';
-  ctx.beginPath();
-  ctx.ellipse(-14, -5, 8, 9, 0.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.save();
-  ctx.translate(-21, -15);
-  ctx.rotate(Math.sin(stride) * 0.07);
-  ctx.fillStyle = '#64748b';
-  ctx.beginPath();
-  ctx.moveTo(-4, -5); ctx.lineTo(-8, -17); ctx.lineTo(3, -8);
-  ctx.moveTo(4, -5); ctx.lineTo(7, -17); ctx.lineTo(10, -7);
-  ctx.fill(); ctx.stroke();
-
-  ctx.beginPath();
-  ctx.roundRect(-17, -6, 24, 14, 5);
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#facc15';
-  ctx.fillRect(-7, -3, 3.5, 3);
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.moveTo(-13, 5); ctx.lineTo(-11, 8.5); ctx.lineTo(-9, 5);
-  ctx.fill();
-  ctx.restore();
-  ctx.restore();
-}
-
-function drawNewTreant(mode = 'canopy', boost = 0) {
-  const sway = Math.sin(tick * (0.045 + boost * 0.05)) * 4.0;
-  const popOut = mode === 'popout'
-    ? Math.max(0, Math.sin(tick * 0.035)) * 12
-    : Math.sin(tick * 0.05) * 3;
-
-  ctx.save();
-  ctx.scale(1.38, 1.38);
-  ctx.lineWidth = 2.2;
-  ctx.strokeStyle = '#1c1006';
-
-  ctx.fillStyle = '#451a03';
-  ctx.beginPath();
-  ctx.moveTo(-18, 10); ctx.lineTo(-28, 22); ctx.lineTo(-11, 22); ctx.lineTo(-6, 11);
-  ctx.moveTo(18, 10); ctx.lineTo(28, 22); ctx.lineTo(11, 22); ctx.lineTo(6, 11);
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = mode === 'bramble' ? '#5c2d16' : '#6b3818';
-  ctx.beginPath();
-  ctx.roundRect(-15, -28, 30, 40, 7);
-  ctx.fill(); ctx.stroke();
-
-  ctx.save();
-  ctx.translate(-10 - popOut * 0.45, -14 + Math.sin(tick * 0.07) * 1.8);
-  ctx.fillStyle = '#4d7c0f';
-  ctx.beginPath();
-  ctx.roundRect(-9, -7, 16, 14, 4);
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#fde047';
-  ctx.fillRect(-6, -2.5, 3, 3);
-  ctx.fillRect(-0.5, -2.5, 3, 3);
-  ctx.restore();
-
-  ctx.strokeStyle = '#5c260a';
-  ctx.lineWidth = 4.5;
-  ctx.beginPath();
-  ctx.moveTo(-14, -20); ctx.quadraticCurveTo(-28, -27 + sway, -34, -16 + sway);
-  ctx.moveTo(14, -20); ctx.quadraticCurveTo(28, -28 - sway, 34, -18 - sway);
-  ctx.stroke();
-
-  const leafMain = mode === 'bramble' ? '#3f6212' : '#15803d';
-  const leafHi = mode === 'bramble' ? '#84cc16' : '#4ade80';
-  ctx.fillStyle = leafMain;
-  ctx.beginPath();
-  ctx.arc(sway * 0.5, -35, 23, 0, Math.PI * 2);
-  ctx.arc(-18 + sway * 0.4, -30, 15, 0, Math.PI * 2);
-  ctx.arc(18 + sway * 0.6, -30, 15, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = leafHi;
-  ctx.beginPath();
-  ctx.arc(-5 + sway * 0.5, -40, 11, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.restore();
-}
-
-const HUMAN_ENEMY_SKINS = [
-  '#ffedd5', // Porcelain
-  '#fed7aa', // Warm Peach
-  '#f6ad55', // Golden Tan
-  '#e0a96d', // Honey Olive
-  '#c68642', // Warm Caramel
-  '#8d5524', // Rich Umber
-  '#5c3317', // Deep Mahogany
-  '#4a2c11'  // Espresso
-];
-
-function getEnemyHumanSkin(en) {
-  const seed = getEncounterVariantSeed(en || { name: 'foe', visualType: 'human' });
-  return HUMAN_ENEMY_SKINS[seed % HUMAN_ENEMY_SKINS.length];
-}
-
-function drawNewDwarf(altStyle = false, boost = 0, skinCol = '#fde68a') {
-  const swing = Math.sin(tick * (0.1 + boost * 0.08));
-  const step = Math.sin(tick * 0.1 + 0.8) * 4;
-  const hop = altStyle ? Math.abs(Math.sin(tick * 0.09 + 0.5)) * -5 : 0;
-
-  ctx.save();
-  ctx.translate(0, hop + 6);
-  ctx.scale(1.15, 1.15);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#090d16';
-
-  ctx.fillStyle = altStyle ? '#334155' : '#1e293b';
-  ctx.fillRect(-9 + step * 0.35, 7, 6.5, 13);
-  ctx.fillRect(2.5 - step * 0.35, 7, 6.5, 13);
-
-  ctx.fillStyle = altStyle ? '#1d4ed8' : '#92400e';
-  ctx.beginPath();
-  ctx.roundRect(-13, -9, 26, 18, 5);
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = skinCol;
-  ctx.beginPath();
-  ctx.arc(0, -16, 8.5, 0, Math.PI * 2);
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = altStyle ? '#d97706' : '#f8fafc';
-  ctx.beginPath();
-  ctx.moveTo(-8, -14); ctx.lineTo(8, -14); ctx.lineTo(4.5, 2); ctx.lineTo(-4.5, 2);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#94a3b8';
-  ctx.beginPath();
-  ctx.arc(0, -19, 9.5, Math.PI, 0);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  ctx.save();
-  ctx.translate(-15, -4);
-  ctx.rotate(swing * 0.6);
-  ctx.strokeStyle = '#78350f';
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(0, 10); ctx.lineTo(0, -12); ctx.stroke();
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 2.8;
-  ctx.beginPath(); ctx.moveTo(-8, -12); ctx.quadraticCurveTo(0, -15, 8, -12); ctx.stroke();
-  ctx.restore();
-
-  ctx.restore();
-}
-
-function drawShapedPirate(variant = 'deckhand', boost = 0, skinCol = '#fed7aa') {
-  const p = tick * (0.09 + boost * 0.07);
-  const sway = Math.sin(p) * 0.06;
-  const bob = Math.abs(Math.sin(p)) * -4.5;
-  const stride = Math.sin(p) * 4;
-  const slash = Math.sin(p) * 0.45;
-  const isCaptain = variant === 'captain';
-  const isBruiser = variant === 'bruiser';
-
-  ctx.save();
-  ctx.translate(0, bob + 8);
-  ctx.rotate(sway);
-  ctx.scale(isBruiser ? 1.24 : 1.16, isBruiser ? 1.20 : 1.16);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#090d16';
-
-  // Flared captain coat-tails behind legs
-  if (isCaptain) {
-    ctx.fillStyle = '#7f1d1d';
-    ctx.beginPath();
-    ctx.moveTo(-12, 2);
-    ctx.lineTo(-19, 18);
-    ctx.lineTo(-6, 16);
-    ctx.lineTo(0, 8);
-    ctx.lineTo(6, 16);
-    ctx.lineTo(19, 18);
-    ctx.lineTo(12, 2);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-  }
-
-  // Articulated legs + cuffed pirate boots
-  ctx.fillStyle = '#1e293b';
-  ctx.beginPath();
-  ctx.roundRect(-11 + stride * 0.4, 4, 8, 12, 3);
-  ctx.roundRect(3 - stride * 0.4, 4, 8, 12, 3);
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#451a03';
-  ctx.beginPath();
-  ctx.roundRect(-12 + stride * 0.4, 12, 9, 8, 2);
-  ctx.roundRect(3 - stride * 0.4, 12, 9, 8, 2);
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(-12.5 + stride * 0.4, 11, 10, 3);
-  ctx.fillRect(2.5 - stride * 0.4, 11, 10, 3);
-
-  // V-tapered broad-shouldered torso & cinched waist
-  const topW = isBruiser ? 19 : 16;
-  const waistW = isBruiser ? 13 : 10;
-  ctx.fillStyle = isCaptain ? '#991b1b' : isBruiser ? '#334155' : '#f8fafc';
-  ctx.beginPath();
-  ctx.moveTo(-topW, -14);
-  ctx.lineTo(topW, -14);
-  ctx.lineTo(waistW, 5);
-  ctx.lineTo(-waistW, 5);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  if (!isCaptain && !isBruiser) {
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-14, -9, 28, 2.6);
-    ctx.fillRect(-12, -3, 24, 2.6);
-    ctx.fillStyle = '#1e293b';
-    ctx.beginPath();
-    ctx.moveTo(-topW, -14); ctx.lineTo(-8, -14); ctx.lineTo(-5, 5); ctx.lineTo(-waistW, 5);
-    ctx.moveTo(topW, -14); ctx.lineTo(8, -14); ctx.lineTo(5, 5); ctx.lineTo(waistW, 5);
-    ctx.closePath(); ctx.fill();
-  } else if (isCaptain) {
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.moveTo(-5, -14); ctx.lineTo(5, -14); ctx.lineTo(3, 2); ctx.lineTo(-3, 2);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(-6, -13); ctx.lineTo(-4, 4);
-    ctx.moveTo(6, -13); ctx.lineTo(4, 4);
-    ctx.stroke();
-    ctx.strokeStyle = '#090d16';
-    ctx.lineWidth = 2;
-  } else {
-    ctx.strokeStyle = '#92400e';
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.moveTo(-15, -13); ctx.lineTo(11, 4);
-    ctx.stroke();
-    ctx.strokeStyle = '#090d16';
-    ctx.lineWidth = 2;
-  }
-
-  // Sash & gold buckle belt
-  ctx.fillStyle = isCaptain ? '#f59e0b' : '#dc2626';
-  ctx.fillRect(-waistW - 0.5, 1, waistW * 2 + 1, 4.5);
-  ctx.strokeRect(-waistW - 0.5, 1, waistW * 2 + 1, 4.5);
-  ctx.fillStyle = '#fde047';
-  ctx.fillRect(-3.5, 0.5, 7, 5.5);
-  ctx.strokeRect(-3.5, 0.5, 7, 5.5);
-
-  // Rear arm (hook or fist)
-  ctx.save();
-  ctx.translate(topW - 1, -11);
-  ctx.rotate(-slash * 0.4);
-  ctx.fillStyle = isCaptain ? '#991b1b' : skinCol;
-  ctx.beginPath(); ctx.roundRect(-2, 0, 6.5, 13, 3); ctx.fill(); ctx.stroke();
-  if (isBruiser) {
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.arc(1.5, 16, 4, 0, Math.PI * 1.4); ctx.stroke();
-    ctx.strokeStyle = '#090d16';
-    ctx.lineWidth = 2;
-  }
-  ctx.restore();
-
-  // Head, beard/eyepatch & tricorn/bandana
-  ctx.fillStyle = skinCol;
-  ctx.beginPath(); ctx.arc(0, -22, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-  if (isCaptain || isBruiser) {
-    ctx.fillStyle = isCaptain ? '#1e1b4b' : '#451a03';
-    ctx.beginPath();
-    ctx.arc(0, -20, 9.5, 0.15 * Math.PI, 0.85 * Math.PI);
-    ctx.fill();
-  }
-
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(-5, -24, 3, 3);
-  if (isCaptain || isBruiser) {
-    ctx.beginPath(); ctx.arc(3.5, -22.5, 2.5, 0, Math.PI * 2); ctx.fill();
-    ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.moveTo(-8, -26); ctx.lineTo(8, -20); ctx.stroke();
-    ctx.lineWidth = 2;
-  } else {
-    ctx.fillRect(2, -24, 3, 3);
-  }
-
-  if (isCaptain) {
-    ctx.fillStyle = '#1e1b4b';
-    ctx.beginPath();
-    ctx.moveTo(-19, -27);
-    ctx.quadraticCurveTo(0, -24, 19, -27);
-    ctx.lineTo(11, -37);
-    ctx.quadraticCurveTo(0, -33, -11, -37);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(-3, -33, 6, 3);
-  } else {
-    ctx.fillStyle = isBruiser ? '#0f172a' : '#dc2626';
-    ctx.beginPath();
-    ctx.arc(0, -24, 10, Math.PI, 0);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    const flutter = Math.sin(p * 1.5) * 2.5;
-    ctx.beginPath();
-    ctx.moveTo(9, -25); ctx.lineTo(16, -27 + flutter); ctx.lineTo(14, -22 + flutter);
-    ctx.closePath(); ctx.fill();
-  }
-
-  // Front sword arm + curved cutlass
-  ctx.save();
-  ctx.translate(-topW + 1, -11);
-  ctx.rotate(slash);
-  ctx.fillStyle = isCaptain ? '#991b1b' : skinCol;
-  ctx.beginPath(); ctx.roundRect(-4.5, 0, 6.5, 13, 3); ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#facc15';
-  ctx.fillRect(-7, 11, 11, 3);
-  ctx.fillStyle = '#e2e8f0';
-  ctx.beginPath();
-  ctx.moveTo(-3, 11);
-  ctx.quadraticCurveTo(-11, -4, -5, -18);
-  ctx.quadraticCurveTo(-2, -5, 1, 11);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-  ctx.restore();
-
-  ctx.restore();
-}
-
-function drawFourArmedTreant(isBoss = false, boost = 0, paletteOverride = null) {
-  const phase = tick * (0.065 + boost * 0.06);
-  const upperArmSwing = Math.sin(phase) * 0.16;
-  const lowerArmSwing = Math.sin(phase + 1.1) * 0.14;
-  // Head uses only a slight vertical rise and fall like heavy breathing (no horizontal/circular sway)
-  const headBreathY = Math.sin(phase * 0.85) * 2.2;
-  const bangSwing = Math.sin(phase * 1.15) * 4.5;
-  const vineSwing = Math.sin(phase * 0.85 + 0.7) * 6.5;
-  const legBob = Math.sin(phase) * 1.5;
-
-  const pal = paletteOverride || {
-    outline: '#071a05',
-    darkWood: '#0f380c',
-    midWood: '#164d11',
-    shoulderBrown: '#423315',
-    leafGreen: '#15991c',
-    leafBright: '#22c55e',
-    eyeCol: '#facc15'
-  };
-  const { outline, darkWood, midWood, shoulderBrown, leafGreen, leafBright, eyeCol } = pal;
-
-  ctx.save();
-  ctx.translate(0, -14);
-  ctx.scale(isBoss ? 1.05 : 1.18, isBoss ? 1.05 : 1.18);
-  ctx.lineWidth = 1.6;
-  ctx.strokeStyle = outline;
-
-  // 1. Upper Pair of Arms
-  [-1, 1].forEach(dir => {
-    ctx.save();
-    ctx.translate(dir * 16, -18);
-    ctx.rotate(dir * upperArmSwing);
-
-    ctx.fillStyle = darkWood;
-    ctx.beginPath();
-    ctx.moveTo(0, -4);
-    ctx.lineTo(dir * 14, -14);
-    ctx.lineTo(dir * 32, -12);
-    ctx.lineTo(dir * 32, -4);
-    ctx.lineTo(dir * 16, -6);
-    ctx.lineTo(0, 4);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(dir * 32, -12);
-    ctx.lineTo(dir * 44, -13);
-    ctx.lineTo(dir * 35, -9);
-    ctx.lineTo(dir * 46, -5);
-    ctx.lineTo(dir * 34, -6);
-    ctx.lineTo(dir * 42, -2);
-    ctx.lineTo(dir * 32, -4);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    ctx.restore();
-  });
-
-  // 2. Legs & Rooted Feet
-  [-1, 1].forEach(dir => {
-    ctx.fillStyle = darkWood;
-    ctx.beginPath();
-    ctx.moveTo(dir * 6, 12);
-    ctx.lineTo(dir * 18, 12);
-    ctx.lineTo(dir * 21, 28 + legBob);
-    ctx.lineTo(dir * 19, 36);
-    ctx.lineTo(dir * 25, 36);
-    ctx.lineTo(dir * 11, 36);
-    ctx.lineTo(dir * 11, 28 + legBob);
-    ctx.lineTo(dir * 6, 16);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-  });
-
-  // 3. Trunk Torso
-  ctx.fillStyle = midWood;
-  ctx.beginPath();
-  ctx.moveTo(-16, -22);
-  ctx.lineTo(16, -22);
-  ctx.lineTo(15, 6);
-  ctx.lineTo(18, 14);
-  ctx.lineTo(-18, 14);
-  ctx.lineTo(-15, 6);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  // 4. Lower Pair of Arms
-  [-1, 1].forEach(dir => {
-    ctx.save();
-    ctx.translate(dir * 17, -14);
-    ctx.rotate(dir * lowerArmSwing);
-
-    ctx.fillStyle = midWood;
-    ctx.beginPath();
-    ctx.moveTo(0, -3);
-    ctx.lineTo(dir * 12, 8);
-    ctx.lineTo(dir * 10, 24);
-    ctx.lineTo(dir * 3, 24);
-    ctx.lineTo(dir * 4, 10);
-    ctx.lineTo(0, 5);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(dir * 3, 24);
-    ctx.lineTo(dir * 1, 35);
-    ctx.lineTo(dir * 6, 27);
-    ctx.lineTo(dir * 7, 38);
-    ctx.lineTo(dir * 9, 27);
-    ctx.lineTo(dir * 13, 34);
-    ctx.lineTo(dir * 10, 24);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    ctx.restore();
-  });
-
-  // 5. Flared Brown Shoulder Caps + Mushrooms Growing From Shoulders + Hanging Vines
-  [-1, 1].forEach(dir => {
-    ctx.fillStyle = shoulderBrown;
-    ctx.beginPath();
-    ctx.moveTo(dir * 8, -22);
-    ctx.lineTo(dir * 21, -21);
-    ctx.lineTo(dir * 33, -13);
-    ctx.lineTo(dir * 11, -13);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    const shX = dir * 21;
-    const shY = -20;
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(shX - 1.5, shY - 7, 3, 7);
-    ctx.fillRect(shX + dir * 4 - 1, shY - 5, 2.2, 5);
-
-    ctx.fillStyle = isBoss ? '#e879f9' : '#f43f5e';
-    ctx.beginPath();
-    ctx.ellipse(shX, shY - 7, 6.5, 3.2, 0, Math.PI, 0);
-    ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = isBoss ? '#38bdf8' : '#facc15';
-    ctx.beginPath();
-    ctx.ellipse(shX + dir * 4, shY - 5, 4.5, 2.3, 0, Math.PI, 0);
-    ctx.fill(); ctx.stroke();
-
-    ctx.strokeStyle = leafBright;
-    ctx.lineWidth = 2;
-    for (let hv = 0; hv < 2; hv++) {
-      const vx = dir * (23 + hv * 6);
-      const vy = -13;
-      const vLen = 18 + hv * 6;
-      ctx.beginPath();
-      ctx.moveTo(vx, vy);
-      ctx.quadraticCurveTo(vx + vineSwing * 0.5, vy + vLen * 0.5, vx + vineSwing, vy + vLen);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = outline;
-    ctx.lineWidth = 1.6;
-  });
-
-  // 6. Head (Vertical Breathing Rise & Fall Only) & Swinging Tree-Vine Bangs
-  ctx.save();
-  ctx.translate(0, headBreathY);
-
-  ctx.fillStyle = '#140c05';
-  ctx.beginPath();
-  ctx.roundRect(-10, -33, 20, 17, 3);
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = eyeCol;
-  [-4.5, 4.5].forEach(ex => {
-    ctx.beginPath();
-    ctx.moveTo(ex, -29);
-    ctx.lineTo(ex + 2.6, -24.5);
-    ctx.lineTo(ex, -20);
-    ctx.lineTo(ex - 2.6, -24.5);
-    ctx.closePath();
-    ctx.fill();
-  });
-
-  // Leafy swinging beard matching his swinging hair (`leafBright` & `bangSwing`)!
-  ctx.fillStyle = leafBright;
-  ctx.beginPath();
-  ctx.moveTo(-10, -18);
-  ctx.lineTo(-7 + bangSwing * 0.75, -5);
-  ctx.lineTo(-3 + bangSwing * 0.45, -13);
-  ctx.lineTo(bangSwing * 0.9, -4);
-  ctx.lineTo(3 + bangSwing * 0.45, -13);
-  ctx.lineTo(7 + bangSwing * 0.75, -5);
-  ctx.lineTo(10, -18);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = leafGreen;
-  ctx.beginPath();
-  ctx.moveTo(-12, -31);
-  ctx.lineTo(-12, -42);
-  ctx.lineTo(-5, -38);
-  ctx.lineTo(-4, -46);
-  ctx.lineTo(4, -39);
-  ctx.lineTo(9, -46);
-  ctx.lineTo(11, -31);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = leafBright;
-  ctx.beginPath();
-  ctx.moveTo(-11, -35);
-  ctx.lineTo(-15 + bangSwing * 0.7, -14);
-  ctx.lineTo(-10 + bangSwing * 0.4, -22);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(-2, -36);
-  ctx.lineTo(bangSwing, -13);
-  ctx.lineTo(2, -36);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(11, -35);
-  ctx.lineTo(15 + bangSwing * 0.7, -14);
-  ctx.lineTo(10 + bangSwing * 0.4, -22);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.restore();
-  ctx.restore();
-}
-
-function drawArticulatedArm(sx, sy, ang1, len1, ang2, len2, w1, w2, col1, col2, strokeCol = '#090d16') {
-  const ex = sx + Math.cos(ang1) * len1;
-  const ey = sy + Math.sin(ang1) * len1;
-  const wx = ex + Math.cos(ang1 + ang2) * len2;
-  const wy = ey + Math.sin(ang1 + ang2) * len2;
-
-  ctx.save();
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = strokeCol; ctx.lineWidth = w1 + 3;
-  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
-  ctx.strokeStyle = col1; ctx.lineWidth = w1;
-  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
-
-  ctx.strokeStyle = strokeCol; ctx.lineWidth = w2 + 3;
-  ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(wx, wy); ctx.stroke();
-  ctx.strokeStyle = col2; ctx.lineWidth = w2;
-  ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(wx, wy); ctx.stroke();
-  ctx.restore();
-  return { ex, ey, wx, wy, totalAng: ang1 + ang2 };
-}
-
-function getEnemyAttackProgress() {
-  if (!state.enemyAttackStart) return 0;
-  const elapsed = performance.now() - state.enemyAttackStart;
-  if (elapsed < 0 || elapsed > 1050) return 0;
-  return elapsed / 1050;
-}
-
-function drawBoneCaptainJuggernaut(atk) {
-  let pose = 0;
-  if (atk > 0) {
-    if (atk < 0.22) pose = atk / 0.22;
-    else if (atk < 0.78) pose = 1;
-    else pose = Math.max(0, 1 - (atk - 0.78) / 0.22);
-  }
-  const idleBreath = (1 - pose) * Math.sin(tick * 0.07) * 1.4;
-
-  ctx.save();
-  ctx.scale(1.16, 1.16);
-  ctx.lineWidth = 1.9;
-  ctx.strokeStyle = '#090d16';
-
-  const lHipX = -11 - pose * 4, lHipY = 8 + pose * 4;
-  const lKneeX = -13 - pose * 8, lKneeY = 19 + pose * 2;
-  const lFootX = -14 - pose * 7, lFootY = 28;
-
-  const rHipX = 11 + pose * 3, rHipY = 8 + pose * 4;
-  const rKneeX = 12 + pose * 10, rKneeY = 19 + pose * 2;
-  const rFootX = 13 + pose * 13, rFootY = 28;
-
-  const drawArmoredLeg = (hx, hy, kx, ky, fx, fy) => {
-    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 10; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.stroke();
-    ctx.strokeStyle = '#57534e'; ctx.lineWidth = 6.5;
-    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.stroke();
-
-    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 9.5;
-    ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
-    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
-
-    ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(kx, ky - 5); ctx.lineTo(kx + 5, ky); ctx.lineTo(kx, ky + 5); ctx.lineTo(kx - 5, ky); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = '#334155';
-    ctx.beginPath(); ctx.roundRect(fx - 7, fy - 3, 12, 6, 2); ctx.fill(); ctx.stroke();
-  };
-
-  drawArmoredLeg(rHipX, rHipY, rKneeX, rKneeY, rFootX, rFootY);
-  drawArmoredLeg(lHipX, lHipY, lKneeX, lKneeY, lFootX, lFootY);
-
-  const torsoX = -pose * 5;
-  const torsoY = -6 + pose * 6 + idleBreath;
-  const torsoLean = -pose * 0.24;
-
-  ctx.save();
-  ctx.translate(torsoX, torsoY);
-  ctx.rotate(torsoLean);
-
-  ctx.fillStyle = '#475569'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.8;
-  ctx.beginPath(); ctx.roundRect(-20, 8, 17, 9, 2); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.roundRect(3, 8, 17, 9, 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#cbd5e1';
-  [-15, -9, 8, 14].forEach(rx => { ctx.fillRect(rx, 11, 2, 2); });
-
-  ctx.fillStyle = '#991b1b';
-  ctx.beginPath(); ctx.moveTo(-21, 3); ctx.lineTo(21, 3); ctx.lineTo(19, 10); ctx.lineTo(-19, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(0, 9); ctx.lineTo(5, 22); ctx.lineTo(-2, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#94a3b8';
-  ctx.beginPath();
-  ctx.moveTo(-19, -15); ctx.quadraticCurveTo(0, -19, 19, -15);
-  ctx.lineTo(21, 4); ctx.quadraticCurveTo(0, 7, -21, 4);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#cbd5e1';
-  ctx.beginPath(); ctx.ellipse(-6, -6, 8, 6, -0.2, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.moveTo(-10, -4); ctx.lineTo(-2, -1); ctx.stroke();
-
-  ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(-17, -13); ctx.lineTo(0, -9); ctx.lineTo(17, -13);
-  ctx.moveTo(-14, 3); ctx.lineTo(0, -3); ctx.lineTo(14, 3);
-  ctx.stroke();
-
-  ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.8;
-  ctx.beginPath(); ctx.roundRect(-13, -19, 26, 7, 3); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#1e293b';
-  [-7, 0, 7].forEach(dx => { ctx.fillRect(dx - 1.5, -17, 3, 3); });
-
-  if (pose < 0.5) {
-    const rHand = drawArticulatedArm(-20, -11, 1.75, 11, -0.35, 10, 8.5, 7.5, '#991b1b', '#78350f');
-    ctx.fillStyle = '#f8fafc'; ctx.fillRect(-24, -8, 6, 3);
-    ctx.fillStyle = '#475569'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.roundRect(rHand.wx - 4, rHand.wy - 3, 8, 7, 2); ctx.fill(); ctx.stroke();
-
-    const lHand = drawArticulatedArm(20, -11, 1.15, 10, -2.35, 11, 8.5, 7.5, '#991b1b', '#78350f');
-    ctx.fillStyle = '#f8fafc'; ctx.fillRect(18, -8, 6, 3);
-
-    ctx.save();
-    ctx.translate(lHand.wx, lHand.wy);
-    ctx.rotate(-0.62);
-    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3.8;
-    ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(0, -20); ctx.stroke();
-    ctx.fillStyle = '#475569'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.roundRect(-4, -3, 8, 7, 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#64748b';
-    ctx.beginPath(); ctx.arc(0, -24, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#e2e8f0';
-    for (let a = 0; a < 7; a++) {
-      const ang = (a / 7) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(ang) * 8, -24 + Math.sin(ang) * 8);
-      ctx.lineTo(Math.cos(ang) * 14.5, -24 + Math.sin(ang) * 14.5);
-      ctx.lineTo(Math.cos(ang + 0.35) * 8, -24 + Math.sin(ang + 0.35) * 8);
-      ctx.closePath(); ctx.fill();
-    }
-    ctx.restore();
-  } else {
-    const backFist = drawArticulatedArm(20, -12, -0.35, 12, 0.45, 10, 8.5, 7.5, '#991b1b', '#78350f');
-    ctx.fillStyle = '#475569'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.roundRect(backFist.wx - 4, backFist.wy - 3, 8, 7, 2); ctx.fill(); ctx.stroke();
-
-    const slamHand = drawArticulatedArm(-20, -10, 1.92, 13, -0.15, 12, 9, 8, '#991b1b', '#78350f');
-    ctx.fillStyle = '#f8fafc'; ctx.fillRect(-25, -6, 6, 3);
-
-    ctx.save();
-    ctx.translate(slamHand.wx, slamHand.wy);
-    ctx.rotate(2.45);
-    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3.8;
-    ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, 18); ctx.stroke();
-    ctx.fillStyle = '#475569'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.roundRect(-4, -3, 8, 7, 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#64748b';
-    ctx.beginPath(); ctx.arc(0, 23, 10.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#e2e8f0';
-    for (let a = 0; a < 7; a++) {
-      const ang = (a / 7) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(ang) * 9, 23 + Math.sin(ang) * 9);
-      ctx.lineTo(Math.cos(ang) * 16, 23 + Math.sin(ang) * 16);
-      ctx.lineTo(Math.cos(ang + 0.35) * 9, 23 + Math.sin(ang + 0.35) * 9);
-      ctx.closePath(); ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  [[-20, -14, -0.35], [20, -14, 0.35]].forEach(([px, py, rot]) => {
-    ctx.save();
-    ctx.translate(px, py);
-    ctx.rotate(rot);
-    ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.roundRect(-9, -6, 18, 12, 4); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.5;
-    ctx.strokeRect(-7, -4, 14, 8);
-    ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(-2, -13); ctx.lineTo(1, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(2, -6); ctx.lineTo(5, -12); ctx.lineTo(7, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.restore();
-  });
-
-  const headX = -pose * 3;
-  const headY = -23 + pose * 3;
-  ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.8;
-  ctx.beginPath(); ctx.arc(headX, headY, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#64748b';
-  ctx.beginPath(); ctx.arc(headX, headY - 1, 8.8, Math.PI, 0); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#d97706';
-  ctx.fillRect(headX - 8.5, headY - 3, 17, 2.5);
-  ctx.fillRect(headX - 1.5, headY - 3, 3, 5);
-  ctx.fillStyle = '#090d16';
-  ctx.fillRect(headX - 5, headY, 3, 3);
-  ctx.fillRect(headX + 2, headY, 3, 3);
-  ctx.fillRect(headX - 4, headY + 5, 8, 2);
-
-  ctx.restore();
-
-  if (pose > 0.72) {
-    // Spawn a persistent ground crater when the mace smashes into the ground!
-    if (!state._lastMaceSmashTick || (tick - state._lastMaceSmashTick) > 35) {
-      state._lastMaceSmashTick = tick;
-      if (!Array.isArray(state.groundCraters)) state.groundCraters = [];
-      const baseEx = Math.min(W - 95, W * 0.78);
-      state.groundCraters.push({
-        x: baseEx - 38,
-        y: H - 35,
-        realm: state.activeRealm,
-        bornTick: tick
-      });
-      if (state.groundCraters.length > 8) state.groundCraters.shift();
-      if (typeof audio !== 'undefined') audio.tone(95, 'sawtooth', 0.22, 0, 0.22);
-    }
-
-    ctx.save();
-    ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
-    ctx.lineWidth = 2.8;
-    ctx.beginPath();
-    ctx.ellipse(-34, 28, 22, 5.5, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    // Flying rock debris chunks on impact
-    ctx.fillStyle = '#78716c';
-    [-46, -38, -26, -20].forEach((rx, idx) => {
-      ctx.fillRect(rx, 20 - (idx % 2) * 6, 4, 3);
-    });
-    ctx.restore();
-  }
-
-  ctx.restore();
-}
-
-function drawHowlingMadman(atk) {
-  // Inspired by Darkest Dungeon Madman: tattered straightjacket with dangling buckled straps,
-  // ragged trousers, wild hair, clutching head while howling, and pointing with a black shadowy tentacle!
-  const isPointing = atk > 0.15;
-  const twitch = Math.sin(tick * 0.28) * 1.6;
-  const strapSway = Math.sin(tick * 0.12) * 3.5;
-
-  ctx.save();
-  ctx.translate(twitch, 0);
-  ctx.lineWidth = 1.9;
-  ctx.strokeStyle = '#090d16';
-
-  // Ragged dark trousers with exposed bruised knees & sandals
-  ctx.fillStyle = '#44403c';
-  ctx.beginPath();
-  ctx.moveTo(-11, 5); ctx.lineTo(-2, 5); ctx.lineTo(-4, 23); ctx.lineTo(-13, 21); ctx.closePath();
-  ctx.moveTo(2, 5); ctx.lineTo(11, 5); ctx.lineTo(13, 22); ctx.lineTo(4, 23); ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  // Exposed knees & ragged trouser tears
-  ctx.fillStyle = '#c29b82';
-  ctx.fillRect(-10, 12, 5, 4);
-  ctx.fillRect(5, 13, 5, 4);
-  ctx.fillRect(-11, 22, 6, 5);
-  ctx.fillRect(5, 22, 6, 5);
-  ctx.fillStyle = '#1c1917';
-  ctx.fillRect(-12, 26, 8, 2.5);
-  ctx.fillRect(4, 26, 8, 2.5);
-
-  // Dangling center straightjacket belt strap with metal buckle
-  ctx.fillStyle = '#a8a29e';
-  ctx.fillRect(-2.5 + strapSway * 0.3, 6, 5, 16);
-  ctx.strokeRect(-2.5 + strapSway * 0.3, 6, 5, 16);
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.strokeRect(-3.5 + strapSway * 0.3, 18, 7, 4);
-  ctx.strokeStyle = '#090d16';
-
-  // Tattered straightjacket torso with horizontal straps & central silver buckle
-  ctx.fillStyle = '#d6d3d1';
-  ctx.beginPath();
-  ctx.moveTo(-14, -14); ctx.lineTo(14, -14); ctx.lineTo(12, 8); ctx.lineTo(-12, 8);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  // Horizontal straightjacket binding straps & center buckle
-  ctx.strokeStyle = '#57534e'; ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.moveTo(-13, -9); ctx.lineTo(13, -9);
-  ctx.moveTo(-12, -3); ctx.lineTo(12, -3);
-  ctx.moveTo(-12, 3); ctx.lineTo(12, 3);
-  ctx.stroke();
-  ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.6;
-  ctx.fillRect(-4, -5, 8, 6); ctx.strokeRect(-4, -5, 8, 6);
-
-  // Long dangling straightjacket sleeve straps hanging from shoulders
-  ctx.fillStyle = '#a8a29e';
-  ctx.beginPath();
-  ctx.moveTo(-14, -12); ctx.lineTo(-18 + strapSway, 14); ctx.lineTo(-13 + strapSway, 14); ctx.lineTo(-10, -8);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(14, -12); ctx.lineTo(18 - strapSway, 16); ctx.lineTo(13 - strapSway, 16); ctx.lineTo(10, -8);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  // Gaunted wild-haired head with dark shadowed eye sockets & howling mouth
-  ctx.fillStyle = '#c29b82';
-  ctx.beginPath(); ctx.arc(0, -22, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-  // Spiky wild thinning hair tufts
-  ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.5;
-  [[-6, -30, -9, -35], [-2, -31, -2, -36], [3, -31, 5, -36], [7, -29, 11, -33]].forEach(([x1, y1, x2, y2]) => {
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-  });
-
-  // Dark hollowed eyes & gritted howling mouth
-  ctx.fillStyle = '#090d16';
-  ctx.beginPath(); ctx.ellipse(-4, -22, 2.4, 3.0, 0, 0, Math.PI * 2); ctx.ellipse(3, -22, 2.4, 3.0, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#fef3c7';
-  ctx.fillRect(-5, -17, 7, 3);
-  ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1;
-  ctx.strokeRect(-5, -17, 7, 3);
-
-  if (!isPointing) {
-    // Idle pose: both hands clutching his head in madness!
-    ctx.fillStyle = '#c29b82'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.7;
-    ctx.beginPath();
-    ctx.moveTo(-13, -12); ctx.lineTo(-16, -24); ctx.lineTo(-7, -31); ctx.lineTo(-4, -27); ctx.lineTo(-10, -21); ctx.lineTo(-9, -11);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(13, -12); ctx.lineTo(16, -24); ctx.lineTo(7, -31); ctx.lineTo(4, -27); ctx.lineTo(10, -21); ctx.lineTo(9, -11);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else {
-    // Attack pose: one hand over mouth, the other outstretched POINTING left + black shadowy tentacle reaching out!
-    const reach = Math.sin(Math.min(1, (atk - 0.15) / 0.85) * Math.PI);
-    // Right hand clutching face
-    ctx.fillStyle = '#c29b82'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.7;
-    ctx.beginPath();
-    ctx.moveTo(11, -11); ctx.lineTo(8, -21); ctx.lineTo(1, -20); ctx.lineTo(3, -14);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-
-    // Outstretched pointing left arm toward hero!
-    ctx.fillStyle = '#d6d3d1';
-    ctx.fillRect(-26, -15, 14, 6); ctx.strokeRect(-26, -15, 14, 6);
-    ctx.fillStyle = '#c29b82';
-    ctx.beginPath();
-    ctx.moveTo(-26, -15); ctx.lineTo(-35, -13.5); ctx.lineTo(-35, -11.5); ctx.lineTo(-26, -10);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-
-    // Writhing BLACK SHADOWY TENTACLE reaching out from his pointing arm!
-    const tentLen = 36 + reach * 88;
-    const wave1 = Math.sin(tick * 0.25) * 11;
-    const wave2 = Math.cos(tick * 0.22) * 13;
-    ctx.save();
-    ctx.strokeStyle = 'rgba(9, 13, 22, 0.92)';
-    ctx.shadowColor = '#000000';
-    ctx.shadowBlur = 8;
-    ctx.lineCap = 'round';
-
-    // Main thick shadowy tentacle
-    ctx.lineWidth = 6.5;
-    ctx.beginPath();
-    ctx.moveTo(-28, -12);
-    ctx.bezierCurveTo(-28 - tentLen * 0.35, -12 + wave1, -28 - tentLen * 0.7, -12 - wave2, -28 - tentLen, -10 + wave1 * 0.5);
-    ctx.stroke();
-
-    // Tapered whipping tip & secondary shadow tendril
-    ctx.lineWidth = 2.8;
-    ctx.beginPath();
-    ctx.moveTo(-28 - tentLen * 0.55, -12 - wave2 * 0.6);
-    ctx.quadraticCurveTo(-28 - tentLen * 0.85, -24 + wave1, -28 - tentLen * 1.12, -18 - wave2 * 0.5);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  ctx.restore();
-}
-
-function drawBoneCourtier(atk) {
-  let elbowPhase = 0;
-  let splash = 0;
-  if (atk > 0) {
-    if (atk < 0.38) {
-      elbowPhase = -Math.sin((atk / 0.38) * (Math.PI / 2));
-    } else {
-      const upP = (atk - 0.38) / 0.62;
-      elbowPhase = -Math.cos(upP * Math.PI);
-      splash = Math.sin(upP * Math.PI);
-    }
-  }
-
-  const idleSway = Math.sin(tick * 0.08) * 0.03;
-  ctx.save();
-  ctx.rotate(idleSway - splash * 0.10);
-  ctx.lineWidth = 1.8; ctx.strokeStyle = '#090d16';
-
-  ctx.fillStyle = '#334155';
-  ctx.beginPath();
-  ctx.moveTo(-14, -12); ctx.lineTo(14, -12); ctx.lineTo(19, 25); ctx.lineTo(-19, 25);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#1e293b';
-  ctx.beginPath(); ctx.ellipse(0, -12, 16, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillRect(-19, 21, 38, 5);
-
-  ctx.fillStyle = '#facc15';
-  [-4, 2, 8, 14].forEach(cy => ctx.fillRect(-4, cy, 8, 2.5));
-
-  const dagHand = drawArticulatedArm(13, -8, 0.9, 11, 0.4, 10, 6.5, 3.8, '#475569', '#e2e8f0');
-  ctx.fillStyle = '#cbd5e1';
-  ctx.beginPath();
-  ctx.moveTo(dagHand.wx, dagHand.wy); ctx.lineTo(dagHand.wx + 3, dagHand.wy + 13); ctx.lineTo(dagHand.wx - 3, dagHand.wy + 11);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#e2e8f0';
-  ctx.beginPath(); ctx.arc(0, -22, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#090d16';
-  ctx.beginPath(); ctx.arc(-3.5, -22, 2.4, 0, Math.PI * 2); ctx.arc(3.5, -22, 2.4, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#dc2626'; ctx.fillRect(-4, -17, 8, 2.5);
-
-  ctx.fillStyle = '#1e293b';
-  ctx.beginPath(); ctx.ellipse(0, -29, 15, 4.5, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#facc15';
-  ctx.beginPath(); ctx.moveTo(-4, -31); ctx.lineTo(0, -37); ctx.lineTo(4, -31); ctx.closePath(); ctx.fill();
-
-  const upperArmAng = 2.45 + elbowPhase * 0.72;
-  const forearmBend = 1.25 - elbowPhase * 0.65;
-  const gobHand = drawArticulatedArm(-12, -8, upperArmAng, 12, forearmBend, 11, 6.5, 4.5, '#475569', '#64748b');
-
-  ctx.save();
-  ctx.translate(gobHand.wx, gobHand.wy);
-  ctx.rotate(-0.15 - splash * 0.95);
-  ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(-4, -8); ctx.lineTo(4, -8); ctx.lineTo(2, 0); ctx.lineTo(-2, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillRect(-3, 0, 6, 2);
-  ctx.restore();
-
-  if (splash > 0.15) {
-    const fly = (atk - 0.38) / 0.62;
-    ctx.save();
-    for (let d = 0; d < 12; d++) {
-      const frac = d / 11;
-      const sx = gobHand.wx - 6 - fly * (20 + frac * 44);
-      const sy = gobHand.wy - 8 - Math.sin(frac * Math.PI) * 16 + fly * (frac * 24) + (d % 3 - 1) * 4;
-      const rad = 2.2 + (d % 3) * 1.2;
-      ctx.fillStyle = d % 2 === 0 ? '#991b1b' : '#dc2626';
-      ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  ctx.restore();
-}
-
-function drawBoneMilitia(atk) {
-  let armAng = -2.25 + Math.sin(tick * 0.09) * 0.08;
-  let elbowAng = 0.45;
-  let bladeRelAng = -0.35;
-  let slashAlpha = 0;
-  let stepX = 0;
-
-  if (atk > 0) {
-    if (atk < 0.38) {
-      const w = Math.sin((atk / 0.38) * (Math.PI / 2));
-      armAng = -2.25 + w * 1.15;
-      elbowAng = 0.45 + w * 0.45;
-      bladeRelAng = -0.35 + w * 0.3;
-      stepX = w * 4;
-    } else {
-      const s = Math.min(1, (atk - 0.38) / 0.45);
-      const ease = Math.sin(s * (Math.PI / 2));
-      armAng = -1.10 - ease * 2.45;
-      elbowAng = 0.90 - ease * 0.75;
-      bladeRelAng = -0.05 - ease * 0.35;
-      slashAlpha = Math.sin(s * Math.PI);
-      stepX = 4 - ease * 13;
-    }
-  }
-
-  ctx.save();
-  ctx.translate(stepX, 0);
-  ctx.lineWidth = 1.8; ctx.strokeStyle = '#090d16';
-
-  ctx.fillStyle = '#78350f';
-  ctx.beginPath();
-  ctx.moveTo(-11, 4); ctx.lineTo(11, 4); ctx.lineTo(15, 25); ctx.lineTo(6, 25); ctx.lineTo(0, 13); ctx.lineTo(-6, 25); ctx.lineTo(-15, 25);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#1c1917'; ctx.fillRect(-11, 3, 22, 4);
-
-  drawArticulatedArm(9, -10, 0.75 + (stepX * -0.04), 11, 0.55, 10, 4.2, 3.6, '#cbd5e1', '#e2e8f0');
-
-  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.4;
-  ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(0, 4); ctx.stroke();
-  [-10, -6, -2].forEach(ry => { ctx.beginPath(); ctx.moveTo(-8, ry); ctx.lineTo(8, ry); ctx.stroke(); });
-  ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.6;
-  ctx.beginPath(); ctx.arc(8, -11, 7, Math.PI, 0); ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#e2e8f0';
-  ctx.beginPath(); ctx.arc(0, -21, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-9, -27, 18, 4);
-  ctx.fillStyle = '#991b1b'; ctx.fillRect(-9, -26, 18, 1.8);
-  ctx.fillStyle = '#090d16';
-  ctx.beginPath(); ctx.arc(-3.5, -20, 2.2, 0, Math.PI * 2); ctx.arc(3.5, -20, 2.2, 0, Math.PI * 2); ctx.fill();
-
-  const swHand = drawArticulatedArm(-9, -10, armAng, 12, elbowAng, 11, 4.5, 4, '#e2e8f0', '#cbd5e1');
-  const swordAngle = swHand.totalAng + bladeRelAng;
-
-  ctx.save();
-  ctx.translate(swHand.wx, swHand.wy);
-  ctx.rotate(swordAngle);
-  ctx.fillStyle = '#78350f'; ctx.fillRect(-3, -2, 6, 4);
-  ctx.fillStyle = '#f59e0b'; ctx.fillRect(2, -5, 3, 10);
-  ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.6;
-  ctx.beginPath(); ctx.moveTo(5, -2.5); ctx.lineTo(26, -1.5); ctx.lineTo(30, 0); ctx.lineTo(26, 2); ctx.lineTo(5, 2.5); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.restore();
-
-  if (slashAlpha > 0.05) {
-    ctx.save();
-    ctx.strokeStyle = `rgba(248, 250, 252, ${(slashAlpha * 0.75).toFixed(2)})`;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.arc(-9, -10, 42, -3.5, -1.5);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  ctx.restore();
-}
-
-function drawColossalBoneNecromancer(atk) {
-  const hover = Math.sin(tick * 0.06) * 2.2;
-  const censerSway = Math.sin(tick * 0.06) * 1.4;
-  // Attack curve: smooth lift of chorus hand + forward scroll sweep
-  const castProg = atk > 0 ? Math.sin(Math.min(1, atk / 0.85) * Math.PI) : 0;
-
-  ctx.save();
-  ctx.translate(0, hover - 6 - castProg * 4);
-  ctx.scale(1.34, 1.34);
-  ctx.lineWidth = 1.9;
-  ctx.strokeStyle = '#090d16';
-
-  // Subtle crimson necrotic aura
-  const auraRad = 48 + castProg * 18;
-  const aura = ctx.createRadialGradient(0, -6, 6, 0, -6, auraRad);
-  aura.addColorStop(0, `rgba(185, 28, 28, ${(0.34 + castProg * 0.34).toFixed(2)})`);
-  aura.addColorStop(1, 'rgba(185, 28, 28, 0)');
-  ctx.fillStyle = aura;
-  ctx.beginPath(); ctx.arc(0, -6, auraRad, 0, Math.PI * 2); ctx.fill();
-
-  // Tattered layered crimson robe with jagged hem (matches reference images!)
-  ctx.fillStyle = '#5c1414';
-  ctx.beginPath();
-  ctx.moveTo(-16, -15); ctx.lineTo(16, -15);
-  ctx.lineTo(26, 31); ctx.lineTo(18, 26); ctx.lineTo(11, 32);
-  ctx.lineTo(3, 27); ctx.lineTo(-5, 32); ctx.lineTo(-14, 26); ctx.lineTo(-24, 31);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  // Darker vertical robe folds
-  ctx.strokeStyle = '#2b0909'; ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(-7, -2); ctx.lineTo(-11, 27);
-  ctx.moveTo(0, -2);  ctx.lineTo(1, 28);
-  ctx.moveTo(8, -2);  ctx.lineTo(12, 27);
-  ctx.stroke();
-
-  // Jagged crimson mantle shawl & chain with heavy iron padlock on chest
-  ctx.fillStyle = '#881b1b'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(-18, -15); ctx.lineTo(18, -15);
-  ctx.lineTo(22, -2); ctx.lineTo(13, -6); ctx.lineTo(7, 1);
-  ctx.lineTo(0, -5); ctx.lineTo(-7, 1); ctx.lineTo(-13, -6); ctx.lineTo(-22, -2);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  // Iron chain & chest padlock
-  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.0;
-  ctx.beginPath(); ctx.moveTo(-9, -15); ctx.quadraticCurveTo(0, -8, 9, -15); ctx.stroke();
-  ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.roundRect(-3.5, -11, 7, 8, 1.5); ctx.fill(); ctx.stroke();
-
-  // Ribbed bone waist-belt & twin hanging brass censers on right hip
-  ctx.fillStyle = '#cbd5e1';
-  ctx.fillRect(-13, 3, 26, 4); ctx.strokeRect(-13, 3, 26, 4);
-  [9, 15].forEach((cxBase, idx) => {
-    const cx = cxBase + censerSway;
-    const cy = 14 + idx * 2.5;
-    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.moveTo(cxBase - 1, 6); ctx.lineTo(cx, cy - 5); ctx.stroke();
-    ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.roundRect(cx - 3.2, cy - 5, 6.4, 10, 2); ctx.fill(); ctx.stroke();
-  });
-
-  // Spiked iron halo collar behind hooded head
-  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3.2;
-  ctx.beginPath(); ctx.arc(0, -23, 15, Math.PI * 0.78, Math.PI * 2.22); ctx.stroke();
-  ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.4;
-  for (let k = 0; k < 6; k++) {
-    const a = Math.PI * 0.82 + (k / 5) * Math.PI * 1.36;
-    const bx = Math.cos(a) * 15, by = -23 + Math.sin(a) * 15;
-    ctx.beginPath();
-    ctx.moveTo(bx - Math.sin(a) * 2.4, by + Math.cos(a) * 2.4);
-    ctx.lineTo(Math.cos(a) * 22.5, -23 + Math.sin(a) * 22.5);
-    ctx.lineTo(bx + Math.sin(a) * 2.4, by - Math.cos(a) * 2.4);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  }
-
-  // Stitched crimson executioner hood with spiked circular void-face
-  ctx.fillStyle = '#881b1b';
-  ctx.beginPath();
-  ctx.moveTo(-12, -16);
-  ctx.quadraticCurveTo(-13, -34, 0, -37);
-  ctx.quadraticCurveTo(13, -34, 12, -16);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  // Void mask & glowing red eye pinhole
-  ctx.fillStyle = '#090d16';
-  ctx.beginPath(); ctx.arc(-1, -23, 6.2, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.6; ctx.stroke();
-  ctx.fillStyle = '#ef4444';
-  ctx.beginPath(); ctx.arc(-2.5, -23, 1.5, 0, Math.PI * 2); ctx.fill();
-
-  // CHORUS HAND (Viewer's right arm): rests calmly near chest in idle (`image_8.png`), lifts HIGH upward on attack (`image (1)_4.png`)!
-  const chorusUpperAng = 1.05 - castProg * 2.38; // Resting downward-forward -> raised high overhead!
-  const chorusElbowAng = 1.15 - castProg * 0.95;
-  const chorusHand = drawArticulatedArm(13, -12, chorusUpperAng, 13, chorusElbowAng, 12, 7.5, 4.5, '#7f1d1d', '#cbd5e1');
-  // Skeletal fingers on chorus hand
-  ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.7;
-  [-0.45, -0.12, 0.22, 0.52].forEach(fa => {
-    const a = chorusHand.totalAng + fa;
-    ctx.beginPath();
-    ctx.moveTo(chorusHand.wx, chorusHand.wy);
-    ctx.lineTo(chorusHand.wx + Math.cos(a) * 6.5, chorusHand.wy + Math.sin(a) * 6.5);
-    ctx.stroke();
-  });
-
-  if (castProg > 0.25) {
-    ctx.save();
-    ctx.translate(chorusHand.wx, chorusHand.wy - 3);
-    ctx.strokeStyle = `rgba(239, 68, 68, ${(castProg * 0.85).toFixed(2)})`;
-    ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.arc(0, 0, 8 + castProg * 7, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
-  }
-
-  // SCROLL HAND (Viewer's left arm, facing the hero on the left!):
-  // Remains stationary during the attack while only the chorus hand rises overhead!
-  const scrollUpperAng = 2.65;
-  const scrollElbowAng = 0.55;
-  const scrollHand = drawArticulatedArm(-13, -12, scrollUpperAng, 12, scrollElbowAng, 11, 7.5, 4.5, '#7f1d1d', '#cbd5e1');
-
-  // Long Inscribed Parchment Scroll held steady in the scroll hand facing the hero
-  const sx = scrollHand.wx;
-  const sy = scrollHand.wy;
-  const scrollSway = castProg > 0 ? 0 : Math.sin(tick * 0.08) * 1.8;
-
-  ctx.fillStyle = '#e7d5b5';
-  ctx.strokeStyle = '#090d16';
-  ctx.lineWidth = 1.5;
-
-  const topY = sy - 5;
-  const botY = sy + 36;
-  ctx.beginPath();
-  ctx.moveTo(sx - 6, topY);
-  ctx.quadraticCurveTo(sx, topY - 4, sx + 5, topY);
-  ctx.lineTo(sx + 6 + scrollSway * 0.5, botY);
-  ctx.lineTo(sx + 1 + scrollSway * 0.5, botY - 2.5);
-  ctx.lineTo(sx - 5 + scrollSway * 0.5, botY + 1);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  // Curled top scroll roll & dark runes down the parchment
-  ctx.fillStyle = '#c4ab83';
-  ctx.beginPath(); ctx.ellipse(sx - 0.5, topY, 6, 2.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = '#291d14'; ctx.lineWidth = 1.2;
-  for (let ly = topY + 5; ly < botY - 4; ly += 4.2) {
-    ctx.beginPath();
-    ctx.moveTo(sx - 3 + scrollSway * 0.25, ly);
-    ctx.lineTo(sx + 3 + scrollSway * 0.25, ly + 0.5);
-    ctx.stroke();
-  }
-
-  // Skeletal fingers gripping the scroll
-  ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.2;
-  [-2, 0.5, 3].forEach(dy => {
-    ctx.fillRect(sx - 2.5, sy + dy - 1, 4.5, 2);
-  });
-
-  // Flying spectral bone-claw projectile sweeping toward the hero during attack!
-  const swipeProg = atk > 0.25 ? Math.min(1, (atk - 0.25) / 0.75) : 0;
-  if (swipeProg > 0) {
-    const clawX = -24 - swipeProg * 68;
-    const clawY = -12 + Math.sin(swipeProg * Math.PI) * 16;
-    const clawRot = -0.45 + swipeProg * 1.25;
-    const alpha = Math.sin(swipeProg * Math.PI);
-
-    ctx.save();
-    ctx.translate(clawX, clawY);
-    ctx.rotate(clawRot);
-    ctx.globalAlpha = Math.max(0, alpha);
-
-    // Crimson necrotic slash arc
-    ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
-    ctx.lineWidth = 4.2;
-    ctx.beginPath();
-    ctx.arc(4, 0, 26, -1.1, 0.9);
-    ctx.stroke();
-
-    // Giant skeletal bone-claw palm + 4 curved bone talons
-    ctx.fillStyle = '#f8fafc';
-    ctx.strokeStyle = '#7f1d1d';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.ellipse(4, 0, 9, 12, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    [-9, -3, 3, 9].forEach((fy, idx) => {
-      ctx.beginPath();
-      ctx.moveTo(-2, fy - 2);
-      ctx.quadraticCurveTo(-18, fy - 6 + idx * 2, -25, fy + 5);
-      ctx.quadraticCurveTo(-14, fy + 2, -2, fy + 2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    });
-
-    ctx.restore();
-  }
-
-  ctx.restore();
-}
-
-function drawThornSprite(atk) {
-  const bounce = Math.abs(Math.sin(tick * 0.11)) * -4.5;
-  const periodicBlink = (tick % 115) < 8;
-  const attackBlink = atk > 0.05 && atk < 0.25;
-  const isBlinking = periodicBlink || attackBlink;
-  const bristle = atk > 0 ? Math.sin(atk * Math.PI) : 0;
-
-  ctx.save();
-  ctx.translate(0, bounce);
-
-  // Little root-vine feet (NO arms!)
-  ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.ellipse(-8, 23, 6.5, 4, -0.2, 0, Math.PI * 2);
-  ctx.ellipse(8, 23, 6.5, 4, 0.2, 0, Math.PI * 2);
-  ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#14532d';
-  ctx.beginPath(); ctx.arc(0, 2, 21 + bristle * 1.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-  const vineShades = ['#166534', '#15803d', '#3f6212', '#4d7c0f', '#22c55e'];
-  for (let v = 0; v < 15; v++) {
-    const ang = (v / 15) * Math.PI * 2 + Math.sin(tick * 0.05 + v) * 0.1;
-    ctx.strokeStyle = vineShades[v % vineShades.length]; ctx.lineWidth = 4.2;
-    ctx.beginPath(); ctx.arc(Math.cos(ang) * 12, 2 + Math.sin(ang) * 11, 8, ang - 1.2, ang + 1.4); ctx.stroke();
-
-    const tx = Math.cos(ang) * 20, ty = 2 + Math.sin(ang) * 20;
-    const tipX = Math.cos(ang) * (28 + bristle * 5), tipY = 2 + Math.sin(ang) * (28 + bristle * 5);
-    ctx.fillStyle = '#dc2626';
-    ctx.beginPath();
-    ctx.moveTo(tx - Math.sin(ang) * 2.5, ty + Math.cos(ang) * 2.5);
-    ctx.lineTo(tipX, tipY);
-    ctx.lineTo(tx + Math.sin(ang) * 2.5, ty - Math.cos(ang) * 2.5);
-    ctx.closePath(); ctx.fill();
-  }
-
-  ctx.fillStyle = '#090d16';
-  ctx.beginPath(); ctx.ellipse(0, 1, 11.5, 6.5, 0, 0, Math.PI * 2); ctx.fill();
-
-  if (isBlinking) {
-    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-7, 1); ctx.lineTo(-2, 1);
-    ctx.moveTo(2, 1); ctx.lineTo(7, 1);
-    ctx.stroke();
-  } else {
-    ctx.fillStyle = '#facc15';
-    ctx.beginPath(); ctx.arc(-4.5, 1, 2.8, 0, Math.PI * 2); ctx.arc(4.5, 1, 2.8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#090d16';
-    ctx.beginPath(); ctx.arc(-4.5, 1, 1.1, 0, Math.PI * 2); ctx.arc(4.5, 1, 1.1, 0, Math.PI * 2); ctx.fill();
-  }
-
-  if (atk > 0.22) {
-    const shotP = (atk - 0.22) / 0.78;
-    const needles = [
-      { dy: -12, ang: -0.14, delay: 0 },
-      { dy: -3,  ang: -0.04, delay: 0.06 },
-      { dy: 5,   ang: 0.05,  delay: 0.03 },
-      { dy: 13,  ang: 0.14,  delay: 0.09 },
-      { dy: -7,  ang: -0.09, delay: 0.12 }
-    ];
-    needles.forEach(nd => {
-      const localP = Math.max(0, shotP - nd.delay);
-      if (localP <= 0) return;
-      const nx = -22 - localP * 95;
-      const ny = 2 + nd.dy + Math.sin(nd.ang) * localP * 95;
-      ctx.save();
-      ctx.translate(nx, ny);
-      ctx.rotate(nd.ang);
-      ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(4, -2.4); ctx.lineTo(4, 2.4); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.restore();
-    });
-  }
-
-  ctx.restore();
-}
-
-function drawSylvanDryad(atk) {
-  const sway = Math.sin(tick * 0.08) * 2.5;
-  const cast = atk > 0 ? Math.sin(atk * Math.PI) : 0;
-  ctx.save();
-  ctx.translate(0, sway * 0.5 - cast * 4);
-  ctx.lineWidth = 1.8; ctx.strokeStyle = '#090d16';
-
-  ctx.fillStyle = '#15803d';
-  ctx.beginPath(); ctx.moveTo(-11, -12); ctx.lineTo(11, -12); ctx.lineTo(19, 26); ctx.quadraticCurveTo(0, 22, -19, 26); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#5c2d16';
-  ctx.beginPath(); ctx.moveTo(-10, -12); ctx.lineTo(10, -12); ctx.lineTo(7, 3); ctx.lineTo(-7, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  drawArticulatedArm(-10, -10, -2.4 - cast * 0.6, 12, -0.4, 11, 4.5, 3.5, '#a16207', '#bef264');
-  drawArticulatedArm(10, -10, -0.7 + cast * 0.5, 12, 0.4, 11, 4.5, 3.5, '#a16207', '#bef264');
-
-  ctx.fillStyle = '#bef264';
-  ctx.beginPath(); ctx.arc(0, -21, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.moveTo(-6, -28); ctx.lineTo(-13, -39); ctx.lineTo(-9, -34); ctx.lineTo(-16, -35);
-  ctx.moveTo(6, -28); ctx.lineTo(13, -39); ctx.lineTo(9, -34); ctx.lineTo(16, -35);
-  ctx.stroke();
-  ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(-6, -30, 3.2, 0, Math.PI * 2); ctx.arc(6, -30, 3.2, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, -31, 3.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#10b981'; ctx.fillRect(-4.5, -22, 2.8, 2.8); ctx.fillRect(1.8, -22, 2.8, 2.8);
-
-  if (atk > 0) {
-    for (let lf = 0; lf < 6; lf++) {
-      const lx = -18 - atk * (42 + lf * 9);
-      const ly = -16 + Math.sin(atk * 8 + lf) * 14;
-      ctx.fillStyle = lf % 2 === 0 ? '#4ade80' : '#f472b6';
-      ctx.beginPath(); ctx.ellipse(lx, ly, 5, 2.2, atk * 6 + lf, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-  ctx.restore();
-}
-
-function drawSatyr(atk) {
-  const prance = Math.abs(Math.sin(tick * 0.13)) * -5;
-  const playPulse = atk > 0 ? Math.sin(atk * Math.PI) : 0;
-  ctx.save();
-  ctx.translate(0, prance);
-  ctx.lineWidth = 1.8; ctx.strokeStyle = '#090d16';
-
-  ctx.fillStyle = '#78350f';
-  ctx.beginPath(); ctx.roundRect(-10, 8, 7, 13, 3); ctx.roundRect(3, 8, 7, 13, 3); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#1c1917'; ctx.fillRect(-10, 21, 7, 6); ctx.fillRect(3, 21, 7, 6);
-
-  ctx.fillStyle = '#d97706';
-  ctx.beginPath(); ctx.roundRect(-12, -12, 24, 21, 6); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#16a34a';
-  ctx.beginPath(); ctx.moveTo(-12, -10); ctx.lineTo(12, 4); ctx.lineTo(12, 9); ctx.lineTo(-12, -5); ctx.closePath(); ctx.fill();
-
-  drawArticulatedArm(-11, -9, -2.3, 11, -0.9, 10, 5.5, 4.5, '#d97706', '#f59e0b');
-  drawArticulatedArm(11, -9, -0.4 - playPulse * 0.8, 12, -0.5, 11, 5.5, 4.5, '#d97706', '#f59e0b');
-
-  ctx.fillStyle = '#f59e0b';
-  ctx.beginPath(); ctx.arc(0, -21, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#451a03';
-  ctx.beginPath(); ctx.moveTo(-3, -12); ctx.lineTo(3, -12); ctx.lineTo(0, -5); ctx.closePath(); ctx.fill();
-
-  ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 3.2;
-  ctx.beginPath(); ctx.arc(-10, -26, 6, 0.3, Math.PI * 1.65); ctx.stroke();
-  ctx.beginPath(); ctx.arc(10, -26, 6, Math.PI * 1.35, Math.PI * 2.7); ctx.stroke();
-
-  ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.4;
-  for (let p = 0; p < 5; p++) ctx.fillRect(-16 + p * 2.4, -19, 2, 7 + p * 1.4);
-  ctx.fillStyle = '#090d16'; ctx.fillRect(-4, -23, 2.5, 2.5); ctx.fillRect(2, -23, 2.5, 2.5);
-
-  if (atk > 0) {
-    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
-    for (let r = 1; r <= 3; r++) {
-      ctx.beginPath();
-      ctx.arc(-18 - atk * 32, -16, r * 6 + atk * 10, Math.PI * 0.65, Math.PI * 1.35);
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
-}
-
-function drawColorfulFaeTreant(atk) {
-  drawFourArmedTreant(false, atk > 0 ? 0.8 : 0, {
-    outline: '#1e1b4b',
-    darkWood: '#3b0764',
-    midWood: '#581c87',
-    shoulderBrown: '#701a75',
-    leafGreen: '#c026d3',
-    leafBright: '#38bdf8',
-    eyeCol: '#fde047'
-  });
-}
-
-function drawEnemy(x, y, r, en) {
-  const isBoss = en.isBoss;
-  const type = en.visualType;
-  const sc = isBoss ? 1.45 : 1.0;
-  const atk = getEnemyAttackProgress();
-
-  ctx.save();
-  ctx.translate(x, y + Math.cos(tick * 0.09) * 3);
-  ctx.scale(sc, sc);
-
-  // Moving figure shadow removed; ground-affixed shadow is drawn on the ground layer
-
-  if (type === 'slime' || type === 'ice_slime' || type === 'magma_slime') {
-    const bodyCol = type === 'ice_slime' ? '#38bdf8' : type === 'magma_slime' ? '#f97316' : r.accent;
-    const rimCol = type === 'ice_slime' ? '#e0f2fe' : type === 'magma_slime' ? '#fde047' : '#bef264';
-    const squish = Math.sin(tick * 0.14) * 2.5;
-    ctx.fillStyle = bodyCol;
-    ctx.beginPath();
-    ctx.moveTo(-24 - squish, 22);
-    ctx.quadraticCurveTo(-24, -22 + squish, 0, -22 + squish);
-    ctx.quadraticCurveTo(24, -22 + squish, 24 + squish, 22);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = rimCol; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath(); ctx.arc(-8, 2, 3.5, 0, Math.PI * 2); ctx.arc(6, 2, 3.5, 0, Math.PI * 2); ctx.fill();
-  } else if (type === 'wolf') {
-    drawNewWolf(state.enemyShake > 2 ? 0.8 : 0);
-  } else if (type === 'fae_treant' || (type === 'treant' && r.prop === 'fae')) {
-    drawColorfulFaeTreant(atk);
-  } else if (type === 'treant') {
-    drawFourArmedTreant(isBoss, state.enemyShake > 2 ? 0.8 : 0);
-  } else if (type === 'wyvern') {
-    // Long curling flying snake wyvern breathing fire toward the hero (left)
-    const wave = tick * 0.12;
-    const headX = -12 + Math.sin(wave) * 4;
-    const headY = -18 + Math.cos(wave) * 4;
-
-    // Curling serpentine body segments trailing right
-    for (let seg = 11; seg >= 1; seg--) {
-      const tFrac = seg / 11;
-      const bx = headX + seg * 5.2;
-      const by = headY + Math.sin(wave - seg * 0.65) * (12 + tFrac * 8);
-      const rad = Math.max(2.5, (1 - tFrac * 0.72) * 10);
-      ctx.fillStyle = seg % 2 === 0 ? '#dc2626' : '#991b1b';
-      ctx.strokeStyle = '#f97316';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(bx, by, rad, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    // Serpent head + horns
-    ctx.fillStyle = '#b91c1c';
-    ctx.beginPath();
-    ctx.ellipse(headX, headY, 12, 8.5, -0.15, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath();
-    ctx.moveTo(headX + 2, headY - 6); ctx.lineTo(headX + 10, headY - 16); ctx.lineTo(headX + 7, headY - 5);
-    ctx.moveTo(headX - 3, headY - 6); ctx.lineTo(headX + 3, headY - 15); ctx.lineTo(headX + 1, headY - 5);
-    ctx.fill();
-    ctx.fillRect(headX - 7, headY - 3, 3, 3);
-
-    // Animated fire breath stream from mouth
-    const breathPulse = 0.75 + 0.25 * Math.sin(tick * 0.25);
-    const fireLen = 34 * breathPulse;
-    const grad = ctx.createLinearGradient(headX - 10, headY, headX - 10 - fireLen, headY + 4);
-    grad.addColorStop(0, '#fef08a');
-    grad.addColorStop(0.5, '#f97316');
-    grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(headX - 10, headY - 2);
-    ctx.quadraticCurveTo(headX - 10 - fireLen * 0.6, headY - 11 * breathPulse, headX - 10 - fireLen, headY + 2);
-    ctx.quadraticCurveTo(headX - 10 - fireLen * 0.6, headY + 11 * breathPulse, headX - 10, headY + 4);
-    ctx.closePath();
-    ctx.fill();
-  } else if (type === 'bird') {
-    const flap = Math.sin(tick * 0.22) * 14;
-    ctx.fillStyle = '#64748b';
-    ctx.beginPath();
-    ctx.moveTo(0, -6); ctx.lineTo(-32, -20 + flap); ctx.lineTo(-14, 8);
-    ctx.moveTo(0, -6); ctx.lineTo(32, -20 + flap); ctx.lineTo(14, 8);
-    ctx.fill();
-    ctx.beginPath(); ctx.ellipse(0, 2, 13, 18, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(0, -18, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f59e0b';
-    ctx.beginPath(); ctx.moveTo(-12, -18); ctx.lineTo(-20, -15); ctx.lineTo(-12, -12); ctx.fill();
-  } else if (type === 'witch') {
-    drawShapeWitch();
-  } else if (type === 'goblin') {
-    ctx.fillStyle = '#4d7c0f';
-    ctx.strokeStyle = '#1a2e05';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.roundRect(-13, -10, 26, 28, 6); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, -20, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-10, -22); ctx.lineTo(-22, -26); ctx.lineTo(-10, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(10, -22); ctx.lineTo(22, -26); ctx.lineTo(10, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ef4444'; ctx.fillRect(-5, -22, 3, 3); ctx.fillRect(2, -22, 3, 3);
-  } else if (type === 'bandit' || type === 'hill_clan') {
-    // Upgraded Realm 5 Crag Bandit & Moon-Clan Berserker with articulated limbs, cloaks & weapons!
-    const isClan = type === 'hill_clan';
-    const stanceBob = Math.sin(tick * 0.14) * 2.5;
-    const slashAng = Math.sin(tick * 0.12) * 0.35 - atk * 0.8;
-    const skin = getEnemyHumanSkin(en);
-
-    ctx.save();
-    ctx.translate(0, stanceBob);
-    ctx.lineWidth = 1.8; ctx.strokeStyle = '#090d16';
-
-    // Flowing tattered canyon cloak
-    ctx.fillStyle = isClan ? '#451a03' : '#1e1b4b';
-    ctx.beginPath();
-    ctx.moveTo(-14, -13); ctx.lineTo(14, -13); ctx.lineTo(20, 23); ctx.lineTo(0, 19); ctx.lineTo(-20, 23);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-
-    // Articulated legs & wrapped mountain boots
-    ctx.fillStyle = '#1e293b';
-    ctx.beginPath(); ctx.roundRect(-11, 10, 7.5, 11, 3); ctx.roundRect(3.5, 10, 7.5, 11, 3); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#78350f';
-    ctx.beginPath(); ctx.roundRect(-12, 19, 8.5, 8, 2); ctx.roundRect(3, 19, 8.5, 8, 2); ctx.fill(); ctx.stroke();
-
-    // Muscular leather/fur-trimmed torso & studded bandolier
-    ctx.fillStyle = isClan ? '#7c2d12' : '#312e81';
-    ctx.beginPath();
-    ctx.moveTo(-16, -13); ctx.lineTo(16, -13); ctx.lineTo(12, 11); ctx.lineTo(-12, 11);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-
-    // Fur shoulder mantle for Hill-Clan or leather straps for Bandit
-    if (isClan) {
-      ctx.fillStyle = '#d6d3d1';
-      ctx.beginPath(); ctx.ellipse(0, -13, 18, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    } else {
-      ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(-14, -12); ctx.lineTo(11, 9); ctx.stroke();
-      ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.8;
-    }
-
-    // Head, hood/horned helm & glowing eyes
-    ctx.fillStyle = skin;
-    ctx.beginPath(); ctx.arc(0, -22, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    if (isClan) {
-      // Horned iron skullcap + braided beard
-      ctx.fillStyle = '#57534e';
-      ctx.beginPath(); ctx.arc(0, -24, 10.2, Math.PI, 0); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fef3c7';
-      ctx.beginPath();
-      ctx.moveTo(-9, -25); ctx.quadraticCurveTo(-18, -32, -15, -40); ctx.lineTo(-7, -28);
-      ctx.moveTo(9, -25); ctx.quadraticCurveTo(18, -32, 15, -40); ctx.lineTo(7, -28);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#92400e';
-      ctx.beginPath(); ctx.moveTo(-7, -18); ctx.lineTo(7, -18); ctx.lineTo(4, -6); ctx.lineTo(-4, -6); ctx.closePath(); ctx.fill();
-    } else {
-      // Pointed shadow assassin hood & crimson mask
-      ctx.fillStyle = '#1e1b4b';
-      ctx.beginPath();
-      ctx.moveTo(-11, -20); ctx.quadraticCurveTo(0, -39, 12, -20); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(-8, -21, 16, 5);
-    }
-    ctx.fillStyle = '#fde047';
-    ctx.fillRect(-5, -24, 3, 2.5); ctx.fillRect(2, -24, 3, 2.5);
-
-    // Front weapon arm (Heavy Cleaver Axe for Hill-Clan, Jagged Twin Blade for Bandit)
-    ctx.save();
-    ctx.translate(-15, -10);
-    ctx.rotate(slashAng);
-    ctx.fillStyle = skin;
-    ctx.beginPath(); ctx.roundRect(-4, 0, 6.5, 13, 3); ctx.fill(); ctx.stroke();
-    if (isClan) {
-      ctx.fillStyle = '#78350f'; ctx.fillRect(-2, -22, 3.5, 36);
-      ctx.fillStyle = '#cbd5e1';
-      ctx.beginPath(); ctx.arc(-2, -16, 11, Math.PI * 0.5, Math.PI * 1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else {
-      ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath(); ctx.moveTo(-2, 11); ctx.lineTo(-6, -16); ctx.lineTo(2, -10); ctx.lineTo(1, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
-    ctx.restore();
-    ctx.restore();
-  } else if (type === 'knight' || type === 'warden') {
-    // Upgraded Falcon-Crest Vale Knight & High Warden of the Eyrie!
-    const isWarden = type === 'warden';
-    const march = Math.sin(tick * 0.1) * 2;
-    const swordSwing = Math.sin(tick * 0.09) * 0.25 - atk * 0.85;
-
-    ctx.save();
-    ctx.translate(0, march);
-    ctx.lineWidth = 1.8; ctx.strokeStyle = '#090d16';
-
-    // Royal Arryn sky-blue & silver flowing cape
-    ctx.fillStyle = isWarden ? '#0369a1' : '#1d4ed8';
-    ctx.beginPath();
-    ctx.moveTo(-16, -14); ctx.lineTo(16, -14); ctx.lineTo(24, 25); ctx.lineTo(-24, 25);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-
-    // Fluted steel greaves & sabatons
-    ctx.fillStyle = '#475569';
-    ctx.beginPath(); ctx.roundRect(-11, 10, 8, 11, 3); ctx.roundRect(3, 10, 8, 11, 3); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#94a3b8';
-    ctx.beginPath(); ctx.roundRect(-12, 19, 9, 8, 2); ctx.roundRect(3, 19, 9, 8, 2); ctx.fill(); ctx.stroke();
-
-    // Gleaming breastplate with sky-blue & gold falcon crest
-    ctx.fillStyle = isWarden ? '#f8fafc' : '#cbd5e1';
-    ctx.beginPath();
-    ctx.moveTo(-18, -14); ctx.lineTo(18, -14); ctx.lineTo(13, 12); ctx.lineTo(-13, 12);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = isWarden ? '#f59e0b' : '#0284c7';
-    ctx.beginPath();
-    ctx.moveTo(0, -9); ctx.lineTo(8, -3); ctx.lineTo(0, 6); ctx.lineTo(-8, -3);
-    ctx.closePath(); ctx.fill();
-
-    // Winged pauldrons
-    ctx.fillStyle = isWarden ? '#fbbf24' : '#94a3b8';
-    ctx.beginPath(); ctx.arc(-18, -12, 7.5, 0, Math.PI * 2); ctx.arc(18, -12, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-    // Falcon-winged knight helm with glowing visor slit
-    ctx.fillStyle = isWarden ? '#f8fafc' : '#cbd5e1';
-    ctx.beginPath(); ctx.roundRect(-10.5, -33, 21, 19, [8, 8, 3, 3]); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#0284c7';
-    ctx.fillRect(-8, -25, 16, 3.2);
-    // Falcon wings on helm sides
-    ctx.fillStyle = isWarden ? '#facc15' : '#38bdf8';
-    ctx.beginPath();
-    ctx.moveTo(-10, -27); ctx.lineTo(-22, -39); ctx.lineTo(-12, -32);
-    ctx.moveTo(10, -27); ctx.lineTo(22, -39); ctx.lineTo(12, -32);
-    ctx.fill(); ctx.stroke();
-
-    // Kite Shield with white falcon emblem on right arm
-    ctx.fillStyle = '#0284c7';
-    ctx.beginPath();
-    ctx.moveTo(12, -11); ctx.lineTo(26, -11); ctx.lineTo(26, 7); ctx.lineTo(19, 16); ctx.lineTo(12, 7);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(19, 1, 4, 0, Math.PI * 2); ctx.fill();
-
-    // Radiant Broadsword on left arm
-    ctx.save();
-    ctx.translate(-18, -9);
-    ctx.rotate(swordSwing);
-    ctx.fillStyle = '#facc15'; ctx.fillRect(-7, 8, 12, 3.5);
-    ctx.fillStyle = isWarden ? '#38bdf8' : '#f8fafc';
-    ctx.beginPath(); ctx.moveTo(-3.5, 8); ctx.lineTo(-3.5, -24); ctx.lineTo(-1, -30); ctx.lineTo(1.5, -24); ctx.lineTo(1.5, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.restore();
-
-    ctx.restore();
-  } else if (type === 'pirate' || type === 'pirate_captain') {
-    const pirateVariant = type === 'pirate_captain'
-      ? 'captain'
-      : (((state.activeRealm + state.encounterIdx) % 2) === 1 ? 'bruiser' : 'deckhand');
-    drawShapedPirate(pirateVariant, state.enemyShake > 2 ? 0.8 : 0, getEnemyHumanSkin(en));
-} else if (type === 'dwarf') {
-    const useAlt = (getEncounterVariantSeed(en) % 2) === 1;
-    drawNewDwarf(useAlt, state.enemyShake > 2 ? 0.8 : 0, getEnemyHumanSkin(en));
-  } else if (type === 'giant_spider') {
-    const legWave = Math.sin(tick * 0.24) * 4;
-    ctx.strokeStyle = '#1c1917';
-    ctx.lineWidth = 3.2;
-    [-1, 1].forEach(dir => {
-      for (let lg = 0; lg < 4; lg++) {
-        const ox = dir * (8 + lg * 3);
-        const oy = -2 + lg * 3;
-        const kneeX = ox + dir * 16;
-        const kneeY = oy - 12 + (lg % 2 === 0 ? legWave : -legWave);
-        const footX = ox + dir * 24;
-        const footY = 26;
-        ctx.beginPath();
-        ctx.moveTo(ox, oy); ctx.lineTo(kneeX, kneeY); ctx.lineTo(footX, footY);
-        ctx.stroke();
-      }
-    });
-    ctx.fillStyle = '#1c1917';
-    ctx.strokeStyle = '#dc2626';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(10, -4, 16, 13, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(-10, 2, 11, 9, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ef4444';
-    ctx.beginPath();
-    ctx.arc(-16, 0, 2.2, 0, Math.PI * 2);
-    ctx.arc(-12, -2, 2.0, 0, Math.PI * 2);
-    ctx.arc(-12, 3, 2.0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath(); ctx.moveTo(-18, 6); ctx.lineTo(-21, 13); ctx.lineTo(-15, 7); ctx.fill();
-  } else if (type === 'golem' || type === 'magma_golem') {
-    const golemVariant = r.prop === 'icy_peaks'
-      ? 'ice'
-      : (r.prop === 'lava' || type === 'magma_golem')
-        ? 'lava'
-        : 'golem';
-    drawShapeGolem(golemVariant);
-  } else if (type === 'yeti') {
-    // Detailed Baldur's Gate style brown & whitish yeti
-    ctx.fillStyle = '#5c3a21';
-    ctx.beginPath(); ctx.roundRect(-23, -24, 46, 50, 15); ctx.fill();
-    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.5; ctx.stroke();
-    // Whitish-cream chest fur & frost tufts
-    ctx.fillStyle = '#f1f5f9';
-    ctx.beginPath(); ctx.ellipse(0, 2, 14, 18, 0, 0, Math.PI * 2); ctx.fill();
-    // Fur shoulder tufts
-    ctx.fillStyle = '#78350f';
-    ctx.beginPath(); ctx.arc(-22, -10, 9, 0, Math.PI * 2); ctx.arc(22, -10, 9, 0, Math.PI * 2); ctx.fill();
-    // Brow & fierce eyes
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath(); ctx.arc(0, -17, 11, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(-6, -19, 4, 3); ctx.fillRect(2, -19, 4, 3);
-  } else if (type === 'frozen_zombie') {
-    ctx.fillStyle = '#0284c7';
-    ctx.beginPath(); ctx.roundRect(-13, -12, 26, 34, 5); ctx.fill();
-    ctx.fillStyle = '#7dd3fc';
-    ctx.beginPath(); ctx.arc(0, -22, 10, 0, Math.PI * 2); ctx.fill();
-    ctx.fillRect(-24, -8, 14, 5);
-    ctx.fillStyle = '#fef08a'; ctx.fillRect(-6, -24, 3, 3); ctx.fillRect(1, -24, 3, 3);
-  } else if (type === 'fire_spirit') {
-    const flicker = Math.sin(tick * 0.25) * 4;
-    ctx.fillStyle = '#ea580c';
-    ctx.beginPath();
-    ctx.moveTo(0, -34 + flicker);
-    ctx.quadraticCurveTo(22, -6, 14, 20);
-    ctx.lineTo(-14, 20);
-    ctx.quadraticCurveTo(-22, -6, 0, -34 + flicker);
-    ctx.fill();
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath(); ctx.arc(0, 2, 11, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#7c2d12'; ctx.fillRect(-5, 0, 3, 4); ctx.fillRect(2, 0, 3, 4);
-  } else if (type === 'skeleton') {
-    ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(0, -12); ctx.lineTo(0, 13);
-    ctx.moveTo(0, 13); ctx.lineTo(-8, 26);
-    ctx.moveTo(0, 13); ctx.lineTo(8, 26);
-    ctx.moveTo(-12, -6); ctx.lineTo(14, -4);
-    ctx.stroke();
-
-    ctx.lineWidth = 1.6;
-    [-7, -3, 1, 5].forEach((ry, rIdx) => {
-      const rw = 8 - rIdx * 0.8;
-      ctx.beginPath();
-      ctx.moveTo(-rw, ry);
-      ctx.lineTo(rw, ry);
-      ctx.stroke();
-    });
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath(); ctx.arc(0, -21, 9.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath(); ctx.arc(-3.5, -21, 2.2, 0, Math.PI * 2); ctx.arc(3.5, -21, 2.2, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = '#64748b';
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.arc(-14, 0, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(14, -22, 3, 24);
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(11, -3, 9, 2.5);
-  } else if (type === 'lich') {
-    ctx.save();
-    const aura = ctx.createRadialGradient(0, -4, 6, 0, -4, 48);
-    aura.addColorStop(0, 'rgba(163, 230, 53, 0.55)');
-    aura.addColorStop(0.6, 'rgba(132, 204, 22, 0.22)');
-    aura.addColorStop(1, 'rgba(132, 204, 22, 0)');
-    ctx.fillStyle = aura;
-    ctx.beginPath(); ctx.arc(0, -4, 48, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    const hemWave = Math.sin(tick * 0.12) * 3;
-    ctx.fillStyle = '#581c87';
-    ctx.strokeStyle = '#c084fc';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-14, -14);
-    ctx.lineTo(14, -14);
-    ctx.lineTo(22 + hemWave, 27);
-    ctx.lineTo(0, 23 - hemWave * 0.5);
-    ctx.lineTo(-22 - hemWave, 27);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = 1.5;
-    [-8, -4, 0].forEach(ry => {
-      ctx.beginPath(); ctx.moveTo(-6, ry); ctx.lineTo(6, ry); ctx.stroke();
-    });
-
-    ctx.fillStyle = '#3b0764';
-    ctx.beginPath(); ctx.arc(0, -23, 13.5, Math.PI * 0.85, Math.PI * 2.15); ctx.fill();
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath(); ctx.arc(0, -22, 10, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = '#f43f5e';
-    ctx.beginPath(); ctx.arc(-4, -22, 2.6, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#a3e635';
-    ctx.beginPath(); ctx.arc(4, -22, 2.6, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(19, -30, 4, 56);
-    ctx.fillStyle = '#a3e635';
-    ctx.strokeStyle = '#fef08a';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(21, -40);
-    ctx.lineTo(27, -33);
-    ctx.lineTo(21, -26);
-    ctx.lineTo(15, -33);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-  } else if (type === 'owlbear') {
-    // Baldur's Gate style brown & whitish owlbear
-    ctx.fillStyle = '#5c3a21';
-    ctx.beginPath(); ctx.roundRect(-24, -16, 48, 42, 16); ctx.fill();
-    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke();
-
-    ctx.fillStyle = '#f1f5f9';
-    ctx.beginPath(); ctx.ellipse(0, 6, 15, 16, 0, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = '#451a03';
-    ctx.beginPath(); ctx.arc(-22, 4, 9, 0, Math.PI * 2); ctx.arc(22, 4, 9, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = '#78350f';
-    ctx.beginPath(); ctx.arc(0, -24, 16, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath(); ctx.arc(0, -25, 11, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#5c3a21';
-    ctx.beginPath();
-    ctx.moveTo(-14, -34); ctx.lineTo(-18, -46); ctx.lineTo(-6, -38);
-    ctx.moveTo(14, -34); ctx.lineTo(18, -46); ctx.lineTo(6, -38);
-    ctx.fill();
-
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath(); ctx.arc(-6, -26, 4.2, 0, Math.PI * 2); ctx.arc(6, -26, 4.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath(); ctx.arc(-6, -26, 1.9, 0, Math.PI * 2); ctx.arc(6, -26, 1.9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f59e0b';
-    ctx.beginPath(); ctx.moveTo(-3, -22); ctx.lineTo(3, -22); ctx.lineTo(0, -15); ctx.closePath(); ctx.fill();
-  } else if (type === 'bat') {
-    const flap = Math.sin(tick * 0.28) * 12;
-    ctx.fillStyle = '#4c1d95';
-    ctx.beginPath();
-    ctx.moveTo(0, -4); ctx.lineTo(-28, -16 + flap); ctx.lineTo(-16, 6);
-    ctx.moveTo(0, -4); ctx.lineTo(28, -16 + flap); ctx.lineTo(16, 6);
-    ctx.fill();
-    ctx.beginPath(); ctx.arc(0, -4, 11, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f43f5e'; ctx.fillRect(-4, -6, 3, 3); ctx.fillRect(2, -6, 3, 3);
-  } else if (type === 'cavedweller') {
-    // Primally terrifying hunched prehistoric man-like Cave Dweller (inspired by reference painting):
-    // stooped muscular hominid posture, long knuckle-dragging arms, matted wild hair, heavy brow ridge,
-    // sunken feral eyes, snarling fangs, and a jagged bone/wood club!
-    const hunchBob = Math.sin(tick * 0.13) * 2.5;
-    const lunge = atk > 0 ? Math.sin(atk * Math.PI) : 0;
-    const clubSwing = Math.sin(tick * 0.10) * 0.25 - lunge * 1.15;
-
-    ctx.save();
-    ctx.translate(-lunge * 14, hunchBob);
-    ctx.scale(1.18, 1.18);
-    ctx.lineWidth = 1.8;
-    ctx.strokeStyle = '#090705';
-
-    // Bent muscular prehistoric legs & bare clawed feet
-    ctx.fillStyle = '#7c4a2d';
-    ctx.beginPath();
-    ctx.moveTo(-6, 6); ctx.lineTo(-12, 16); ctx.lineTo(-9, 27); ctx.lineTo(-3, 27); ctx.lineTo(-5, 16); ctx.lineTo(1, 7);
-    ctx.moveTo(5, 6);  ctx.lineTo(11, 16);  ctx.lineTo(9, 27);  ctx.lineTo(15, 27); ctx.lineTo(16, 16); ctx.lineTo(11, 7);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-
-    // Tattered animal-pelt loincloth
-    ctx.fillStyle = '#451a03';
-    ctx.beginPath();
-    ctx.moveTo(-9, 3); ctx.lineTo(12, 3); ctx.lineTo(10, 13); ctx.lineTo(2, 10); ctx.lineTo(-7, 14);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-
-    // Deeply hunched, barrel-chested muscular hominid torso leaning forward
-    ctx.fillStyle = '#8d5524';
-    ctx.beginPath();
-    ctx.moveTo(-16, -12);
-    ctx.quadraticCurveTo(-2, -21, 14, -10);
-    ctx.lineTo(11, 6);
-    ctx.lineTo(-10, 6);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    // Rib/muscle shading & matted body hair
-    ctx.strokeStyle = '#4a2c11'; ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(-8, -6); ctx.lineTo(-2, -4);
-    ctx.moveTo(-7, -1); ctx.lineTo(-1, 1);
-    ctx.stroke();
-    ctx.strokeStyle = '#090705'; ctx.lineWidth = 1.8;
-
-    // Long knuckle-dragging rear arm reaching down toward the ground
-    ctx.fillStyle = '#7c4a2d';
-    ctx.beginPath();
-    ctx.moveTo(6, -9); ctx.lineTo(13, 8); ctx.lineTo(10, 21); ctx.lineTo(5, 20); ctx.lineTo(7, 8); ctx.lineTo(1, -7);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-
-    // Jutting forward hominid head with heavy Neanderthal brow ridge, wild matted hair & snarling fangs!
-    ctx.save();
-    ctx.translate(-15, -13);
-    ctx.rotate(-0.12 - lunge * 0.15);
-
-    // Wild matted reddish-brown hair & beard
-    ctx.fillStyle = '#5c2d16';
-    ctx.beginPath();
-    ctx.arc(0, -3, 11.5, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    // Spiky wild hair locks
-    ctx.beginPath();
-    ctx.moveTo(-8, -11); ctx.lineTo(-11, -17); ctx.lineTo(-4, -13);
-    ctx.moveTo(0, -13);  ctx.lineTo(1, -19);   ctx.lineTo(5, -12);
-    ctx.moveTo(6, -10);  ctx.lineTo(11, -15);  ctx.lineTo(9, -7);
-    ctx.fill(); ctx.stroke();
-
-    // Gaunted prehistoric face & heavy jutting brow
-    ctx.fillStyle = '#8d5524';
-    ctx.beginPath(); ctx.ellipse(-1, -1, 8.5, 9, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#4a2c11';
-    ctx.fillRect(-9, -6, 14, 3.5); // Heavy brow ridge
-
-    // Sunken glowing feral eyes
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath(); ctx.arc(-5.5, -2.5, 1.8, 0, Math.PI * 2); ctx.arc(0.5, -2.5, 1.8, 0, Math.PI * 2); ctx.fill();
-
-    // Snarling open mouth with sharp primal teeth!
-    ctx.fillStyle = '#1c1917';
-    ctx.beginPath(); ctx.ellipse(-3, 4, 5.2, 3.4, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fef3c7';
-    ctx.beginPath();
-    ctx.moveTo(-6.5, 1.5); ctx.lineTo(-5.2, 4.5); ctx.lineTo(-4, 1.5);
-    ctx.moveTo(-1.5, 1.5); ctx.lineTo(-0.2, 4.5); ctx.lineTo(1, 1.5);
-    ctx.moveTo(-5.5, 6.5); ctx.lineTo(-4.2, 4.0); ctx.lineTo(-3, 6.5);
-    ctx.fill();
-    ctx.restore();
-
-    // Front muscular arm holding a jagged prehistoric bone/wood club low & forward (never covering his face!)
-    ctx.save();
-    ctx.translate(-9, -2);
-    ctx.rotate(-0.42 + clubSwing * 0.75);
-    ctx.fillStyle = '#8d5524';
-    ctx.beginPath(); ctx.roundRect(-3.5, 0, 6.5, 16, 3); ctx.fill(); ctx.stroke();
-    // Heavy knotted prehistoric club extending downward/forward from his fist
-    ctx.save();
-    ctx.translate(-1, 15);
-    ctx.rotate(0.85);
-    ctx.fillStyle = '#451a03';
-    ctx.beginPath();
-    ctx.moveTo(-2, -3); ctx.lineTo(-5, -24); ctx.lineTo(3, -27); ctx.lineTo(2, -3);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Bone/flint spikes embedded in club head
-    ctx.fillStyle = '#e2e8f0';
-    ctx.beginPath();
-    ctx.moveTo(-4, -20); ctx.lineTo(-10, -23); ctx.lineTo(-4, -16);
-    ctx.moveTo(2, -21);  ctx.lineTo(8, -24);   ctx.lineTo(2, -17);
-    ctx.fill();
-    ctx.restore();
-    ctx.restore();
-
-    ctx.restore();
-  } else if (type === 'fae_dryad') {
-    drawSylvanDryad(atk);
-  } else if (type === 'thorn_sprite') {
-    drawThornSprite(atk);
-  } else if (type === 'satyr') {
-    drawSatyr(atk);
-  } else if (type === 'bone_courtier') {
-    drawBoneCourtier(atk);
-  } else if (type === 'bone_militia') {
-    drawBoneMilitia(atk);
-  } else if (type === 'bone_captain') {
-    drawBoneCaptainJuggernaut(atk);
-  } else if (type === 'fae_sprite') {
-    const wingFlap = Math.sin(tick * 0.24) * 6;
-    ctx.fillStyle = 'rgba(244, 114, 182, 0.55)';
-    ctx.beginPath();
-    ctx.ellipse(-14, -8, 12, 7 + wingFlap * 0.3, -0.4, 0, Math.PI * 2);
-    ctx.ellipse(14, -8, 12, 7 + wingFlap * 0.3, 0.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ec4899';
-    ctx.beginPath(); ctx.arc(0, -4, 15, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath(); ctx.arc(-5, -6, 3, 0, Math.PI * 2); ctx.arc(5, -6, 3, 0, Math.PI * 2); ctx.fill();
-  } else if (type === 'balerion_kitty') {
-    // Final Boss: Balerion, a little black kitty with pointy ears, green eyes, pink nose & twitching tail
-    const tailSwish = Math.sin(tick * 0.16) * 7;
-    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(14, 10); ctx.quadraticCurveTo(26, 2, 22 + tailSwish, -10); ctx.stroke();
-
-    // Little black body & paws
-    ctx.fillStyle = '#090d16';
-    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(0, 8, 15, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillRect(-10, 16, 6, 12); ctx.fillRect(4, 16, 6, 12);
-
-    // Little black head & pointy cat ears
-    ctx.beginPath(); ctx.arc(0, -10, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-11, -16); ctx.lineTo(-13, -29); ctx.lineTo(-3, -21);
-    ctx.moveTo(11, -16); ctx.lineTo(13, -29); ctx.lineTo(3, -21);
-    ctx.fill(); ctx.stroke();
-
-    // Bright green eyes, pink nose & whiskers
-    ctx.fillStyle = '#4ade80';
-    ctx.beginPath(); ctx.arc(-5, -11, 3.2, 0, Math.PI * 2); ctx.arc(5, -11, 3.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#090d16';
-    ctx.beginPath(); ctx.arc(-5, -11, 1.4, 0, Math.PI * 2); ctx.arc(5, -11, 1.4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f472b6';
-    ctx.beginPath(); ctx.moveTo(-2, -7); ctx.lineTo(2, -7); ctx.lineTo(0, -4.5); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(-8, -7); ctx.lineTo(-17, -9);
-    ctx.moveTo(-8, -5); ctx.lineTo(-17, -4);
-    ctx.moveTo(8, -7); ctx.lineTo(17, -9);
-    ctx.moveTo(8, -5); ctx.lineTo(17, -4);
-    ctx.stroke();
-  } else if (type === 'madman' || type === 'ghost') {
-    drawHowlingMadman(atk);
-  } else if (type === 'necromancer') {
-    drawColossalBoneNecromancer(atk);
-  } else {
-    drawBlockyGolem({ tissue: '#38bdf8', rock: '#64748b', rockDark: '#334155', rockLight: '#94a3b8', crack: '#cbd5e1', eye: '#fde047' });
-  }
-
-  // Boss crown removed
-
-  ctx.restore();
-}
-
-function animate() {
-  tick++;
-  const r = REALMS[state.activeRealm - 1], en = getEnemyForWave(state.activeRealm, state.encounterIdx);
-  const isPirateBossStorm = (r.prop === 'dockside' && en.isBoss && state.enemyHp > 0);
-  const sky = ctx.createLinearGradient(0, 0, 0, H);
-  if (isPirateBossStorm) {
-    sky.addColorStop(0, '#070f1a');
-    sky.addColorStop(0.55, '#1e293b');
-    sky.addColorStop(1, '#334155');
-  } else {
-    sky.addColorStop(0, r.sky[0]); sky.addColorStop(1, r.sky[1]);
-  }
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-
-  const groundY = H - 38;
-
-  // 1. Background layers
-  drawBackgroundLayers(r);
-
-  // 2. Ground layer (textured, no black bar) + moving mace-smash craters!
-  drawGroundTexture(r, groundY);
-  if (Array.isArray(state.groundCraters) && state.groundCraters.length > 0) {
-    for (let ci = state.groundCraters.length - 1; ci >= 0; ci--) {
-      const cr = state.groundCraters[ci];
-      if (cr.realm !== state.activeRealm || (tick - cr.bornTick) > 650) {
-        state.groundCraters.splice(ci, 1);
-        continue;
-      }
-      cr.x -= 0.25; // Moves with the scrolling ground!
-      const fade = Math.max(0, 1 - (tick - cr.bornTick) / 650);
-      ctx.save();
-      ctx.globalAlpha = fade;
-      ctx.fillStyle = '#090d16';
-      ctx.beginPath();
-      ctx.ellipse(cr.x, groundY + 4, 20, 5.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#57534e';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.ellipse(cr.x, groundY + 4, 23, 6.5, 0, 0, Math.PI * 2);
-      // Cracked fissures radiating from the crater
-      ctx.moveTo(cr.x - 20, groundY + 4); ctx.lineTo(cr.x - 30, groundY + 2);
-      ctx.moveTo(cr.x + 20, groundY + 4); ctx.lineTo(cr.x + 31, groundY + 6);
-      ctx.moveTo(cr.x - 6, groundY + 9);  ctx.lineTo(cr.x - 12, groundY + 15);
-      ctx.stroke();
-      ctx.restore();
-    }
-  }
-
-  // 3. Back grass layer (in front of ground, behind characters)
-  drawBackgroundGrassLayer(r);
-
-  // Ground-affixed shadows
-  state.heroDash *= 0.84; state.enemyShake *= 0.82; state.heroShake *= 0.82;
-  if (state.levelUpAnim > 0) state.levelUpAnim = Math.max(0, state.levelUpAnim - 0.016);
-
-  const baseHeroX = Math.max(90, W * 0.22);
-  const baseEnemyX = Math.min(W - 95, W * 0.78);
-  const hx = baseHeroX + state.heroDash + Math.sin(tick * 0.3) * state.heroShake;
-  const ex = baseEnemyX + Math.sin(tick * 0.3) * state.enemyShake;
-
-  const nowMs = performance.now();
-  const deathElapsed = (state.enemyHp <= 0 && state.enemyDeathStart) ? (nowMs - state.enemyDeathStart) : 0;
-  const isDying = state.enemyHp <= 0 && state.enemyDeathStart && deathElapsed < 1500;
-  const deathProg = isDying ? Math.min(1, deathElapsed / 1500) : (state.enemyHp <= 0 ? 1 : 0);
-
-  // Hero shadow (always visible)
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
-  ctx.beginPath();
-  ctx.ellipse(hx, groundY + 3, 22, 5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Enemy shadow (fades out with enemy death and disappears completely when dead)
-  if (state.enemyHp > 0 || isDying) {
-    ctx.fillStyle = `rgba(0, 0, 0, ${(0.42 * (1 - deathProg)).toFixed(3)})`;
-    ctx.beginPath();
-    ctx.ellipse(ex, groundY + 3, en.isBoss ? 32 : 24, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // 4. Characters (Lich is drawn AFTER the cavern darkness filter so it is NEVER darkened!)
-  const isUnlitLich = (r.prop === 'cavern' && en.visualType === 'lich');
-
-  // Fleeing flock of cave bats scattering right before/as the Lich arrives!
-  if (isUnlitLich && state.enemyHp > 0) {
-    if (state._lichArrivalEncounter !== `${state.activeRealm}-${state.encounterIdx}`) {
-      state._lichArrivalEncounter = `${state.activeRealm}-${state.encounterIdx}`;
-      state._lichBatFleeStart = performance.now();
-    }
-    const fleeElapsed = performance.now() - (state._lichBatFleeStart || 0);
-    if (fleeElapsed < 2200) {
-      const fp = fleeElapsed / 2200;
-      ctx.save();
-      for (let lb = 0; lb < 14; lb++) {
-        const bx = ex + 30 - fp * (W + 180) + (lb % 4) * 22;
-        const by = groundY - 48 - (lb % 5) * 26 - fp * 42 + Math.sin(tick * 0.25 + lb) * 9;
-        const flap = Math.sin(tick * 0.55 + lb * 1.4) * 6;
-        ctx.fillStyle = '#090d16';
-        ctx.beginPath();
-        ctx.moveTo(bx, by);
-        ctx.lineTo(bx - 9, by - 4 + flap);
-        ctx.lineTo(bx - 4, by + 2.5);
-        ctx.lineTo(bx + 4, by + 2.5);
-        ctx.lineTo(bx + 9, by - 4 + flap);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(bx - 2.2, by - 1, 1.4, 1.4);
-        ctx.fillRect(bx + 1.0, by - 1, 1.4, 1.4);
-      }
-      ctx.restore();
-    }
-  }
-
-  renderHeroEntity(ctx, hx, groundY - 30, 1);
-  if (state.enemyHp > 0 && !isUnlitLich) {
-    drawEnemy(ex, groundY - (en.isBoss ? 42 : 28), r, en);
-  } else if (isDying && !isUnlitLich) {
-    // 1.5s Death Animation: turn white, then darken to black while fading out
-    const ey = groundY - (en.isBoss ? 42 : 28);
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, 1 - Math.pow(deathProg, 1.35));
-    if (deathProg < 0.30) {
-      // Phase 1 (0 - 0.45s): Turn bright white
-      const whiteAmt = Math.min(1, deathProg / 0.22);
-      ctx.filter = `brightness(${1 + whiteAmt * 4}) saturate(${1 - whiteAmt})`;
-      drawEnemy(ex, ey, r, en);
-    } else {
-      // Phase 2 (0.45s - 1.5s): Transition from white -> gray -> black as it fades out
-      const darkPhase = (deathProg - 0.30) / 0.70; // 0 -> 1
-      const brightVal = Math.max(0, 5 * (1 - darkPhase) * (1 - darkPhase));
-      ctx.filter = `brightness(${brightVal.toFixed(3)}) grayscale(1)`;
-      drawEnemy(ex, ey, r, en);
-    }
-    ctx.restore();
-  }
-
-  // 4b. In-arena Boss Victory Chest spawned where the boss died (opens & floats revealed treasure above it!)
-  if (state.bossStageChest && state.bossStageChest.realm === state.activeRealm) {
-    const bc = state.bossStageChest;
-    bc.openProg = Math.min(1, bc.openProg + 0.045);
-    bc.floatY = Math.min(34, bc.floatY + 0.85);
-    const cx = bc.x;
-    const cy = groundY - 12;
-
-    ctx.save();
-    ctx.translate(cx, cy);
-
-    // Golden aura behind open chest
-    const aura = ctx.createRadialGradient(0, -14, 4, 0, -14, 58);
-    aura.addColorStop(0, 'rgba(250, 204, 21, 0.48)');
-    aura.addColorStop(1, 'rgba(250, 204, 21, 0)');
-    ctx.fillStyle = aura;
-    ctx.beginPath(); ctx.arc(0, -14, 58, 0, Math.PI * 2); ctx.fill();
-
-    // Chest shadow
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-    ctx.beginPath(); ctx.ellipse(0, 15, 28, 6, 0, 0, Math.PI * 2); ctx.fill();
-
-    // Chest base
-    ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(-22, -4, 44, 20, [2, 2, 5, 5]); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(-20, -4, 5, 19); ctx.fillRect(15, -4, 5, 19);
-
-    // Animated opening lid
-    const lidLift = bc.openProg * 12;
-    const lidScaleY = 1 - bc.openProg * 0.45;
-    ctx.save();
-    ctx.translate(0, -4 - lidLift);
-    ctx.scale(1, lidScaleY);
-    ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-23, 0); ctx.lineTo(-23, -9); ctx.quadraticCurveTo(0, -18, 23, -9); ctx.lineTo(23, 0);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(-20, -10, 5, 10); ctx.fillRect(15, -10, 5, 10);
-    ctx.restore();
-
-    // Revealed treasure floating above the open chest!
-    if (bc.openProg > 0.35 && bc.item) {
-      const itemY = -18 - bc.floatY + Math.sin(tick * 0.1) * 3;
-      const rCols = {
-        Common: '#cbd5e1',
-        Rare: '#38bdf8',
-        Epic: '#c084fc',
-        Legendary: '#fbbf24',
-        Mythic: '#fb7185'
+        return out;
       };
-      const badgeCol = rCols[bc.item.rarity] || '#fde047';
 
-      // Glowing treasure orb / badge
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-      ctx.strokeStyle = badgeCol;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(-64, itemY - 24, 128, 28, 8);
-      ctx.fill(); ctx.stroke();
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = badgeCol;
-      ctx.font = 'bold 9px "JetBrains Mono", monospace';
-      ctx.fillText(`★ ${String(bc.item.rarity || 'RARE').toUpperCase()} TREASURE ★`, 0, itemY - 13);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 11px "Fredoka", sans-serif';
-      ctx.fillText(bc.item.name, 0, itemY - 2);
+      return {
+        key: rawObj.key,
+        topic: interpolate(rawObj.topic),
+        prompt: interpolate(rawObj.prompt),
+        correct: interpolate(rawObj.correct),
+        wrongs: rawObj.wrongs.map(interpolate),
+        explain: interpolate(rawObj.explain),
+        diagram: buildHydratedDiagram(rawObj.diagram, vars)
+      };
     }
 
-    ctx.restore();
-  }
-
-  // 5. Front grass layer (in front of ground AND characters, equal count to back grass)
-  drawForegroundLayer(r);
-
-  // 5a. Pirate Boss Fight In-Arena Tempest Rain & Storm Overcast
-  if (isPirateBossStorm) {
-    ctx.save();
-    // Subtle periodic lightning flash in the storm clouds
-    const flashCycle = tick % 210;
-    if (flashCycle < 5) {
-      ctx.fillStyle = `rgba(224, 242, 254, ${(0.22 - flashCycle * 0.04).toFixed(2)})`;
-      ctx.fillRect(0, 0, W, H);
-    }
-    ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
-    ctx.lineWidth = 1.6;
-    ctx.lineCap = 'round';
-    for (let ri = 0; ri < 95; ri++) {
-      const rx = ((ri * 73 + tick * 6.5) % (W + 120)) - 60;
-      const ry = ((ri * 41 + tick * 15.5) % (H + 40)) - 20;
-      ctx.beginPath();
-      ctx.moveTo(rx, ry);
-      ctx.lineTo(rx - 7, ry + 18);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // 5b. Realm 8 (Cavern) Full-Scene Darkness Filter (covers foreground, ground, bats & characters!)
-  //     with dynamic radial light cutouts wherever passing wall torches illuminate the cave!
-  if (r.prop === 'cavern') {
-    if (!window._cavernLightCanvas) {
-      window._cavernLightCanvas = document.createElement('canvas');
-    }
-    const lc = window._cavernLightCanvas;
-    if (lc.width !== Math.round(W) || lc.height !== Math.round(H)) {
-      lc.width = Math.round(W);
-      lc.height = Math.round(H);
-    }
-    const lctx = lc.getContext('2d');
-    lctx.globalCompositeOperation = 'source-over';
-    lctx.clearRect(0, 0, W, H);
-    // Smooth, epilepsy-safe 2-second illumination wave when the Lich spawns in so you see the bats flee!
-    let lichLightBoost = 0;
-    if (isUnlitLich && state._lichBatFleeStart) {
-      const el = performance.now() - state._lichBatFleeStart;
-      if (el >= 0 && el < 2000) {
-        if (el < 450) lichLightBoost = el / 450;
-        else if (el < 1100) lichLightBoost = 1;
-        else lichLightBoost = Math.max(0, 1 - (el - 1100) / 900);
+    function parseRawTemplateBank(rawText, unitNum) {
+      if (rawText.trim().startsWith('[')) {
+        const arr = JSON.parse(rawText);
+        return arr.map((item, idx) => ({
+          key: item.key || `u${unitNum}_json_${idx}`,
+          generate: () => instantiateTemplateLine({
+            key: item.key || `u${unitNum}_json_${idx}`,
+            topic: item.topic || `Unit ${unitNum}`,
+            prompt: item.prompt,
+            correct: item.correct,
+            wrongs: item.wrongs || [],
+            explain: item.explain || ('Review your Unit study guide notes.'),
+            varsSpec: item.vars || '',
+            diagram: item.diagram || ''
+          })
+        }));
       }
-    }
 
-    // Deep shadow blanket covering background, ground, characters AND foreground (fades smoothly during Lich arrival)
-    const baseDarkAlpha = 0.88 * (1 - lichLightBoost * 0.72);
-    lctx.fillStyle = `rgba(1, 2, 5, ${baseDarkAlpha.toFixed(3)})`;
-    lctx.fillRect(0, 0, W, H);
-
-    // Punch warm circular light holes for each passing wall torch!
-    lctx.globalCompositeOperation = 'destination-out';
-    const torches = state._cavernTorches || [];
-    torches.forEach(tr => {
-      const rad = 148 + tr.flick * 4;
-      const g = lctx.createRadialGradient(tr.x, tr.y, 10, tr.x, tr.y, rad);
-      g.addColorStop(0, 'rgba(0, 0, 0, 1)');
-      g.addColorStop(0.55, 'rgba(0, 0, 0, 0.72)');
-      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      lctx.fillStyle = g;
-      lctx.beginPath();
-      lctx.arc(tr.x, tr.y, rad, 0, Math.PI * 2);
-      lctx.fill();
-    });
-
-    // Subtle faint personal lantern aura around hero so player silhouette is readable even between torches
-    const hg = lctx.createRadialGradient(hx, groundY - 36, 4, hx, groundY - 36, 56);
-    hg.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
-    hg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    lctx.fillStyle = hg;
-    lctx.beginPath();
-    lctx.arc(hx, groundY - 36, 56, 0, Math.PI * 2);
-    lctx.fill();
-
-    // Composite the darkness shadow layer over the entire arena (including foreground!)
-    ctx.drawImage(lc, 0, 0, W, H);
-
-    // Add warm amber-orange torchlight tint over the lit zones so foreground & characters glow warmly when passing a torch
-    ctx.save();
-    torches.forEach(tr => {
-      const rad = 145 + tr.flick * 4;
-      const warm = ctx.createRadialGradient(tr.x, tr.y, 4, tr.x, tr.y, rad);
-      warm.addColorStop(0, 'rgba(251, 146, 60, 0.26)');
-      warm.addColorStop(0.6, 'rgba(217, 119, 6, 0.10)');
-      warm.addColorStop(1, 'rgba(251, 146, 60, 0)');
-      ctx.fillStyle = warm;
-      ctx.beginPath();
-      ctx.arc(tr.x, tr.y, rad, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.restore();
-  }
-
-  // 5c. Render Lich IN FRONT of the cavern darkness filter so it is never darkened!
-  if (isUnlitLich) {
-    if (state.enemyHp > 0) {
-      const el = performance.now() - (state._lichBatFleeStart || 0);
-      if (el >= 0 && el < 2000) {
-        const wave = el < 450 ? (el / 450) : el < 1100 ? 1 : Math.max(0, 1 - (el - 1100) / 900);
-        ctx.save();
-        const arriveGlow = ctx.createRadialGradient(ex, groundY - 56, 8, ex, groundY - 56, 240);
-        arriveGlow.addColorStop(0, `rgba(220, 252, 231, ${(wave * 0.34).toFixed(3)})`);
-        arriveGlow.addColorStop(0.55, `rgba(163, 230, 53, ${(wave * 0.14).toFixed(3)})`);
-        arriveGlow.addColorStop(1, 'rgba(163, 230, 53, 0)');
-        ctx.fillStyle = arriveGlow;
-        ctx.beginPath(); ctx.arc(ex, groundY - 56, 240, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-      drawEnemy(ex, groundY - (en.isBoss ? 42 : 28), r, en);
-    } else if (isDying) {
-      const ey = groundY - (en.isBoss ? 42 : 28);
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, 1 - Math.pow(deathProg, 1.35));
-      if (deathProg < 0.30) {
-        const whiteAmt = Math.min(1, deathProg / 0.22);
-        ctx.filter = `brightness(${1 + whiteAmt * 4}) saturate(${1 - whiteAmt})`;
-        drawEnemy(ex, ey, r, en);
-      } else {
-        const darkPhase = (deathProg - 0.30) / 0.70;
-        const brightVal = Math.max(0, 5 * (1 - darkPhase) * (1 - darkPhase));
-        ctx.filter = `brightness(${brightVal.toFixed(3)}) grayscale(1)`;
-        drawEnemy(ex, ey, r, en);
-      }
-      ctx.restore();
-    }
-  }
-
-  for (let i = state.particles.length - 1; i >= 0; i--) {
-    const pt = state.particles[i];
-    pt.x += pt.vx; pt.y += pt.vy; pt.life -= 0.02;
-    if (pt.life <= 0) { state.particles.splice(i, 1); continue; }
-    ctx.save(); ctx.globalAlpha = Math.max(0, pt.life); ctx.fillStyle = pt.color;
-    ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-  }
-
-  for (let i = state.effects.length - 1; i >= 0; i--) {
-    const ef = state.effects[i];
-    ef.p += 0.07;
-    if (ef.p < 0) continue;
-    const sx = ef.fromHero ? baseHeroX + 24 : baseEnemyX - 24;
-    const tx = ef.fromHero ? baseEnemyX - 20 : baseHeroX + 16;
-    const cx = sx + (tx - sx) * Math.min(1, ef.p);
-    ctx.fillStyle = ef.fromHero ? (ef.crit ? '#fde047' : '#38bdf8') : (ef.small ? '#fda4af' : '#f43f5e');
-    ctx.beginPath(); ctx.arc(cx, H - 82, ef.crit ? 14 : (ef.small ? 6 : 10), 0, Math.PI * 2); ctx.fill();
-    if (ef.p >= 1) {
-      if (ef.fromHero) state.enemyShake = 14;
-      else state.heroShake = ef.small ? 7 : 14;
-      state.effects.splice(i, 1);
-    }
-  }
-
-  if (!document.getElementById('loot-modal').classList.contains('hidden')) {
-    renderChestScene(cctx);
-  }
-
-  if (!document.getElementById('run-end-modal').classList.contains('hidden') &&
-      !document.getElementById('boss-chest-box').classList.contains('hidden')) {
-    renderChestScene(bctx);
-  }
-
-  if (!document.getElementById('armory-modal').classList.contains('hidden')) {
-    pctx.clearRect(0, 0, 180, 170);
-    pctx.fillStyle = '#1e293b'; pctx.fillRect(0, 138, 180, 32);
-    renderHeroEntity(pctx, 90, 108, 1.35);
-  }
-
-  if (!document.getElementById('quickview-modal').classList.contains('hidden')) {
-    qvCtx.clearRect(0, 0, 210, 190);
-    qvCtx.fillStyle = '#1e293b'; qvCtx.fillRect(0, 155, 210, 35);
-    renderHeroEntity(qvCtx, 105, 122, 1.5, { wardrobe: quickViewState.previewWardrobe, pet: quickViewState.previewPet, petVariant: state.cosmetics.petVariant, petPattern: state.cosmetics.petPattern || 'solid' });
-  }
-
-  if (typeof titleCardState !== 'undefined' && titleCardState.alpha > 0.01) {
-    if (titleCardState.dismissed) {
-      titleCardState.alpha = Math.max(0, titleCardState.alpha - 0.045);
-    }
-    ctx.save();
-    ctx.globalAlpha = titleCardState.alpha;
-
-    // Rich dark-navy vignette card centered in the stage
-    const cardW = Math.min(W - 40, 440);
-    const cardH = 132;
-    const cx = W * 0.5;
-    const cy = H * 0.46;
-
-    ctx.fillStyle = 'rgba(9, 13, 22, 0.86)';
-    ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 18);
-    ctx.fill();
-    ctx.stroke();
-
-    // Inner cyan accent border
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.roundRect(cx - cardW / 2 + 6, cy - cardH / 2 + 6, cardW - 12, cardH - 12, 13);
-    ctx.stroke();
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#38bdf8';
-    ctx.font = 'bold 11px "JetBrains Mono", monospace';
-    ctx.fillText('KLEINLESSONS • 12-REALM PHYSICS ROGUELITE', cx, cy - 34);
-
-    ctx.fillStyle = '#fde047';
-    ctx.font = 'bold 26px "Fredoka", sans-serif';
-    ctx.fillText('⚔️ PHYSICS QUEST ⚔️', cx, cy - 2);
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 13px "Fredoka", sans-serif';
-    ctx.fillText('Summit Roguelite • Click or Answer to Begin!', cx, cy + 24);
-
-    const pulse = 0.65 + 0.35 * Math.sin(tick * 0.1);
-    ctx.fillStyle = `rgba(74, 222, 128, ${pulse.toFixed(2)})`;
-    ctx.font = 'bold 11px "JetBrains Mono", monospace';
-    ctx.fillText('▶ CLICK ANYWHERE TO START SOUNDTRACK & ADVENTURE', cx, cy + 46);
-
-    ctx.restore();
-  }
-
-  requestAnimationFrame(animate);
-}
-
-/* ==================== 11. INTERACTIVE PETTING ROOM, DISHES & STRAWBERRY QUIZ ==================== */
-const PET_ROOMS = [
-  { id: 'meadow',  name: '🌼 Sunny Meadow',     cost: 0,   bgTop: '#bae6fd', bgBot: '#dcfce7', floor: '#4ade80', trim: '#16a34a' },
-  { id: 'cozy',    name: '🪵 Cozy Cabin',       cost: 150, bgTop: '#fef3c7', bgBot: '#fde68a', floor: '#b45309', trim: '#78350f' },
-  { id: 'cosmic',  name: '🌌 Starlight Lounge', cost: 350, bgTop: '#1e1b4b', bgBot: '#312e81', floor: '#4c1d95', trim: '#a855f7' },
-  { id: 'beach',   name: '🏖️ Tropical Cove',    cost: 600, bgTop: '#38bdf8', bgBot: '#fef08a', floor: '#facc15', trim: '#0284c7' }
-];
-
-const FOOD_DISH_POS  = { x: 130, y: 175 };
-const WATER_DISH_POS = { x: 510, y: 175 };
-
-let petRoomAnimId = null;
-let roomPetActors = [];
-let selectedRoomPetId = null;
-let roomFloatingHearts = [];
-let currentReviewQ = null;
-
-function getPetState(petId) {
-  if (!state.petStats) state.petStats = {};
-  if (!state.petStats[petId]) {
-    state.petStats[petId] = { happiness: 20, heartsRemainingRealms: 0 };
-  }
-  return state.petStats[petId];
-}
-
-function getActiveRoomRoster() {
-  const owned = (state.cosmetics.unlockedPets || ['robson']).filter(id => id && id !== 'none');
-  if (!Array.isArray(state.petRoomRoster) || state.petRoomRoster.length === 0) {
-    state.petRoomRoster = owned.slice(0, 6);
-  }
-  state.petRoomRoster = state.petRoomRoster.filter(id => owned.includes(id));
-  if (state.petRoomRoster.length === 0 && owned.length > 0) {
-    state.petRoomRoster = [owned[0]];
-  }
-  return state.petRoomRoster;
-}
-
-function togglePetInRoom(petId) {
-  const owned = (state.cosmetics.unlockedPets || ['robson']).filter(id => id && id !== 'none');
-  if (!owned.includes(petId)) return;
-  const roster = getActiveRoomRoster();
-  const idx = roster.indexOf(petId);
-  if (idx >= 0) {
-    if (roster.length <= 1) {
-      showPetRoomToast('Keep at least 1 pet in the sanctuary!');
-      return;
-    }
-    roster.splice(idx, 1);
-  } else {
-    if (roster.length >= 10) {
-      showPetRoomToast('Max 10 pets in the sanctuary at once!');
-      return;
-    }
-    roster.push(petId);
-  }
-  state.petRoomRoster = roster;
-  saveQuest();
-  openPetRoom();
-}
-
-function renderPetRoomRosterSelector() {
-  let bar = document.getElementById('pet-room-roster-selector');
-  if (!bar) {
-    const canvasWrap = document.getElementById('pet-room-canvas')?.parentElement;
-    if (!canvasWrap) return;
-    bar = document.createElement('div');
-    bar.id = 'pet-room-roster-selector';
-    bar.className = 'bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-1.5 shrink-0 flex items-center justify-between gap-2 text-xs';
-    canvasWrap.parentNode.insertBefore(bar, canvasWrap);
-  }
-  const owned = (state.cosmetics.unlockedPets || ['robson']).filter(id => id && id !== 'none');
-  const activeSet = new Set(getActiveRoomRoster());
-  const curId = owned.includes(window._petRoomDropdownVal) ? window._petRoomDropdownVal : (owned[0] || 'robson');
-  window._petRoomDropdownVal = curId;
-  const inRoom = activeSet.has(curId);
-
-  bar.innerHTML = `
-    <span class="font-bold text-pink-300 whitespace-nowrap">🐾 Room (${activeSet.size}/10):</span>
-    <select onchange="window._petRoomDropdownVal=this.value; renderPetRoomRosterSelector();"
-      class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white">
-      ${owned.map(id => {
-        const meta = COSMETIC_CATALOG.pets.find(p => p.id === id) || { id, name: id, icon: '🐾' };
-        return `<option value="${id}" ${id === curId ? 'selected' : ''}>${activeSet.has(id) ? '✓ ' : '+ '}${meta.icon || '🐾'} ${meta.name}</option>`;
-      }).join('')}
-    </select>
-    <button type="button" onclick="togglePetInRoom(window._petRoomDropdownVal)"
-      class="px-2.5 py-1 rounded-lg font-extrabold text-xs shrink-0 ${inRoom ? 'bg-rose-600/80 hover:bg-rose-500 text-white' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'}">
-      ${inRoom ? 'Remove' : '+ Add'}
-    </button>
-  `;
-}
-
-function openPetRoom() {
-  const modal = document.getElementById('pet-room-modal');
-  modal.classList.remove('hidden');
-
-  const sel = document.getElementById('room-theme-select');
-  sel.innerHTML = PET_ROOMS.map(rm => {
-    const unlocked = (state.unlockedRooms || ['meadow']).includes(rm.id);
-    return `<option value="${rm.id}" ${state.activePetRoom === rm.id ? 'selected' : ''}>
-      ${rm.name} ${unlocked ? '' : `(🔒 ${rm.cost} 🪙)`}
-    </option>`;
-  }).join('');
-
-  renderPetRoomRosterSelector();
-
-  const roster = getActiveRoomRoster();
-  roomPetActors = roster.map((id, idx) => {
-    const meta = COSMETIC_CATALOG.pets.find(p => p.id === id) || { id, name: id };
-    return {
-      id,
-      name: meta.name,
-      x: 185 + ((idx * 95) % 280),
-      y: 135 + ((idx * 24) % 45),
-      vx: (Math.random() < 0.5 ? -1 : 1) * (0.55 + Math.random() * 0.55),
-      vy: (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.30),
-      phase: idx * 1.4,
-      goal: null,
-      eatTimer: 0
-    };
-  });
-
-  if (!selectedRoomPetId || !roster.includes(selectedRoomPetId)) {
-    selectedRoomPetId = roster.includes('robson') ? 'robson' : (roster[0] || null);
-  }
-
-  updatePetRoomUI();
-  loadNextReviewQuestion();
-
-  const prCanvas = document.getElementById('pet-room-canvas');
-  prCanvas.onclick = (e) => {
-    const rect = prCanvas.getBoundingClientRect();
-    const scaleX = prCanvas.width / rect.width;
-    const scaleY = prCanvas.height / rect.height;
-    const cx = (e.clientX - rect.left) * scaleX;
-    const cy = (e.clientY - rect.top) * scaleY;
-
-    if (Math.hypot(cx - FOOD_DISH_POS.x, cy - FOOD_DISH_POS.y) < 36 && selectedRoomPetId) {
-      const actor = roomPetActors.find(a => a.id === selectedRoomPetId);
-      if (actor) { actor.goal = 'food'; actor.eatTimer = 0; showPetRoomToast(`🍖 ${actor.name} is heading to the food bowl!`); }
-      return;
-    }
-    if (Math.hypot(cx - WATER_DISH_POS.x, cy - WATER_DISH_POS.y) < 36 && selectedRoomPetId) {
-      const actor = roomPetActors.find(a => a.id === selectedRoomPetId);
-      if (actor) { actor.goal = 'water'; actor.eatTimer = 0; showPetRoomToast(`💧 ${actor.name} is heading to the water dish!`); }
-      return;
-    }
-
-    let clicked = null;
-    for (const actor of roomPetActors) {
-      if (Math.hypot(actor.x - cx, actor.y - cy) < 34) {
-        clicked = actor;
-        break;
-      }
-    }
-    if (clicked) {
-      selectedRoomPetId = clicked.id;
-      petSelectedCompanion();
-    }
-  };
-
-  if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.syncTrack();
-  if (!petRoomAnimId) renderPetRoomLoop();
-}
-
-function closePetRoom() {
-  document.getElementById('pet-room-modal').classList.add('hidden');
-  if (petRoomAnimId) {
-    cancelAnimationFrame(petRoomAnimId);
-    petRoomAnimId = null;
-  }
-  refreshUI();
-  if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.syncTrack();
-}
-
-function changePetRoom(roomId) {
-  const rm = PET_ROOMS.find(r => r.id === roomId);
-  if (!rm) return;
-  if (!(state.unlockedRooms || []).includes(roomId)) {
-    if (state.coins < rm.cost) {
-      showPetRoomToast(`Need ${rm.cost} 🪙 to unlock ${rm.name}!`);
-      document.getElementById('room-theme-select').value = state.activePetRoom;
-      return;
-    }
-    state.coins -= rm.cost;
-    state.unlockedRooms.push(roomId);
-    audio.playLevelUp();
-    showPetRoomToast(`🎉 Unlocked ${rm.name}!`);
-  }
-  state.activePetRoom = roomId;
-  saveQuest();
-  refreshUI();
-  openPetRoom();
-}
-
-function showPetRoomToast(msg) {
-  const el = document.getElementById('pet-room-toast');
-  if (!el) return;
-  el.textContent = msg;
-  el.style.opacity = '1';
-  clearTimeout(el._timer);
-  el._timer = setTimeout(() => { el.style.opacity = '0'; }, 1800);
-}
-
-function spawnRoomHeartBurst(x, y, count = 4) {
-  for (let i = 0; i < count; i++) {
-    roomFloatingHearts.push({
-      x: x + (Math.random() - 0.5) * 26,
-      y: y - 14,
-      vx: (Math.random() - 0.5) * 0.9,
-      vy: -1.1 - Math.random() * 0.9,
-      life: 1.0
-    });
-  }
-}
-
-function petSelectedCompanion() {
-  if (!selectedRoomPetId) return;
-  state.petsUsedThisRealm = state.petsUsedThisRealm || 0;
-  if (state.petsUsedThisRealm >= 5) {
-    audio.tone(180, 'sawtooth', 0.14);
-    showPetRoomToast('Max 5 total pets reached! Clear/switch region to pet again.');
-    updatePetRoomUI();
-    return;
-  }
-  state.petsUsedThisRealm++;
-  const ps = getPetState(selectedRoomPetId);
-  ps.happiness = Math.min(100, ps.happiness + 10);
-  if (ps.happiness >= 70) ps.heartsRemainingRealms = 1;
-  audio.playHeal();
-  const actor = roomPetActors.find(a => a.id === selectedRoomPetId);
-  if (actor) spawnRoomHeartBurst(actor.x, actor.y, 4);
-  showPetRoomToast(`❤️ Petted! (${5 - state.petsUsedThisRealm} total pets left this run)`);
-  saveQuest();
-  updatePetRoomUI();
-}
-
-function feedSelectedCompanion() {
-  if (!selectedRoomPetId) return;
-  if ((state.strawberries || 0) <= 0) {
-    audio.tone(170, 'sawtooth', 0.14);
-    showPetRoomToast('No strawberries! Answer review questions on the right.');
-    return;
-  }
-  state.strawberries--;
-  const ps = getPetState(selectedRoomPetId);
-  ps.happiness = Math.min(100, ps.happiness + 25);
-  if (ps.happiness >= 70) ps.heartsRemainingRealms = 1;
-  audio.playLevelUp();
-  const actor = roomPetActors.find(a => a.id === selectedRoomPetId);
-  if (actor) {
-    actor.goal = 'food';
-    actor.eatTimer = 0;
-    spawnRoomHeartBurst(actor.x, actor.y, 7);
-  }
-  showPetRoomToast(ps.happiness >= 70
-    ? '🍓 Yum! Hearts will float for 1 region!'
-    : '🍓 Fed 1 Strawberry! (+25 ❤️)');
-  saveQuest();
-  refreshUI();
-  updatePetRoomUI();
-}
-
-function updatePetRoomUI() {
-  document.getElementById('room-strawberry-count').textContent = `🍓 ${state.strawberries || 0}`;
-  const hudStraw = document.getElementById('hud-strawberries');
-  if (hudStraw) hudStraw.textContent = `🍓 ${state.strawberries || 0}`;
-
-  if (!selectedRoomPetId) return;
-  const meta = COSMETIC_CATALOG.pets.find(p => p.id === selectedRoomPetId) || { name: selectedRoomPetId, icon: '🐾' };
-  const ps = getPetState(selectedRoomPetId);
-  const left = Math.max(0, 5 - (state.petsUsedThisRealm || 0));
-  const hasHearts = ps.happiness >= 70 && (ps.heartsRemainingRealms || 0) > 0;
-
-  document.getElementById('selected-pet-name').textContent = `${meta.icon || '🐾'} ${meta.name}`;
-  document.getElementById('selected-pet-pets-left').textContent = `Total pets left this run: ${left} / 5`;
-  document.getElementById('selected-pet-mood').textContent = `Happiness: ${ps.happiness}% ${hasHearts ? '💕 (1 Region)' : ''}`;
-  document.getElementById('selected-pet-bar').style.width = `${ps.happiness}%`;
-}
-
-async function loadNextReviewQuestion() {
-  const unlockedUnits = [];
-  for (let u = 1; u <= 12; u++) {
-    if (typeof isRealmUnlocked === 'function' ? isRealmUnlocked(u) : u <= Math.max(1, state.activeRealm || 1)) {
-      unlockedUnits.push(u);
-    }
-  }
-  const unitToPull = unlockedUnits.length ? pickRandom(unlockedUnits) : 1;
-  const templates = await loadUnitTemplates(unitToPull);
-  currentReviewQ = pickRandom(templates).generate();
-  const qEl = document.getElementById('quiz-question-text');
-  renderMathText(qEl, `[Unit ${unitToPull}] ${currentReviewQ.prompt}`);
-
-  const optsEl = document.getElementById('quiz-options');
-  optsEl.innerHTML = '';
-  buildUniqueChoices(currentReviewQ).forEach(choice => {
-    const btn = document.createElement('button');
-    btn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 border border-slate-700 text-left text-[11px] font-bold text-slate-100 transition';
-    renderMathText(btn, choice.text);
-    btn.onclick = () => {
-      if (choice.ok) {
-        state.strawberries = (state.strawberries || 0) + 2;
-        audio.playChestOpen();
-        showPetRoomToast('🍓 Correct! +2 Strawberries earned!');
-        saveQuest();
-        refreshUI();
-        updatePetRoomUI();
-        loadNextReviewQuestion();
-      } else {
-        audio.tone(150, 'sawtooth', 0.16);
-        btn.classList.add('border-rose-500', 'bg-rose-950', 'opacity-60');
-        btn.disabled = true;
-        // Consequence: all pets lose 5% happiness per wrong answer picked!
-        const allPetIds = new Set([
-          ...(state.cosmetics.unlockedPets || []).filter(id => id && id !== 'none'),
-          ...Object.keys(state.petStats || {})
-        ]);
-        allPetIds.forEach(pid => {
-          const ps = getPetState(pid);
-          ps.happiness = Math.max(0, (ps.happiness || 0) - 5);
-          if (ps.happiness < 70) ps.heartsRemainingRealms = 0;
+      return rawText.split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(l => l && !l.startsWith('#'))
+        .map((line, idx) => {
+          const parts = line.split('|').map(s => (s || '').trim());
+          const [topic, prompt, correct, w1, w2, w3, explain, varsSpec, diagram] = parts;
+          const key = `u${unitNum}_line_${idx}_${(topic || '').slice(0, 14)}`;
+          return {
+            key,
+            generate: () => instantiateTemplateLine({
+              key,
+              topic: topic || `Unit ${unitNum}`,
+              prompt,
+              correct,
+              wrongs: [w1, w2, w3].filter(Boolean),
+              explain: explain || ('Review your Unit study guide notes for this concept.'),
+              varsSpec: varsSpec || '',
+              diagram: diagram || ''
+            })
+          };
+        })
+        .filter(t => {
+          try {
+            const test = t.generate();
+            return Boolean(test.prompt && test.correct && test.wrongs.length >= 2);
+          } catch (_) { return false; }
         });
+    }
+
+    const BUILTIN_UNIT1_BANK_EN = `
+Scientific Notation | Which of the following is equal to $\${a},000,000$? | $\${a} \\times 10^{6}$ | $\${a} \\times 10^{-6}$ | $\${a} \\times 10^{5}$ | $\${a} \\times 10^{-5}$ | Moving the decimal 6 places to the left gives $\${a} \\times 10^{6}$. | a=randDec(1.5,9.5) |
+Scientific Notation | Which standard decimal number is equal to $\${a} \\times 10^{-3}$? | {=a/1000} | {=a*1000} | {=a/100} | {=a*100} | A negative exponent of $-3$ moves the decimal 3 places to the left. | a=randInt(2,9,1) |
+Unit Conversions | Convert {a} kilometers to meters. | {=round1(a*1000)} m | {=round1(a*100)} m | {=round1(a/1000)} m | {=round1(a*10)} m | Multiply kilometers by $1,000\\text{ m/km}$: $\${a} \\times 1000 = {=round1(a*1000)}\\text{ m}$. | a=randDec(1.5,9.5) |
+Unit Conversions | Convert {a} centimeters to meters. | {=a/100} m | {=a*100} m | {=a/10} m | {=a*1000} m | Divide centimeters by $100\\text{ cm/m}$: $\${a} \\div 100 = {=a/100}\\text{ m}$. | a=randInt(120,480,20) |
+Unit Conversions | Convert {a} hours to seconds. | {=round1(a*3600)} s | {=round1(a*60)} s | {=round1(a*24)} s | {=round1(a/60)} s | Multiply hours by $3,600\\text{ s/hr}$: $\${a} \\times 3600 = {=round1(a*3600)}\\text{ s}$. | a=randDec(1.5,5.0) |
+Unit Conversions | Convert {a} minutes to days (round to 1 decimal place). | {=round1(a/1440)} days | {=round1(a/60)} days | {=round1(a*24)} days | {=round1(a/24)} days | There are $1,440\\text{ min}$ in $1\\text{ day}$: $\${a} \\div 1440 \\approx {=round1(a/1440)}\\text{ days}$. | a=randInt(2160,7200,360) |
+Kinematics Algebra | Solve for $t$: $\${d} = {a}t^{2}$ (round to 1 decimal place). | {=round1(sqrt(d/a))} s | {=round1(d/a)} s | {=round1(sqrt(d*a))} s | {=round1(d/(2*a))} s | Divide by {a} to get $t^{2} = {=round1(d/a)}$, then take the square root: $t \\approx {=round1(sqrt(d/a))}\\text{ s}$. | a=randInt(2,6,1); d=randInt(80,200,20) |
+Kinematics Algebra | Solve for $v_i$: $\${vf}^{2} = v_{i}^{2} + 2({a})({d})$ (round to 1 decimal place). | {=round1(sqrt(vf*vf - 2*a*d))} m/s | {=round1(vf*vf - 2*a*d)} m/s | {=round1(sqrt(vf*vf + 2*a*d))} m/s | {=round1((vf*vf)/(2*a*d))} m/s | Subtract $2({a})({d}) = {=2*a*d}$ from $\${vf}^{2} = {=vf*vf}$, then take the square root. | vf=randInt(15,25,5); a=randInt(2,5,1); d=randInt(10,20,5) |
+Kinematics Algebra | Solve for $a$: $\\frac{{num}}{{den}} = a$ (round to 1 decimal place). | {=round1(num/den)} | {=round1(num*den)} | {=round1(den/num)} | {=round1(num+den)} | Divide {num} by {den}: $\\frac{{num}}{{den}} \\approx {=round1(num/den)}$. | num=randInt(24,64,4); den=randInt(8,16,2) |
+Scalars vs. Vectors | Which of the following is a physical quantity that has magnitude (amount) but NO direction? | Scalar | Vector | Resultant | Frame of reference | A scalar quantity specifies only magnitude (size) and has no orientation or direction. | |
+Scalars vs. Vectors | Which of the following is an example of a VECTOR quantity? | Displacement | Distance | Volume | Temperature | Displacement includes both magnitude and direction, making it a vector quantity. | |
+Scalars vs. Vectors | Which of the following is a SCALAR quantity? | Speed | Velocity | Acceleration | Force | Speed measures how fast an object moves without specifying a direction. | |
+Vector Components | What is the magnitude of {a} meters south? | {a} m | {a} m south | meters south | south | Magnitude is the numerical value and unit ($\${a}\\text{ m}$) without the direction (south). | a=randInt(15,95,5) |
+Vector Components | What is the bearing (direction) of a $\${a}\\text{ km/h}$ wind blowing toward the northwest? | Northwest | {a} km/h | {a} | km/h | Bearing/direction specifies orientation (Northwest), whereas $\${a}\\text{ km/h}$ is the magnitude. | a=randInt(20,75,5) |
+Vector Addition | What is the resultant vector of the two perpendicular vectors shown in the diagram? | {vecAns} | W | X | Y | Combining the two perpendicular vectors head-to-tail gives resultant arrow {vecAns}. | vecAns='X' | VECTOR_ADD
+1D Displacement | A student walks {a} m east to the auditorium, then walks {b} m west to engineering class. What is his total displacement? | {=a-b} m east | {=a+b} m east | {=a-b} m west | {=a+b} m west | Opposite directions subtract: $\${a}\\text{ m east} - {b}\\text{ m west} = {=a-b}\\text{ m east}$. | a=randInt(45,95,5); b=randInt(15,40,5) |
+1D Path Distance | On a number line, a runner starts at $0\\text{ m}$, runs to $+{a}\\text{ m}$ east, and then runs to $-{b}\\text{ m}$ west. What is the runner's total DISTANCE traveled? | {=2*a+b} m | {=a+b} m | {b} m | 0 m | Distance adds total path length: $\${a}\\text{ m east} + ({a} + {b})\\text{ m west} = {=2*a+b}\\text{ m}$. | a=randInt(100,300,50); b=randInt(100,250,50) |
+1D Net Displacement | A runner starts at $0\\text{ m}$, runs to $+{a}\\text{ m}$ east, and finishes at $-{b}\\text{ m}$ west. What is the runner's net DISPLACEMENT? | {b} m west | {=a+b} m east | {=2*a+b} m west | {a} m east | Displacement depends only on start ($0\\text{ m}$) and finish ($-{b}\\text{ m}$): $\${b}\\text{ m west}$. | a=randInt(100,300,50); b=randInt(100,250,50) |
+Distance vs. Displacement | Tina rides a bus {a} m west, {b} m south, and {a} m west. How does the magnitude of her displacement compare to the distance traveled? | The displacement is less than the distance. | The distance and displacement have the same magnitude. | The displacement is greater than the distance. | There is not enough information to determine that. | Because the bus changes direction, the straight-line resultant is shorter than the sum of all path segments. | a=randInt(40,80,10); b=randInt(80,140,10) | BUS_PATH
+Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ oval track, completing {laps} full laps and finishing at the exact starting line. What is his displacement? | 0 m | {=laps*400} m | 400 m | {=laps*200} m | Since Miguel starts and ends at the exact same position, his net displacement is $0\\text{ m}$. | laps=randInt(2,6,1) |
+2D Vector Displacement | Twins Gary and Glenn bike to the park. Gary rides {a} km east and {b} km south. Glenn bikes directly to the park as shown. What is Glenn's displacement? | {=round1(hypot(a,b))} km SE | {=round1(a+b)} km SE | {=round1(abs(a-b)+0.4)} km SE | {=round1(a*a+b*b)} km SE | Using the Pythagorean theorem: $\\sqrt{{a}^{2} + {b}^{2}} \\approx {=round1(hypot(a,b))}\\text{ km SE}$. | a=randDec(3.0,8.0); b=randDec(3.0,8.0) | PYTHAG
+`;
+
+    async function loadUnitTemplates(unitNum) {
+      if (unitTemplateCache[unitNum]) return unitTemplateCache[unitNum];
+
+      const fileName = `Unit${unitNum}.txt`;
+      try {
+        const res = await fetch(`./${fileName}`, { cache: 'no-store' });
+        if (res.ok) {
+          const raw = await res.text();
+          const templates = parseRawTemplateBank(raw, unitNum);
+          if (templates.length > 0) {
+            unitTemplateCache[unitNum] = templates;
+            return templates;
+          }
+        }
+      } catch (_) {}
+
+      if (unitNum === 1 || unitNum === 2) {
+        const templates = parseRawTemplateBank(BUILTIN_UNIT1_BANK_EN, unitNum);
+        unitTemplateCache[unitNum] = templates;
+        return templates;
+      }
+
+      const realm = REALMS[unitNum - 1];
+      return [{
+        key: `placeholder_${unitNum}`,
+        generate: () => ({
+          key: `placeholder_${unitNum}`,
+          topic: `${realm.icon} ${fileName}`,
+          prompt: `[Modular Slot: ${fileName}] Upload ${fileName} in Physics-Quest/ (Topic | Question | Correct | W1 | W2 | W3 | Explanation | Vars) to populate Unit ${unitNum}: ${realm.title}!`,
+          correct: `Continue Battle (${realm.zone})`,
+          wrongs: ['Placeholder Distractor A', 'Placeholder Distractor B', 'Placeholder Distractor C'],
+          explain: `Once ${fileName} is placed beside index.html, questions load automatically.`,
+          diagram: null
+        })
+      }];
+    }
+
+    /* ==================== PROCEDURAL QUESTION DIAGRAM RENDERER ==================== */
+    function renderQuestionDiagram(diagram) {
+      const box = document.getElementById('question-diagram-box');
+      const qCanvas = document.getElementById('questionCanvas');
+      if (!diagram || !qCanvas) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      const g = qCanvas.getContext('2d');
+      const cw = qCanvas.width, ch = qCanvas.height;
+      g.clearRect(0, 0, cw, ch);
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, cw, ch);
+
+      const drawArrow = (x1, y1, x2, y2, color = '#0f172a', width = 3.5) => {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        g.save();
+        g.strokeStyle = color; g.fillStyle = color; g.lineWidth = width; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+        g.beginPath();
+        g.moveTo(x2, y2);
+        g.lineTo(x2 - 11 * Math.cos(ang - 0.42), y2 - 11 * Math.sin(ang - 0.42));
+        g.lineTo(x2 - 11 * Math.cos(ang + 0.42), y2 - 11 * Math.sin(ang + 0.42));
+        g.closePath(); g.fill();
+        g.restore();
+      };
+
+      if (diagram.type === 'VECTOR_ADD') {
+        const cx = 95, cy = 108;
+        if (diagram.vDir === 'N') drawArrow(cx - 32, cy + 48, cx - 32, cy - 48, '#0f172a', 4.5);
+        else drawArrow(cx - 32, cy - 48, cx - 32, cy + 48, '#0f172a', 4.5);
+
+        if (diagram.hDir === 'W') drawArrow(cx + 68, cy, cx - 12, cy, '#0f172a', 4.5);
+        else drawArrow(cx - 12, cy, cx + 68, cy, '#0f172a', 4.5);
+
+        g.fillStyle = '#0f172a';
+        g.font = 'bold 11px "JetBrains Mono", monospace';
+        g.textAlign = 'center';
+        g.fillText(diagram.vDir === 'N' ? 'N' : 'S', cx - 32, diagram.vDir === 'N' ? cy - 54 : cy + 62);
+        g.fillText(diagram.hDir === 'W' ? 'W' : 'E', diagram.hDir === 'W' ? cx - 22 : cx + 78, cy + 4);
+
+        g.strokeStyle = '#cbd5e1'; g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(195, 18); g.lineTo(195, ch - 18); g.stroke();
+
+        const choices = [
+          { lbl: 'W', x: 245, y: 58,  dx: -22, dy: 22 },
+          { lbl: 'X', x: 345, y: 58,  dx: -22, dy: -22 },
+          { lbl: 'Y', x: 245, y: 152, dx: 22,  dy: -22 },
+          { lbl: 'Z', x: 345, y: 152, dx: 22,  dy: 22 }
+        ];
+        g.font = 'bold 14px "JetBrains Mono", monospace';
+        g.textAlign = 'center';
+        choices.forEach(c => {
+          drawArrow(c.x - c.dx, c.y - c.dy, c.x + c.dx, c.y + c.dy, '#0284c7', 3);
+          g.fillStyle = '#0f172a';
+          g.fillText(c.lbl, c.x, c.y + 38);
+        });
+      } else if (diagram.type === 'PT_PIECEWISE' || diagram.type === 'PT_CURVED') {
+        const ox = 52, oy = ch - 34, pw = cw - 74, ph = ch - 62;
+        const maxT = diagram.type === 'PT_CURVED' ? 12 : 140;
+        const maxY = diagram.type === 'PT_CURVED' ? Math.max(30, diagram.peak + 5) : diagram.maxY;
+
+        g.strokeStyle = '#e2e8f0'; g.lineWidth = 1;
+        const cols = diagram.type === 'PT_CURVED' ? 6 : 7;
+        const rows = 6;
+        for (let i = 1; i <= cols; i++) {
+          const gx = ox + (pw * i) / cols;
+          g.beginPath(); g.moveTo(gx, oy - ph); g.lineTo(gx, oy); g.stroke();
+        }
+        for (let j = 1; j <= rows; j++) {
+          const gy = oy - (ph * j) / rows;
+          g.beginPath(); g.moveTo(ox, gy); g.lineTo(ox + pw, gy); g.stroke();
+        }
+
+        drawArrow(ox, oy, ox + pw + 10, oy, '#0f172a', 2.2);
+        drawArrow(ox, oy, ox, oy - ph - 10, '#0f172a', 2.2);
+        g.fillStyle = '#0f172a'; g.font = 'bold 12px sans-serif'; g.textAlign = 'center';
+        g.fillText('P–T Graph', ox + pw / 2, 16);
+        g.fillText('Time (s)', ox + pw / 2, ch - 6);
+        g.save(); g.translate(15, oy - ph / 2); g.rotate(-Math.PI / 2);
+        g.fillText('Position (m)', 0, 0); g.restore();
+
+        g.font = 'bold 10px "JetBrains Mono", monospace';
+        for (let i = 1; i <= cols; i++) {
+          const val = Math.round((maxT * i) / cols);
+          g.fillText(val, ox + (pw * i) / cols, oy + 13);
+        }
+        g.textAlign = 'right';
+        for (let j = 1; j <= rows; j++) {
+          const val = Math.round((maxY * j) / rows);
+          g.fillText(val, ox - 6, oy - (ph * j) / rows + 3);
+        }
+
+        g.strokeStyle = '#0284c7'; g.lineWidth = 4; g.lineJoin = 'round'; g.beginPath();
+        if (diagram.type === 'PT_PIECEWISE') {
+          diagram.pts.forEach((pt, idx) => {
+            const px = ox + (pt.t / maxT) * pw;
+            const py = oy - (pt.x / maxY) * ph;
+            if (idx === 0) g.moveTo(px, py); else g.lineTo(px, py);
+          });
+        } else {
+          const toX = t => ox + (t / 12) * pw;
+          const toY = y => oy - (y / maxY) * ph;
+          g.moveTo(toX(0), toY(0));
+          g.lineTo(toX(2), toY(diagram.plateau));
+          g.lineTo(toX(4), toY(diagram.plateau));
+          g.quadraticCurveTo(toX(7), toY(diagram.peak * 2 - diagram.plateau), toX(10), toY(diagram.plateau));
+          g.lineTo(toX(12), toY(diagram.plateau));
+        }
+        g.stroke();
+      } else if (diagram.type === 'BUS_PATH') {
+        drawArrow(320, 42, 220, 42, '#0f172a', 3.5);
+        drawArrow(220, 42, 220, 165, '#0f172a', 3.5);
+        drawArrow(220, 165, 110, 165, '#0f172a', 3.5);
+        g.fillStyle = '#0f172a'; g.font = 'bold 12px "JetBrains Mono", monospace'; g.textAlign = 'center';
+        g.fillText(`🚌 Start (${diagram.leg1} m W)`, 280, 26);
+        g.fillText(`${diagram.leg2} m S`, 262, 108);
+        g.fillText(`🏁 End (${diagram.leg3} m W)`, 155, 188);
+      } else if (diagram.type === 'PYTHAG') {
+        const x0 = 110, y0 = 42, x1 = 305, y1 = 172;
+        drawArrow(x0, y0, x1, y0, '#0284c7', 3);
+        drawArrow(x1, y0, x1, y1, '#0284c7', 3);
+        drawArrow(x0, y0, x1 - 3, y1 - 2, '#e11d48', 3.5);
+        g.fillStyle = '#0f172a'; g.font = 'bold 12px "JetBrains Mono", monospace'; g.textAlign = 'center';
+        g.fillText(`🏠 Home → Gary: ${diagram.dEast} km E`, (x0 + x1) / 2, y0 - 12);
+        g.textAlign = 'left';
+        g.fillText(`Alex → Park: ${diagram.dSouth} km S`, x1 + 8, (y0 + y1) / 2);
+        g.fillStyle = '#e11d48'; g.textAlign = 'right';
+        g.fillText('Glenn = ? km SE 🏞️', (x0 + x1) / 2 - 12, (y0 + y1) / 2 + 16);
+      }
+    }
+
+    /* ==================== 5. GAME STATE, LEVEL GATES, XP CAPS & CHEATS ==================== */
+    const MAX_PLAYER_LEVEL = 60;
+    const SAVE_KEY = 'physics_quest_modular_v3';
+    const state = {
+        enemyBleedStacks: 0,
+      coins: 0, chests: 1, level: 1, xp: 0, activeRealm: 1, lastingBossEffects: false, autoEquipChests: false, autoPlayPetRoomMusic: true,
+      unlockedTracks: ['auto', 'realm1'],
+      strawberries: 2,
+      activePetRoom: 'meadow',
+      unlockedRooms: ['meadow'],
+      petStats: {}, // { [petId]: { happiness: 0, heartsRemainingRealms: 0 } }
+      petRoomRoster: ['robson'],
+      petsUsedThisRealm: 0,
+      selectedClass: 'mage', equippedArmor: 'cloth',
+      unlockedClasses: ['mage'], unlockedArmors: ['cloth'],
+      upgrades: { atkLvl: 0, hpLvl: 0, coinLvl: 0, xpLvl: 0 },
+      defeatedBossUnits: [],
+      wardrobe: defaultWardrobeConfig(),
+      cosmetics: {
+        skin: 'default',
+        face: 'default',
+        mouth: 'default',
+        clothes: 'default',
+        weapon: 'default',
+        pet: 'none',
+        petVariant: 'classic',
+        petPattern: 'solid',
+        unlockedSkins: ['default'],
+        unlockedFaces: ['default'],
+        unlockedMouths: ['default'],
+        unlockedClothes: ['default'],
+        unlockedWeapons: ['default'],
+        unlockedPets: ['none'],
+        unlockedPetVariants: ['classic', 'golden', 'chocolate', 'snow_frost', 'dalmatian', 'calico']
+      },
+      encounterIdx: 0, heroHp: 100, heroMaxHp: 100, enemyHp: 55, enemyMaxHp: 55,
+      streak: 0, persistentStreak: 0, realmCurrentStreak: {},
+      answerHistory: [], // [{ t: ms, r: realmNum, ok: 1|0 }] kept for 7 days
+      allTimeStats: {
+        overall: { answered: 0, correct: 0, highestAccuracy: 0, highestStreak: 0 },
+        realms: {}
+      },
+      runCorrect: 0, runTotal: 0, skillCharges: 1, critPrimed: false,
+      currentQuestion: null, turnLocked: false, debugMode: false,
+      heroDash: 0, enemyShake: 0, heroShake: 0, levelUpAnim: 0,
+      effects: [], particles: []
+    };
+
+    function getRealmUnlockLevel(unitNum) {
+      return (unitNum - 1) * 5;
+    }
+
+    function isRealmUnlocked(unitNum) {
+      if (unitNum <= 1) return true;
+      if (state.level >= getRealmUnlockLevel(unitNum)) return true;
+      const prevUnit = unitNum - 1;
+      if (Array.isArray(state.defeatedBossUnits) && state.defeatedBossUnits.includes(prevUnit)) return true;
+      if (Array.isArray(state.flawlessRealms) && state.flawlessRealms.includes(prevUnit)) return true;
+      if (typeof defeatedBossRealms !== 'undefined' && defeatedBossRealms.has(prevUnit)) return true;
+      return false;
+    }
+
+    function getRealmXpCap(unitNum = state.activeRealm) {
+      return Math.min(MAX_PLAYER_LEVEL, unitNum * 5);
+    }
+
+    function getRealmMaxLevel() {
+      return getRealmXpCap(state.activeRealm);
+    }
+
+    function getXpNeeded(lvl) { return Math.max(1, lvl) * 125; }
+    function getXpMultiplier() { return 1 + (state.upgrades.xpLvl || 0) * 0.10; }
+
+    function getStats() {
+      const cls = CLASSES[state.selectedClass], arm = ARMORS[state.equippedArmor];
+      const lvl = Math.max(0, state.level);
+      return {
+        maxHp: Math.max(50, 95 + cls.hp + arm.hp + (lvl - 1) * 14),
+        atk: Math.max(10, 22 + cls.atk + (lvl - 1) * 5),
+        def: arm.def,
+        coinMult: 1,
+        xpMult: 1,
+        cls, arm
+      };
+    }
+
+    function applyDebugHighlight() {
+      document.querySelectorAll('#answer-options button').forEach(b => {
+        if (b.dataset.ok === '1') {
+          if (state.debugMode) {
+            b.classList.add('border-emerald-400', 'bg-emerald-950/75', 'ring-2', 'ring-emerald-400/70');
+          } else if (!state.turnLocked) {
+            b.classList.remove('border-emerald-400', 'bg-emerald-950/75', 'ring-2', 'ring-emerald-400/70');
+          }
+        }
+      });
+    }
+
+    async function submitCheatCode() {
+      const inputEl = document.getElementById('cheat-code-input');
+      const fbEl = document.getElementById('cheat-feedback');
+      const code = (inputEl.value || '').trim();
+
+      const showFeedback = (msg, ok) => {
+        fbEl.textContent = msg;
+        fbEl.className = ok
+          ? 'rounded-xl px-3 py-2 text-xs font-bold border bg-emerald-950/80 border-emerald-400 text-emerald-200'
+          : 'rounded-xl px-3 py-2 text-xs font-bold border bg-rose-950/80 border-rose-400 text-rose-200';
+        fbEl.classList.remove('hidden');
+      };
+
+      if (code.toLowerCase() === 'debug') {
+        state.debugMode = !state.debugMode;
+        applyDebugHighlight();
+        audio.tone(state.debugMode ? 880 : 330, 'triangle', 0.14);
+        showFeedback(
+          state.debugMode
+            ? '🛠️ Debug mode ON: The correct answer is highlighted!'
+            : '🛠️ Debug mode OFF: Answer highlighting disabled.',
+          true
+        );
+        toast(
+          state.debugMode ? '🛠️ Debug Highlight ON' : '🛠️ Debug Highlight OFF',
+          window.innerWidth * 0.5,
+          95,
+          state.debugMode ? '#34d399' : '#94a3b8'
+        );
+        inputEl.value = '';
+      } else if (code === 'UnlockAllKlein67') {
+        state.unlockedClasses = Object.keys(CLASSES);
+        state.unlockedArmors = Object.keys(ARMORS);
+        state.wardrobe.unlockedOutfits = COMPLETE_OUTFITS.map(x => x.id);
+        state.wardrobe.unlockedTops = TOP_CATALOG.map(x => x.id);
+        state.wardrobe.unlockedBottoms = BOTTOM_CATALOG.map(x => x.id);
+        state.wardrobe.unlockedHelmets = HELMET_CATALOG.map(x => x.id);
+        state.wardrobe.unlockedWeapons = WEAPON_CATALOG.map(x => x.id);
+        state.wardrobe.unlockedMaterials = MATERIAL_LIST.map(x => x.id);
+        state.wardrobe.unlockedHairs = HAIR_CATALOG.map(x => x.id);
+        state.wardrobe.unlockedFaces = FACES_CATALOG.map(x => x.id);
+        state.wardrobe.unlockedAccessories = ACCESSORIES_CATALOG.map(x => x.id);
+        state.wardrobe.unlockedColors = WARDROBE_COLORS.map(x => x.id);
+        state.wardrobe.unlockedHairColors = HAIR_COLORS.map(x => x.id);
+        if (typeof SOUNDTRACK_PLAYLIST !== 'undefined') state.unlockedTracks = SOUNDTRACK_PLAYLIST.map(t => t.id);
+        state.cosmetics.unlockedPets = COSMETIC_CATALOG.pets.map(x => x.id);
+        state.cosmetics.unlockedPetVariants = PET_VARIANTS.map(x => x.id);
+        state.defeatedBossUnits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        if (typeof WARDROBE_PARTS !== 'undefined') {
+          Object.keys(WARDROBE_PARTS).forEach(k => {
+            state.wardrobe.unlocked[k] = WARDROBE_PARTS[k].map(x => x.id);
+          });
+        }
+        state.level = Math.max(state.level, MAX_PLAYER_LEVEL);
+        await ensureSkinsModuleLoaded();
+        audio.playLevelUp();
         saveQuest();
         refreshUI();
-        updatePetRoomUI();
-        showPetRoomToast('💔 Wrong! All pets lost -5% happiness!');
-      }
-    };
-    optsEl.appendChild(btn);
-  });
-}
-
-function drawSanctuaryDishes(rctx, t) {
-  const fx = FOOD_DISH_POS.x, fy = FOOD_DISH_POS.y;
-  rctx.save();
-  rctx.fillStyle = 'rgba(0,0,0,0.32)';
-  rctx.beginPath(); rctx.ellipse(fx, fy + 8, 26, 6, 0, 0, Math.PI * 2); rctx.fill();
-  rctx.fillStyle = '#b45309';
-  rctx.beginPath(); rctx.ellipse(fx, fy - 2, 18, 7, 0, Math.PI, 0); rctx.fill();
-  rctx.fillStyle = '#fb7185';
-  rctx.beginPath(); rctx.arc(fx - 5, fy - 5, 3, 0, Math.PI * 2); rctx.arc(fx + 4, fy - 6, 3, 0, Math.PI * 2); rctx.fill();
-  rctx.fillStyle = '#e11d48'; rctx.strokeStyle = '#881337'; rctx.lineWidth = 2;
-  rctx.beginPath();
-  rctx.moveTo(fx - 22, fy - 2); rctx.lineTo(fx + 22, fy - 2);
-  rctx.lineTo(fx + 17, fy + 8); rctx.lineTo(fx - 17, fy + 8);
-  rctx.closePath(); rctx.fill(); rctx.stroke();
-  rctx.font = 'bold 10px "Fredoka", sans-serif'; rctx.textAlign = 'center'; rctx.fillStyle = '#0f172a';
-  rctx.fillText('🍖 Food', fx, fy + 20);
-  rctx.restore();
-
-  const wx = WATER_DISH_POS.x, wy = WATER_DISH_POS.y;
-  rctx.save();
-  rctx.fillStyle = 'rgba(0,0,0,0.32)';
-  rctx.beginPath(); rctx.ellipse(wx, wy + 8, 26, 6, 0, 0, Math.PI * 2); rctx.fill();
-  rctx.fillStyle = '#0284c7'; rctx.strokeStyle = '#0c4a6e'; rctx.lineWidth = 2;
-  rctx.beginPath();
-  rctx.moveTo(wx - 22, wy - 2); rctx.lineTo(wx + 22, wy - 2);
-  rctx.lineTo(wx + 17, wy + 8); rctx.lineTo(wx - 17, wy + 8);
-  rctx.closePath(); rctx.fill(); rctx.stroke();
-  rctx.fillStyle = '#7dd3fc';
-  rctx.beginPath(); rctx.ellipse(wx, wy - 2, 19, 4.5, 0, 0, Math.PI * 2); rctx.fill();
-  rctx.strokeStyle = '#ffffff'; rctx.lineWidth = 1.2;
-  const rip = 4 + Math.sin(t * 0.12) * 3;
-  rctx.beginPath(); rctx.ellipse(wx, wy - 2, rip, 1.4, 0, 0, Math.PI * 2); rctx.stroke();
-  rctx.font = 'bold 10px "Fredoka", sans-serif'; rctx.textAlign = 'center'; rctx.fillStyle = '#0f172a';
-  rctx.fillText('💧 Water', wx, wy + 20);
-  rctx.restore();
-}
-
-function renderPetRoomLoop() {
-  const prCanvas = document.getElementById('pet-room-canvas');
-  if (!prCanvas || document.getElementById('pet-room-modal').classList.contains('hidden')) {
-    petRoomAnimId = null;
-    return;
-  }
-  const rctx = prCanvas.getContext('2d');
-  const rw = prCanvas.width, rh = prCanvas.height;
-  const room = PET_ROOMS.find(r => r.id === state.activePetRoom) || PET_ROOMS[0];
-
-  const grad = rctx.createLinearGradient(0, 0, 0, rh * 0.55);
-  grad.addColorStop(0, room.bgTop);
-  grad.addColorStop(1, room.bgBot);
-  rctx.fillStyle = grad;
-  rctx.fillRect(0, 0, rw, rh * 0.55);
-
-  rctx.fillStyle = room.floor;
-  rctx.fillRect(0, rh * 0.55, rw, rh * 0.45);
-  rctx.fillStyle = room.trim;
-  rctx.fillRect(0, rh * 0.55 - 4, rw, 8);
-
-  drawSanctuaryDishes(rctx, tick);
-
-  roomPetActors.forEach(actor => {
-    if (!actor.goal && Math.random() < 0.0025) {
-      actor.goal = Math.random() < 0.5 ? 'food' : 'water';
-      actor.eatTimer = 0;
-    }
-
-    if (actor.goal) {
-      const target = actor.goal === 'food'
-        ? { x: FOOD_DISH_POS.x + 24, y: FOOD_DISH_POS.y - 4 }
-        : { x: WATER_DISH_POS.x - 24, y: WATER_DISH_POS.y - 4 };
-      const dx = target.x - actor.x;
-      const dy = target.y - actor.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > 6) {
-        actor.x += (dx / dist) * 1.15;
-        actor.y += (dy / dist) * 0.85;
+        if (!document.getElementById('armory-modal').classList.contains('hidden')) renderArmory();
+        if (!document.getElementById('quickview-modal').classList.contains('hidden')) renderQuickViewCatalog();
+        showFeedback('🌟 UnlockAllKlein67 activated! All items & Lv. 60 unlocked!', true);
+        toast('🌟 ALL ITEMS UNLOCKED!', window.innerWidth * 0.5, 95, '#fde047');
+        inputEl.value = '';
+      } else if (code === 'ResetCharacter67') {
+        state.level = 0;
+        state.xp = 0;
+        state.coins = 0;
+        state.activeRealm = 1;
+        state.upgrades = { atkLvl: 0, hpLvl: 0, coinLvl: 0, xpLvl: 0 };
+        const st = getStats();
+        state.heroMaxHp = st.maxHp;
+        state.heroHp = st.maxHp;
+        audio.tone(180, 'sawtooth', 0.2);
+        saveQuest();
+        startNewRun();
+        showFeedback('🔄 ResetCharacter67 activated! Character reset to Lv. 0 and 0 🪙.', true);
+        toast('🔄 Character Reset (Lv. 0 • 0 🪙)', window.innerWidth * 0.5, 95, '#38bdf8');
+        inputEl.value = '';
+      } else if (code === 'ResetUnlocks67') {
+        state.selectedClass = 'mage';
+        state.equippedArmor = 'cloth';
+        state.unlockedClasses = ['mage'];
+        state.unlockedArmors = ['cloth'];
+        state.defeatedBossUnits = [];
+        state.cosmetics = {
+          skin: 'default', face: 'default', mouth: 'default', clothes: 'default', weapon: 'default', pet: 'none', petVariant: 'classic', petPattern: 'solid',
+          unlockedSkins: ['default'], unlockedFaces: ['default'], unlockedMouths: ['default'],
+          unlockedClothes: ['default'], unlockedWeapons: ['default'], unlockedPets: ['none'],
+          unlockedPetVariants: ['classic', 'golden', 'chocolate', 'snow_frost', 'dalmatian', 'calico']
+        };
+        document.getElementById('skins-module-status').textContent = 'Default Renderer';
+        const st = getStats();
+        state.heroMaxHp = st.maxHp;
+        state.heroHp = Math.min(state.heroHp, st.maxHp);
+        audio.tone(220, 'triangle', 0.18);
+        saveQuest();
+        refreshUI();
+        if (!document.getElementById('armory-modal').classList.contains('hidden')) renderArmory();
+        if (!document.getElementById('quickview-modal').classList.contains('hidden')) renderQuickViewCatalog();
+        showFeedback('🔒 ResetUnlocks67 activated! All unlocks reset to default starter gear.', true);
+        toast('🔒 All Unlocks Reset', window.innerWidth * 0.5, 95, '#fb7185');
+        inputEl.value = '';
+      } else if (code.toLowerCase() === 'moderateleaderboardklein67' || code.toLowerCase() === 'modleaderboardklein67') {
+        state.leaderboardModMode = !state.leaderboardModMode;
+        audio.tone(state.leaderboardModMode ? 760 : 320, 'triangle', 0.16);
+        if (!document.getElementById('leaderboard-modal').classList.contains('hidden')) loadLeaderboard();
+        showFeedback(
+          state.leaderboardModMode
+            ? '🛡️ Leaderboard Moderator Mode ON! Open 🏆 Leaderboard to selectively delete individual entries.'
+            : '🛡️ Leaderboard Moderator Mode OFF.',
+          true
+        );
+        toast(state.leaderboardModMode ? '🛡️ Moderator Mode ON' : '🛡️ Moderator Mode OFF', window.innerWidth * 0.5, 95, '#f43f5e');
+        inputEl.value = '';
+      } else if (code.toLowerCase() === 'resetleaderboardklein67') {
+        try {
+          const count = window.__questCloud?.resetLeaderboardAll ? await window.__questCloud.resetLeaderboardAll() : 0;
+          audio.tone(240, 'triangle', 0.18);
+          if (!document.getElementById('leaderboard-modal').classList.contains('hidden')) loadLeaderboard();
+          showFeedback(`🧹 Leaderboard reset! Removed ${count} leaderboard entr${count === 1 ? 'y' : 'ies'}.`, true);
+          toast('🧹 Leaderboard Reset!', window.innerWidth * 0.5, 95, '#38bdf8');
+        } catch (err) {
+          showFeedback(`❌ Could not reset leaderboard: ${err.message}`, false);
+        }
+        inputEl.value = '';
+      } else if (code === 'InfiniteMoneyGlich67') {
+        state.coins += 100000;
+        audio.playChestOpen();
+        saveQuest();
+        refreshUI();
+        showFeedback('🪙 InfiniteMoneyGlich67 activated! +100,000 Coins added!', true);
+        toast('🪙 +100,000 COINS!', window.innerWidth * 0.5, 95, '#fde047');
+        inputEl.value = '';
       } else {
-        actor.eatTimer++;
-        if (actor.eatTimer % 45 === 1) {
-          spawnRoomHeartBurst(actor.x, actor.y - 6, 1);
+        audio.tone(130, 'sawtooth', 0.18);
+        showFeedback('❌ Invalid code. Check capitalization and try again.', false);
+      }
+    }
+
+    function spawnLevelUpVisuals() {
+      state.levelUpAnim = 1.0;
+      audio.playLevelUp();
+      const rect = canvas.getBoundingClientRect();
+      toast(`⭐ LEVEL UP! Lv. ${state.level}`, rect.left + Math.max(95, W * 0.22), rect.top + H * 0.35, '#fde047');
+      const hx = Math.max(95, W * 0.22);
+      const hy = H - 78;
+      for (let i = 0; i < 36; i++) {
+        const angle = (Math.PI * 2 * i) / 36;
+        const speed = 1.5 + Math.random() * 3.5;
+        state.particles.push({
+          x: hx + (Math.random() - 0.5) * 26,
+          y: hy + (Math.random() - 0.5) * 30,
+          vx: Math.cos(angle) * speed * 0.7,
+          vy: -1.8 - Math.random() * 3.2,
+          life: 1.0,
+          size: 3 + Math.random() * 3.5,
+          color: i % 2 === 0 ? '#fde047' : '#38bdf8'
+        });
+      }
+    }
+
+    function getHappyPetBonus() {
+      const petId = state.cosmetics && state.cosmetics.pet;
+      if (!petId || petId === 'none') return { active: false, pct: 0, mult: 1, name: '', rarity: '' };
+      const petMeta = (typeof COSMETIC_CATALOG !== 'undefined' && Array.isArray(COSMETIC_CATALOG.pets))
+        ? COSMETIC_CATALOG.pets.find(p => p.id === petId)
+        : null;
+      if (!petMeta) return { active: false, pct: 0, mult: 1, name: '', rarity: '' };
+      const ps = (state.petStats && state.petStats[petId]) || { happiness: 0, heartsRemainingRealms: 0 };
+      const isHappy = (ps.happiness || 0) >= 70 || (ps.heartsRemainingRealms || 0) > 0;
+      if (!isHappy) return { active: false, pct: 0, mult: 1, name: petMeta.name, rarity: petMeta.rarity || 'Common' };
+
+      const rarityBonusMap = {
+        Common: 5,
+        Rare: 10,
+        Epic: 15,
+        Legendary: 20,
+        Mythic: 25
+      };
+      const rarity = petMeta.rarity || 'Common';
+      const pct = rarityBonusMap[rarity] || 5;
+      return { active: true, pct, mult: 1 + pct / 100, name: petMeta.name, rarity };
+    }
+
+    function grantXP(baseAmt) {
+      const cap = getRealmMaxLevel();
+      if (state.level >= cap || state.level >= MAX_PLAYER_LEVEL) {
+        state.xp = 0;
+        return 0;
+      }
+      const petBonus = getHappyPetBonus();
+      const scaledAmt = Math.round(baseAmt * getXpMultiplier() * petBonus.mult);
+      state.xp += scaledAmt;
+      let leveled = false;
+      while (state.level < cap && state.level < MAX_PLAYER_LEVEL && state.xp >= getXpNeeded(state.level)) {
+        state.xp -= getXpNeeded(state.level);
+        state.level++;
+        state.heroMaxHp = getStats().maxHp;
+        state.heroHp = Math.min(state.heroMaxHp, state.heroHp + 35);
+        leveled = true;
+      }
+      if (state.level >= cap || state.level >= MAX_PLAYER_LEVEL) {
+        state.xp = 0;
+      }
+      if (leveled) spawnLevelUpVisuals();
+      return scaledAmt;
+    }
+
+    function saveScores() { saveQuest(); }
+    function saveQuest() {
+  localStorage.setItem(SAVE_KEY, JSON.stringify({
+    coins: state.coins,
+    chests: state.chests,
+    chestInventory: ensureChestInventory(),
+    level: state.level,
+    xp: state.xp,
+    activeRealm: state.activeRealm,
+    lastingBossEffects: Boolean(state.lastingBossEffects),
+    autoEquipChests: Boolean(state.autoEquipChests),
+    autoPlayPetRoomMusic: state.autoPlayPetRoomMusic !== false,
+    strawberries: state.strawberries,
+    activePetRoom: state.activePetRoom,
+    unlockedRooms: state.unlockedRooms,
+    petStats: state.petStats,
+    petRoomRoster: state.petRoomRoster,
+    petsUsedThisRealm: state.petsUsedThisRealm,
+    unlockedTracks: state.unlockedTracks,
+    persistentStreak: state.persistentStreak,
+    realmCurrentStreak: state.realmCurrentStreak,
+    answerHistory: state.answerHistory,
+    allTimeStats: state.allTimeStats,
+    selectedClass: state.selectedClass,
+    equippedArmor: state.equippedArmor,
+    unlockedClasses: state.unlockedClasses,
+    unlockedArmors: state.unlockedArmors,
+    upgrades: state.upgrades,
+    defeatedBossUnits: state.defeatedBossUnits,
+    unlockedAchievements: state.unlockedAchievements || [],
+    flawlessRealms: state.flawlessRealms || [],
+    flawlessGauntletCurrent: state.flawlessGauntletCurrent || 0,
+    flawlessGauntletBest: state.flawlessGauntletBest || 0,
+    wardrobe: state.wardrobe,
+    cosmetics: state.cosmetics
+  }));
+  if (window.__questCloud?.isSignedIn()) window.__questCloud.syncCloudQuest(state);
+}
+
+function markBossDefeated(unitNum) {
+  defeatedBossRealms.add(unitNum);
+  localStorage.setItem('physics_quest_defeated_bosses', JSON.stringify([...defeatedBossRealms]));
+ if (typeof renderLevelSelector === 'function') renderLevelSelector();
+
+  if (!Array.isArray(state.defeatedBossUnits)) state.defeatedBossUnits = [];
+  if (!state.defeatedBossUnits.includes(unitNum)) {
+    state.defeatedBossUnits.push(unitNum);
+    const unlockedTier = PET_CHEST_TIERS.find(t => t.bossReq === unitNum);
+    if (unlockedTier) {
+      toast(`🐾 Unlocked ${unlockedTier.name} in Armory → Pets!`, window.innerWidth * 0.5, 115, '#34d399');
+    }
+  }
+}
+
+    function loadQuest() {
+      try {
+        const p = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+        if (p) {
+          Object.assign(state, p);
+          state.chestInventory = Object.assign({ unified: Math.max(0, Math.floor(Number(p.chests) || 0)) }, p.chestInventory || {});
+          setChestCount(state.chestInventory.unified);
+          state.level = Math.min(MAX_PLAYER_LEVEL, Math.max(0, state.level || 1));
+          state.lastingBossEffects = Boolean(p.lastingBossEffects);
+          state.autoEquipChests = Boolean(p.autoEquipChests);
+          state.autoPlayPetRoomMusic = (p.autoPlayPetRoomMusic !== undefined) ? Boolean(p.autoPlayPetRoomMusic) : true;
+          if (!isRealmUnlocked(state.activeRealm)) state.activeRealm = 1;
+          state.upgrades = Object.assign({ atkLvl: 0, hpLvl: 0, coinLvl: 0, xpLvl: 0 }, p.upgrades || {});
+          state.defeatedBossUnits = Array.isArray(p.defeatedBossUnits) ? p.defeatedBossUnits : [];
+          const defW = defaultWardrobeConfig();
+          state.wardrobe = Object.assign(defW, p.wardrobe || {});
+          state.wardrobe.unlocked = Object.assign(defW.unlocked, (p.wardrobe && p.wardrobe.unlocked) || {});
+          state.strawberries = Number.isFinite(p.strawberries) ? p.strawberries : 2;
+          state.activePetRoom = p.activePetRoom || 'meadow';
+          state.unlockedRooms = Array.isArray(p.unlockedRooms) && p.unlockedRooms.length ? p.unlockedRooms : ['meadow'];
+          state.petStats = p.petStats || {};
+          state.cosmetics = Object.assign({
+            skin: 'default', face: 'default', mouth: 'default', clothes: 'default', weapon: 'default', pet: 'robson', petVariant: 'classic', petPattern: 'solid',
+            unlockedSkins: ['default'], unlockedFaces: ['default'], unlockedMouths: ['default'],
+            unlockedClothes: ['default'], unlockedWeapons: ['default'], unlockedPets: ['none', 'robson'],
+            unlockedPetVariants: ['classic', 'golden', 'chocolate', 'snow_frost', 'dalmatian', 'calico']
+          }, p.cosmetics || {});
+          if (!state.cosmetics.unlockedPets.includes('robson')) state.cosmetics.unlockedPets.push('robson');
         }
-        if (actor.eatTimer > 130) {
-          actor.goal = null;
-          actor.eatTimer = 0;
+      } catch (_) {}
+      if (isUsingCustomCosmetics()) ensureSkinsModuleLoaded();
+    }
+
+    window.__onCloudQuestLoaded = (c) => {
+      state.coins = Math.max(state.coins, c.coins || 0);
+      state.chests = Math.max(state.chests, c.chests || 0);
+      state.level = Math.min(MAX_PLAYER_LEVEL, Math.max(state.level, c.level || 1));
+      if (c.cosmetics) {
+        state.cosmetics.unlockedSkins = Array.from(new Set([...state.cosmetics.unlockedSkins, ...(c.cosmetics.unlockedSkins || [])]));
+        state.cosmetics.unlockedFaces = Array.from(new Set([...state.cosmetics.unlockedFaces, ...(c.cosmetics.unlockedFaces || [])]));
+        state.cosmetics.unlockedMouths = Array.from(new Set([...state.cosmetics.unlockedMouths, ...(c.cosmetics.unlockedMouths || [])]));
+        state.cosmetics.unlockedClothes = Array.from(new Set([...state.cosmetics.unlockedClothes, ...(c.cosmetics.unlockedClothes || [])]));
+        state.cosmetics.unlockedWeapons = Array.from(new Set([...state.cosmetics.unlockedWeapons, ...(c.cosmetics.unlockedWeapons || [])]));
+        state.cosmetics.unlockedPets = Array.from(new Set([...state.cosmetics.unlockedPets, ...(c.cosmetics.unlockedPets || [])]));
+      }
+      saveQuest(); refreshUI();
+    };
+
+    /* ==================== 6. COMBAT, ICY WIND HAZARD & MONSTER-BASED HEALING ==================== */
+    const defeatedBossRealms = new Set(JSON.parse(localStorage.getItem('physics_quest_defeated_bosses') || '[]'));
+
+
+    function canAdvanceToRealm(targetUnit) {
+      if (targetUnit <= 1) return true;
+      return defeatedBossRealms.has(targetUnit - 1);
+    }
+
+    function getEnemyForWave(realmUnit, idx) {
+      const r = REALMS[realmUnit - 1];
+      const scale = 1 + (realmUnit - 1) * 0.35;
+      // XP scales by +20% per region (Region 10 = +200% more XP, i.e., 3.0x base XP)
+      const xpScale = 1 + realmUnit * 0.20;
+      const isBoss = realmUnit === 12 || idx === 4;
+
+      const regionMaxLvl = getRealmXpCap(realmUnit);
+      const cls = CLASSES[state.selectedClass], arm = ARMORS[state.equippedArmor];
+      const refMaxHp = Math.max(50, 95 + cls.hp + arm.hp + (regionMaxLvl - 1) * 14);
+      const refAtk = Math.max(10, 22 + cls.atk + (regionMaxLvl - 1) * 5);
+      const mitigation = Math.max(0.25, 1 - arm.def / 100);
+      const lethalBossDmg = Math.ceil((refMaxHp / mitigation) / 4.85);
+
+      if (realmUnit === 12) {
+        return {
+          name: r.boss,
+          visualType: 'balerion_kitty',
+          maxHp: Math.max(Math.round(refAtk * 8.2), Math.round(560 * scale)),
+          dmg: Math.max(Math.round(52 * scale), lethalBossDmg),
+          reward: Math.round(140 * scale),
+          xp: Math.round(120 * xpScale),
+          isBoss: true,
+          singleEncounterOnly: true
+        };
+      }
+
+      const baseHp = isBoss
+        ? Math.max(Math.round(refAtk * 7.8), Math.round(420 * scale))
+        : Math.round((55 + idx * 20) * scale);
+      const enemyDmg = isBoss
+        ? Math.max(Math.round(46 * scale), lethalBossDmg)
+        : Math.round((22 + idx * 4) * scale);
+
+      return {
+        name: isBoss ? r.boss : r.minions[idx],
+        visualType: isBoss ? (r.bossType || 'golem') : (r.enemyTypes ? r.enemyTypes[idx] : 'knight'),
+        maxHp: baseHp,
+        dmg: enemyDmg,
+        reward: Math.round((isBoss ? 120 : 25 + idx * 8) * scale),
+        xp: Math.round((isBoss ? 100 : 24 + idx * 6) * xpScale),
+        isBoss,
+        singleEncounterOnly: false
+      };
+    }
+
+    function switchRealm(unitNum) {
+      if (!isRealmUnlocked(unitNum)) {
+        const req = getRealmUnlockLevel(unitNum);
+        audio.tone(150, 'sawtooth', 0.16);
+        toast(`🔒 Defeat Realm ${unitNum - 1} Boss or reach Lv. ${req}`, window.innerWidth * 0.5, 110, '#fb7185');
+        return;
+      }
+      if (state.activeRealm !== unitNum) advancePetHeartsRegion();
+      state.activeRealm = unitNum;
+      recentTemplateKeys.length = 0;
+      saveQuest();
+      startNewRun();
+    }
+
+    function resetRealmPettingCounts() {
+      state.petsUsedThisRealm = 0;
+    }
+
+    function advancePetHeartsRegion() {
+      Object.values(state.petStats || {}).forEach(ps => {
+        if (!ps) return;
+        if ((ps.heartsRemainingRealms || 0) > 0) {
+          ps.heartsRemainingRealms = Math.max(0, ps.heartsRemainingRealms - 1);
+          if (ps.heartsRemainingRealms === 0 && ps.happiness >= 70) {
+            ps.happiness = 65;
+          }
+        }
+      });
+    }
+
+    function startNewRun() {
+      state.bossStageChest = null;
+      const st = getStats();
+      state.encounterIdx = 0; state.heroMaxHp = st.maxHp; state.heroHp = st.maxHp;
+      state.streak = state.persistentStreak || 0; state.runCorrect = 0; state.runTotal = 0; state.runFlawless = true;
+      loadEncounter(0);
+    }
+
+    async function loadEncounter(idx) {
+      state.bossStageChest = null;
+      state.encounterIdx = idx;
+      const enemy = getEnemyForWave(state.activeRealm, idx);
+      state.enemyMaxHp = enemy.maxHp; state.enemyHp = enemy.maxHp; state.enemyDeathStart = null;
+      state.skillCharges = 1; state.critPrimed = false;
+      await loadNextQuestion();
+      refreshUI();
+      if (enemy.isBoss && typeof triggerBossArrivalEffect === 'function') triggerBossArrivalEffect(state.activeRealm, enemy);
+      if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.syncTrack();
+    }
+
+    function buildUniqueChoices(q) {
+      const normalize = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      const correctText = String(q.correct || '').trim();
+      const seen = new Set([normalize(correctText)]);
+      const uniqueWrongs = [];
+
+      for (const w of (q.wrongs || [])) {
+        const clean = String(w || '').trim();
+        const key = normalize(clean);
+        if (clean && !seen.has(key)) {
+          seen.add(key);
+          uniqueWrongs.push(clean);
         }
       }
-    } else {
-      actor.x += actor.vx;
-      actor.y += actor.vy;
-      if (actor.x < 65 || actor.x > rw - 65) actor.vx *= -1;
-      if (actor.y < rh * 0.55 + 12 || actor.y > rh - 24) actor.vy *= -1;
-    }
 
-    const isSel = actor.id === selectedRoomPetId;
-    if (isSel) {
-      rctx.strokeStyle = '#f472b6';
-      rctx.lineWidth = 2;
-      rctx.beginPath();
-      rctx.ellipse(actor.x, actor.y + 11, 18, 6, 0, 0, Math.PI * 2);
-      rctx.stroke();
-    }
+      const deltas = [5, 10, -5, 15, -10, 20, 2, -2, 25, 30];
+      let attempt = 0;
+      while (uniqueWrongs.length < 3 && attempt < 40) {
+        const delta = deltas[attempt % deltas.length] * (Math.floor(attempt / deltas.length) + 1);
+        let candidate = '';
 
-    drawPetCompanion(
-      rctx,
-      actor.x,
-      actor.y,
-      actor.id,
-      actor.id === state.cosmetics.pet ? state.cosmetics.petVariant : 'classic',
-      actor.id === state.cosmetics.pet ? (state.cosmetics.petPattern || 'solid') : 'solid',
-      tick + actor.phase * 12
-    );
+        const numMatches = [...correctText.matchAll(/-?\d+(?:\.\d+)?/g)];
+        if (numMatches.length > 0) {
+          let idx = 0;
+          candidate = correctText.replace(/-?\d+(?:\.\d+)?/g, (numStr) => {
+            idx++;
+            const targetIdx = (attempt % 2 === 0) ? numMatches.length : 1;
+            if (idx !== targetIdx) return numStr;
+            const val = parseFloat(numStr);
+            const hasDecimal = numStr.includes('.');
+            const step = hasDecimal ? round1(delta * 0.2) : delta;
+            const nextVal = Math.max(0, hasDecimal ? round1(val + step) : Math.round(val + step));
+            return String(nextVal);
+          });
+        } else {
+          candidate = `${correctText} (Alt ${attempt + 1})`;
+        }
 
-    const ps = getPetState(actor.id);
-    if (ps.happiness >= 70 && (ps.heartsRemainingRealms || 0) > 0) {
-      drawCompanionRealmHearts(rctx, actor.x, actor.y - 16, tick + actor.phase * 10);
-    }
-
-    rctx.font = 'bold 11px "Fredoka", sans-serif';
-    rctx.textAlign = 'center';
-    rctx.fillStyle = isSel ? '#fdf2f8' : '#0f172a';
-    const statusTag = actor.goal === 'food' && actor.eatTimer > 0 ? ' 🍖'
-                    : actor.goal === 'water' && actor.eatTimer > 0 ? ' 💧' : '';
-    rctx.fillText(actor.name + statusTag, actor.x, actor.y + 24);
-  });
-
-  for (let i = roomFloatingHearts.length - 1; i >= 0; i--) {
-    const h = roomFloatingHearts[i];
-    h.x += h.vx;
-    h.y += h.vy;
-    h.life -= 0.022;
-    if (h.life <= 0) {
-      roomFloatingHearts.splice(i, 1);
-      continue;
-    }
-    rctx.save();
-    rctx.globalAlpha = h.life;
-    rctx.font = '16px sans-serif';
-    rctx.fillText('❤️', h.x, h.y);
-    rctx.restore();
-  }
-
-  petRoomAnimId = requestAnimationFrame(renderPetRoomLoop);
-}
-
-
-/* ==================== 12. COLORED SHOP & SEASONAL CHEST RENDERER ==================== */
-function drawStyledTreasureChest(targetCtx, palette = null, openProgress = 0, shake = 0, scale = 0.62) {
-  if (!targetCtx) return;
-  const pal = palette || { body: '#78350f', lid: '#92400e', trim: '#f59e0b', glow: 'rgba(168, 85, 247, 0.24)' };
-  const cw = targetCtx.canvas.width, ch = targetCtx.canvas.height;
-  targetCtx.clearRect(0, 0, cw, ch);
-  const cx = cw * 0.5, cy = ch * 0.64;
-
-  const bgGlow = targetCtx.createRadialGradient(cx, cy, 4, cx, cy, Math.min(cw, ch) * 0.52);
-  bgGlow.addColorStop(0, pal.glow || 'rgba(168, 85, 247, 0.25)');
-  bgGlow.addColorStop(1, 'rgba(15, 23, 42, 0)');
-  targetCtx.fillStyle = bgGlow;
-  targetCtx.fillRect(0, 0, cw, ch);
-
-  const sx = Math.sin((typeof tick !== 'undefined' ? tick : 0) * 0.85) * shake;
-  targetCtx.save();
-  targetCtx.translate(cx + sx, cy);
-  targetCtx.scale(scale, scale);
-
-  // Shadow
-  targetCtx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-  targetCtx.beginPath(); targetCtx.ellipse(0, 44, 68, 12, 0, 0, Math.PI * 2); targetCtx.fill();
-
-  // Base
-  targetCtx.fillStyle = pal.body; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 3;
-  targetCtx.beginPath(); targetCtx.roundRect(-56, -12, 112, 54, [4, 4, 10, 10]); targetCtx.fill(); targetCtx.stroke();
-
-  // Vertical straps
-  targetCtx.fillStyle = pal.trim;
-  targetCtx.fillRect(-52, -12, 12, 53);
-  targetCtx.fillRect(40, -12, 12, 53);
-
-  // Lid
-  const lidLift = openProgress * 26;
-  const lidScaleY = 1 - openProgress * 0.42;
-  targetCtx.save();
-  targetCtx.translate(0, -12 - lidLift);
-  targetCtx.scale(1, lidScaleY);
-  targetCtx.fillStyle = pal.lid; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 3;
-  targetCtx.beginPath();
-  targetCtx.moveTo(-58, 0); targetCtx.lineTo(-58, -22);
-  targetCtx.quadraticCurveTo(0, -46, 58, -22); targetCtx.lineTo(58, 0);
-  targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-  targetCtx.fillStyle = pal.trim;
-  targetCtx.fillRect(-52, -26, 12, 26);
-  targetCtx.fillRect(40, -26, 12, 26);
-  targetCtx.fillRect(-58, -5, 116, 6);
-  targetCtx.restore();
-
-  // Lock clasp
-  const lockY = -12 - lidLift * 0.55;
-  targetCtx.fillStyle = '#fbbf24'; targetCtx.strokeStyle = '#78350f'; targetCtx.lineWidth = 2.2;
-  targetCtx.beginPath(); targetCtx.roundRect(-13, lockY - 10, 26, 24, 5); targetCtx.fill(); targetCtx.stroke();
-
-  // Christmas Holly Sprig & Berries for Seasonal Chest!
-  if (pal.holly) {
-    targetCtx.save();
-    targetCtx.translate(0, -24 - lidLift * 0.8);
-    targetCtx.fillStyle = '#16a34a'; targetCtx.strokeStyle = '#052e16'; targetCtx.lineWidth = 2;
-    targetCtx.beginPath(); targetCtx.ellipse(-14, -2, 13, 6.5, -0.35, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.ellipse(14, -2, 13, 6.5, 0.35, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = '#ef4444';
-    targetCtx.beginPath();
-    targetCtx.arc(-4.5, 2, 4.8, 0, Math.PI * 2);
-    targetCtx.arc(4.5, 2, 4.8, 0, Math.PI * 2);
-    targetCtx.arc(0, -4, 4.8, 0, Math.PI * 2);
-    targetCtx.fill(); targetCtx.stroke();
-    targetCtx.restore();
-  }
-
-  targetCtx.restore();
-}
-
-
-/* ==================== 13. FULL-PAGE 3-SECOND BOSS ARRIVAL ENVIRONMENTAL EFFECTS ==================== */
-const bossArrivalState = {
-  active: false,
-  realm: 1,
-  bossType: '',
-  startTime: 0,
-  durationMs: 3000,
-  particles: [],
-  rafId: null
-};
-
-function triggerBossArrivalEffect(realmUnit, enemyObj) {
-  const cv = document.getElementById('boss-arrival-canvas');
-  if (!cv) return;
-  const bType = (enemyObj && enemyObj.visualType) || (REALMS[realmUnit - 1] && REALMS[realmUnit - 1].bossType) || '';
-  bossArrivalState.active = true;
-  bossArrivalState.realm = realmUnit;
-  bossArrivalState.bossType = bType;
-  bossArrivalState.startTime = performance.now();
-  bossArrivalState.durationMs = 3000;
-  bossArrivalState.particles = [];
-
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  cv.width = vw;
-  cv.height = vh;
-  cv.classList.remove('hidden');
-
-  // Seed particles customized to each of the 12 bosses
-  if (realmUnit === 1 || bType === 'treant') {
-    // Realm 1: Leafy green/emerald/olive petals swirling across the whole page
-    const leafCols = ['#22c55e', '#4ade80', '#16a34a', '#84cc16', '#15803d'];
-    for (let i = 0; i < 95; i++) {
-      bossArrivalState.particles.push({
-        x: Math.random() * (vw + 160) - 80,
-        y: Math.random() * -vh,
-        vx: 1.5 + Math.random() * 3.2,
-        vy: 3.2 + Math.random() * 4.5,
-        size: 7 + Math.random() * 8,
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.14,
-        sway: Math.random() * 6,
-        col: leafCols[i % leafCols.length]
-      });
-    }
-  } else if (realmUnit === 2 || bType === 'witch') {
-    // Realm 2 (Witch): Screen-wide darkness fading out over 3s, lit by glowing fireflies
-    for (let i = 0; i < 65; i++) {
-      bossArrivalState.particles.push({
-        x: Math.random() * vw,
-        y: Math.random() * vh,
-        vx: (Math.random() - 0.5) * 2.2,
-        vy: -0.6 - Math.random() * 1.8,
-        size: 3 + Math.random() * 3.5,
-        phase: Math.random() * Math.PI * 2,
-        col: i % 2 === 0 ? '#bef264' : '#fde047'
-      });
-    }
-  } else if (realmUnit === 3 || bType === 'wyvern') {
-    // Realm 3 (Wyvern): Thick flames rushing up from bottom to top across the whole screen
-    const fireCols = ['#ef4444', '#f97316', '#f59e0b', '#fde047', '#dc2626'];
-    for (let i = 0; i < 150; i++) {
-      bossArrivalState.particles.push({
-        x: Math.random() * vw,
-        y: vh + Math.random() * (vh * 0.65),
-        vx: (Math.random() - 0.5) * 3.0,
-        vy: -11 - Math.random() * 12,
-        size: 16 + Math.random() * 26,
-        phase: Math.random() * Math.PI * 2,
-        col: fireCols[i % fireCols.length]
-      });
-    }
-  } else if (realmUnit === 4 || bType === 'yeti') {
-    // Realm 4 (Snow Boss / Yeti): Full-page snow blitz for 3 seconds
-    for (let i = 0; i < 180; i++) {
-      bossArrivalState.particles.push({
-        x: Math.random() * (vw + 300),
-        y: Math.random() * vh - vh * 0.3,
-        vx: -9 - Math.random() * 9,
-        vy: 5 + Math.random() * 7,
-        size: 3 + Math.random() * 6,
-        alpha: 0.65 + Math.random() * 0.35
-      });
-    }
-  } else if (realmUnit === 6 || bType === 'pirate_captain') {
-    // Realm 6 (Pirate Boss): Full-page heavy rain pouring across the whole screen for 3 seconds
-    for (let i = 0; i < 190; i++) {
-      bossArrivalState.particles.push({
-        x: Math.random() * (vw + 240),
-        y: Math.random() * vh - vh * 0.4,
-        vx: -5.5 - Math.random() * 3.5,
-        vy: 18 + Math.random() * 11,
-        len: 18 + Math.random() * 16
-      });
-    }
-  } else if (realmUnit === 7 || bType === 'magma_golem') {
-    // Realm 7 (Magma Boss): Full-page rising embers & glowing sparks for 3 seconds
-    const emberCols = ['#fb923c', '#f97316', '#fde047', '#ef4444'];
-    for (let i = 0; i < 135; i++) {
-      bossArrivalState.particles.push({
-        x: Math.random() * vw,
-        y: vh + Math.random() * (vh * 0.5),
-        vx: (Math.random() - 0.5) * 2.8,
-        vy: -5.5 - Math.random() * 7.5,
-        size: 2.5 + Math.random() * 4.5,
-        phase: Math.random() * Math.PI * 2,
-        col: emberCols[i % emberCols.length]
-      });
-    }
-  } else if (realmUnit === 8 || bType === 'lich') {
-    // Realm 8 (Lich): Whole page darkens first and gets lit back up by Lich + bats flying across the whole screen!
-    for (let i = 0; i < 42; i++) {
-      bossArrivalState.particles.push({
-        x: vw + 40 + Math.random() * 260,
-        y: 60 + Math.random() * (vh - 120),
-        vx: -9 - Math.random() * 8,
-        vy: (Math.random() - 0.5) * 3.2,
-        size: 10 + Math.random() * 7,
-        phase: Math.random() * Math.PI * 2
-      });
-    }
-  } else if (realmUnit === 9 || bType === 'fae_treant') {
-    // Realm 9 (Fae Boss): Petals of fae colors (pink, magenta, violet, cyan) swirling across the whole page
-    const faeCols = ['#f472b6', '#e879f9', '#c084fc', '#38bdf8', '#fda4af'];
-    for (let i = 0; i < 105; i++) {
-      bossArrivalState.particles.push({
-        x: Math.random() * (vw + 160) - 80,
-        y: Math.random() * -vh,
-        vx: 1.2 + Math.random() * 2.8,
-        vy: 3.0 + Math.random() * 4.2,
-        size: 6 + Math.random() * 8,
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.16,
-        sway: Math.random() * 6,
-        col: faeCols[i % faeCols.length]
-      });
-    }
-  } else if (realmUnit === 10 || bType === 'necromancer') {
-    // Realm 10 (Necromancer): Crimson red droplets raining across the whole screen for 3 seconds
-    for (let i = 0; i < 165; i++) {
-      bossArrivalState.particles.push({
-        x: Math.random() * vw,
-        y: Math.random() * -vh,
-        vx: (Math.random() - 0.5) * 1.2,
-        vy: 12 + Math.random() * 10,
-        size: 4 + Math.random() * 4.5,
-        col: i % 3 === 0 ? '#dc2626' : i % 3 === 1 ? '#b91c1c' : '#ef4444'
-      });
-    }
-  } else if (realmUnit === 11 || bType === 'giant_spider') {
-    // Realm 11 (Jungle Boss): Rush of glowing spores + big green tint on the screen that fades
-    const sporeCols = ['#4ade80', '#a3e635', '#86efac', '#bef264'];
-    for (let i = 0; i < 145; i++) {
-      bossArrivalState.particles.push({
-        x: Math.random() * vw,
-        y: Math.random() * vh,
-        vx: (Math.random() - 0.5) * 5.5,
-        vy: -2.5 - Math.random() * 4.5,
-        size: 3 + Math.random() * 5.5,
-        phase: Math.random() * Math.PI * 2,
-        col: sporeCols[i % sporeCols.length]
-      });
-    }
-  }
-
-  if (bossArrivalState.rafId) cancelAnimationFrame(bossArrivalState.rafId);
-  bossArrivalState.rafId = requestAnimationFrame(renderBossArrivalLoop);
-}
-
-function renderBossArrivalLoop(now) {
-  const cv = document.getElementById('boss-arrival-canvas');
-  if (!cv || !bossArrivalState.active) return;
-
-  const elapsed = now - bossArrivalState.startTime;
-  const dur = bossArrivalState.durationMs;
-  if (elapsed >= dur) {
-    bossArrivalState.active = false;
-    bossArrivalState.rafId = null;
-    cv.classList.add('hidden');
-    return;
-  }
-
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  if (cv.width !== vw || cv.height !== vh) {
-    cv.width = vw;
-    cv.height = vh;
-  }
-  const g = cv.getContext('2d');
-  g.clearRect(0, 0, vw, vh);
-
-  const p = elapsed / dur; // 0 -> 1 over 3.0 seconds
-  const fadeEnvelope = p < 0.12 ? (p / 0.12) : p > 0.78 ? Math.max(0, (1 - p) / 0.22) : 1;
-  const u = bossArrivalState.realm;
-  const bType = bossArrivalState.bossType;
-
-  if (u === 1 || bType === 'treant' || u === 9 || bType === 'fae_treant') {
-    // Leafy green petals (Realm 1) or Fae petals (Realm 9)
-    bossArrivalState.particles.forEach((pt, idx) => {
-      pt.x += pt.vx + Math.sin(elapsed * 0.006 + pt.sway) * 1.4;
-      pt.y += pt.vy;
-      pt.rot += pt.vrot;
-      if (pt.y > vh + 20) { pt.y = -20; pt.x = Math.random() * vw; }
-      if (pt.x > vw + 40) pt.x = -30;
-      g.save();
-      g.globalAlpha = 0.88 * fadeEnvelope;
-      g.translate(pt.x, pt.y);
-      g.rotate(pt.rot);
-      g.fillStyle = pt.col;
-      g.beginPath();
-      g.ellipse(0, 0, pt.size, pt.size * 0.52, 0, 0, Math.PI * 2);
-      g.fill();
-      if (u === 9) {
-        g.fillStyle = 'rgba(255,255,255,0.65)';
-        g.beginPath(); g.arc(0, 0, pt.size * 0.25, 0, Math.PI * 2); g.fill();
+        const key = normalize(candidate);
+        if (candidate && !seen.has(key)) {
+          seen.add(key);
+          uniqueWrongs.push(candidate);
+        }
+        attempt++;
       }
-      g.restore();
-    });
-  } else if (u === 2 || bType === 'witch') {
-    // Witch Boss: Screen-wide darkness fading over 3s, lit by glowing fireflies
-    const darkAlpha = 0.82 * Math.max(0, 1 - Math.pow(p, 1.15));
-    g.fillStyle = `rgba(6, 12, 8, ${darkAlpha.toFixed(3)})`;
-    g.fillRect(0, 0, vw, vh);
 
-    bossArrivalState.particles.forEach(pt => {
-      pt.x += pt.vx + Math.sin(elapsed * 0.005 + pt.phase) * 0.9;
-      pt.y += pt.vy;
-      if (pt.y < -20) pt.y = vh + 20;
-      const pulse = 0.55 + 0.45 * Math.sin(elapsed * 0.012 + pt.phase);
-      const glowRad = pt.size * 6.5;
-      const rad = g.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, glowRad);
-      rad.addColorStop(0, `rgba(217, 249, 157, ${(0.95 * pulse * fadeEnvelope).toFixed(3)})`);
-      rad.addColorStop(0.45, `rgba(163, 230, 53, ${(0.42 * pulse * fadeEnvelope).toFixed(3)})`);
-      rad.addColorStop(1, 'rgba(163, 230, 53, 0)');
-      g.fillStyle = rad;
-      g.beginPath(); g.arc(pt.x, pt.y, glowRad, 0, Math.PI * 2); g.fill();
-    });
-  } else if (u === 3 || bType === 'wyvern') {
-    // Wyvern Boss: Thick flames rushing up from bottom to top across the whole screen
-    const bottomGlow = g.createLinearGradient(0, vh, 0, vh * (0.25 - p * 0.25));
-    bottomGlow.addColorStop(0, `rgba(239, 68, 68, ${(0.48 * fadeEnvelope).toFixed(3)})`);
-    bottomGlow.addColorStop(0.5, `rgba(249, 115, 22, ${(0.24 * fadeEnvelope).toFixed(3)})`);
-    bottomGlow.addColorStop(1, 'rgba(249, 115, 22, 0)');
-    g.fillStyle = bottomGlow;
-    g.fillRect(0, 0, vw, vh);
+      return [
+        { text: correctText, ok: true },
+        ...uniqueWrongs.slice(0, 3).map(text => ({ text, ok: false }))
+      ].sort(() => Math.random() - 0.5);
+    }
 
-    bossArrivalState.particles.forEach(pt => {
-      pt.x += pt.vx + Math.sin(elapsed * 0.014 + pt.phase) * 1.8;
-      pt.y += pt.vy;
-      if (pt.y < -60) {
-        pt.y = vh + 30 + Math.random() * 80;
-        pt.x = Math.random() * vw;
+    async function loadNextQuestion() {
+      state.turnLocked = false;
+      const templates = await loadUnitTemplates(state.activeRealm);
+
+      let eligible = templates.filter(t => !recentTemplateKeys.includes(t.key));
+      if (eligible.length === 0) eligible = templates;
+
+      let q = pickRandom(eligible).generate();
+      for (let tries = 0; tries < 6 && recentTemplateKeys.includes(q.key) && eligible.length > 1; tries++) {
+        q = pickRandom(eligible).generate();
       }
-      g.save();
-      g.globalAlpha = 0.82 * fadeEnvelope;
-      const fGrad = g.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, pt.size);
-      fGrad.addColorStop(0, '#fef08a');
-      fGrad.addColorStop(0.45, pt.col);
-      fGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
-      g.fillStyle = fGrad;
-      g.beginPath();
-      g.ellipse(pt.x, pt.y, pt.size * 0.75, pt.size * 1.45, 0, 0, Math.PI * 2);
-      g.fill();
-      g.restore();
-    });
-  } else if (u === 4 || bType === 'yeti') {
-    // Snow Boss: Full-page snow blitz for 3 seconds
-    g.fillStyle = `rgba(224, 242, 254, ${(0.22 * fadeEnvelope).toFixed(3)})`;
-    g.fillRect(0, 0, vw, vh);
-    bossArrivalState.particles.forEach(pt => {
-      pt.x += pt.vx;
-      pt.y += pt.vy;
-      if (pt.x < -30) pt.x = vw + 30;
-      if (pt.y > vh + 20) { pt.y = -20; pt.x = Math.random() * (vw + 200); }
-      g.save();
-      g.globalAlpha = pt.alpha * fadeEnvelope;
-      g.fillStyle = '#ffffff';
-      g.beginPath();
-      g.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
-      g.fill();
-      g.restore();
-    });
-  } else if (u === 5 || bType === 'warden') {
-    // Vale Boss: Big golden rays of shining light streaming down from the top-right corner
-    g.save();
-    g.globalAlpha = fadeEnvelope;
-    const sunGlow = g.createRadialGradient(vw, 0, 15, vw, 0, Math.max(vw, vh) * 0.85);
-    sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.72)');
-    sunGlow.addColorStop(0.4, 'rgba(250, 204, 21, 0.28)');
-    sunGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
-    g.fillStyle = sunGlow;
-    g.fillRect(0, 0, vw, vh);
 
-    const rayAngles = [0.62, 0.74, 0.86, 0.98, 1.10, 1.22, 1.34];
-    rayAngles.forEach((ang, idx) => {
-      const sway = Math.sin(elapsed * 0.003 + idx) * 0.03;
-      const a1 = ang + sway - 0.045;
-      const a2 = ang + sway + 0.045;
-      const reach = Math.hypot(vw, vh) * 1.15;
-      const rayGrad = g.createLinearGradient(vw, 0, vw - Math.cos(ang) * reach, Math.sin(ang) * reach);
-      rayGrad.addColorStop(0, 'rgba(254, 249, 195, 0.58)');
-      rayGrad.addColorStop(0.65, 'rgba(250, 204, 21, 0.22)');
-      rayGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
-      g.fillStyle = rayGrad;
-      g.beginPath();
-      g.moveTo(vw, 0);
-      g.lineTo(vw - Math.cos(a1) * reach, Math.sin(a1) * reach);
-      g.lineTo(vw - Math.cos(a2) * reach, Math.sin(a2) * reach);
-      g.closePath();
-      g.fill();
-    });
-    g.restore();
-  } else if (u === 6 || bType === 'pirate_captain') {
-    // Pirate Boss: Heavy full-page rainstorm for 3 seconds
-    g.fillStyle = `rgba(15, 23, 42, ${(0.28 * fadeEnvelope).toFixed(3)})`;
-    g.fillRect(0, 0, vw, vh);
-    g.save();
-    g.strokeStyle = `rgba(186, 230, 253, ${(0.75 * fadeEnvelope).toFixed(3)})`;
-    g.lineWidth = 2.2;
-    g.lineCap = 'round';
-    bossArrivalState.particles.forEach(pt => {
-      pt.x += pt.vx;
-      pt.y += pt.vy;
-      if (pt.y > vh + 30) { pt.y = -30; pt.x = Math.random() * (vw + 200); }
-      if (pt.x < -40) pt.x = vw + 40;
-      g.beginPath();
-      g.moveTo(pt.x, pt.y);
-      g.lineTo(pt.x - 8, pt.y + pt.len);
-      g.stroke();
-    });
-    g.restore();
-  } else if (u === 7 || bType === 'magma_golem') {
-    // Magma Boss: Full-page rising embers & heat haze for 3 seconds
-    const heatGrad = g.createLinearGradient(0, vh, 0, 0);
-    heatGrad.addColorStop(0, `rgba(234, 88, 12, ${(0.32 * fadeEnvelope).toFixed(3)})`);
-    heatGrad.addColorStop(1, 'rgba(234, 88, 12, 0)');
-    g.fillStyle = heatGrad;
-    g.fillRect(0, 0, vw, vh);
+      recentTemplateKeys.push(q.key);
+      if (recentTemplateKeys.length > 3) recentTemplateKeys.shift();
 
-    bossArrivalState.particles.forEach(pt => {
-      pt.x += pt.vx + Math.sin(elapsed * 0.008 + pt.phase) * 1.1;
-      pt.y += pt.vy;
-      if (pt.y < -20) { pt.y = vh + 20; pt.x = Math.random() * vw; }
-      g.save();
-      g.globalAlpha = 0.92 * fadeEnvelope;
-      const eg = g.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, pt.size * 2.4);
-      eg.addColorStop(0, '#fef08a');
-      eg.addColorStop(0.5, pt.col);
-      eg.addColorStop(1, 'rgba(239, 68, 68, 0)');
-      g.fillStyle = eg;
-      g.beginPath(); g.arc(pt.x, pt.y, pt.size * 2.4, 0, Math.PI * 2); g.fill();
-      g.restore();
-    });
-  } else if (u === 8 || bType === 'lich') {
-    // Lich Boss: WHOLE page darkens first, then gets lit back up by Lich's spectral beam + bats flying across the screen!
-    const darkCover = p < 0.35
-      ? (p / 0.35) * 0.88
-      : Math.max(0, 0.88 * (1 - (p - 0.35) / 0.65));
-    g.fillStyle = `rgba(2, 4, 10, ${darkCover.toFixed(3)})`;
-    g.fillRect(0, 0, vw, vh);
+      if (q.diagram && q.diagram.type === 'VECTOR_ADD') {
+        q.prompt = q.diagram.overridePrompt || q.prompt;
+        q.correct = q.diagram.ans;
+        q.wrongs = ['W', 'X', 'Y', 'Z'].filter(lbl => lbl !== q.diagram.ans);
+        q.explain = q.diagram.overrideExplain || q.explain;
+      }
+      state.currentQuestion = q;
+      renderQuestionDiagram(q.diagram);
+      renderMathText(document.getElementById('q-topic-badge'), q.topic);
+      document.getElementById('q-difficulty-badge').textContent = `${'WAVE'} ${state.encounterIdx + 1}`;
+      renderMathText(document.getElementById('question-prompt'), q.prompt);
+      document.getElementById('explanation-box').classList.add('hidden');
 
-    if (p >= 0.25) {
-      const lichWave = Math.min(1, (p - 0.25) / 0.35) * (1 - Math.max(0, (p - 0.72) / 0.28));
-      const lx = vw * 0.55;
-      const ly = vh * 0.38;
-      const specGrad = g.createRadialGradient(lx, ly, 12, lx, ly, Math.max(vw, vh) * 0.75);
-      specGrad.addColorStop(0, `rgba(163, 230, 53, ${(0.52 * lichWave).toFixed(3)})`);
-      specGrad.addColorStop(0.45, `rgba(45, 212, 191, ${(0.24 * lichWave).toFixed(3)})`);
-      specGrad.addColorStop(1, 'rgba(45, 212, 191, 0)');
-      g.fillStyle = specGrad;
-      g.fillRect(0, 0, vw, vh);
-    }
-
-    // Bats flying across the whole webpage
-    bossArrivalState.particles.forEach((pt, idx) => {
-      pt.x += pt.vx;
-      pt.y += pt.vy + Math.sin(elapsed * 0.015 + pt.phase) * 1.4;
-      const flap = Math.sin(elapsed * 0.03 + idx) * (pt.size * 0.65);
-      g.save();
-      g.globalAlpha = fadeEnvelope;
-      g.fillStyle = '#090d16';
-      g.strokeStyle = '#a3e635';
-      g.lineWidth = 1.2;
-      g.beginPath();
-      g.moveTo(pt.x, pt.y);
-      g.lineTo(pt.x - pt.size * 1.3, pt.y - pt.size * 0.5 + flap);
-      g.lineTo(pt.x - pt.size * 0.5, pt.y + pt.size * 0.35);
-      g.lineTo(pt.x + pt.size * 0.5, pt.y + pt.size * 0.35);
-      g.lineTo(pt.x + pt.size * 1.3, pt.y - pt.size * 0.5 + flap);
-      g.closePath();
-      g.fill(); g.stroke();
-      g.fillStyle = '#ef4444';
-      g.fillRect(pt.x - 3, pt.y - 1, 2, 2);
-      g.fillRect(pt.x + 1.5, pt.y - 1, 2, 2);
-      g.restore();
-    });
-  } else if (u === 10 || bType === 'necromancer') {
-    // Necromancer Boss: Crimson red droplets raining across the whole screen for 3 seconds
-    g.fillStyle = `rgba(69, 10, 10, ${(0.22 * fadeEnvelope).toFixed(3)})`;
-    g.fillRect(0, 0, vw, vh);
-    bossArrivalState.particles.forEach(pt => {
-      pt.x += pt.vx;
-      pt.y += pt.vy;
-      if (pt.y > vh + 24) { pt.y = -24; pt.x = Math.random() * vw; }
-      g.save();
-      g.globalAlpha = 0.88 * fadeEnvelope;
-      g.fillStyle = pt.col;
-      g.beginPath();
-      g.moveTo(pt.x, pt.y - pt.size * 1.5);
-      g.quadraticCurveTo(pt.x + pt.size, pt.y, pt.x, pt.y + pt.size);
-      g.quadraticCurveTo(pt.x - pt.size, pt.y, pt.x, pt.y - pt.size * 1.5);
-      g.fill();
-      g.restore();
-    });
-  } else if (u === 11 || bType === 'giant_spider') {
-    // Jungle Boss: Rush of spores + big green tint across the screen that fades
-    const greenTintAlpha = 0.46 * Math.max(0, 1 - p);
-    g.fillStyle = `rgba(22, 163, 74, ${greenTintAlpha.toFixed(3)})`;
-    g.fillRect(0, 0, vw, vh);
-
-    bossArrivalState.particles.forEach(pt => {
-      pt.x += pt.vx + Math.cos(elapsed * 0.007 + pt.phase) * 1.5;
-      pt.y += pt.vy;
-      if (pt.y < -20) { pt.y = vh + 20; pt.x = Math.random() * vw; }
-      if (pt.x < -20) pt.x = vw + 20;
-      if (pt.x > vw + 20) pt.x = -20;
-      g.save();
-      g.globalAlpha = 0.9 * fadeEnvelope;
-      const sg = g.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, pt.size * 2.2);
-      sg.addColorStop(0, '#ecfccb');
-      sg.addColorStop(0.55, pt.col);
-      sg.addColorStop(1, 'rgba(74, 222, 128, 0)');
-      g.fillStyle = sg;
-      g.beginPath(); g.arc(pt.x, pt.y, pt.size * 2.2, 0, Math.PI * 2); g.fill();
-      g.restore();
-    });
-  } else if (u === 12 || bType === 'balerion_kitty') {
-    // Balerion Boss: Shade over the WHOLE screen that starts dark and gradually undims over 3 seconds until gone
-    const shadeAlpha = 0.92 * Math.max(0, 1 - Math.pow(p, 1.05));
-    g.fillStyle = `rgba(3, 5, 10, ${shadeAlpha.toFixed(3)})`;
-    g.fillRect(0, 0, vw, vh);
-
-    // Subtle glowing golden-amber dragon eyes peeking through the shadow as it undims
-    if (shadeAlpha > 0.12) {
-      g.save();
-      g.globalAlpha = Math.min(1, shadeAlpha * 1.15);
-      const ex = vw * 0.5;
-      const ey = vh * 0.36;
-      [-34, 34].forEach(dx => {
-        const eg = g.createRadialGradient(ex + dx, ey, 2, ex + dx, ey, 28);
-        eg.addColorStop(0, '#fef08a');
-        eg.addColorStop(0.45, '#f59e0b');
-        eg.addColorStop(1, 'rgba(245, 158, 11, 0)');
-        g.fillStyle = eg;
-        g.beginPath(); g.ellipse(ex + dx, ey, 24, 11, dx < 0 ? 0.14 : -0.14, 0, Math.PI * 2); g.fill();
+      const box = document.getElementById('answer-options');
+      box.innerHTML = '';
+      buildUniqueChoices(q).forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'rpg-btn w-full text-left px-4 py-3 rounded-2xl bg-slate-950/90 border-2 border-slate-700 hover:border-cyan-400 text-xs sm:text-sm font-bold text-slate-100';
+        b.dataset.ok = c.ok ? '1' : '0';
+        renderMathText(b, c.text);
+        b.onclick = () => handleAnswer(b, c.ok);
+        box.appendChild(b);
       });
-      g.restore();
+      applyDebugHighlight();
     }
-  }
 
-  bossArrivalState.rafId = requestAnimationFrame(renderBossArrivalLoop);
-}
+    state.combatStance = state.combatStance || 'strike';
+    function setCombatStance(stance) {
+      state.combatStance = stance;
+      const strikeBtn = document.getElementById('mode-strike-btn');
+      const defendBtn = document.getElementById('mode-defend-btn');
+      if (strikeBtn) {
+        strikeBtn.className = stance === 'strike'
+          ? 'rpg-btn px-2.5 py-2.5 rounded-2xl bg-amber-400 border-amber-700 text-slate-950 font-extrabold text-xs'
+          : 'rpg-btn px-2.5 py-2.5 rounded-2xl bg-slate-800 border-slate-950 text-amber-300 font-extrabold text-xs';
+      }
+      if (defendBtn) {
+        defendBtn.className = stance === 'defend'
+          ? 'rpg-btn px-2.5 py-2.5 rounded-2xl bg-emerald-400 border-emerald-700 text-slate-950 font-extrabold text-xs'
+          : 'rpg-btn px-2.5 py-2.5 rounded-2xl bg-slate-800 border-slate-950 text-emerald-300 font-extrabold text-xs';
+      }
+      audio.tone(stance === 'strike' ? 560 : 420, 'triangle', 0.08);
+    }
+
+
+    function useClassSkill() {
+      if (state.skillCharges <= 0 || state.turnLocked) return;
+      state.skillCharges = 0;
+      if (state.selectedClass === 'mage') {
+        Array.from(document.querySelectorAll('#answer-options button'))
+          .filter(b => b.dataset.ok === '0').slice(0, 2)
+          .forEach(b => { b.disabled = true; b.classList.add('opacity-25', 'line-through'); });
+      } else if (state.selectedClass === 'knight') {
+        state.heroHp = Math.min(state.heroMaxHp, state.heroHp + 45);
+        audio.playHeal();
+        const rect = canvas.getBoundingClientRect();
+        toast('+45 HP', rect.left + Math.max(95, W * 0.22), rect.top + H * 0.5, '#4ade80');
+      } else {
+        state.critPrimed = true;
+      }
+      audio.tone(740, 'triangle', 0.18);
+      refreshUI();
+    }
+
+    function handleAnswer(btn, isCorrect) {
+      if (state.turnLocked) return;
+      state.turnLocked = true;
+      state.runTotal++;
+      document.querySelectorAll('#answer-options button').forEach(b => {
+        b.disabled = true;
+        if (b.dataset.ok === '1') b.classList.add('bg-emerald-950', 'border-emerald-400');
+        else if (b === btn) b.classList.add('bg-rose-950', 'border-rose-500');
+      });
+      const st = getStats();
+      const enemy = getEnemyForWave(state.activeRealm, state.encounterIdx);
+      const expBox = document.getElementById('explanation-box');
+      const rect = canvas.getBoundingClientRect();
+      const heroScreenX = rect.left + Math.max(95, W * 0.22);
+      const enemyScreenX = rect.left + Math.min(W - 95, W * 0.78);
+      const atRealmXpCap = state.level >= getRealmMaxLevel();
+
+      expBox.className = 'rounded-2xl p-3 text-xs space-y-2 border-2 ' +
+        (isCorrect ? 'bg-emerald-950/70 border-emerald-500/60' : 'bg-rose-950/70 border-rose-500/60');
+
+      let extraHazardNote = '';
+
+      recordAnswerStat(state.activeRealm, isCorrect);
+      if (isCorrect) {
+        state.runCorrect++;
+        state.streak = state.persistentStreak || (state.streak + 1);
+        state.correctXpStacks = Math.min(3, (state.correctXpStacks || 0) + 1);
+        const xpBonusMult = 1 + state.correctXpStacks * 0.05; // up to 1.15x after 3 correct
+
+        if (state.combatStance === 'defend') {
+          const defHeal = Math.max(1, Math.round(state.heroMaxHp * 0.05));
+          state.heroHp = Math.min(state.heroMaxHp, state.heroHp + defHeal);
+          audio.playHeal();
+          toast(`🛡️ +${defHeal} ${'HP'}`, heroScreenX, rect.top + H * 0.42, '#4ade80');
+          document.getElementById('explanation-title').textContent = `🛡️ Defended! Took 0 DMG, dealt 0 DMG & healed +${defHeal} HP (+${state.correctXpStacks * 5}% defeat XP bonus).`;
+        } else {
+          const crit = state.critPrimed || state.streak >= 3;
+          let dmg = Math.round(st.atk * (1 + Math.min(state.streak - 1, 4) * 0.12) * (state.critPrimed ? 2.5 : 1));
+          if (enemy.isBoss) {
+            const bossMaxHitCap = Math.max(1, Math.floor(state.enemyMaxHp * 0.40));
+            dmg = Math.min(dmg, bossMaxHitCap);
+          }
+          state.critPrimed = false;
+          state.enemyHp = Math.max(0, state.enemyHp - dmg);
+          if (state.activeRealm === 10 && state.enemyHp > 0) {
+            state.enemyBleedStacks = (state.enemyBleedStacks || 0) + 1;
+            const bleedDmg = Math.max(2, state.enemyBleedStacks * 3);
+            state.enemyHp = Math.max(0, state.enemyHp - bleedDmg);
+          }
+          state.heroDash = state.selectedClass === 'mage' ? 26 : Math.min(160, W * 0.26);
+          state.effects.push({ fromHero: true, p: 0, crit, cls: state.selectedClass });
+          audio.tone(crit ? 880 : 440, 'square', 0.15);
+          toast(`-${dmg} ${'HP'}`, enemyScreenX, rect.top + H * 0.45, crit ? '#fde047' : '#34d399');
+
+          if (state.enemyHp > 0) {
+            const chipDmg = Math.max(2, Math.round(enemy.dmg * 0.18 * (1 - st.def / 100)));
+            state.heroHp = Math.max(0, state.heroHp - chipDmg);
+            state.enemyAttackStart = performance.now(); state.effects.push({ fromHero: false, p: -0.35, small: true });
+            audio.tone(185, 'triangle', 0.11, 0.22, 0.09);
+            setTimeout(() => toast(`-${chipDmg} ${'HP (Counter)'}`, heroScreenX, rect.top + H * 0.52, '#fda4af'), 220);
+            document.getElementById('explanation-title').textContent = `✅ Hit for ${dmg} DMG! (Took ${chipDmg} counter DMG • Defeat XP Bonus +${state.correctXpStacks * 5}%)`;
+          } else {
+            state.enemyDeathStart = performance.now();
+            state.enemyBleedStacks = 0;
+            let bossLootMsg = '';
+            if (enemy.isBoss) {
+              markBossDefeated(state.activeRealm);
+              resetRealmPettingCounts();
+              if (state.runFlawless) {
+                if (!Array.isArray(state.flawlessRealms)) state.flawlessRealms = [];
+                if (!state.flawlessRealms.includes(state.activeRealm)) {
+                  state.flawlessRealms.push(state.activeRealm);
+                }
+                const expectedNext = (state.flawlessGauntletCurrent || 0) + 1;
+                if (state.activeRealm === expectedNext) {
+                  state.flawlessGauntletCurrent = expectedNext;
+                  state.flawlessGauntletBest = Math.max(state.flawlessGauntletBest || 0, state.flawlessGauntletCurrent);
+                } else if (state.activeRealm === 1) {
+                  state.flawlessGauntletCurrent = 1;
+                  state.flawlessGauntletBest = Math.max(state.flawlessGauntletBest || 0, 1);
+                }
+              }
+              const bossDrop = rollUnifiedChestItem();
+              bossLootMsg = grantUnifiedChestItem(bossDrop);
+              audio.playChestOpen();
+              state.bossStageChest = {
+                x: Math.min(W - 95, W * 0.78),
+                realm: state.activeRealm,
+                openProg: 0,
+                floatY: 0,
+                item: bossDrop
+              };
+            } else if (state.encounterIdx === 2) {
+              state.chests++;
+            }
+            const petBonus = getHappyPetBonus();
+            const streakGoldMult = Math.min(2.0, 1 + Math.max(0, (state.streak || 0) - 1) * 0.10);
+            const baseUnitGold = enemy.isBoss ? 300 : Math.max(15, Math.round(enemy.reward * 0.45));
+            const gold = Math.max(5, Math.round(baseUnitGold * petBonus.mult * streakGoldMult));
+            state.coins += gold;
+            const boostedXp = Math.round(enemy.xp * xpBonusMult);
+            const clearXp = grantXP(boostedXp);
+            state.correctXpStacks = 0;
+
+            let healNote = '';
+            if (state.heroHp > 0) {
+              const singleAttackMitigated = Math.max(1, enemy.dmg * (1 - st.def / 100));
+              const threeAttacksDmg = singleAttackMitigated * 3;
+              const healRatio = 0.80 + Math.random() * 0.30;
+              const healAmt = Math.max(1, Math.round(threeAttacksDmg * healRatio));
+              const actualHealed = Math.min(state.heroMaxHp - state.heroHp, healAmt);
+              state.heroHp += actualHealed;
+              audio.playHeal();
+              setTimeout(() => toast(`+${healAmt} ${'HP Healed'}`, heroScreenX, rect.top + H * 0.40, '#4ade80'), 180);
+              healNote = ` • Healed +${healAmt} HP`;
+            }
+            const clearXpTag = atRealmXpCap ? '0 XP (Realm Cap)' : `+${clearXp} XP`;
+            document.getElementById('explanation-title').textContent = `🏆 Defeated ${enemy.name}! (+${gold} 🪙, ${clearXpTag}${healNote})`;
+            document.getElementById('combat-log').textContent = `🏆 Defeated ${enemy.name}! +${gold} 🪙${healNote}`;
+          }
+        }
+      } else {
+        // Answering wrong ALWAYS deals full damage with sound & animation regardless of stance
+        state.streak = 0;
+        state.runFlawless = false;
+        state.flawlessGauntletCurrent = 0;
+        state.critPrimed = false;
+        const taken = Math.max(4, Math.round(enemy.dmg * (1 - st.def / 100)));
+        state.heroHp = Math.max(0, state.heroHp - taken);
+        state.heroShake = 14;
+        state.enemyAttackStart = performance.now(); state.effects.push({ fromHero: false, p: 0, small: false });
+        audio.tone(140, 'sawtooth', 0.22, 0, 0.18);
+        toast(`-${taken} ${'HP'}`, heroScreenX, rect.top + H * 0.48, '#fb7185');
+        document.getElementById('explanation-title').textContent = `❌ Took ${taken} DMG!`;
+      }
+
+      const defendedSuccessfully = isCorrect && state.combatStance === 'defend';
+
+      if (!defendedSuccessfully && state.activeRealm === 3 && enemy.visualType === 'wyvern' && state.heroHp > 0 && state.enemyHp > 0) {
+        const burnDmg = Math.max(2, Math.round(enemy.dmg * 0.08));
+        state.heroHp = Math.max(1, state.heroHp - burnDmg);
+        setTimeout(() => toast(`🔥 -${burnDmg} ${'Burn'}`, heroScreenX, rect.top + H * 0.36, '#fb923c'), 260);
+        extraHazardNote = ` • 🔥 Wyvern fire breath: -${burnDmg} burn DMG`;
+        document.getElementById('explanation-title').textContent += extraHazardNote;
+      }
+
+      if (!defendedSuccessfully && state.activeRealm === 4 && state.heroHp > 0 && state.enemyHp > 0) {
+        const heroChill = Math.max(2, Math.round(state.heroMaxHp * 0.03));
+        const enemyChill = Math.max(2, Math.round(state.enemyMaxHp * 0.03));
+        state.heroHp = Math.max(1, state.heroHp - heroChill);
+        state.enemyHp = Math.max(0, state.enemyHp - enemyChill);
+        setTimeout(() => {
+          toast(`❄️ -${heroChill}`, heroScreenX, rect.top + H * 0.32, '#7dd3fc');
+          toast(`❄️ -${enemyChill}`, enemyScreenX, rect.top + H * 0.32, '#7dd3fc');
+        }, 300);
+        extraHazardNote = ` • ❄️ Icy wind chill: -${heroChill} HP to you & -${enemyChill} HP to foe`;
+        document.getElementById('explanation-title').textContent += extraHazardNote;
+      }
+
+      renderMathText(document.getElementById('explanation-text'), state.currentQuestion.explain);
+      if (expBox && expBox.scrollIntoView) expBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      evaluateAchievements(false);
+      saveQuest(); refreshUI();
+    }
+
+    function advanceTurn() {
+      if (state.heroHp <= 0) return showEndModal(false);
+      if (state.enemyHp <= 0) {
+        const en = getEnemyForWave(state.activeRealm, state.encounterIdx);
+        if (en.singleEncounterOnly || state.encounterIdx >= 4) return showEndModal(true);
+        return loadEncounter(state.encounterIdx + 1);
+      }
+      loadNextQuestion();
+    }
+
+    /* ==================== 7. SHAPE-BUILT TREASURE CHEST ART & BOSS VICTORY CHEST ==================== */
+    const chestCanvas = document.getElementById('chestCanvas');
+    const cctx = chestCanvas.getContext('2d');
+    const bossChestCanvas = document.getElementById('bossChestCanvas');
+    const bctx = bossChestCanvas.getContext('2d');
+    const chestAnim = { openProgress: 0, targetOpen: 0, shake: 0, sparks: [] };
+    let bossChestClaimed = false;
+
+    function resetChestVisual(isOpen = false) {
+      chestAnim.targetOpen = isOpen ? 1 : 0;
+      if (!isOpen) { chestAnim.openProgress = 0; chestAnim.sparks = []; }
+    }
+
+    function triggerChestOpenAnimation() {
+      chestAnim.openProgress = 0; chestAnim.targetOpen = 1; chestAnim.shake = 12; chestAnim.sparks = [];
+      for (let i = 0; i < 28; i++) {
+        chestAnim.sparks.push({
+          x: 130 + (Math.random() - 0.5) * 60, y: 96,
+          vx: (Math.random() - 0.5) * 4.2, vy: -2.2 - Math.random() * 3.8,
+          r: 2.5 + Math.random() * 3.5, life: 1,
+          col: i % 3 === 0 ? '#fde047' : i % 3 === 1 ? '#38bdf8' : '#f472b6'
+        });
+      }
+      audio.playChestOpen();
+    }
+
+    function renderChestScene(targetCtx) {
+      targetCtx.clearRect(0, 0, targetCtx.canvas.width, targetCtx.canvas.height);
+      const cw = targetCtx.canvas.width, ch = targetCtx.canvas.height;
+      const cx = cw * 0.5, cy = ch * 0.64;
+      const bgGlow = targetCtx.createRadialGradient(cx, cy, 8, cx, cy, 80);
+      bgGlow.addColorStop(0, chestAnim.openProgress > 0.2 ? 'rgba(250, 204, 21, 0.28)' : 'rgba(168, 85, 247, 0.22)');
+      bgGlow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      targetCtx.fillStyle = bgGlow; targetCtx.fillRect(0, 0, cw, ch);
+
+      chestAnim.openProgress += (chestAnim.targetOpen - chestAnim.openProgress) * 0.12;
+      chestAnim.shake *= 0.85;
+      const sx = Math.sin(tick * 0.85) * chestAnim.shake;
+
+      targetCtx.save();
+      targetCtx.translate(cx + sx, cy);
+      targetCtx.scale(0.82, 0.82);
+
+      targetCtx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      targetCtx.beginPath(); targetCtx.ellipse(0, 44, 68, 12, 0, 0, Math.PI * 2); targetCtx.fill();
+
+      targetCtx.fillStyle = '#78350f'; targetCtx.strokeStyle = '#451a03'; targetCtx.lineWidth = 3;
+      targetCtx.beginPath(); targetCtx.roundRect(-56, -12, 112, 54, [4, 4, 10, 10]); targetCtx.fill(); targetCtx.stroke();
+
+      targetCtx.fillStyle = '#f59e0b';
+      targetCtx.fillRect(-52, -12, 12, 53); targetCtx.fillRect(40, -12, 12, 53);
+
+      const lidLift = chestAnim.openProgress * 26;
+      const lidScaleY = 1 - chestAnim.openProgress * 0.42;
+      targetCtx.save();
+      targetCtx.translate(0, -12 - lidLift);
+      targetCtx.scale(1, lidScaleY);
+      targetCtx.fillStyle = '#92400e'; targetCtx.strokeStyle = '#451a03'; targetCtx.lineWidth = 3;
+      targetCtx.beginPath(); targetCtx.moveTo(-58, 0); targetCtx.lineTo(-58, -22); targetCtx.quadraticCurveTo(0, -46, 58, -22); targetCtx.lineTo(58, 0); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+      targetCtx.fillStyle = '#f59e0b';
+      targetCtx.fillRect(-52, -26, 12, 26); targetCtx.fillRect(40, -26, 12, 26); targetCtx.fillRect(-58, -5, 116, 6);
+      targetCtx.restore();
+
+      const lockY = -12 - lidLift * 0.55;
+      targetCtx.fillStyle = '#fbbf24'; targetCtx.strokeStyle = '#78350f'; targetCtx.lineWidth = 2;
+      targetCtx.beginPath(); targetCtx.roundRect(-13, lockY - 10, 26, 24, 5); targetCtx.fill(); targetCtx.stroke();
+      targetCtx.restore();
+    }
+
+    function getUnifiedChestPool() {
+      const outfits   = COMPLETE_OUTFITS.filter(o => o.id !== 'custom' && !o.seasonal).map(o => ({ ...o, slot: 'outfit' }));
+      const tops      = TOP_CATALOG.filter(t => !t.defaultUnlocked && !t.seasonal).map(t => ({ ...t, slot: 'top' }));
+      const bots      = BOTTOM_CATALOG.filter(b => !b.defaultUnlocked && !b.seasonal).map(b => ({ ...b, slot: 'bottom' }));
+      const helmets   = HELMET_CATALOG.filter(h => !h.defaultUnlocked && h.id !== 'none' && !h.seasonal).map(h => ({ ...h, slot: 'helmet' }));
+      const weapons   = WEAPON_CATALOG.filter(w => !w.defaultUnlocked && !w.seasonal).map(w => ({ ...w, slot: 'weapon' }));
+      const materials = MATERIAL_LIST.filter(m => !m.defaultUnlocked && !m.seasonal).map(m => ({ ...m, name: `${m.name} Forging Ingot`, slot: 'material' }));
+      const hairs     = HAIR_CATALOG.filter(h => !h.defaultUnlocked && !h.seasonal).map(h => ({ ...h, slot: 'hair' }));
+      const faces     = FACES_CATALOG.filter(f => !f.defaultUnlocked && !f.seasonal).map(f => ({ ...f, slot: 'face' }));
+      const accs      = ACCESSORIES_CATALOG.filter(a => !a.defaultUnlocked && !a.seasonal).map(a => ({ ...a, slot: 'accessory' }));
+      const pets      = (COSMETIC_CATALOG.pets || []).filter(p => p.id !== 'none' && !p.seasonal).map(p => ({ ...p, slot: 'pet' }));
+      return [...outfits, ...tops, ...bots, ...helmets, ...weapons, ...materials, ...hairs, ...faces, ...accs, ...pets];
+    }
+
+    function getSeasonalChestPool() {
+      const outfits = COMPLETE_OUTFITS.filter(o => o.seasonal === 'christmas').map(o => ({ ...o, slot: 'outfit' }));
+      const helmets = HELMET_CATALOG.filter(h => h.seasonal === 'christmas').map(h => ({ ...h, slot: 'helmet' }));
+      const weapons = WEAPON_CATALOG.filter(w => w.seasonal === 'christmas').map(w => ({ ...w, slot: 'weapon' }));
+      const accs    = ACCESSORIES_CATALOG.filter(a => a.seasonal === 'christmas').map(a => ({ ...a, slot: 'accessory' }));
+      const pets    = (COSMETIC_CATALOG.pets || []).filter(p => p.seasonal === 'christmas').map(p => ({ ...p, slot: 'pet' }));
+      return [...outfits, ...helmets, ...weapons, ...accs, ...pets];
+    }
+
+    function rollUnifiedChestItem() {
+      // Wave / Standard Drop Chest Odds:
+      // Mythic = 0.1%, Legendary = 1.0%, Epic = 10.0%, Rare = 39.5%, Common = 49.4%
+      const r = Math.random() * 100;
+      let targetRarity = 'Common';
+      if (r < 0.1) targetRarity = 'Mythic';
+      else if (r < 1.1) targetRarity = 'Legendary';
+      else if (r < 11.1) targetRarity = 'Epic';
+      else if (r < 50.6) targetRarity = 'Rare';
+
+      const all = getUnifiedChestPool();
+      const matching = all.filter(it => it.rarity === targetRarity);
+      const pool = matching.length ? matching : all;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function toggleAutoEquipChests(val) {
+      state.autoEquipChests = Boolean(val);
+      const cb1 = document.getElementById('setting-auto-equip-chests');
+      const cb2 = document.getElementById('loot-auto-equip-toggle');
+      if (cb1) cb1.checked = state.autoEquipChests;
+      if (cb2) cb2.checked = state.autoEquipChests;
+      saveQuest();
+    }
+
+    function grantUnifiedChestItem(item) {
+      const w = state.wardrobe;
+      const autoEquip = Boolean(state.autoEquipChests);
+      if (!Array.isArray(w.unlockedOutfits)) w.unlockedOutfits = ['custom'];
+      if (!Array.isArray(w.unlockedTops)) w.unlockedTops = TOP_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
+      if (!Array.isArray(w.unlockedBottoms)) w.unlockedBottoms = BOTTOM_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
+      if (!Array.isArray(w.unlockedHelmets)) w.unlockedHelmets = HELMET_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
+      if (!Array.isArray(w.unlockedWeapons)) w.unlockedWeapons = ['cutlass'];
+      if (!Array.isArray(w.unlockedMaterials)) w.unlockedMaterials = ['bronze', 'iron'];
+      if (!Array.isArray(w.unlockedHairs)) w.unlockedHairs = HAIR_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
+      if (!Array.isArray(w.unlockedFaces)) w.unlockedFaces = FACES_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
+      if (!Array.isArray(w.unlockedAccessories)) w.unlockedAccessories = ACCESSORIES_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
+
+      let isNew = false;
+      if (item.slot === 'outfit') {
+        isNew = !w.unlockedOutfits.includes(item.id);
+        if (isNew) w.unlockedOutfits.push(item.id);
+        if (autoEquip) w.outfitId = item.id;
+      } else if (item.slot === 'top') {
+        isNew = !w.unlockedTops.includes(item.id);
+        if (isNew) w.unlockedTops.push(item.id);
+        if (autoEquip) { w.outfitId = 'custom'; w.topId = item.id; }
+      } else if (item.slot === 'bottom') {
+        isNew = !w.unlockedBottoms.includes(item.id);
+        if (isNew) w.unlockedBottoms.push(item.id);
+        if (autoEquip) { w.outfitId = 'custom'; w.botId = item.id; }
+      } else if (item.slot === 'helmet') {
+        isNew = !w.unlockedHelmets.includes(item.id);
+        if (isNew) w.unlockedHelmets.push(item.id);
+        if (autoEquip) w.helmetId = item.id;
+      } else if (item.slot === 'weapon') {
+        isNew = !w.unlockedWeapons.includes(item.id);
+        if (isNew) w.unlockedWeapons.push(item.id);
+        if (autoEquip) w.weaponId = item.id;
+      } else if (item.slot === 'material') {
+        isNew = !w.unlockedMaterials.includes(item.id);
+        if (isNew) w.unlockedMaterials.push(item.id);
+        if (autoEquip) { w.weaponMetal = item.id; w.helmetMetal = item.id; }
+      } else if (item.slot === 'hair') {
+        isNew = !w.unlockedHairs.includes(item.id);
+        if (isNew) w.unlockedHairs.push(item.id);
+        if (autoEquip) w.hairId = item.id;
+      } else if (item.slot === 'face') {
+        isNew = !w.unlockedFaces.includes(item.id);
+        if (isNew) w.unlockedFaces.push(item.id);
+        if (autoEquip) w.face = item.id;
+      } else if (item.slot === 'accessory') {
+        isNew = !w.unlockedAccessories.includes(item.id);
+        if (isNew) w.unlockedAccessories.push(item.id);
+        if (autoEquip) w.accessory = item.id;
+      } else if (item.slot === 'pet') {
+        isNew = !state.cosmetics.unlockedPets.includes(item.id);
+        if (isNew) state.cosmetics.unlockedPets.push(item.id);
+        if (autoEquip) state.cosmetics.pet = item.id;
+      }
+
+      if (autoEquip) {
+        return isNew
+          ? `[${item.rarity.toUpperCase()}] Unlocked & Equipped: ${item.name}!`
+          : `[${item.rarity.toUpperCase()}] Equipped: ${item.name}!`;
+      }
+      return isNew
+        ? `[${item.rarity.toUpperCase()}] Unlocked: ${item.name}! (Added to Inventory)`
+        : `[${item.rarity.toUpperCase()}] Duplicate: ${item.name}`;
+    }
+
+    function goToNextUnlockedRegion() {
+      const nextUnit = Math.min(REALMS.length, state.activeRealm + 1);
+      if (nextUnit > state.activeRealm && canAdvanceToRealm(nextUnit)) {
+        advancePetHeartsRegion();
+        state.activeRealm = nextUnit;
+        recentTemplateKeys.length = 0;
+        saveQuest();
+        startNewRun();
+      } else {
+        openModal('realms-modal');
+      }
+    }
+
+    function showEndModal(win) {
+      const r = REALMS[state.activeRealm - 1];
+      const nextUnit = Math.min(REALMS.length, state.activeRealm + 1);
+      const canAdvance = nextUnit > state.activeRealm && canAdvanceToRealm(nextUnit);
+
+      document.getElementById('question-prompt').textContent = win ? `Victory in ${r.zone}! Choose your next step:` : `Defeated in ${r.zone}. Choose your next step:`;
+
+      document.getElementById('answer-options').innerHTML = `
+        <button onclick="openModal('armory-modal')" class="rpg-btn w-full text-left px-4 py-3 rounded-2xl bg-indigo-950 border-2 border-indigo-400 text-xs sm:text-sm font-bold text-white">
+          🎒 Character Customizer &amp; Armory
+        </button>
+        <button onclick="startNewRun()" class="rpg-btn w-full text-left px-4 py-3 rounded-2xl bg-emerald-950 border-2 border-emerald-400 text-xs sm:text-sm font-bold text-white">
+          ⚔️ Battle Again
+        </button>
+        <button onclick="goToNextUnlockedRegion()" ${!canAdvance ? 'disabled' : ''}
+          class="rpg-btn w-full text-left px-4 py-3 rounded-2xl border-2 text-xs sm:text-sm font-bold ${canAdvance
+            ? 'bg-amber-950 border-amber-400 text-amber-200'
+            : 'bg-slate-900 border-slate-800 text-slate-500 opacity-50 cursor-not-allowed'}">
+          🗺️ Next Region (Realm ${nextUnit})
+        </button>
+      `;
+
+      // Boss reward chest opens directly on stage where the boss stood (no popup menu!)
+    }
+
+    /* ==================== 8. QUICK VIEW CATALOG INSPECTOR (UNIFIED MODEL) ==================== */
+    const qvCanvas = document.getElementById('quickViewCanvas');
+    const qvCtx = qvCanvas.getContext('2d');
+    const quickViewState = {
+      slot: 'outfit',
+      itemId: 'custom',
+      previewWardrobe: defaultWardrobeConfig(),
+      previewPet: 'none'
+    };
+
+    function resetQuickViewPreview() {
+      selectQuickViewItem('outfit', 'custom');
+    }
+
+    function selectQuickViewItem(slot, id) {
+      quickViewState.slot = slot;
+      quickViewState.itemId = id;
+
+      const wCopy = JSON.parse(JSON.stringify(state.wardrobe));
+      let petCopy = state.cosmetics.pet;
+
+      if (slot === 'outfit') wCopy.outfitId = id;
+      else if (slot === 'top') { wCopy.outfitId = 'custom'; wCopy.topId = id; }
+      else if (slot === 'bottom') { wCopy.outfitId = 'custom'; wCopy.botId = id; }
+      else if (slot === 'helmet') wCopy.helmetId = id;
+      else if (slot === 'weapon') wCopy.weaponId = id;
+      else if (slot === 'material') { wCopy.weaponMetal = id; wCopy.helmetMetal = id; }
+      else if (slot === 'hair') wCopy.hairId = id;
+      else if (slot === 'face') wCopy.face = Number(id);
+      else if (slot === 'accessory') wCopy.accessory = Number(id);
+      else if (slot === 'pet') petCopy = id;
+
+      quickViewState.previewWardrobe = wCopy;
+      quickViewState.previewPet = petCopy;
+
+      let item, unlocked = false, catLabel = '';
+      if (slot === 'outfit') {
+        item = COMPLETE_OUTFITS.find(x => x.id === id);
+        unlocked = (state.wardrobe.unlockedOutfits || ['custom']).includes(id);
+        catLabel = 'OUTFIT';
+      } else if (slot === 'top') {
+        item = TOP_CATALOG.find(x => x.id === id);
+        unlocked = (state.wardrobe.unlockedTops || []).includes(id);
+        catLabel = 'TOP';
+      } else if (slot === 'bottom') {
+        item = BOTTOM_CATALOG.find(x => x.id === id);
+        unlocked = (state.wardrobe.unlockedBottoms || []).includes(id);
+        catLabel = 'BOTTOM';
+      } else if (slot === 'helmet') {
+        item = HELMET_CATALOG.find(x => x.id === id);
+        unlocked = (state.wardrobe.unlockedHelmets || ['none']).includes(id);
+        catLabel = item && item.isMetal ? 'METAL HELMET' : 'HAT';
+      } else if (slot === 'weapon') {
+        item = WEAPON_CATALOG.find(x => x.id === id);
+        unlocked = (state.wardrobe.unlockedWeapons || ['cutlass']).includes(id);
+        catLabel = 'WEAPON';
+      } else if (slot === 'material') {
+        item = METAL_TIERS[id];
+        unlocked = (state.wardrobe.unlockedMaterials || ['bronze', 'iron']).includes(id);
+        catLabel = 'FORGED MATERIAL';
+      } else if (slot === 'hair') {
+        item = HAIR_CATALOG.find(x => x.id === id);
+        unlocked = (state.wardrobe.unlockedHairs || []).includes(id);
+        catLabel = 'HAIRSTYLE';
+      } else if (slot === 'face') {
+        item = FACES_CATALOG.find(x => x.id === Number(id));
+        unlocked = (state.wardrobe.unlockedFaces || [1]).includes(Number(id));
+        catLabel = 'EXPRESSION';
+      } else if (slot === 'accessory') {
+        item = ACCESSORIES_CATALOG.find(x => x.id === Number(id));
+        unlocked = (state.wardrobe.unlockedAccessories || [1]).includes(Number(id));
+        catLabel = 'ACCESSORY';
+      } else if (slot === 'pet') {
+        item = COSMETIC_CATALOG.pets.find(x => x.id === id);
+        unlocked = state.cosmetics.unlockedPets.includes(id);
+        catLabel = 'COMPANION PET';
+      }
+
+      const rStyle = RARITY_STYLES[item.rarity || 'Common'];
+      document.getElementById('qv-category-tag').textContent = catLabel;
+      const rBadge = document.getElementById('qv-rarity-badge');
+      rBadge.textContent = (item.rarity || 'Common').toUpperCase();
+      rBadge.className = `text-[10px] font-mono-tech font-extrabold px-2 py-0.5 rounded border ${rStyle.badge}`;
+
+      document.getElementById('qv-item-title').textContent = item.name;
+      document.getElementById('qv-item-desc').textContent = '';
+
+      const statusEl = document.getElementById('qv-item-status');
+      const actionBtn = document.getElementById('qv-action-btn');
+
+      if (unlocked) {
+        statusEl.textContent = '✓ Unlocked in your Inventory';
+        statusEl.className = 'text-[11px] font-bold text-emerald-300 mt-1.5';
+        actionBtn.textContent = 'Equip Now';
+        actionBtn.className = 'rpg-btn flex-1 py-2 rounded-xl bg-emerald-500 border-emerald-800 text-slate-950 font-extrabold text-xs';
+      } else {
+        statusEl.textContent = '🔒 Found in Relic Loot Chests';
+        statusEl.className = 'text-[11px] font-bold text-amber-300 mt-1.5';
+        actionBtn.textContent = 'Preview on Hero';
+        actionBtn.className = 'rpg-btn flex-1 py-2 rounded-xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs';
+      }
+
+      audio.tone(680, 'sine', 0.08);
+      renderQuickViewCatalog();
+    }
+
+    function applyQuickViewItem() {
+      const { slot, itemId } = quickViewState;
+      equipUnifiedCosmetic(slot, itemId, true);
+      toast('Applied to Hero!', window.innerWidth * 0.5, 110, '#f472b6');
+    }
+
+    function renderQuickViewCatalog() {
+      const w = state.wardrobe;
+      const sections = [
+        { title: 'Outfits', slot: 'outfit', items: COMPLETE_OUTFITS, unlockedList: w.unlockedOutfits || ['custom'] },
+        { title: 'Tops', slot: 'top', items: TOP_CATALOG, unlockedList: w.unlockedTops || [] },
+        { title: 'Bottoms', slot: 'bottom', items: BOTTOM_CATALOG, unlockedList: w.unlockedBottoms || [] },
+        { title: 'Hats & Helmets', slot: 'helmet', items: HELMET_CATALOG, unlockedList: w.unlockedHelmets || ['none'] },
+        { title: 'Forged Materials', slot: 'material', items: MATERIAL_LIST, unlockedList: w.unlockedMaterials || ['bronze', 'iron'] },
+        { title: 'Hairstyles', slot: 'hair', items: HAIR_CATALOG, unlockedList: w.unlockedHairs || [] },
+        { title: 'Weapons', slot: 'weapon', items: WEAPON_CATALOG, unlockedList: w.unlockedWeapons || ['cutlass'] },
+        { title: 'Faces', slot: 'face', items: FACES_CATALOG, unlockedList: w.unlockedFaces || [1] },
+        { title: 'Accessories', slot: 'accessory', items: ACCESSORIES_CATALOG, unlockedList: w.unlockedAccessories || [1] },
+        { title: 'Pets', slot: 'pet', items: COSMETIC_CATALOG.pets, unlockedList: state.cosmetics.unlockedPets }
+      ];
+
+      document.getElementById('quickview-catalog-list').innerHTML = sections.map(sec => `
+        <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3 space-y-2">
+          <div class="text-xs font-extrabold text-slate-200">${sec.title}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+            ${sec.items.map(it => {
+              const r = it.rarity || 'Common';
+              const st = RARITY_STYLES[r];
+              const isSelected = quickViewState.slot === sec.slot && String(quickViewState.itemId) === String(it.id);
+              const isUnlocked = sec.unlockedList.includes(it.id);
+              return `
+                <button onclick="selectQuickViewItem('${sec.slot}', '${it.id}')"
+                  class="p-2 rounded-xl border-2 text-left transition flex flex-col items-center ${isSelected ? 'ring-2 ring-pink-400 bg-slate-900 ' + st.border : 'bg-slate-950/90 hover:bg-slate-900 ' + st.border}">
+                  <div class="flex items-center justify-between w-full mb-1">
+                    <span class="text-[8px] font-mono-tech font-extrabold px-1 py-0.5 rounded border ${st.badge}">${r}</span>
+                    <span class="text-[9px] font-bold ${isUnlocked ? 'text-emerald-400' : 'text-slate-500'}">${isUnlocked ? '✓' : '🔒'}</span>
+                  </div>
+                  ${sec.slot === 'material'
+                    ? `<div class="w-9 h-9 rounded-lg border border-white/30 my-0.5" style="background:${it.primary === 'RAINBOW' ? 'linear-gradient(135deg,#f43f5e,#facc15,#38bdf8,#a855f7)' : it.primary}"></div>`
+                    : `<canvas width="46" height="44" data-mini-slot="${sec.slot}" data-mini-id="${it.id}" class="rounded bg-slate-900/90"></canvas>`
+                  }
+                  <div class="font-bold text-[10px] text-white mt-1 truncate w-full text-center">${it.name}</div>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('#quickview-catalog-list canvas[data-mini-slot]').forEach(cv => {
+        const sl = cv.dataset.miniSlot;
+        const id = cv.dataset.miniId;
+        const list = sl === 'outfit' ? COMPLETE_OUTFITS
+                   : sl === 'top' ? TOP_CATALOG
+                   : sl === 'bottom' ? BOTTOM_CATALOG
+                   : sl === 'helmet' ? HELMET_CATALOG
+                   : sl === 'hair' ? HAIR_CATALOG
+                   : sl === 'weapon' ? WEAPON_CATALOG
+                   : sl === 'face' ? FACES_CATALOG
+                   : sl === 'accessory' ? ACCESSORIES_CATALOG
+                   : COSMETIC_CATALOG.pets;
+        const obj = list.find(x => String(x.id) === String(id));
+        if (obj && typeof renderMiniItemThumbnail === 'function') {
+          renderMiniItemThumbnail(cv, sl, obj, state);
+        }
+      });
+    }
+
+    /* ==================== PLAYER & REALM STATS ENGINE (DAY / WEEK / ALL-TIME) ==================== */
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const WEEK_MS = 7 * DAY_MS;
+
+    function ensureAllTimeBucket(realmKey) {
+      if (!state.allTimeStats || typeof state.allTimeStats !== 'object') {
+        state.allTimeStats = { overall: { answered: 0, correct: 0, highestAccuracy: 0, highestStreak: 0 }, realms: {} };
+      }
+      if (!state.allTimeStats.overall) {
+        state.allTimeStats.overall = { answered: 0, correct: 0, highestAccuracy: 0, highestStreak: 0 };
+      }
+      if (!state.allTimeStats.realms) state.allTimeStats.realms = {};
+      if (realmKey === 'all') return state.allTimeStats.overall;
+      const rk = String(realmKey);
+      if (!state.allTimeStats.realms[rk]) {
+        state.allTimeStats.realms[rk] = { answered: 0, correct: 0, highestAccuracy: 0, highestStreak: 0 };
+      }
+      return state.allTimeStats.realms[rk];
+    }
+
+    function recordAnswerStat(realmNum, isCorrect) {
+      const now = Date.now();
+      const rk = String(realmNum || state.activeRealm || 1);
+      if (!Array.isArray(state.answerHistory)) state.answerHistory = [];
+      if (!state.realmCurrentStreak || typeof state.realmCurrentStreak !== 'object') state.realmCurrentStreak = {};
+
+      // Prune events older than 7 days (all-time totals stay permanently in allTimeStats!)
+      state.answerHistory = state.answerHistory.filter(ev => ev && (now - ev.t) <= WEEK_MS);
+      state.answerHistory.push({ t: now, r: Number(rk), ok: isCorrect ? 1 : 0 });
+
+      const overallAll = ensureAllTimeBucket('all');
+      const realmAll = ensureAllTimeBucket(rk);
+
+      overallAll.answered++;
+      realmAll.answered++;
+
+      if (isCorrect) {
+        overallAll.correct++;
+        realmAll.correct++;
+        state.persistentStreak = (state.persistentStreak || 0) + 1;
+        state.realmCurrentStreak[rk] = (state.realmCurrentStreak[rk] || 0) + 1;
+        if (state.persistentStreak > overallAll.highestStreak) overallAll.highestStreak = state.persistentStreak;
+        if (state.realmCurrentStreak[rk] > realmAll.highestStreak) realmAll.highestStreak = state.realmCurrentStreak[rk];
+      } else {
+        state.persistentStreak = 0;
+        state.realmCurrentStreak[rk] = 0;
+      }
+
+      const ovAcc = overallAll.answered > 0 ? Math.round((overallAll.correct / overallAll.answered) * 100) : 0;
+      const rmAcc = realmAll.answered > 0 ? Math.round((realmAll.correct / realmAll.answered) * 100) : 0;
+      if (ovAcc > overallAll.highestAccuracy) overallAll.highestAccuracy = ovAcc;
+      if (rmAcc > realmAll.highestAccuracy) realmAll.highestAccuracy = rmAcc;
+    }
+
+    function computeWindowStats(regionKey = 'all', timeframe = 'all') {
+      const now = Date.now();
+      if (timeframe === 'all') {
+        const b = ensureAllTimeBucket(regionKey);
+        const curAcc = b.answered > 0 ? Math.round((b.correct / b.answered) * 100) : 0;
+        return {
+          answered: b.answered || 0,
+          correct: b.correct || 0,
+          accuracy: Math.max(b.highestAccuracy || 0, curAcc),
+          highestStreak: b.highestStreak || 0
+        };
+      }
+
+      const cutoff = now - (timeframe === 'day' ? DAY_MS : WEEK_MS);
+      const events = (state.answerHistory || []).filter(ev =>
+        ev && ev.t >= cutoff && (regionKey === 'all' || String(ev.r) === String(regionKey))
+      );
+
+      let answered = 0;
+      let correct = 0;
+      let runStreak = 0;
+      let highestStreak = 0;
+      let highestAccuracy = 0;
+
+      for (const ev of events) {
+        answered++;
+        if (ev.ok) {
+          correct++;
+          runStreak++;
+          if (runStreak > highestStreak) highestStreak = runStreak;
+        } else {
+          runStreak = 0;
+        }
+        const pct = Math.round((correct / answered) * 100);
+        if (pct > highestAccuracy) highestAccuracy = pct;
+      }
+
+      return { answered, correct, accuracy: highestAccuracy, highestStreak };
+    }
+
+    function buildFullStatsSummary() {
+      const realms = {};
+      for (let u = 1; u <= 12; u++) {
+        realms[u] = {
+          day: computeWindowStats(u, 'day'),
+          week: computeWindowStats(u, 'week'),
+          all: computeWindowStats(u, 'all')
+        };
+      }
+      return {
+        overall: {
+          day: computeWindowStats('all', 'day'),
+          week: computeWindowStats('all', 'week'),
+          all: computeWindowStats('all', 'all')
+        },
+        realms
+      };
+    }
+
+    let currentStatsTimeframe = 'all';
+    function setPlayerStatsTimeframe(tf) {
+      currentStatsTimeframe = tf;
+      ['day', 'week', 'all'].forEach(k => {
+        const btn = document.getElementById(`stats-tf-${k}`);
+        if (btn) {
+          btn.className = k === tf
+            ? 'px-2.5 py-1 rounded-lg bg-cyan-400 text-slate-950 font-extrabold text-[11px]'
+            : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]';
+        }
+      });
+      renderPlayerStatsModal();
+    }
+
+    function renderPlayerStatsModal() {
+      const regionSel = document.getElementById('stats-region-select');
+      const regionKey = regionSel ? regionSel.value : 'all';
+      const tf = currentStatsTimeframe;
+      const st = computeWindowStats(regionKey, tf);
+
+      const cardsEl = document.getElementById('player-stats-cards');
+      if (cardsEl) {
+        cardsEl.innerHTML = `
+          <div class="bg-slate-950 border border-emerald-500/40 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Highest Accuracy</div>
+            <div class="text-xl font-mono-tech font-extrabold text-emerald-300 mt-0.5">${st.accuracy}%</div>
+            <div class="text-[10px] text-slate-500">${st.correct}/${st.answered} correct</div>
+          </div>
+          <div class="bg-slate-950 border border-cyan-500/40 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Questions Answered</div>
+            <div class="text-xl font-mono-tech font-extrabold text-cyan-300 mt-0.5">${st.answered.toLocaleString()}</div>
+            <div class="text-[10px] text-slate-500">${tf === 'day' ? 'Last 24h' : tf === 'week' ? 'Last 7d' : 'Lifetime'}</div>
+          </div>
+          <div class="bg-slate-950 border border-amber-500/40 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Highest Streak</div>
+            <div class="text-xl font-mono-tech font-extrabold text-amber-300 mt-0.5">🔥 ${st.highestStreak}</div>
+            <div class="text-[10px] text-slate-500">In-a-row</div>
+          </div>
+        `;
+      }
+
+      const bannersEl = document.getElementById('player-stats-banners');
+      if (bannersEl) {
+        const activeStr = regionKey === 'all'
+          ? (state.persistentStreak || 0)
+          : ((state.realmCurrentStreak && state.realmCurrentStreak[regionKey]) || 0);
+        const petB = getHappyPetBonus();
+        bannersEl.innerHTML = `
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+            <span class="text-slate-400">Active Unbroken Streak:</span>
+            <strong class="font-mono-tech text-amber-300">🔥 ${activeStr} in a row</strong>
+          </div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+            <span class="text-slate-400">Happy Pet Bonus:</span>
+            <strong class="font-mono-tech ${petB.active ? 'text-pink-300' : 'text-slate-500'}">
+              ${petB.active ? `🐾 +${petB.pct}% XP & Gold (${petB.rarity})` : 'None (Pet in Pet Room)'}
+            </strong>
+          </div>
+        `;
+      }
+
+      const tfLabel = document.getElementById('stats-table-tf-label');
+      if (tfLabel) tfLabel.textContent = tf === 'day' ? 'Past 24 Hours' : tf === 'week' ? 'This Week' : 'All Time';
+
+      const tableEl = document.getElementById('player-stats-realm-table');
+      if (tableEl) {
+        tableEl.innerHTML = REALMS.map(rm => {
+          const rs = computeWindowStats(rm.unit, tf);
+          return `
+            <div class="py-1.5 px-2 flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-200 truncate">${rm.icon} Realm ${rm.unit}: ${rm.zone}</span>
+              <span class="font-mono-tech text-[10px] text-slate-300 shrink-0">
+                🎯 ${rs.accuracy}% • 📚 ${rs.answered} • 🔥 ${rs.highestStreak}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function getQuestScore() {
+      return Math.min(50000000, Math.max(0, (state.level || 0) * 1000 + (state.coins || 0) + (state.runCorrect || 0) * 25));
+    }
+
+    let currentLeaderboardTimeframe = 'all';
+    function setLeaderboardTimeframe(tf) {
+      currentLeaderboardTimeframe = tf;
+      ['day', 'week', 'all'].forEach(k => {
+        const btn = document.getElementById(`lb-tf-${k}`);
+        if (btn) {
+          btn.className = k === tf
+            ? 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px]'
+            : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]';
+        }
+      });
+      loadLeaderboard();
+    }
+
+    async function postScoreNow() {
+      const statusEl = document.getElementById('lb-post-status');
+      const score = getQuestScore();
+      if (statusEl) statusEl.textContent = 'Posting...';
+
+      try {
+        if (!window.__questCloud || !window.__questCloud.user) {
+          throw new Error('Auth not ready yet—wait 1 second or sign in.');
+        }
+        await window.__questCloud.syncCloudQuest({ ...state, score });
+        if (statusEl) {
+          statusEl.textContent = '✓ Posted!';
+          statusEl.className = 'text-[10px] text-emerald-300 font-bold';
+        }
+        await loadLeaderboard();
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = `✕ ${err.message}`;
+          statusEl.className = 'text-[10px] text-rose-300 font-bold';
+        }
+      }
+    }
+
+    async function loadLeaderboard() {
+      const cloud = window.__questCloud;
+      const container = document.getElementById('leaderboard-rows');
+      if (!container) return;
+      container.innerHTML = `<div class="text-center text-slate-400 py-6">Loading global rankings...</div>`;
+
+      const regionKey = document.getElementById('lb-region-select')?.value || 'all';
+      const metric = document.getElementById('lb-metric-select')?.value || 'score';
+      const tf = currentLeaderboardTimeframe;
+
+      try {
+        if (!cloud || typeof cloud.fetchLeaderboardRows !== 'function') {
+          throw new Error('Cloud leaderboard helper not ready yet');
+        }
+        const rawRows = await cloud.fetchLeaderboardRows();
+        const myUid = cloud.user ? cloud.user.uid : null;
+
+        // Ensure local player's latest stats summary is reflected immediately on their row
+        const mySummary = buildFullStatsSummary();
+        const rows = rawRows.map(row => {
+          const sum = (myUid && row.uid === myUid) ? mySummary : (row.statsSummary || null);
+          const bucket = sum
+            ? (regionKey === 'all' ? sum.overall?.[tf] : sum.realms?.[regionKey]?.[tf])
+            : null;
+          const val = metric === 'score'
+            ? (row.score || 0)
+            : metric === 'accuracy'
+              ? (bucket?.accuracy || 0)
+              : metric === 'answered'
+                ? (bucket?.answered || 0)
+                : (bucket?.highestStreak || 0);
+          return { ...row, _metricVal: val, _bucket: bucket };
+        }).sort((a, b) => b._metricVal - a._metricVal);
+
+        if (!rows.length) {
+          container.innerHTML = `<div class="text-center text-slate-400 py-6">No leaderboard scores recorded yet.</div>`;
+          return;
+        }
+
+        const isMod = Boolean(state.leaderboardModMode);
+        const modBanner = isMod
+          ? `<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-rose-950/75 border border-rose-500/60 text-[11px] text-rose-200 font-bold">
+              <span>🛡️ Teacher Moderator Mode Active — Click Delete on any row to remove that player</span>
+              <button type="button" onclick="state.leaderboardModMode=false; loadLeaderboard();" class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300">Exit Mod</button>
+            </div>`
+          : '';
+
+        container.innerHTML = modBanner + rows.map((row, idx) => {
+          const rank = idx + 1;
+          const isMe = myUid && row.uid === myUid;
+          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+          const safeName = String(row.displayName || 'Player').replace(/[<>&"']/g, '');
+          const formattedVal = metric === 'score'
+            ? `${row._metricVal.toLocaleString()} PTS`
+            : metric === 'accuracy'
+              ? `${row._metricVal}% ACC`
+              : metric === 'answered'
+                ? `${row._metricVal.toLocaleString()} Qs`
+                : `🔥 ${row._metricVal} Streak`;
+          const subDetail = row._bucket
+            ? `🎯 ${row._bucket.accuracy}% • 📚 ${row._bucket.answered} • 🔥 ${row._bucket.highestStreak}`
+            : `Realm ${row.activeRealm || 1} • Lv. ${row.level || 0}`;
+
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${isMe ? 'bg-emerald-950/60 border-emerald-400' : 'bg-slate-950/85 border-slate-800'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-mono-tech font-extrabold text-sm w-7 text-amber-300 shrink-0">${medal}</span>
+                <canvas width="56" height="44" data-lb-idx="${idx}" class="rounded-lg bg-slate-900 border border-slate-700/80 shrink-0"></canvas>
+                <div class="truncate">
+                  <div class="font-extrabold text-white truncate">${safeName} ${isMe ? `<span class="text-[10px] text-emerald-300">(You)</span>` : ''}</div>
+                  <div class="text-[10px] text-slate-400">${subDetail}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="text-right font-mono-tech">
+                  <div class="font-extrabold text-amber-300">${formattedVal}</div>
+                  <div class="text-[10px] text-cyan-300">Lv. ${row.level || 0} • 🪙 ${(row.coins || 0).toLocaleString()}</div>
+                </div>
+                ${isMod ? `<button type="button" onclick="deleteLeaderboardPlayer('${row.uid}', '${safeName}')" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-[10px]">🗑️ Delete</button>` : ''}
+              </div>
+            </div>`;
+        }).join('');
+
+        // Render each player's equipped Pet + Character avatar on their leaderboard row
+        container.querySelectorAll('canvas[data-lb-idx]').forEach(cv => {
+          const rIdx = Number(cv.dataset.lbIdx);
+          const row = rows[rIdx];
+          if (!row) return;
+          const g = cv.getContext('2d');
+          const cw = cv.width, ch = cv.height;
+          g.clearRect(0, 0, cw, ch);
+          g.fillStyle = '#0f172a';
+          g.fillRect(0, 0, cw, ch);
+          g.fillStyle = '#1e293b';
+          g.fillRect(0, ch - 8, cw, 8);
+
+          const isLocalMe = myUid && row.uid === myUid;
+          const wCfg = isLocalMe ? state.wardrobe : (row.wardrobe || defaultWardrobeConfig());
+          const pId = isLocalMe ? state.cosmetics.pet : (row.pet || 'none');
+          const pVar = isLocalMe ? state.cosmetics.petVariant : (row.petVariant || 'classic');
+          const pPat = isLocalMe ? (state.cosmetics.petPattern || 'solid') : (row.petPattern || 'solid');
+          const tNow = (typeof tick !== 'undefined') ? tick : 0;
+
+          if (pId && pId !== 'none' && typeof drawPetCompanion === 'function') {
+            g.save();
+            g.translate(15, ch - 13);
+            g.scale(0.68, 0.68);
+            drawPetCompanion(g, 0, 0, pId, pVar, pPat, tNow);
+            g.restore();
+          }
+          if (typeof drawWardrobeHero === 'function') {
+            g.save();
+            g.translate(pId && pId !== 'none' ? 39 : 28, ch - 21);
+            g.scale(0.56, 0.56);
+            drawWardrobeHero(g, 0, 0, tNow, wCfg, false);
+            g.restore();
+          }
+        });
+      } catch (err) {
+        container.innerHTML = `<div class="text-center text-rose-300 py-6">Failed to load leaderboard: ${err.message}</div>`;
+      }
+    }
+
+    
+    async function deleteLeaderboardPlayer(uid, displayName) {
+      if (!uid) return;
+      try {
+        if (!window.__questCloud?.deleteLeaderboardEntry) {
+          throw new Error('Cloud helper not ready');
+        }
+        await window.__questCloud.deleteLeaderboardEntry(uid);
+        audio.tone(240, 'triangle', 0.16);
+        toast(`🗑️ Removed ${displayName}`, window.innerWidth * 0.5, 95, '#fb7185');
+        await loadLeaderboard();
+      } catch (err) {
+        alert(`Could not delete ${displayName}: ${err.message}`);
+      }
+    }
+
+
+    /* ==================== ACHIEVEMENTS & FLAWLESS CHALLENGES SYSTEM ==================== */
+    function getAchievementCatalog() {
+      const list = [
+        // Question Milestones (25, 100, 1000, 10000)
+        { id: 'q_25',    cat: 'milestone', icon: '📝', title: 'Warm-Up Scholar',      desc: 'Answer 25 physics questions.',         target: 25,    rewardCoins: 75,   rewardChests: 1, metric: () => ensureAllTimeBucket('all').answered },
+        { id: 'q_100',   cat: 'milestone', icon: '📘', title: 'Century Problem Solver',desc: 'Answer 100 physics questions.',        target: 100,   rewardCoins: 200,  rewardChests: 2, metric: () => ensureAllTimeBucket('all').answered },
+        { id: 'q_1000',  cat: 'milestone', icon: '🎓', title: 'Physics Veteran',       desc: 'Answer 1,000 physics questions.',      target: 1000,  rewardCoins: 1000, rewardChests: 5, metric: () => ensureAllTimeBucket('all').answered },
+        { id: 'q_10000', cat: 'milestone', icon: '🌌', title: 'Grand Physicist',       desc: 'Answer 10,000 physics questions.',     target: 10000, rewardCoins: 5000, rewardChests: 15,metric: () => ensureAllTimeBucket('all').answered },
+
+        // Streak & Progression Milestones
+        { id: 'str_5',   cat: 'milestone', icon: '🔥', title: 'Hot Streak',            desc: 'Reach a 5-question correct streak.',   target: 5,     rewardCoins: 60,   rewardChests: 1, metric: () => ensureAllTimeBucket('all').highestStreak },
+        { id: 'str_15',  cat: 'milestone', icon: '⚡', title: 'Unstoppable Momentum',  desc: 'Reach a 15-question correct streak.',  target: 15,    rewardCoins: 250,  rewardChests: 2, metric: () => ensureAllTimeBucket('all').highestStreak },
+        { id: 'str_30',  cat: 'milestone', icon: '☄️', title: 'Relativistic Streak',   desc: 'Reach a 30-question correct streak.',  target: 30,    rewardCoins: 750,  rewardChests: 4, metric: () => ensureAllTimeBucket('all').highestStreak },
+        { id: 'boss_1',  cat: 'milestone', icon: '👑', title: 'First Realm Conqueror', desc: 'Defeat your first Realm Boss.',        target: 1,     rewardCoins: 100,  rewardChests: 1, metric: () => (state.defeatedBossUnits || []).length },
+        { id: 'boss_6',  cat: 'milestone', icon: '🗺️', title: 'Halfway to the Summit', desc: 'Defeat 6 different Realm Bosses.',     target: 6,     rewardCoins: 400,  rewardChests: 3, metric: () => (state.defeatedBossUnits || []).length },
+        { id: 'boss_12', cat: 'milestone', icon: '🐱', title: 'Master of All 12 Realms',desc: 'Defeat all 12 Realm Bosses.',         target: 12,    rewardCoins: 1500, rewardChests: 6, metric: () => (state.defeatedBossUnits || []).length },
+        { id: 'pets_5',  cat: 'milestone', icon: '🐾', title: 'Sanctuary Keeper',      desc: 'Collect 5 companion pets.',            target: 5,     rewardCoins: 200,  rewardChests: 2, metric: () => Math.max(0, (state.cosmetics?.unlockedPets || []).filter(p => p !== 'none').length) },
+        { id: 'lvl_30',  cat: 'milestone', icon: '⭐', title: 'Seasoned Adventurer',   desc: 'Reach Hero Level 30.',                 target: 30,    rewardCoins: 500,  rewardChests: 3, metric: () => state.level || 0 },
+        { id: 'lvl_60',  cat: 'milestone', icon: '🌟', title: 'Max Level Legend',      desc: 'Reach Hero Level 60.',                 target: 60,    rewardCoins: 2000, rewardChests: 8, metric: () => state.level || 0 }
+      ];
+
+      // Per-Realm Flawless Challenges (Beat Realm 1..12 without missing a question)
+      for (let u = 1; u <= 12; u++) {
+        const rm = REALMS[u - 1] || { unit: u, zone: `Realm ${u}`, icon: '⚔️' };
+        list.push({
+          id: `flawless_r${u}`,
+          cat: 'challenge',
+          icon: rm.icon,
+          title: `Flawless: Realm ${u} (${rm.zone})`,
+          desc: `Beat Realm ${u} from start to boss without missing a single question.`,
+          target: 1,
+          rewardCoins: 150 + u * 25,
+          rewardChests: u >= 9 ? 2 : 1,
+          metric: () => (state.flawlessRealms || []).includes(u) ? 1 : 0
+        });
+      }
+
+      // Grandmaster Gauntlet Challenge: Beat ALL 12 regions in a row without missing a question!
+      list.push({
+        id: 'flawless_all_12_streak',
+        cat: 'challenge',
+        icon: '🏆',
+        title: 'Grandmaster Flawless Gauntlet (1 → 12)',
+        desc: 'Beat ALL 12 realms in a row (Realm 1 through Realm 12) without missing a single question!',
+        target: 12,
+        rewardCoins: 10000,
+        rewardChests: 25,
+        metric: () => Math.max(state.flawlessGauntletBest || 0, state.flawlessGauntletCurrent || 0)
+      });
+
+      return list;
+    }
+
+    function evaluateAchievements(silent = false) {
+      if (!Array.isArray(state.unlockedAchievements)) state.unlockedAchievements = [];
+      if (!Array.isArray(state.flawlessRealms)) state.flawlessRealms = [];
+      const catalog = getAchievementCatalog();
+      let newlyUnlocked = 0;
+
+      for (const ach of catalog) {
+        if (state.unlockedAchievements.includes(ach.id)) continue;
+        const val = Number(ach.metric() || 0);
+        if (val >= ach.target) {
+          state.unlockedAchievements.push(ach.id);
+          state.coins = (state.coins || 0) + (ach.rewardCoins || 0);
+          state.chests = (state.chests || 0) + (ach.rewardChests || 0);
+          newlyUnlocked++;
+          if (!silent) {
+            audio.playLevelUp();
+            toast(`🏅 Achievement: ${ach.title}! (+${ach.rewardCoins} 🪙)`, window.innerWidth * 0.5, 105 + newlyUnlocked * 28, '#fde047');
+          }
+        }
+      }
+
+      const hudAch = document.getElementById('hud-ach-count');
+      if (hudAch) hudAch.textContent = `${state.unlockedAchievements.length}/${catalog.length}`;
+      return newlyUnlocked;
+    }
+
+    let currentAchFilter = 'all';
+    function setAchievementsFilter(f) {
+      currentAchFilter = f;
+      ['all', 'milestone', 'challenge'].forEach(k => {
+        const btn = document.getElementById(`ach-tab-${k}`);
+        if (btn) {
+          btn.className = k === f
+            ? 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px]'
+            : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]';
+        }
+      });
+      renderAchievementsModal();
+    }
+
+    function renderAchievementsModal() {
+      evaluateAchievements(true);
+      const catalog = getAchievementCatalog();
+      const unlockedSet = new Set(state.unlockedAchievements || []);
+      const subEl = document.getElementById('ach-summary-sub');
+      if (subEl) {
+        subEl.textContent = `Unlocked ${unlockedSet.size} of ${catalog.length} achievements • Earn bonus Coins & Loot Chests!`;
+      }
+      const gPill = document.getElementById('ach-gauntlet-pill');
+      if (gPill) {
+        const curG = state.flawlessGauntletCurrent || 0;
+        const bestG = state.flawlessGauntletBest || 0;
+        gPill.textContent = `Flawless Gauntlet: ${curG}/12 (Best: ${bestG}/12)`;
+      }
+
+      const filtered = catalog.filter(a => currentAchFilter === 'all' || a.cat === currentAchFilter);
+      const grid = document.getElementById('achievements-grid');
+      if (!grid) return;
+
+      grid.innerHTML = filtered.map(ach => {
+        const done = unlockedSet.has(ach.id);
+        const curVal = Math.min(ach.target, Number(ach.metric() || 0));
+        const pct = Math.min(100, Math.round((curVal / ach.target) * 100));
+        return `
+          <div class="p-3 rounded-xl border-2 ${done ? 'bg-emerald-950/50 border-emerald-400' : 'bg-slate-950/85 border-slate-800'} flex flex-col justify-between gap-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xl shrink-0">${ach.icon}</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white truncate">${ach.title}</div>
+                  <div class="text-[11px] text-slate-300 leading-snug">${ach.desc}</div>
+                </div>
+              </div>
+              <span class="text-[10px] font-mono-tech font-extrabold px-2 py-0.5 rounded shrink-0 ${done ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-amber-300'}">
+                ${done ? '✓ DONE' : `+${ach.rewardCoins}🪙 +${ach.rewardChests}🧰`}
+              </span>
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[10px] font-mono-tech text-slate-400">
+                <span>${ach.cat === 'challenge' ? 'Challenge' : 'Milestone'}</span>
+                <span>${curVal.toLocaleString()} / ${ach.target.toLocaleString()} (${pct}%)</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${done ? 'bg-emerald-400' : 'bg-amber-400'}" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    /* ==================== UNIT STUDY REVIEW & PRINTABLE EQUATION SHEET ==================== */
+    let currentUnitReviewTab = 'review';
+    let currentUnitReviewLang = 'en';
+
+    function setUnitReviewTab(tab) {
+      currentUnitReviewTab = tab;
+      const rBtn = document.getElementById('rev-tab-review');
+      const eBtn = document.getElementById('rev-tab-equations');
+      if (rBtn) rBtn.className = tab === 'review' ? 'px-2.5 py-1 rounded-lg bg-indigo-500 text-white font-extrabold text-[11px]' : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]';
+      if (eBtn) eBtn.className = tab === 'equations' ? 'px-2.5 py-1 rounded-lg bg-indigo-500 text-white font-extrabold text-[11px]' : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]';
+      renderUnitReviewPanel();
+    }
+
+    function setUnitReviewLang(lang) {
+      currentUnitReviewLang = lang;
+      const enBtn = document.getElementById('rev-lang-en');
+      const esBtn = document.getElementById('rev-lang-es');
+      if (enBtn) enBtn.className = lang === 'en' ? 'px-2 py-1 rounded-lg bg-emerald-400 text-slate-950 font-extrabold text-[10px]' : 'px-2 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[10px]';
+      if (esBtn) esBtn.className = lang === 'es' ? 'px-2 py-1 rounded-lg bg-emerald-400 text-slate-950 font-extrabold text-[10px]' : 'px-2 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[10px]';
+      renderUnitReviewPanel();
+    }
+
+    function formatPhysicsMathHtml(rawStr) {
+      let s = String(rawStr || '');
+      if (!s) return '';
+
+      // 1. Render any explicit $...$ LaTeX blocks with KaTeX if loaded, else clean HTML fallback
+      if (s.includes('$')) {
+        s = s.replace(/\$([^$]+)\$/g, (_, tex) => {
+          if (window.katex && typeof window.katex.renderToString === 'function') {
+            try {
+              return window.katex.renderToString(tex.trim(), { throwOnError: false });
+            } catch (_) {}
+          }
+          return tex
+            .replace(/\\text\{([^}]+)\}/g, '$1')
+            .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '<span class="inline-block align-middle text-center mx-0.5"><span class="block border-b border-current px-1 leading-tight">$1</span><span class="block px-1 leading-tight">$2</span></span>')
+            .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
+            .replace(/\\Delta/g, 'Δ')
+            .replace(/\\theta/g, 'θ')
+            .replace(/\\pi/g, 'π')
+            .replace(/\\times/g, '×')
+            .replace(/\\approx/g, '≈')
+            .replace(/\\le/g, '≤')
+            .replace(/\\ge/g, '≥')
+            .replace(/\\ne/g, '≠')
+            .replace(/\\to/g, '→')
+            .replace(/\\rightarrow/g, '→')
+            .replace(/\\Rightarrow/g, '⇒')
+            .replace(/\\implies/g, '⇒')
+            .replace(/\\vec\{([^}]+)\}/g, '$1')
+            .replace(/\\phi/g, 'φ')
+            .replace(/\\mu/g, 'μ')
+            .replace(/\\Omega/g, 'Ω')
+            .replace(/\\lambda/g, 'λ')
+            .replace(/\\hbar/g, 'ℏ')
+            .replace(/\\infty/g, '∞')
+            .replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>')
+            .replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
+        });
+      }
+
+      // 2. Convert plain formula subscripts (e.g., v_avg, d_total, t_total, v_f, v_i, x_f, x_i, F_net, PE_g, KE_max, R_eq, T_pend, a_c, F_c, F_g, F_N, μ_k, μ_s, d_o, d_i, h_o, h_i, n₁, θ₁)
+      //    while avoiding HTML tags (<...>) and KaTeX markup
+      const parts = s.split(/(<[^>]+>)/g);
+      s = parts.map(part => {
+        if (!part || part.startsWith('<')) return part;
+        return part
+          .replace(/([A-Za-zΔθμφλΩ])_\{([^}]+)\}/g, '$1<sub>$2</sub>')
+          .replace(/([A-Za-zΔθμφλΩ])_([A-Za-z0-9,∥]+)/g, '$1<sub>$2</sub>')
+          .replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
+      }).join('');
+
+      return s;
+    }
+
+    function renderUnitReviewPanel() {
+      const body = document.getElementById('unit-review-body');
+      if (!body) return;
+      const unitNum = state.activeRealm || 1;
+      const guide = (typeof UNIT_STUDY_GUIDES !== 'undefined') ? UNIT_STUDY_GUIDES[unitNum] : null;
+      const lang = currentUnitReviewLang;
+
+      if (!guide || !guide[lang]) {
+        const rm = REALMS[unitNum - 1] || { unit: unitNum, title: `Unit ${unitNum}` };
+        body.innerHTML = `
+          <div class="text-slate-300 font-bold">
+            ${lang === 'es'
+              ? `📘 Guía de Estudio y Hoja de Ecuaciones de la Unidad ${unitNum} (${rm.titleEs || rm.title}).`
+              : `📘 Unit ${unitNum} (${rm.title}) Study Review & Equation Sheet.`}
+          </div>`;
+        return;
+      }
+
+      const data = guide[lang];
+
+      if (currentUnitReviewTab === 'equations') {
+        body.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+            <div>
+              <div class="font-extrabold text-amber-300">${data.title} — ${lang === 'es' ? 'Hoja de Ecuaciones' : 'Equation Sheet'}</div>
+              <div class="text-[10px] text-slate-400">${guide.teks}</div>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            ${data.equations.map(eq => `
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[11px] font-bold text-cyan-300">${formatPhysicsMathHtml(eq.name)}</div>
+                <div class="text-sm font-bold text-white mt-0.5 tracking-wide" style="font-family: 'Times New Roman', Georgia, serif;">${formatPhysicsMathHtml(eq.formula)}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">${formatPhysicsMathHtml(eq.vars)}</div>
+              </div>
+            `).join('')}
+          </div>`;
+      } else {
+        const solvedList = Array.isArray(data.solvedExamples) ? data.solvedExamples : [];
+        const practiceList = Array.isArray(data.practiceProblems) ? data.practiceProblems : [];
+
+        const sectionsHtml = data.sections.map(sec => `
+          <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-2.5 space-y-1">
+            <div class="font-extrabold text-indigo-300 text-xs">${formatPhysicsMathHtml(sec.heading)}</div>
+            <ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-200 leading-relaxed">
+              ${sec.bullets.map(b => `<li>${formatPhysicsMathHtml(b)}</li>`).join('')}
+            </ul>
+            ${sec.example ? `<div class="mt-1.5 p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-[11px] text-emerald-100">${formatPhysicsMathHtml(sec.example)}</div>` : ''}
+          </div>
+        `).join('');
+
+        const solvedHtml = solvedList.length ? `
+          <div class="bg-emerald-950/35 border border-emerald-500/40 rounded-xl p-2.5 space-y-2">
+            <div class="font-extrabold text-emerald-300 text-xs">
+              ${lang === 'es' ? '✅ Problemas de Práctica Resueltos' : '✅ Solved Practice Problems (Step-by-Step)'}
+            </div>
+            ${solvedList.map(ex => `
+              <div class="bg-slate-950/80 border border-emerald-500/25 rounded-lg p-2 space-y-1 text-[11px]">
+                <div class="text-slate-100">${formatPhysicsMathHtml(ex.problem)}</div>
+                <div class="text-emerald-200 border-t border-slate-800 pt-1">
+                  <strong>${lang === 'es' ? 'Solución:' : 'Solution:'}</strong> ${formatPhysicsMathHtml(ex.solution)}
+                </div>
+              </div>
+            `).join('')}
+          </div>` : '';
+
+        const practiceHtml = practiceList.length ? `
+          <div class="bg-amber-950/25 border border-amber-500/40 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-amber-300 text-xs">
+                ${lang === 'es' ? '✍️ Problemas de Práctica (Inténtalo Tú)' : '✍️ Practice Problems (Try It Yourself)'}
+              </span>
+              <button type="button" onclick="const el=document.getElementById('rev-practice-key'); if(el) el.classList.toggle('hidden');"
+                class="px-2 py-0.5 rounded bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 font-bold text-[10px]">
+                ${lang === 'es' ? 'Mostrar / Ocultar Respuestas' : 'Show / Hide Answers'}
+              </button>
+            </div>
+            <ol class="list-decimal pl-4 space-y-1.5 text-[11px] text-slate-200">
+              ${practiceList.map(pr => `<li>${formatPhysicsMathHtml(pr.q)}</li>`).join('')}
+            </ol>
+            <div id="rev-practice-key" class="hidden border-t border-amber-500/30 pt-1.5 space-y-1 text-[11px] text-amber-200">
+              <div class="font-extrabold text-[10px] uppercase tracking-wider text-amber-300">
+                ${lang === 'es' ? 'Clave de Respuestas:' : 'Answer Key:'}
+              </div>
+              ${practiceList.map((pr, idx) => `<div><strong>${idx + 1}.</strong> ${formatPhysicsMathHtml(pr.ans)}</div>`).join('')}
+            </div>
+          </div>` : '';
+
+        body.innerHTML = `
+          <div class="border-b border-slate-800 pb-1.5">
+            <div class="font-extrabold text-emerald-300">${formatPhysicsMathHtml(data.title)}</div>
+            <div class="text-[10px] text-slate-400">${formatPhysicsMathHtml(data.subtitle)} • ${guide.teks}</div>
+          </div>
+          ${sectionsHtml}
+          ${solvedHtml}
+          ${practiceHtml}
+        `;
+      }
+    }
+
+    function printCurrentUnitSheet() {
+      const unitNum = state.activeRealm || 1;
+      const guide = (typeof UNIT_STUDY_GUIDES !== 'undefined') ? UNIT_STUDY_GUIDES[unitNum] : null;
+      const lang = currentUnitReviewLang;
+      if (!guide || !guide[lang]) {
+        alert(lang === 'es'
+          ? 'La hoja imprimible para esta unidad estará disponible pronto.'
+          : 'Printable sheet for this unit is coming soon.');
+        return;
+      }
+      const data = guide[lang];
+      const isEqOnly = currentUnitReviewTab === 'equations';
+      const formatPrintMath = (str) => String(str || '')
+        .replace(/\$([^$]+)\$/g, (_, m) => `<strong><em>${m
+          .replace(/\\text\{([^}]+)\}/g, '$1')
+          .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)')
+          .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
+          .replace(/\\Delta/g, 'Δ')
+          .replace(/\\theta/g, 'θ')
+          .replace(/\\pi/g, 'π')
+          .replace(/\\times/g, '×')
+          .replace(/\\approx/g, '≈')
+          .replace(/\\le/g, '≤')
+          .replace(/\\ge/g, '≥')
+          .replace(/\\ne/g, '≠')
+          .replace(/\\to/g, '→')
+          .replace(/\\rightarrow/g, '→')
+          .replace(/\\Rightarrow/g, '⇒')
+          .replace(/\\implies/g, '⇒')
+          .replace(/\\vec\{([^}]+)\}/g, '$1')
+          .replace(/\\phi/g, 'φ')
+          .replace(/\\mu/g, 'μ')
+          .replace(/\\Omega/g, 'Ω')
+          .replace(/\\lambda/g, 'λ')
+          .replace(/\\hbar/g, 'ℏ')
+          .replace(/\\infty/g, '∞')
+          .replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>')
+          .replace(/_\{([^}]+)\}/g, '<sub>$1</sub>')}</em></strong>`);
+
+      const win = window.open('', '_blank', 'width=920,height=980');
+      if (!win) return;
+
+      const eqTableHtml = `
+        <h2>${lang === 'es' ? '📐 Hoja de Ecuaciones y Constantes' : '📐 Official Unit Equation & Reference Sheet'}</h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:28%">${lang === 'es' ? 'Concepto' : 'Concept'}</th>
+              <th style="width:36%">${lang === 'es' ? 'Ecuación' : 'Formula'}</th>
+              <th style="width:36%">${lang === 'es' ? 'Variables y Unidades' : 'Variables & Units'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.equations.map(eq => `
+              <tr>
+                <td><strong>${eq.name}</strong></td>
+                <td class="formula">${eq.formula.replace(/([A-Za-zΔθμφλΩ])_([A-Za-z0-9,∥]+)/g, "$1<sub>$2</sub>")}</td>
+                <td>${eq.vars.replace(/([A-Za-zΔθμφλΩ])_([A-Za-z0-9,∥]+)/g, "$1<sub>$2</sub>")}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>`;
+
+      const solvedList = Array.isArray(data.solvedExamples) ? data.solvedExamples : [];
+      const practiceList = Array.isArray(data.practiceProblems) ? data.practiceProblems : [];
+
+      const reviewSectionsHtml = isEqOnly ? '' : `
+        <h2>${lang === 'es' ? '📖 Guía de Estudio Completa' : '📖 Comprehensive Unit Study Guide'}</h2>
+        ${data.sections.map(sec => `
+          <div class="sec-box">
+            <h3>${sec.heading}</h3>
+            <ul>
+              ${sec.bullets.map(b => `<li>${formatPrintMath(b)}</li>`).join('')}
+            </ul>
+            ${sec.example ? `<div class="ex-box">${formatPrintMath(sec.example)}</div>` : ''}
+          </div>
+        `).join('')}
+
+        ${solvedList.length ? `
+          <h2>${lang === 'es' ? '✅ Problemas de Práctica Resueltos (Paso a Paso)' : '✅ Solved Practice Problems (Step-by-Step)'}</h2>
+          ${solvedList.map(ex => `
+            <div class="ex-box" style="margin-bottom:8px;">
+              <div>${formatPrintMath(ex.problem)}</div>
+              <div style="margin-top:4px;"><strong>${lang === 'es' ? 'Solución:' : 'Solution:'}</strong> ${formatPrintMath(ex.solution)}</div>
+            </div>
+          `).join('')}
+        ` : ''}
+
+        ${practiceList.length ? `
+          <h2>${lang === 'es' ? '✍️ Problemas de Práctica' : '✍️ Practice Problems'}</h2>
+          <div class="sec-box">
+            <ol style="margin:0;padding-left:20px;font-size:10pt;">
+              ${practiceList.map(pr => `<li style="margin-bottom:8px;">${formatPrintMath(pr.q)}<div style="margin-top:6px;border-bottom:1px dashed #94a3b8;height:14px;"></div></li>`).join('')}
+            </ol>
+            <div style="margin-top:10px;padding-top:6px;border-top:1px solid #cbd5e1;font-size:9pt;color:#334155;">
+              <strong>${lang === 'es' ? 'Clave de Respuestas:' : 'Answer Key:'}</strong>
+              ${practiceList.map((pr, i) => `(${i + 1}) ${formatPrintMath(pr.ans)}`).join(' &nbsp;|&nbsp; ')}
+            </div>
+          </div>
+        ` : ''}
+      `;
+
+      win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>${data.title} — KleinLessons Physics</title>
+  <style>
+    @page { size: letter; margin: 0.55in; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; line-height: 1.45; margin: 0; padding: 18px; }
+    .header { border-bottom: 3px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end; }
+    .header h1 { font-size: 18pt; margin: 0 0 4px 0; color: #0f172a; }
+    .header .sub { font-size: 10pt; color: #334155; }
+    .badge { font-size: 9pt; font-weight: bold; border: 1.5px solid #0f172a; padding: 4px 8px; border-radius: 6px; }
+    h2 { font-size: 13pt; margin: 16px 0 8px 0; color: #1e3a8a; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 3px; }
+    h3 { font-size: 11pt; margin: 0 0 6px 0; color: #0f172a; }
+    .sec-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; page-break-inside: avoid; }
+    ul { margin: 0; padding-left: 18px; font-size: 10pt; }
+    li { margin-bottom: 4px; }
+    .ex-box { margin-top: 8px; background: #f0fdf4; border-left: 4px solid #16a34a; padding: 6px 10px; font-size: 9.5pt; page-break-inside: avoid; }
+    table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-bottom: 14px; }
+    th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; }
+    th { background: #e2e8f0; font-weight: bold; }
+    .formula { font-family: 'Times New Roman', Georgia, serif; font-size: 11pt; font-weight: bold; color: #0f172a; }
+    @media print { .no-print { display: none; } body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="background:#fef3c7;border:1px solid #f59e0b;padding:8px 12px;border-radius:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+    <span><strong>KleinLessons Physics Quest</strong> — ${lang === 'es' ? 'Vista de Impresión' : 'Print-Ready Study Sheet'}</span>
+    <button onclick="window.print()" style="padding:6px 14px;font-weight:bold;cursor:pointer;">🖨️ Print / Save PDF</button>
+  </div>
+  <div class="header">
+    <div>
+      <h1>${data.title}</h1>
+      <div class="sub">${data.subtitle}</div>
+    </div>
+    <div class="badge">${guide.teks}</div>
+  </div>
+  ${reviewSectionsHtml}
+  ${eqTableHtml}
+</body>
+</html>`);
+      win.document.close();
+    }
+
+    /* ==================== 9. COMPACT DROPDOWN SOUNDTRACK SHOP, SLOT CHESTS & SUBMENU WARDROBE ==================== */
+    function openModal(id) {
+      if (id === 'leaderboard-modal') {
+        loadLeaderboard();
+      }
+      if (id === 'stats-modal') {
+        renderPlayerStatsModal();
+      }
+      if (id === 'achievements-modal') {
+        renderAchievementsModal();
+      }
+      if (id === 'shop-modal') renderShop();
+      if (id === 'armory-modal') {
+        setArmoryTab(currentArmoryTab);
+      }
+      if (id === 'music-modal' && typeof soundtrackEngine !== 'undefined') {
+        soundtrackEngine.updateUI();
+      }
+      if (id === 'quickview-modal') {
+        selectQuickViewItem(quickViewState.slot, quickViewState.itemId);
+      }
+      if (id === 'settings-modal') {
+        const lbeCb = document.getElementById('setting-lasting-boss-effects');
+        if (lbeCb) lbeCb.checked = Boolean(state.lastingBossEffects);
+        const cb = document.getElementById('setting-auto-equip-chests');
+        if (cb) cb.checked = Boolean(state.autoEquipChests);
+        const petMusCb = document.getElementById('setting-auto-pet-music');
+        if (petMusCb) petMusCb.checked = state.autoPlayPetRoomMusic !== false;
+        const mPct = Math.round((typeof soundtrackEngine !== 'undefined' ? soundtrackEngine.volume : 0.35) * 100);
+        const sPct = Math.round((audio.sfxVolume ?? 1) * 100);
+        const mSl = document.getElementById('settings-music-vol-slider');
+        const mLb = document.getElementById('settings-music-vol-label');
+        const sSl = document.getElementById('settings-sfx-vol-slider');
+        const sLb = document.getElementById('settings-sfx-vol-label');
+        if (mSl) mSl.value = String(mPct);
+        if (mLb) mLb.textContent = mPct + '%';
+        if (sSl) sSl.value = String(sPct);
+        if (sLb) sLb.textContent = sPct + '%';
+      }
+      if (id === 'cheat-modal') {
+        document.getElementById('cheat-feedback').classList.add('hidden');
+        setTimeout(() => document.getElementById('cheat-code-input').focus(), 40);
+      }
+      if (id === 'realms-modal') renderRealms();
+      if (id === 'loot-modal') {
+        const lootCb = document.getElementById('loot-auto-equip-toggle');
+        if (lootCb) lootCb.checked = Boolean(state.autoEquipChests);
+        renderLootModalChestOptions();
+        document.getElementById('chest-reward-banner').classList.add('hidden');
+        document.getElementById('chest-slot-window').classList.add('hidden');
+        resetChestVisual(false);
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function playRarityFanfare(rarity = 'Common') {
+      const freqs = rarity === 'Mythic' ? [523, 659, 784, 1046, 1318, 1568]
+                  : rarity === 'Legendary' ? [523, 659, 784, 1046, 1318]
+                  : rarity === 'Epic' ? [440, 554, 659, 880]
+                  : rarity === 'Rare' ? [392, 494, 587]
+                  : [330, 392];
+      freqs.forEach((f, idx) => audio.tone(f, 'triangle', 0.18, idx * 0.065, 0.16));
+    }
+
+    function playSlotTick(speedRatio = 1) {
+      const freq = 620 + (1 - speedRatio) * 420;
+      audio.tone(freq, 'triangle', 0.028, 0, 0.15);
+    }
+
+    function toggleLastingBossEffects(val) {
+      state.lastingBossEffects = Boolean(val);
+      saveQuest();
+      if (!state.lastingBossEffects && typeof bossArrivalState !== 'undefined') {
+        const elapsed = performance.now() - (bossArrivalState.startTime || 0);
+        if (elapsed >= bossArrivalState.durationMs) {
+          bossArrivalState.active = false;
+          const cv = document.getElementById('boss-arrival-canvas');
+          if (cv) cv.classList.add('hidden');
+        }
+      }
+    }
+
+    function toggleAutoPlayPetRoomMusic(val) {
+      state.autoPlayPetRoomMusic = Boolean(val);
+      saveQuest();
+      if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.syncTrack(true);
+    }
+
+    function setMusicVolumeFromUI(pctVal) {
+      const pct = Math.max(0, Math.min(100, Number(pctVal) || 0));
+      if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.setVolume(pct / 100);
+      ['music-vol-slider', 'settings-music-vol-slider'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = String(pct);
+      });
+      ['music-vol-label', 'settings-music-vol-label'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = pct + '%';
+      });
+    }
+
+    function setSfxVolumeFromUI(pctVal) {
+      const pct = Math.max(0, Math.min(100, Number(pctVal) || 0));
+      audio.sfxVolume = pct / 100;
+      ['sfx-vol-slider', 'settings-sfx-vol-slider'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = String(pct);
+      });
+      ['sfx-vol-label', 'settings-sfx-vol-label'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = pct + '%';
+      });
+    }
+
+    function rollTierTargetRarity(tierId) {
+      const r = Math.random() * 100;
+      if (tierId === 'legendary') return r < 10 ? 'Legendary' : r < 70 ? 'Epic' : 'Rare';
+      if (tierId === 'ultra')     return r < 1  ? 'Legendary' : r < 46 ? 'Epic' : 'Rare';
+      if (tierId === 'epic')      return r < 0.1? 'Legendary' : r < 35.1 ? 'Epic' : 'Rare';
+      if (tierId === 'rare')      return r < 45 ? 'Rare' : 'Common';
+      return 'Common';
+    }
+
+    // Seasonal Christmas Chest Rarity Odds: Mythic = 0.5%, Legendary = 5%, Epic = 24.5%, Rare = 45%, Common = 25%
+    function rollSeasonalTargetRarity() {
+      const r = Math.random() * 100;
+      if (r < 0.5) return 'Mythic';
+      if (r < 5.5) return 'Legendary';
+      if (r < 30.0) return 'Epic';
+      if (r < 75.0) return 'Rare';
+      return 'Common';
+    }
+
+    function getChestTypeCatalog() {
+      const list = [
+        { key: 'unified', name: '🧰 Relic & Metal Armory Chest (Drop)', cost: 0, palette: null }
+      ];
+      if (typeof SEASONAL_CHEST_DEF !== 'undefined') {
+        list.push({
+          key: 'seasonal_christmas',
+          name: `🎄 ${SEASONAL_CHEST_DEF.name}`,
+          cost: SEASONAL_CHEST_DEF.cost,
+          palette: SEASONAL_CHEST_DEF.palette
+        });
+      }
+      (typeof RELIC_CHEST_TIERS !== 'undefined' ? RELIC_CHEST_TIERS : []).forEach(rt => {
+        list.push({ key: `relic_${rt.id}`, tierId: rt.id, kind: 'relic', name: `${rt.icon} ${rt.name}`, cost: rt.cost, palette: rt.palette });
+      });
+      (typeof PET_CHEST_TIERS !== 'undefined' ? PET_CHEST_TIERS : []).forEach(ct => {
+        list.push({ key: `pet_${ct.id}`, tierId: ct.id, kind: 'pet', name: `${ct.icon} ${ct.name}`, cost: ct.cost, palette: ct.palette });
+      });
+      return list;
+    }
+
+    function ensureChestInventory() {
+      if (!state.chestInventory || typeof state.chestInventory !== 'object') {
+        state.chestInventory = {};
+      }
+      state.chestInventory.unified = Math.max(0, Math.floor(Number(state.chests) || 0));
+      return state.chestInventory;
+    }
+
+    function getTotalStoredChests() {
+      const inv = ensureChestInventory();
+      let sum = 0;
+      for (const k of Object.keys(inv)) {
+        sum += Math.max(0, Math.floor(Number(inv[k]) || 0));
+      }
+      return sum;
+    }
+
+    function getStoredChestCountByKey(key) {
+      const inv = ensureChestInventory();
+      return Math.max(0, Math.floor(Number(inv[key]) || 0));
+    }
+
+    function setStoredChestCountByKey(key, val) {
+      const clean = Math.max(0, Math.floor(Number(val) || 0));
+      const inv = ensureChestInventory();
+      inv[key] = clean;
+      if (key === 'unified') {
+        state.chests = clean;
+      }
+      const total = getTotalStoredChests();
+      const hudCount = document.getElementById('hud-chest-count');
+      if (hudCount) hudCount.textContent = total.toLocaleString();
+      if (key === (window._selectedLootChestKey || 'unified')) {
+        const modalNum = document.getElementById('modal-chest-num');
+        if (modalNum) modalNum.textContent = clean.toLocaleString();
+      }
+    }
+
+    function setChestCount(val) {
+      setStoredChestCountByKey('unified', val);
+      updateLootOpenBtnLabel();
+    }
+
+    function rollSingleItemForChestKey(key) {
+      if (key === 'seasonal_christmas') {
+        const pool = getSeasonalChestPool();
+        const targetRarity = rollSeasonalTargetRarity();
+        const matching = pool.filter(it => it.rarity === targetRarity);
+        const subPool = matching.length ? matching : pool;
+        return { item: subPool[Math.floor(Math.random() * subPool.length)], displayPool: pool };
+      }
+      if (key.startsWith('relic_')) {
+        const tierId = key.slice('relic_'.length);
+        const targetRarity = rollTierTargetRarity(tierId);
+        const allRelics = getUnifiedChestPool().filter(it => it.slot !== 'pet');
+        const matching = allRelics.filter(it => it.rarity === targetRarity);
+        const subPool = matching.length ? matching : allRelics;
+        return { item: subPool[Math.floor(Math.random() * subPool.length)], displayPool: allRelics };
+      }
+      if (key.startsWith('pet_')) {
+        const tierId = key.slice('pet_'.length);
+        const targetRarity = rollTierTargetRarity(tierId);
+        const allPets = (COSMETIC_CATALOG.pets || []).filter(p => p.id !== 'none' && !p.seasonal).map(p => ({ ...p, slot: 'pet' }));
+        const matching = allPets.filter(p => p.rarity === targetRarity);
+        const subPool = matching.length ? matching : allPets;
+        return { item: subPool[Math.floor(Math.random() * subPool.length)], displayPool: allPets };
+      }
+      const allUnified = getUnifiedChestPool();
+      return { item: rollUnifiedChestItem(), displayPool: allUnified };
+    }
+
+    function formatBatchRaritySummary(headerText, winners, newSet) {
+      const rarityBuckets = { Mythic: [], Legendary: [], Epic: [], Rare: [], Common: [] };
+      winners.forEach(w => {
+        const r = w.rarity || 'Common';
+        if (!rarityBuckets[r]) rarityBuckets[r] = [];
+        rarityBuckets[r].push(w);
+      });
+      const badgeCols = {
+        Mythic: 'text-rose-300',
+        Legendary: 'text-amber-300',
+        Epic: 'text-purple-300',
+        Rare: 'text-sky-300',
+        Common: 'text-slate-300'
+      };
+      const rowsHtml = ['Mythic', 'Legendary', 'Epic', 'Rare', 'Common'].map(rar => {
+        const list = rarityBuckets[rar];
+        if (!list || !list.length) return '';
+        const newCount = list.filter(x => newSet.has(`${x.slot}:${x.id}`)).length;
+        const uniqueNames = Array.from(new Set(list.map(x => x.name))).slice(0, 6).join(', ');
+        return `<div class="text-[11px] mb-1">
+          <strong class="${badgeCols[rar]}">${rar} (${list.length}x${newCount ? ` • ${newCount} NEW` : ''}):</strong>
+          <span class="text-slate-200">${uniqueNames}${list.length > 6 ? '...' : ''}</span>
+        </div>`;
+      }).join('');
+      return `<div class="font-extrabold text-amber-300 mb-1">${headerText}</div>${rowsHtml}`;
+    }
+
+    function snapshotUnlockedKeys() {
+      const w = state.wardrobe || {};
+      const keys = new Set();
+      (w.unlockedOutfits || []).forEach(id => keys.add(`outfit:${id}`));
+      (w.unlockedTops || []).forEach(id => keys.add(`top:${id}`));
+      (w.unlockedBottoms || []).forEach(id => keys.add(`bottom:${id}`));
+      (w.unlockedHelmets || []).forEach(id => keys.add(`helmet:${id}`));
+      (w.unlockedWeapons || []).forEach(id => keys.add(`weapon:${id}`));
+      (w.unlockedMaterials || []).forEach(id => keys.add(`material:${id}`));
+      (w.unlockedHairs || []).forEach(id => keys.add(`hair:${id}`));
+      (w.unlockedFaces || []).forEach(id => keys.add(`face:${id}`));
+      (w.unlockedAccessories || []).forEach(id => keys.add(`accessory:${id}`));
+      (state.cosmetics?.unlockedPets || []).forEach(id => keys.add(`pet:${id}`));
+      return keys;
+    }
+
+    let isOpeningShopChest = false;
+    function spinShopSlotReel(winner, pool, chestPalette, onComplete) {
+      const sec = document.getElementById('shop-slot-section');
+      const slotWin = document.getElementById('shop-slot-window');
+      const banner = document.getElementById('shop-reward-banner');
+      if (!sec || !slotWin || !banner) {
+        if (onComplete) onComplete();
+        return;
+      }
+      isOpeningShopChest = true;
+      sec.classList.remove('hidden');
+      banner.classList.add('hidden');
+      slotWin.style.height = '96px';
+      slotWin.innerHTML = `
+        <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-1 bg-amber-400 z-20 shadow-[0_0_12px_#facc15]"></div>
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 text-[10px] text-amber-300 font-extrabold z-20 leading-none">▼</div>
+        <div class="absolute bottom-0 left-1/2 -translate-x-1/2 text-[10px] text-amber-300 font-extrabold z-20 leading-none">▲</div>
+        <div class="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-slate-950 to-transparent z-10"></div>
+        <div class="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-slate-950 to-transparent z-10"></div>
+      `;
+
+      const { rowWrap, track, WIN_INDEX, TILE_WIDTH } = buildReelRowElement(winner, pool, 92, 96);
+      slotWin.appendChild(rowWrap);
+
+      const windowWidth = slotWin.getBoundingClientRect().width || 440;
+      const targetOffset = (WIN_INDEX * TILE_WIDTH) + (TILE_WIDTH / 2) - (windowWidth / 2);
+      const durationMs = 520;
+      const startTime = performance.now();
+      let lastTickIdx = Math.floor((windowWidth / 2) / TILE_WIDTH);
+      let finalized = false;
+
+      let animShake = 11;
+      let animOpen = 0;
+      const animateShopChestPreview = () => {
+        if (finalized && animOpen >= 0.98) return;
+        animShake *= 0.82;
+        if (finalized) animOpen += (1 - animOpen) * 0.25;
+        renderShopChestCanvases(animOpen, animShake);
+        requestAnimationFrame(animateShopChestPreview);
+      };
+      requestAnimationFrame(animateShopChestPreview);
+
+      const finalize = () => {
+        if (finalized) return;
+        finalized = true;
+        track.style.transform = `translateX(${-targetOffset}px)`;
+        const msg = grantUnifiedChestItem(winner);
+        playRarityFanfare(winner.rarity);
+        banner.className = 'w-full px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold text-xs text-center';
+        banner.textContent = msg;
+        banner.classList.remove('hidden');
+        isOpeningShopChest = false;
+        saveScores();
+        refreshUI();
+        renderShop();
+        if (onComplete) onComplete();
+      };
+
+      setTimeout(finalize, durationMs + 50);
+      const step = (now) => {
+        if (finalized) return;
+        const progress = Math.min(1, (now - startTime) / durationMs);
+        const eased = 1 - Math.pow(1 - progress, 3.2);
+        const currentX = eased * targetOffset;
+        track.style.transform = `translateX(${-currentX}px)`;
+        const idx = Math.floor((currentX + windowWidth / 2) / TILE_WIDTH);
+        if (idx > lastTickIdx) {
+          lastTickIdx = idx;
+          playSlotTick(1 - progress);
+        }
+        if (progress < 1) requestAnimationFrame(step);
+        else finalize();
+      };
+      requestAnimationFrame(step);
+    }
+
+    function fastBatchOpenInShop(chestKey, qty, chestLabel, chestPalette) {
+      if (isOpeningShopChest) return;
+      isOpeningShopChest = true;
+
+      const beforeSet = snapshotUnlockedKeys();
+      const winners = [];
+      let samplePool = [];
+      for (let i = 0; i < qty; i++) {
+        const rolled = rollSingleItemForChestKey(chestKey);
+        winners.push(rolled.item);
+        if (i === 0) samplePool = rolled.displayPool;
+      }
+
+      if (qty === 1) {
+        spinShopSlotReel(winners[0], samplePool, chestPalette);
+        return;
+      }
+
+      // Ultra-fast visual preview strip + instant grant for X > 1
+      const sec = document.getElementById('shop-slot-section');
+      const slotWin = document.getElementById('shop-slot-window');
+      const banner = document.getElementById('shop-reward-banner');
+      sec.classList.remove('hidden');
+      banner.classList.add('hidden');
+      slotWin.style.height = '136px';
+      slotWin.innerHTML = `<div class="absolute top-1 right-2 z-30 bg-slate-950/90 border border-amber-400 text-amber-300 font-mono-tech text-[10px] font-extrabold px-2 py-0.5 rounded">Opened ${qty.toLocaleString()}x!</div>`;
+
+      const previewCount = Math.min(4, winners.length);
+      const windowWidth = slotWin.getBoundingClientRect().width || 440;
+      for (let p = 0; p < previewCount; p++) {
+        const w = winners[winners.length - 1 - p];
+        const rObj = buildReelRowElement(w, samplePool, 33, 114);
+        const targetOffset = (rObj.WIN_INDEX * rObj.TILE_WIDTH) + (rObj.TILE_WIDTH / 2) - (windowWidth / 2);
+        rObj.track.style.transform = `translateX(${-targetOffset}px)`;
+        slotWin.appendChild(rObj.rowWrap);
+      }
+
+      const newlyUnlockedKeys = new Set();
+      const rankOrder = { Common: 1, Rare: 2, Epic: 3, Legendary: 4, Mythic: 5 };
+      let topRarity = 'Common';
+      winners.forEach(w => {
+        if ((rankOrder[w.rarity] || 1) > (rankOrder[topRarity] || 1)) topRarity = w.rarity;
+        const k = `${w.slot}:${w.id}`;
+        if (!beforeSet.has(k)) newlyUnlockedKeys.add(k);
+        grantUnifiedChestItem(w);
+      });
+
+      renderShopChestCanvases(1, 8);
+      playRarityFanfare(topRarity);
+      banner.className = 'w-full px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold text-xs text-left max-h-40 overflow-y-auto';
+      banner.innerHTML = formatBatchRaritySummary(`⚡ Opened ${qty.toLocaleString()} × ${chestLabel}:`, winners, newlyUnlockedKeys);
+      banner.classList.remove('hidden');
+      isOpeningShopChest = false;
+      saveScores();
+      refreshUI();
+      renderShop();
+    }
+
+    function renderShopChestCanvases(openProg = 0, shakeAmt = 0) {
+      if (typeof drawStyledTreasureChest !== 'function') return;
+      const relicTiers = typeof RELIC_CHEST_TIERS !== 'undefined' ? RELIC_CHEST_TIERS : [];
+      const curRelic = relicTiers.find(c => c.id === window._shopSelectedRelicId) || relicTiers[0];
+      const relicCv = document.getElementById('shop-relic-chest-canvas');
+      if (relicCv && curRelic) drawStyledTreasureChest(relicCv.getContext('2d'), curRelic.palette, openProg, shakeAmt, 0.56);
+
+      const petTiers = typeof PET_CHEST_TIERS !== 'undefined' ? PET_CHEST_TIERS : [];
+      const curPet = petTiers.find(c => c.id === window._shopSelectedCrateId) || petTiers[0];
+      const petCv = document.getElementById('shop-pet-chest-canvas');
+      if (petCv && curPet) drawStyledTreasureChest(petCv.getContext('2d'), curPet.palette, openProg, shakeAmt, 0.56);
+
+      const seasCv = document.getElementById('shop-seasonal-chest-canvas');
+      if (seasCv && typeof SEASONAL_CHEST_DEF !== 'undefined') {
+        drawStyledTreasureChest(seasCv.getContext('2d'), SEASONAL_CHEST_DEF.palette, openProg, shakeAmt, 0.58);
+      }
+    }
+
+    function getShopQty(prefix) {
+      const inp = document.getElementById(`shop-qty-${prefix}`);
+      const val = inp ? Math.floor(Number(inp.value) || 1) : (window[`_shopQty_${prefix}`] || 1);
+      const clean = Math.max(1, Math.min(10000, val));
+      window[`_shopQty_${prefix}`] = clean;
+      return clean;
+    }
+
+    function setShopQty(prefix, amount) {
+      const clean = Math.max(1, Math.min(10000, Math.floor(Number(amount) || 1)));
+      window[`_shopQty_${prefix}`] = clean;
+      const inp = document.getElementById(`shop-qty-${prefix}`);
+      if (inp) inp.value = String(clean);
+      renderShop();
+    }
+
+    function buildShopQtyBarHtml(prefix, qty) {
+      return `
+        <div class="flex flex-wrap items-center gap-1 pt-0.5">
+          <span class="text-[10px] font-bold text-slate-400 mr-0.5">Qty:</span>
+          ${[1, 5, 10, 25, 100].map(n => `
+            <button type="button" onclick="setShopQty('${prefix}', ${n})"
+              class="px-1.5 py-0.5 rounded font-mono-tech text-[10px] font-extrabold ${qty === n ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'}">${n}</button>
+          `).join('')}
+          <input id="shop-qty-${prefix}" type="number" min="1" max="10000" value="${qty}"
+            onchange="setShopQty('${prefix}', this.value)"
+            class="w-16 px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-center font-mono-tech font-bold text-[10px] text-white" />
+        </div>`;
+    }
+
+    // Shop with Colored Chest Visuals, Purchase X & Fast Open X on ALL Chests
+    function renderShop() {
+      const tracks = (typeof SOUNDTRACK_PLAYLIST !== 'undefined' ? SOUNDTRACK_PLAYLIST : []).filter(t => t.id !== 'auto');
+      const selId = tracks.some(t => t.id === window._shopSelectedTrackId) ? window._shopSelectedTrackId : (tracks[0]?.id || 'realm1');
+      window._shopSelectedTrackId = selId;
+      const unlocked = typeof soundtrackEngine !== 'undefined' && soundtrackEngine.isTrackUnlocked(selId);
+      const isPlaying = typeof soundtrackEngine !== 'undefined' && soundtrackEngine.activeTrackId === selId;
+      const trackCost = 150;
+      const canAffordTrack = state.coins >= trackCost;
+
+      const relicTiers = (typeof RELIC_CHEST_TIERS !== 'undefined' ? RELIC_CHEST_TIERS : []);
+      const selRelicId = relicTiers.some(c => c.id === window._shopSelectedRelicId) ? window._shopSelectedRelicId : (relicTiers[0]?.id || 'basic');
+      window._shopSelectedRelicId = selRelicId;
+      const curRelic = relicTiers.find(c => c.id === selRelicId) || relicTiers[0];
+      const relicUnlocked = !curRelic || (state.defeatedBossUnits || []).includes(curRelic.bossReq) || state.debugMode;
+      const relicQty = window._shopQty_relic || 1;
+      const relicTotalCost = curRelic ? curRelic.cost * relicQty : 0;
+      const canAffordRelic = curRelic && state.coins >= relicTotalCost && !isOpeningShopChest;
+
+      const crateTiers = (typeof PET_CHEST_TIERS !== 'undefined' ? PET_CHEST_TIERS : []);
+      const selCrateId = crateTiers.some(c => c.id === window._shopSelectedCrateId) ? window._shopSelectedCrateId : (crateTiers[0]?.id || 'basic');
+      window._shopSelectedCrateId = selCrateId;
+      const curCrate = crateTiers.find(c => c.id === selCrateId) || crateTiers[0];
+      const crateUnlocked = !curCrate || (state.defeatedBossUnits || []).includes(curCrate.bossReq) || state.debugMode;
+      const petQty = window._shopQty_pet || 1;
+      const petTotalCost = curCrate ? curCrate.cost * petQty : 0;
+      const canAffordCrate = curCrate && state.coins >= petTotalCost && !isOpeningShopChest;
+
+      const seas = typeof SEASONAL_CHEST_DEF !== 'undefined' ? SEASONAL_CHEST_DEF : null;
+      const seasQty = window._shopQty_seasonal || 1;
+      const seasTotalCost = seas ? seas.cost * seasQty : 0;
+      const canAffordSeas = seas && state.coins >= seasTotalCost && !isOpeningShopChest;
+
+      document.getElementById('shop-items-grid').innerHTML = `
+        <!-- 1. Seasonal Christmas Chest (200 Coins • Mythic 0.5%, Legendary 5%) -->
+        ${seas ? `
+        <div class="bg-gradient-to-r from-red-950/70 via-slate-950 to-emerald-950/70 border-2 border-emerald-400/60 rounded-xl p-3 flex items-center gap-3">
+          <canvas id="shop-seasonal-chest-canvas" width="96" height="72" class="rounded-xl bg-slate-900/90 border border-emerald-500/40 shrink-0"></canvas>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold text-emerald-300">🎄 ${seas.name} (${seas.cost} 🪙 ea)</span>
+              <span class="text-[10px] font-mono-tech text-rose-300">Mythic 0.5% • Leg 5%</span>
+            </div>
+            <div class="text-[10px] text-slate-300 leading-tight">Snowball Pet &amp; Weapon, Snowman Pet &amp; Suit, Santa Hat &amp; Suit, Christmas Balerion, Holly, Max &amp; Grinch Suit, Present Box Pet!</div>
+            ${buildShopQtyBarHtml('seasonal', seasQty)}
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="purchaseChestsToInventory('seasonal_christmas', ${seas.cost}, 'seasonal', '${seas.name}')" ${!canAffordSeas ? 'disabled' : ''}
+                class="rpg-btn py-1.5 px-2 rounded-xl font-extrabold text-[11px] ${canAffordSeas ? 'bg-slate-800 border-slate-950 text-emerald-300' : 'bg-slate-900 border-slate-950 text-slate-500 opacity-50 cursor-not-allowed'}">
+                🛒 Buy ${seasQty} (${seasTotalCost.toLocaleString()} 🪙)
+              </button>
+              <button onclick="buyAndOpenSeasonalChest()" ${!canAffordSeas ? 'disabled' : ''}
+                class="rpg-btn py-1.5 px-2 rounded-xl font-extrabold text-[11px] ${canAffordSeas ? 'bg-emerald-500 border-emerald-800 text-slate-950' : 'bg-slate-800 border-slate-950 text-slate-500 opacity-50 cursor-not-allowed'}">
+                ⚡ Buy &amp; Open ${seasQty}
+              </button>
+            </div>
+          </div>
+        </div>` : ''}
+
+        <!-- 2. Relic Armory Chests (5 Variations) -->
+        ${curRelic ? `
+        <div class="bg-slate-950 border ${curRelic.border} rounded-xl p-3 flex items-center gap-3">
+          <canvas id="shop-relic-chest-canvas" width="96" height="72" class="rounded-xl bg-slate-900/90 border border-slate-800 shrink-0"></canvas>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold text-purple-300">🧰 Relic Armory Chests</span>
+              <span class="text-[10px] text-slate-400">${curRelic.desc}</span>
+            </div>
+            <select onchange="window._shopSelectedRelicId=this.value; renderShop();"
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-bold text-white">
+              ${relicTiers.map(rt => {
+                const ok = (state.defeatedBossUnits || []).includes(rt.bossReq) || state.debugMode;
+                return `<option value="${rt.id}" ${rt.id === selRelicId ? 'selected' : ''}>${ok ? rt.icon : '🔒'} ${rt.name} (${rt.cost} 🪙)${ok ? '' : ` - Defeat Realm ${rt.bossReq} Boss`}</option>`;
+              }).join('')}
+            </select>
+            ${buildShopQtyBarHtml('relic', relicQty)}
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="purchaseChestsToInventory('relic_${curRelic.id}', ${curRelic.cost}, 'relic', '${curRelic.name}')" ${(!relicUnlocked || !canAffordRelic) ? 'disabled' : ''}
+                class="rpg-btn py-1.5 px-2 rounded-xl font-extrabold text-[11px] ${relicUnlocked && canAffordRelic ? 'bg-slate-800 border-slate-950 text-purple-300' : 'bg-slate-900 border-slate-950 text-slate-500 opacity-50 cursor-not-allowed'}">
+                ${!relicUnlocked ? `🔒 Realm ${curRelic.bossReq}` : `🛒 Buy ${relicQty} (${relicTotalCost.toLocaleString()} 🪙)`}
+              </button>
+              <button onclick="buyAndOpenRelicChest('${curRelic.id}')" ${(!relicUnlocked || !canAffordRelic) ? 'disabled' : ''}
+                class="rpg-btn py-1.5 px-2 rounded-xl font-extrabold text-[11px] ${relicUnlocked && canAffordRelic ? 'bg-purple-600 border-purple-900 text-white' : 'bg-slate-800 border-slate-950 text-slate-500 opacity-50 cursor-not-allowed'}">
+                ${!relicUnlocked ? '🔒 Locked' : `⚡ Buy &amp; Open ${relicQty}`}
+              </button>
+            </div>
+          </div>
+        </div>` : ''}
+
+        <!-- 3. Pet Companion Chests (5 Variations) -->
+        ${curCrate ? `
+        <div class="bg-slate-950 border ${curCrate.border} rounded-xl p-3 flex items-center gap-3">
+          <canvas id="shop-pet-chest-canvas" width="96" height="72" class="rounded-xl bg-slate-900/90 border border-slate-800 shrink-0"></canvas>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold text-pink-300">🐾 Pet Companion Chests</span>
+              <span class="text-[10px] text-slate-400">${curCrate.desc}</span>
+            </div>
+            <select onchange="window._shopSelectedCrateId=this.value; renderShop();"
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-bold text-white">
+              ${crateTiers.map(ct => {
+                const ok = (state.defeatedBossUnits || []).includes(ct.bossReq) || state.debugMode;
+                return `<option value="${ct.id}" ${ct.id === selCrateId ? 'selected' : ''}>${ok ? ct.icon : '🔒'} ${ct.name} (${ct.cost} 🪙)${ok ? '' : ` - Defeat Realm ${ct.bossReq} Boss`}</option>`;
+              }).join('')}
+            </select>
+            ${buildShopQtyBarHtml('pet', petQty)}
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="purchaseChestsToInventory('pet_${curCrate.id}', ${curCrate.cost}, 'pet', '${curCrate.name}')" ${(!crateUnlocked || !canAffordCrate) ? 'disabled' : ''}
+                class="rpg-btn py-1.5 px-2 rounded-xl font-extrabold text-[11px] ${crateUnlocked && canAffordCrate ? 'bg-slate-800 border-slate-950 text-pink-300' : 'bg-slate-900 border-slate-950 text-slate-500 opacity-50 cursor-not-allowed'}">
+                ${!crateUnlocked ? `🔒 Realm ${curCrate.bossReq}` : `🛒 Buy ${petQty} (${petTotalCost.toLocaleString()} 🪙)`}
+              </button>
+              <button onclick="buyAndOpenPetCrate('${curCrate.id}')" ${(!crateUnlocked || !canAffordCrate) ? 'disabled' : ''}
+                class="rpg-btn py-1.5 px-2 rounded-xl font-extrabold text-[11px] ${crateUnlocked && canAffordCrate ? 'bg-pink-600 border-pink-900 text-white' : 'bg-slate-800 border-slate-950 text-slate-500 opacity-50 cursor-not-allowed'}">
+                ${!crateUnlocked ? '🔒 Locked' : `⚡ Buy &amp; Open ${petQty}`}
+              </button>
+            </div>
+          </div>
+        </div>` : ''}
+
+        <!-- 4. Soundtrack Jukebox -->
+        <div class="bg-slate-950 border border-amber-500/40 rounded-xl p-3 space-y-2">
+          <label class="text-xs font-extrabold text-amber-300 block">🎵 Soundtrack Jukebox (150 🪙):</label>
+          <select onchange="window._shopSelectedTrackId=this.value; renderShop();"
+            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+            ${tracks.map(tr => {
+              const ok = typeof soundtrackEngine !== 'undefined' && soundtrackEngine.isTrackUnlocked(tr.id);
+              return `<option value="${tr.id}" ${tr.id === selId ? 'selected' : ''}>${ok ? '✓ ' : '🔒 '}${tr.name}</option>`;
+            }).join('')}
+          </select>
+          <button onclick="unlockAndPlayShopTrack('${selId}', ${trackCost})" ${(!unlocked && !canAffordTrack) ? 'disabled' : ''}
+            class="rpg-btn w-full py-2 rounded-xl font-extrabold text-xs ${
+              isPlaying
+                ? 'bg-emerald-500 border-emerald-700 text-slate-950'
+                : unlocked
+                  ? 'bg-violet-600 border-violet-900 text-white'
+                  : canAffordTrack
+                    ? 'bg-amber-400 border-amber-600 text-slate-950'
+                    : 'bg-slate-800 border-slate-950 text-slate-500 opacity-50 cursor-not-allowed'
+            }">
+            ${isPlaying ? '▶ Currently Playing' : unlocked ? '▶ Play Soundtrack' : `🔓 Unlock & Play (${trackCost} 🪙)`}
+          </button>
+        </div>
+      `;
+
+      renderShopChestCanvases(0, 0);
+    }
+
+    function purchaseChestsToInventory(chestKey, unitCost, qtyPrefix, chestName) {
+      if (isOpeningShopChest) return;
+      const qty = getShopQty(qtyPrefix);
+      const totalCost = unitCost * qty;
+      if (state.coins < totalCost) return;
+      state.coins -= totalCost;
+      const prev = getStoredChestCountByKey(chestKey);
+      setStoredChestCountByKey(chestKey, prev + qty);
+      window._selectedLootChestKey = chestKey;
+      audio.playChestOpen();
+      saveScores();
+      refreshUI();
+      renderShop();
+
+      const sec = document.getElementById('shop-slot-section');
+      const slotWin = document.getElementById('shop-slot-window');
+      const banner = document.getElementById('shop-reward-banner');
+      if (sec && slotWin && banner) {
+        sec.classList.remove('hidden');
+        slotWin.classList.add('hidden');
+        banner.className = 'w-full px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-200 font-bold text-xs text-center';
+        banner.innerHTML = `🛒 Purchased <strong>${qty.toLocaleString()} × ${chestName}</strong>! Open them anytime in <strong>🧰 Loot</strong>.`;
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function buyAndOpenRelicChest(tierId) {
+      if (isOpeningShopChest) return;
+      const rt = (typeof RELIC_CHEST_TIERS !== 'undefined' ? RELIC_CHEST_TIERS : []).find(c => c.id === tierId);
+      const qty = getShopQty('relic');
+      if (!rt || state.coins < rt.cost * qty) return;
+      state.coins -= rt.cost * qty;
+      audio.tone(240, 'sawtooth', 0.12);
+      refreshUI();
+      fastBatchOpenInShop(`relic_${rt.id}`, qty, rt.name, rt.palette);
+    }
+
+    function buyAndOpenPetCrate(crateId) {
+      if (isOpeningShopChest) return;
+      const ct = (typeof PET_CHEST_TIERS !== 'undefined' ? PET_CHEST_TIERS : []).find(c => c.id === crateId);
+      const qty = getShopQty('pet');
+      if (!ct || state.coins < ct.cost * qty) return;
+      state.coins -= ct.cost * qty;
+      audio.tone(240, 'sawtooth', 0.12);
+      refreshUI();
+      fastBatchOpenInShop(`pet_${ct.id}`, qty, ct.name, ct.palette);
+    }
+
+    function buyAndOpenSeasonalChest() {
+      if (isOpeningShopChest) return;
+      const seas = typeof SEASONAL_CHEST_DEF !== 'undefined' ? SEASONAL_CHEST_DEF : null;
+      const qty = getShopQty('seasonal');
+      if (!seas || state.coins < seas.cost * qty) return;
+      state.coins -= seas.cost * qty;
+      audio.tone(280, 'sawtooth', 0.12);
+      refreshUI();
+      fastBatchOpenInShop('seasonal_christmas', qty, seas.name, seas.palette);
+    }
+
+    function unlockAndPlayShopTrack(trackId, cost) {
+      if (typeof soundtrackEngine !== 'undefined' && soundtrackEngine.unlockOrPlayTrack(trackId, cost)) {
+        renderShop();
+      }
+    }
+
+    const CHEST_BORDER_COLORS = {
+      Common: 'border-slate-600 bg-slate-800/85',
+      Rare: 'border-sky-400 bg-sky-950/75',
+      Epic: 'border-purple-400 bg-purple-950/75',
+      Legendary: 'border-amber-400 bg-amber-950/85',
+      Mythic: 'border-rose-400 bg-rose-950/85'
+    };
+
+    function buildReelRowElement(winner, pool, rowHeightPx = 80, tileW = 92) {
+      const TOTAL_SLOTS = 22;
+      const WIN_INDEX = 18;
+      const rowWrap = document.createElement('div');
+      rowWrap.style.height = `${rowHeightPx}px`;
+      rowWrap.className = 'relative w-full overflow-hidden border-b border-slate-800/80';
+
+      const track = document.createElement('div');
+      track.className = 'flex items-center h-full will-change-transform';
+      track.style.transform = 'translateX(0px)';
+
+      for (let i = 0; i < TOTAL_SLOTS; i++) {
+        const item = i === WIN_INDEX ? winner : pool[Math.floor(Math.random() * pool.length)];
+        const tile = document.createElement('div');
+        tile.style.width = `${tileW - 6}px`;
+        tile.style.margin = '0 3px';
+        tile.style.height = `${rowHeightPx - 8}px`;
+        tile.className = `shrink-0 rounded-lg border ${CHEST_BORDER_COLORS[item.rarity] || CHEST_BORDER_COLORS.Common} flex items-center gap-1.5 px-1.5 text-left overflow-hidden`;
+
+        if (rowHeightPx >= 64) {
+          tile.className = `shrink-0 rounded-xl border-2 ${CHEST_BORDER_COLORS[item.rarity] || CHEST_BORDER_COLORS.Common} flex flex-col items-center justify-center p-1 text-center`;
+          tile.innerHTML = `
+            ${item.slot === 'material'
+              ? `<div class="w-7 h-7 rounded-lg border border-white/30" style="background:${item.primary === 'RAINBOW' ? 'linear-gradient(135deg,#f43f5e,#facc15,#38bdf8,#a855f7)' : item.primary}"></div>`
+              : `<canvas width="40" height="36" class="rounded bg-slate-900/90"></canvas>`
+            }
+            <span class="text-[9px] font-bold text-slate-200 truncate w-full mt-0.5">${item.name}</span>
+            <span class="text-[8px] font-mono-tech text-amber-300">${item.rarity}</span>
+          `;
+        } else {
+          tile.innerHTML = `
+            ${item.slot === 'material'
+              ? `<div class="w-5 h-5 rounded border border-white/30 shrink-0" style="background:${item.primary === 'RAINBOW' ? 'linear-gradient(135deg,#f43f5e,#facc15,#38bdf8,#a855f7)' : item.primary}"></div>`
+              : `<canvas width="26" height="24" class="rounded bg-slate-900/90 shrink-0"></canvas>`
+            }
+            <div class="min-w-0 flex-1">
+              <div class="text-[9px] font-bold text-white truncate leading-tight">${item.name}</div>
+              <div class="text-[7px] font-mono-tech text-amber-300 leading-tight">${item.rarity}</div>
+            </div>
+          `;
+        }
+        const miniCv = tile.querySelector('canvas');
+        if (miniCv && typeof renderMiniItemThumbnail === 'function') {
+          renderMiniItemThumbnail(miniCv, item.slot, item, state);
+        }
+        track.appendChild(tile);
+      }
+      rowWrap.appendChild(track);
+      return { rowWrap, track, WIN_INDEX, TILE_WIDTH: tileW };
+    }
+
+    function renderLootModalChestOptions() {
+      const sel = document.getElementById('loot-chest-type-select');
+      if (!sel) return;
+      const catalog = getChestTypeCatalog();
+      const inv = ensureChestInventory();
+      // Default to first chest type that has > 0 owned, or current selected
+      let curKey = window._selectedLootChestKey || 'unified';
+      if (getStoredChestCountByKey(curKey) === 0) {
+        const firstOwned = catalog.find(c => getStoredChestCountByKey(c.key) > 0);
+        if (firstOwned) curKey = firstOwned.key;
+      }
+      window._selectedLootChestKey = curKey;
+
+      sel.innerHTML = catalog.map(c => {
+        const cnt = Math.max(0, Math.floor(Number(inv[c.key]) || 0));
+        return `<option value="${c.key}" ${c.key === curKey ? 'selected' : ''}>${c.name} (${cnt.toLocaleString()})</option>`;
+      }).join('');
+
+      const avail = getStoredChestCountByKey(curKey);
+      const modalNum = document.getElementById('modal-chest-num');
+      if (modalNum) modalNum.textContent = avail.toLocaleString();
+      updateLootOpenBtnLabel();
+    }
+
+    function selectLootChestType(key) {
+      window._selectedLootChestKey = key;
+      const avail = getStoredChestCountByKey(key);
+      const modalNum = document.getElementById('modal-chest-num');
+      if (modalNum) modalNum.textContent = avail.toLocaleString();
+      updateLootOpenBtnLabel();
+    }
+
+    function setLootOpenQty(val) {
+      const key = window._selectedLootChestKey || 'unified';
+      const avail = getStoredChestCountByKey(key);
+      const inp = document.getElementById('loot-open-qty-input');
+      if (!inp) return;
+      if (val === 'all') {
+        inp.value = String(Math.max(1, avail));
+      } else {
+        inp.value = String(Math.max(1, Math.floor(Number(val) || 1)));
+      }
+      updateLootOpenBtnLabel();
+    }
+
+    function updateLootOpenBtnLabel() {
+      const key = window._selectedLootChestKey || 'unified';
+      const avail = getStoredChestCountByKey(key);
+      const inp = document.getElementById('loot-open-qty-input');
+      const btn = document.getElementById('open-custom-chest-btn');
+      if (!inp || !btn) return;
+      const req = Math.max(1, Math.floor(Number(inp.value) || 1));
+      btn.textContent = `⚡ Open ${req.toLocaleString()}`;
+      btn.disabled = avail < req || isOpeningChest;
+    }
+
+    let isOpeningChest = false;
+    function openCustomAmountChests() {
+      if (isOpeningChest) return;
+      const key = window._selectedLootChestKey || 'unified';
+      const avail = getStoredChestCountByKey(key);
+      const inp = document.getElementById('loot-open-qty-input');
+      const qty = Math.max(1, Math.floor(Number(inp ? inp.value : 1) || 1));
+      if (avail < qty) return;
+
+      isOpeningChest = true;
+      setStoredChestCountByKey(key, avail - qty);
+      updateLootOpenBtnLabel();
+      saveScores();
+      triggerChestOpenAnimation();
+
+      const beforeSet = snapshotUnlockedKeys();
+      const winners = [];
+      let samplePool = [];
+      for (let i = 0; i < qty; i++) {
+        const rolled = rollSingleItemForChestKey(key);
+        winners.push(rolled.item);
+        if (i === 0) samplePool = rolled.displayPool;
+      }
+
+      const slotWin = document.getElementById('chest-slot-window');
+      const banner = document.getElementById('chest-reward-banner');
+      banner.classList.add('hidden');
+      slotWin.classList.remove('hidden');
+
+      if (qty === 1) {
+        slotWin.style.height = '96px';
+        slotWin.innerHTML = `
+          <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-1 bg-amber-400 z-20 shadow-[0_0_12px_#facc15]"></div>
+          <div class="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-slate-950 to-transparent z-10"></div>
+          <div class="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-slate-950 to-transparent z-10"></div>
+        `;
+        const { rowWrap, track, WIN_INDEX, TILE_WIDTH } = buildReelRowElement(winners[0], samplePool, 92, 96);
+        slotWin.appendChild(rowWrap);
+
+        const windowWidth = slotWin.getBoundingClientRect().width || 420;
+        const targetOffset = (WIN_INDEX * TILE_WIDTH) + (TILE_WIDTH / 2) - (windowWidth / 2);
+        const durationMs = 520;
+        const startTime = performance.now();
+        let lastTickIdx = Math.floor((windowWidth / 2) / TILE_WIDTH);
+        let finalized = false;
+
+        const finalizeOne = () => {
+          if (finalized) return;
+          finalized = true;
+          track.style.transform = `translateX(${-targetOffset}px)`;
+          const msg = grantUnifiedChestItem(winners[0]);
+          playRarityFanfare(winners[0].rarity);
+          banner.textContent = msg;
+          banner.classList.remove('hidden');
+          isOpeningChest = false;
+          renderLootModalChestOptions();
+          saveScores();
+          refreshUI();
+        };
+
+        setTimeout(finalizeOne, durationMs + 50);
+        const stepOne = (now) => {
+          if (finalized) return;
+          const progress = Math.min(1, (now - startTime) / durationMs);
+          const eased = 1 - Math.pow(1 - progress, 3.2);
+          const currentX = eased * targetOffset;
+          track.style.transform = `translateX(${-currentX}px)`;
+          const idx = Math.floor((currentX + windowWidth / 2) / TILE_WIDTH);
+          if (idx > lastTickIdx) { lastTickIdx = idx; playSlotTick(1 - progress); }
+          if (progress < 1) requestAnimationFrame(stepOne);
+          else finalizeOne();
+        };
+        requestAnimationFrame(stepOne);
+        return;
+      }
+
+      // Fast batch opening for X > 1 (opens any number of chests nearly instantaneously!)
+      const previewRows = Math.min(6, qty);
+      slotWin.style.height = `${previewRows * 32}px`;
+      slotWin.innerHTML = `<div class="absolute top-1 right-2 z-30 bg-slate-950/90 border border-amber-400 text-amber-300 font-mono-tech text-[10px] font-extrabold px-2 py-0.5 rounded">Opened ${qty.toLocaleString()}x!</div>`;
+      const windowWidth = slotWin.getBoundingClientRect().width || 440;
+
+      for (let p = 0; p < previewRows; p++) {
+        const w = winners[winners.length - 1 - p];
+        const rObj = buildReelRowElement(w, samplePool, 32, 112);
+        const targetOffset = (rObj.WIN_INDEX * rObj.TILE_WIDTH) + (rObj.TILE_WIDTH / 2) - (windowWidth / 2);
+        rObj.track.style.transform = `translateX(${-targetOffset}px)`;
+        slotWin.appendChild(rObj.rowWrap);
+      }
+
+      const newlyUnlockedKeys = new Set();
+      const rankOrder = { Common: 1, Rare: 2, Epic: 3, Legendary: 4, Mythic: 5 };
+      let topRarity = 'Common';
+      winners.forEach(w => {
+        if ((rankOrder[w.rarity] || 1) > (rankOrder[topRarity] || 1)) topRarity = w.rarity;
+        const k = `${w.slot}:${w.id}`;
+        if (!beforeSet.has(k)) newlyUnlockedKeys.add(k);
+        grantUnifiedChestItem(w);
+      });
+
+      playRarityFanfare(topRarity);
+      const chestMeta = getChestTypeCatalog().find(c => c.key === key) || { name: 'Chests' };
+      banner.innerHTML = formatBatchRaritySummary(`⚡ Opened ${qty.toLocaleString()} × ${chestMeta.name}:`, winners, newlyUnlockedKeys);
+      banner.classList.remove('hidden');
+      isOpeningChest = false;
+      renderLootModalChestOptions();
+      saveScores();
+      refreshUI();
+    }
+
+    function openTreasureChest() { setLootOpenQty(1); openCustomAmountChests(); }
+    function openTenStackedChests() { setLootOpenQty(10); openCustomAmountChests(); }
+    function openHundredChests() { setLootOpenQty(100); openCustomAmountChests(); }
+
+    let currentArmoryTab = 'outfits';
+
+    function setArmoryTab(tab) {
+      currentArmoryTab = tab;
+      ['outfits', 'tops', 'bottoms', 'hats', 'hair', 'face', 'weapons', 'accessories', 'pets'].forEach(t => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (btn) {
+          btn.className = t === tab
+            ? 'px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-xs'
+            : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs';
+        }
+      });
+      renderArmory();
+    }
+
+    function equipUnifiedCosmetic(slot, id, allowPreview = false) {
+      const w = state.wardrobe;
+      if (slot === 'outfit') {
+        if (!allowPreview && !(w.unlockedOutfits || ['custom']).includes(id)) return;
+        w.outfitId = id;
+      } else if (slot === 'top') {
+        if (!allowPreview && !(w.unlockedTops || []).includes(id)) return;
+        w.outfitId = 'custom'; w.topId = id;
+      } else if (slot === 'bottom') {
+        if (!allowPreview && !(w.unlockedBottoms || []).includes(id)) return;
+        w.outfitId = 'custom'; w.botId = id;
+      } else if (slot === 'helmet') {
+        if (!allowPreview && !(w.unlockedHelmets || ['none']).includes(id)) return;
+        w.helmetId = id;
+      } else if (slot === 'helmetMetal') {
+        if (!allowPreview && !(w.unlockedMaterials || ['bronze', 'iron']).includes(id)) return;
+        w.helmetMetal = id;
+      } else if (slot === 'weapon') {
+        if (!allowPreview && !(w.unlockedWeapons || ['cutlass']).includes(id)) return;
+        w.weaponId = id;
+      } else if (slot === 'weaponMetal') {
+        if (!allowPreview && !(w.unlockedMaterials || ['bronze', 'iron']).includes(id)) return;
+        w.weaponMetal = id;
+      } else if (slot === 'material') {
+        if (!allowPreview && !(w.unlockedMaterials || ['bronze', 'iron']).includes(id)) return;
+        w.weaponMetal = id;
+        w.helmetMetal = id;
+      } else if (slot === 'hair') {
+        if (!allowPreview && !(w.unlockedHairs || []).includes(id)) return;
+        w.hairId = id;
+      } else if (slot === 'face') {
+        const numId = Number(id);
+        if (!allowPreview && !(w.unlockedFaces || [1]).includes(numId)) return;
+        w.face = numId;
+      } else if (slot === 'accessory') {
+        const numId = Number(id);
+        if (!allowPreview && !(w.unlockedAccessories || [1]).includes(numId)) return;
+        w.accessory = numId;
+      } else if (slot === 'pet') {
+        if (!allowPreview && !state.cosmetics.unlockedPets.includes(id)) return;
+        state.cosmetics.pet = id;
+      } else if (slot === 'petVariant') {
+        state.cosmetics.petVariant = id;
+      } else if (slot === 'petPattern') {
+        state.cosmetics.petPattern = id;
+      }
+      audio.tone(720, 'triangle', 0.12);
+      saveScores();
+      refreshUI();
+      if (!document.getElementById('armory-modal').classList.contains('hidden')) renderArmory();
+    }
+
+    function selectOrBuyNonMetalSwatch(propKey, colorId, isHair = false) {
+      const w = state.wardrobe;
+      const list = isHair ? HAIR_COLORS : WARDROBE_COLORS;
+      const unlockedArr = isHair
+        ? (w.unlockedHairColors || [1, 2, 3, 4, 5])
+        : (w.unlockedColors || [1, 2, 3, 4, 5, 6]);
+      const swatch = list.find(c => c.id === colorId);
+      if (!swatch) return;
+
+      if (!unlockedArr.includes(colorId) && !state.debugMode) {
+        const cost = swatch.cost || 50;
+        if (state.coins < cost) {
+          toast(`Need ${cost} 🪙 to unlock ${swatch.name} dye!`, window.innerWidth * 0.5, 110, '#fb7185');
+          return;
+        }
+        state.coins -= cost;
+        unlockedArr.push(colorId);
+        if (isHair) w.unlockedHairColors = unlockedArr;
+        else w.unlockedColors = unlockedArr;
+        audio.playLevelUp();
+        toast(`Unlocked ${swatch.name} Swatch!`, window.innerWidth * 0.5, 110, '#34d399');
+      }
+      w[propKey] = colorId;
+      saveScores();
+      refreshUI();
+      renderArmory();
+    }
+
+    function renderPurchasableSwatchesHtml(label, propKey, currentVal, isHair = false) {
+      const w = state.wardrobe;
+      const list = isHair ? HAIR_COLORS : WARDROBE_COLORS;
+      const unlockedArr = isHair
+        ? (w.unlockedHairColors || [1, 2, 3, 4, 5])
+        : (w.unlockedColors || [1, 2, 3, 4, 5, 6]);
+
+      return `
+        <div class="space-y-1">
+          <div class="flex justify-between text-[10px] text-slate-400 font-bold">
+            <span>${label}</span>
+            <span class="text-amber-300">Locked swatches: 50 🪙</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${list.map(c => {
+              const owned = unlockedArr.includes(c.id) || state.debugMode;
+              const active = currentVal === c.id;
+              return `<button type="button" title="${c.name}${owned ? '' : ' (Unlock 50 🪙)'}"
+                onclick="selectOrBuyNonMetalSwatch('${propKey}', ${c.id}, ${isHair})"
+                class="w-5 h-5 rounded-full border flex items-center justify-center text-[8px] font-extrabold transition ${
+                  active ? 'border-amber-300 ring-2 ring-amber-300 scale-110' : owned ? 'border-white/40' : 'border-slate-600 opacity-70'
+                }" style="background:${c.hex}">${owned ? '' : '🔒'}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildDropdownWithMiniPreviewHtml(label, slotName, items, unlockedList, activeId) {
+      return `
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-indigo-300 block">${label}</label>
+          <div class="flex items-center gap-2">
+            <canvas id="armory-item-mini-canvas" width="46" height="44" class="rounded-lg bg-slate-900 border border-slate-700 shrink-0"></canvas>
+            <select onchange="equipUnifiedCosmetic('${slotName}', this.value)"
+              class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-white">
+              ${items.map(it => {
+                const owned = unlockedList.includes(it.id) || state.debugMode;
+                const sel = String(activeId) === String(it.id) ? 'selected' : '';
+                return `<option value="${it.id}" ${!owned ? 'disabled' : ''} ${sel}>
+                  ${owned ? '✓ ' : '🔒 '}${it.name} [${it.rarity || 'Common'}]
+                </option>`;
+              }).join('')}
+            </select>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildMaterialDropdownHtml(label, slotName, activeMatId) {
+      const unlockedMats = state.wardrobe.unlockedMaterials || ['bronze', 'iron'];
+      return `
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-amber-300 block">${label}</label>
+          <select onchange="equipUnifiedCosmetic('${slotName}', this.value)"
+            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+            ${MATERIAL_LIST.map(m => {
+              const owned = unlockedMats.includes(m.id) || state.debugMode;
+              return `<option value="${m.id}" ${!owned ? 'disabled' : ''} ${activeMatId === m.id ? 'selected' : ''}>
+                ${owned ? '✓ ' : '🔒 '}${m.name} [${m.rarity}]
+              </option>`;
+            }).join('')}
+          </select>
+        </div>
+      `;
+    }
+
+    function renderArmory() {
+      const panel = document.getElementById('armory-submenu-panel');
+      if (!panel) return;
+      const w = state.wardrobe;
+      const tab = currentArmoryTab;
+      let miniSlot = null;
+      let miniObj = null;
+
+      if (tab === 'outfits') {
+        miniSlot = 'outfit';
+        miniObj = COMPLETE_OUTFITS.find(x => x.id === w.outfitId) || COMPLETE_OUTFITS[0];
+        panel.innerHTML = buildDropdownWithMiniPreviewHtml('Outfit:', 'outfit', COMPLETE_OUTFITS, w.unlockedOutfits || ['custom'], w.outfitId) +
+          `<p class="text-[11px] text-slate-400">Select <strong>Custom Mix &amp; Match</strong> to combine individual Tops &amp; Bottoms.</p>`;
+      } else if (tab === 'tops') {
+        miniSlot = 'top';
+        miniObj = TOP_CATALOG.find(x => x.id === w.topId) || TOP_CATALOG[0];
+        panel.innerHTML =
+          buildDropdownWithMiniPreviewHtml('Top:', 'top', TOP_CATALOG, w.unlockedTops || [], w.topId) +
+          renderPurchasableSwatchesHtml('Top Primary Color:', 'shirtColor', w.shirtColor, false) +
+          renderPurchasableSwatchesHtml('Top Trim / Belt Color:', 'shirtTrim', w.shirtTrim, false);
+      } else if (tab === 'bottoms') {
+        miniSlot = 'bottom';
+        miniObj = BOTTOM_CATALOG.find(x => x.id === w.botId) || BOTTOM_CATALOG[0];
+        panel.innerHTML =
+          buildDropdownWithMiniPreviewHtml('Bottom:', 'bottom', BOTTOM_CATALOG, w.unlockedBottoms || [], w.botId) +
+          renderPurchasableSwatchesHtml('Bottom Color:', 'pantsColor', w.pantsColor, false) +
+          renderPurchasableSwatchesHtml('Boots / Shoes Color:', 'shoeColor', w.shoeColor, false);
+      } else if (tab === 'hats') {
+        const curHelm = HELMET_CATALOG.find(h => h.id === w.helmetId) || HELMET_CATALOG[0];
+        miniSlot = 'helmet';
+        miniObj = curHelm;
+        const secondControl = curHelm.isMetal
+          ? buildMaterialDropdownHtml('Choose Forged Metal Material:', 'helmetMetal', w.helmetMetal || 'iron')
+          : curHelm.shape !== 'none'
+            ? renderPurchasableSwatchesHtml('Non-Metal Hat / Cat Ears Color:', 'hatColor', w.hatColor, false)
+            : `<p class="text-[10px] text-slate-400">Select a hat or metal helmet above to customize its material or dye color.</p>`;
+        panel.innerHTML =
+          buildDropdownWithMiniPreviewHtml('Hat or Helmet Type:', 'helmet', HELMET_CATALOG, w.unlockedHelmets || ['none'], w.helmetId) +
+          secondControl;
+      } else if (tab === 'hair') {
+        miniSlot = 'hair';
+        miniObj = HAIR_CATALOG.find(x => x.id === w.hairId) || HAIR_CATALOG[1];
+        panel.innerHTML =
+          buildDropdownWithMiniPreviewHtml('Hairstyle (12 Unlocked by Default):', 'hair', HAIR_CATALOG, w.unlockedHairs || [], w.hairId) +
+          renderPurchasableSwatchesHtml('Hair Color:', 'hairColor', w.hairColor, true) +
+          `<div class="space-y-1">
+            <label class="text-[11px] font-bold text-pink-300 block">Body Type (All Unlocked by Default):</label>
+            <select onchange="state.wardrobe.body=Number(this.value); saveScores(); refreshUI();"
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+              ${WARDROBE_PARTS.body.map(b => `<option value="${b.id}" ${w.body === b.id ? 'selected' : ''}>${b.name}</option>`).join('')}
+            </select>
+          </div>`;
+      } else if (tab === 'face') {
+        miniSlot = 'face';
+        miniObj = FACES_CATALOG.find(x => x.id === w.face) || FACES_CATALOG[0];
+        panel.innerHTML =
+          buildDropdownWithMiniPreviewHtml('Expression / Face:', 'face', FACES_CATALOG, w.unlockedFaces || [1], w.face) +
+          `<div class="space-y-1">
+            <label class="text-[11px] font-bold text-amber-300 block">Skin Tone (20):</label>
+            <div class="flex flex-wrap gap-1.5">
+              ${WARDROBE_SKIN_TONES.map(c =>
+                `<button type="button" title="${c.name}" onclick="state.wardrobe.skinTone=${c.id}; saveScores(); refreshUI(); renderArmory();"
+                  class="w-5 h-5 rounded-full border ${w.skinTone === c.id ? 'border-amber-300 ring-2 ring-amber-300 scale-110' : 'border-white/30'}" style="background:${c.hex}"></button>`
+              ).join('')}
+            </div>
+          </div>`;
+      } else if (tab === 'weapons') {
+        miniSlot = 'weapon';
+        miniObj = WEAPON_CATALOG.find(x => x.id === w.weaponId) || WEAPON_CATALOG[0];
+        panel.innerHTML =
+          buildDropdownWithMiniPreviewHtml('Weapon Type:', 'weapon', WEAPON_CATALOG, w.unlockedWeapons || ['cutlass'], w.weaponId) +
+          buildMaterialDropdownHtml('Choose Forged Metal Material:', 'weaponMetal', w.weaponMetal || 'iron') +
+          `<div class="space-y-1">
+            <label class="text-[11px] font-bold text-cyan-300 block">Combat Class:</label>
+            <select onchange="selectClass(this.value)"
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+              ${Object.values(CLASSES).map(c => `<option value="${c.id}" ${state.selectedClass === c.id ? 'selected' : ''}>${c.name} (${c.skill})</option>`).join('')}
+            </select>
+          </div>`;
+      } else if (tab === 'accessories') {
+        miniSlot = 'accessory';
+        miniObj = ACCESSORIES_CATALOG.find(x => x.id === w.accessory) || ACCESSORIES_CATALOG[0];
+        panel.innerHTML =
+          buildDropdownWithMiniPreviewHtml('Accessory:', 'accessory', ACCESSORIES_CATALOG, w.unlockedAccessories || [1], w.accessory) +
+          renderPurchasableSwatchesHtml('Accessory Color:', 'accColor', w.accColor, false);
+      } else if (tab === 'pets') {
+        miniSlot = 'pet';
+        miniObj = COSMETIC_CATALOG.pets.find(x => x.id === state.cosmetics.pet) || COSMETIC_CATALOG.pets[0];
+        panel.innerHTML =
+          buildDropdownWithMiniPreviewHtml('Companion Pet:', 'pet', COSMETIC_CATALOG.pets, state.cosmetics.unlockedPets, state.cosmetics.pet) +
+          `<div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-amber-300 block mb-1">Coat Color:</label>
+              <select onchange="equipUnifiedCosmetic('petVariant', this.value)"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white">
+                ${PET_VARIANTS.map(v => `<option value="${v.id}" ${state.cosmetics.petVariant === v.id ? 'selected' : ''}>${v.name}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-sky-300 block mb-1">Fur Pattern:</label>
+              <select onchange="equipUnifiedCosmetic('petPattern', this.value)"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white">
+                ${PET_PATTERNS.map(pt => `<option value="${pt.id}" ${(state.cosmetics.petPattern || 'solid') === pt.id ? 'selected' : ''}>${pt.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>`;
+      }
+
+      const miniCanvas = document.getElementById('armory-item-mini-canvas');
+      if (miniCanvas && miniSlot && miniObj && typeof renderMiniItemThumbnail === 'function') {
+        renderMiniItemThumbnail(miniCanvas, miniSlot, miniObj, state);
+      }
+    }
+
+    function resetToDefaultSkin() {
+      state.wardrobe.outfitId = 'custom';
+      state.wardrobe.topId = 'top_sailor';
+      state.wardrobe.botId = 'bot_trousers';
+      state.wardrobe.helmetId = 'none';
+      state.wardrobe.weaponId = 'cutlass';
+      state.wardrobe.weaponMetal = 'iron';
+      state.wardrobe.hairId = 'hair_short';
+      state.wardrobe.face = 1;
+      state.wardrobe.accessory = 1;
+      saveScores();
+      refreshUI();
+      renderArmory();
+    }
+
+    function selectClass(id) {
+      state.selectedClass = id;
+      saveScores();
+      refreshUI();
+      renderArmory();
+    }
+
+    function renderRealms() {
+      document.getElementById('realms-grid').innerHTML = REALMS.map(r => {
+        const reqLvl = getRealmUnlockLevel(r.unit);
+        const unlocked = isRealmUnlocked(r.unit);
+        const xpCap = getRealmXpCap(r.unit);
+        return `
+        <button onclick="${unlocked ? `closeModal('realms-modal'); switchRealm(${r.unit})` : `switchRealm(${r.unit})`}"
+          class="p-3 rounded-xl border-2 text-left transition ${!unlocked
+            ? 'border-slate-900 bg-slate-950/40 opacity-55 cursor-not-allowed'
+            : state.activeRealm === r.unit
+              ? 'border-emerald-400 bg-emerald-950/60'
+              : 'border-slate-800 bg-slate-950 hover:border-amber-400'}">
+          <div class="flex justify-between items-center gap-1">
+            <span class="text-xl">${r.icon}</span>
+            <span class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded ${unlocked ? 'bg-slate-800 text-cyan-300' : 'bg-rose-950/80 text-rose-300 border border-rose-500/40'}">
+              ${unlocked
+                ? `Unit${r.unit}.txt • XP Cap Lv.${xpCap}`
+                : `🔒 Beat Realm ${r.unit - 1} Boss or Lv.${reqLvl}`}
+            </span>
+          </div>
+          <div class="font-extrabold text-sm text-white mt-1">Unit ${r.unit}: ${r.title}</div>
+          <div class="text-xs text-slate-400">${r.zone}</div>
+        </button>`;
+      }).join('');
+    }
+
+    function toast(txt, x, y, col) {
+      const d = document.createElement('div');
+      d.className = 'float-toast text-base'; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.color = col; d.textContent = txt;
+      document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
+    }
+
+    function refreshUI() {
+      const st = getStats(), r = REALMS[state.activeRealm - 1], en = getEnemyForWave(state.activeRealm, state.encounterIdx), cap = getRealmMaxLevel();
+      const xpReq = getXpNeeded(state.level);
+      const xpBonusPct = (state.upgrades.xpLvl || 0) * 10;
+      const atRealmCap = state.level >= cap || state.level >= MAX_PLAYER_LEVEL;
+
+      setChestCount(state.chests);
+      if (window.__questCloud) window.__questCloud.updateAuthUI();
+
+      document.getElementById('hud-coins').textContent = state.coins;
+      if (typeof evaluateAchievements === 'function') evaluateAchievements(true);
+      if (typeof renderUnitReviewPanel === 'function') renderUnitReviewPanel();
+      const hudStraw = document.getElementById('hud-strawberries');
+      if (hudStraw) hudStraw.textContent = `🍓 ${state.strawberries || 0}`;
+      const hudPetB = document.getElementById('hud-pet-bonus');
+      if (hudPetB) {
+        const pb = getHappyPetBonus();
+        hudPetB.classList.toggle('hidden', !pb.active);
+        if (pb.active) hudPetB.textContent = `+${pb.pct}% XP/🪙`;
+      }
+      document.getElementById('hud-realm-icon').textContent = r.icon;
+      document.getElementById('hud-realm-label').textContent = `Realm ${r.unit}: ${r.zone}`;
+      document.getElementById('hud-class-name').textContent = st.cls.name;
+      document.getElementById('hud-level-pill').textContent = `Lv. ${state.level}/${MAX_PLAYER_LEVEL}`;
+
+      const activeOutfitObj = COMPLETE_OUTFITS.find(o => o.id === state.wardrobe.outfitId) || COMPLETE_OUTFITS[0];
+      document.getElementById('hud-skin-badge').textContent = activeOutfitObj.id === 'custom' ? 'Custom Outfit' : activeOutfitObj.name;
+
+      document.getElementById('source-file-badge').textContent = `Unit${r.unit}.txt`;
+      document.getElementById('stage-badge').textContent = `${r.icon} UNIT ${r.unit} • WAVE ${state.encounterIdx + 1}/5`;
+      document.getElementById('streak-badge').textContent = `🔥 ${state.streak}x`;
+      document.getElementById('canvas-hero-name').textContent = st.cls.name;
+      document.getElementById('canvas-hero-lvl').textContent = `LV ${state.level} (Cap ${cap})`;
+      document.getElementById('canvas-hero-hp-text').textContent = `${state.heroHp}/${state.heroMaxHp}`;
+      document.getElementById('canvas-hero-hp-bar').style.width = `${(state.heroHp / state.heroMaxHp) * 100}%`;
+      document.getElementById('xp-bonus-tag').textContent = `+${xpBonusPct}%`;
+      document.getElementById('canvas-hero-xp-text').textContent = atRealmCap ? 'REALM CAP' : `${state.xp}/${xpReq}`;
+      document.getElementById('canvas-hero-xp-bar').style.width = atRealmCap ? '100%' : `${(state.xp / xpReq) * 100}%`;
+      document.getElementById('stat-atk').textContent = st.atk;
+      document.getElementById('stat-def').textContent = `${st.def}%`;
+      document.getElementById('canvas-enemy-name').textContent = en.name;
+      document.getElementById('canvas-enemy-hp-text').textContent = `${state.enemyHp}/${state.enemyMaxHp}`;
+      document.getElementById('canvas-enemy-hp-bar').style.width = `${(state.enemyHp / state.enemyMaxHp) * 100}%`;
+      document.getElementById('enemy-dmg-stat').textContent = en.dmg;
+      document.getElementById('enemy-tier-tag').textContent = en.isBoss ? '👑 BOSS' : 'MINION';
+      document.getElementById('skill-btn-label').textContent = st.cls.skill;
+      document.getElementById('skill-charges').textContent = `${state.skillCharges}/1`;
+      document.getElementById('dungeon-path-label').textContent = `UNIT ${r.unit}: ${r.zone.toUpperCase()}`;
+      const acc = state.runTotal ? Math.round((state.runCorrect / state.runTotal) * 100) : 100;
+      document.getElementById('run-accuracy-label').textContent = `Accuracy: ${acc}% (${state.runCorrect}/${state.runTotal})`;
+      document.getElementById('dungeon-nodes').innerHTML = [0,1,2,3,4].map(i => `
+        <div class="py-1.5 rounded-lg border ${i<state.encounterIdx?'bg-emerald-950 border-emerald-500 text-emerald-300':i===state.encounterIdx?'bg-amber-500/20 border-amber-400 text-amber-200':'bg-slate-900 border-slate-800 text-slate-500'}">
+          ${i===4 ? '👑 BOSS' : 'Wave ' + (i+1)}
+        </div>`).join('');
+    }
+
+  </script>
+  <script>
+    const titleCardState = { alpha: 1.0, dismissed: false };
+    document.getElementById('stage-container').addEventListener('pointerdown', () => {
+      titleCardState.dismissed = true;
+      if (typeof soundtrackEngine !== 'undefined' && soundtrackEngine.enabled) {
+        soundtrackEngine.syncTrack(true);
+      }
+    });
+  </script>
+  <script>
+    // Press Enter to click the Continue / Next Question button
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+      const expBox = document.getElementById('explanation-box');
+      const nextBtn = document.getElementById('next-turn-btn');
+      if (expBox && !expBox.classList.contains('hidden') && nextBtn && !nextBtn.disabled) {
+        e.preventDefault();
+        nextBtn.click();
+      }
+    });
+  </script>
+  <script src="./js/arena.js"></script>
+  <script>
+    // Boot Game
+    loadQuest();
+    if (localStorage.getItem('pq_hud_collapsed') === '1') toggleTopHud(true);
+    if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.init();
+    resizeCanvas();
+    startNewRun();
+    requestAnimationFrame(animate);
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof renderUnitReviewPanel === 'function') renderUnitReviewPanel();
+      if (state.currentQuestion && typeof renderMathText === 'function') {
+        renderMathText(document.getElementById('question-prompt'), state.currentQuestion.prompt);
+      }
+    });
+  </script>
+</body>
+</html>
+ 
