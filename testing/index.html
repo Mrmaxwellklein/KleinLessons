@@ -243,7 +243,7 @@
       if (unsubLegacy) unsubLegacy();
 
       const lbCol = collection(db, "artifacts", APP_ID, "public", "data", "varlab_leaderboard");
-      const liveQuery = query(lbCol, orderBy("score", "desc"), limit(30));
+      const liveQuery = query(lbCol, orderBy("score", "desc"), limit(40));
 
       unsubLive = onSnapshot(liveQuery, (snapshot) => {
         window.__varlabCloud.ready = true;
@@ -252,7 +252,7 @@
           : "🟢 Live Cloud Scoreboard Active";
 
         const currentEntries = [];
-        const priorLeaderboardEntries = [];
+        const priorAsLegacy = [];
 
         snapshot.forEach((docSnap) => {
           const data = docSnap.data();
@@ -260,8 +260,6 @@
           const displayName = data.verified ? `${data.name} ✓` : data.name;
           const ts = Number(data.updatedAt || data.lastPlayedAt || 0);
 
-          // Records without a current-season flag or recent timestamp belong to Legacy archive;
-          // newly posted live scores (isCurrentSeason === true) appear in Today / This Week / All Time.
           if (data.isCurrentSeason === true && ts > 0) {
             currentEntries.push({
               id: docSnap.id,
@@ -271,7 +269,7 @@
               updatedAt: ts
             });
           } else {
-            priorLeaderboardEntries.push({
+            priorAsLegacy.push({
               id: docSnap.id,
               name: displayName,
               score: data.score,
@@ -285,14 +283,14 @@
           window.__onRemoteLeaderboardUpdate(currentEntries);
         }
         if (typeof window.__onRemotePriorAsLegacyUpdate === "function") {
-          window.__onRemotePriorAsLegacyUpdate(priorLeaderboardEntries);
+          window.__onRemotePriorAsLegacyUpdate(priorAsLegacy);
         }
       }, (err) => {
         window.__varlabCloud.statusText = `🔴 Cloud Error: ${err.code || err.message}`;
       });
 
       const legacyCol = collection(db, "artifacts", APP_ID, "public", "data", "legacy_scores");
-      const legacyQuery = query(legacyCol, orderBy("score", "desc"), limit(30));
+      const legacyQuery = query(legacyCol, orderBy("score", "desc"), limit(40));
       unsubLegacy = onSnapshot(legacyQuery, (snapshot) => {
         const explicitLegacy = [];
         snapshot.forEach((docSnap) => {
@@ -336,7 +334,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" onload="window.__onKatexReady && window.__onKatexReady()"></script>
 
   <style>
     * { box-sizing: border-box; user-select: none; }
@@ -393,8 +391,27 @@
       display: block;
       width: 100%;
       height: 100%;
-      background: linear-gradient(180deg, #060913 0%, #10172a 65%, #1f1635 100%);
+      background: radial-gradient(ellipse at 50% 25%, #121833 0%, #090d1f 62%, #060914 100%);
       cursor: crosshair;
+    }
+    input[type="range"].cannon-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"].cannon-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #4ade80;
+      border: 2px solid #ecfdf5;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.7);
+      cursor: pointer;
     }
   </style>
 </head>
@@ -483,11 +500,12 @@
         <div id="step-pill-4" class="py-1 px-2 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-500 text-xs font-semibold text-center">4. Eq</div>
       </div>
 
+      <!-- Physics Problem Phrasing (Always visible) -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
         <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-slate-800">
           <span id="stage-instruction-badge" class="text-xs font-bold text-rose-300">Tap given variables:</span>
           <div class="flex items-center gap-2">
-            <span class="text-xs text-slate-400 font-semibold">
+            <span id="step1-counter-wrap" class="text-xs text-slate-400 font-semibold">
               Found: <span id="found-count" class="text-emerald-400 font-mono-tech font-bold">0</span>/<span id="total-vars-count" class="font-mono-tech">0</span>
             </span>
             <button id="hint-btn" onclick="useHint()"
@@ -504,6 +522,7 @@
         </div>
       </div>
 
+      <!-- Single Active Question Slot -->
       <div id="stage-2-panel" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm sm:text-base font-extrabold text-white">Step 2: Match Givens to Symbols</h2>
@@ -534,48 +553,128 @@
       </div>
     </section>
 
+    <!-- RAINBOW COIN CANNON VIEW -->
     <section id="cannon-view" class="hidden w-full space-y-3">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-          <h2 class="text-lg font-extrabold text-white">Rainbow Coin Cannon</h2>
-          <div class="flex items-center gap-3 text-xs font-mono-tech">
-            <span class="text-emerald-400 font-bold">Energy: <span id="cannon-base-score">0</span> pts</span>
-            <span class="text-amber-300 font-bold">Mult: <span id="cannon-mult-display">1x</span></span>
-            <span class="text-yellow-300 font-bold">Coins: <span id="cannon-final-coins">0 🪙</span></span>
+      <div class="bg-[#0b1021]/95 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+          <div class="flex items-center gap-3 flex-wrap">
+            <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Rainbow Coin Cannon</h2>
+            <div class="flex items-center gap-2 text-xs font-mono-tech">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">
+                Base: <span id="cannon-base-score">0</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">
+                Zone: <span id="cannon-zone-label">Red • 15</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-bold">
+                Targets: <span id="cannon-mult-display">1x</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Speed (1x, 4x, 16x) & Skip to Payout -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+              <button id="speed-btn-1" type="button" onclick="setCannonSpeed(1)"
+                class="px-2.5 py-1 rounded-lg font-mono-tech text-xs font-extrabold bg-amber-400 text-slate-950">
+                1x
+              </button>
+              <button id="speed-btn-4" type="button" onclick="setCannonSpeed(4)"
+                class="px-2.5 py-1 rounded-lg font-mono-tech text-xs font-bold bg-slate-900 text-slate-300 hover:bg-slate-800">
+                4x
+              </button>
+              <button id="speed-btn-16" type="button" onclick="setCannonSpeed(16)"
+                class="px-2.5 py-1 rounded-lg font-mono-tech text-xs font-bold bg-slate-900 text-slate-300 hover:bg-slate-800">
+                16x
+              </button>
+            </div>
+            <button id="skip-to-payout-btn" type="button" onclick="skipToPayout()"
+              class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 font-extrabold text-xs">
+              ⏭ Skip to Payout
+            </button>
           </div>
         </div>
 
-        <div class="relative w-full h-[340px] sm:h-[390px] rounded-2xl border border-slate-700/80 overflow-hidden">
+        <!-- Equipped Cosmetics Strip (Clearly visible in Cannon section) -->
+        <div id="cannon-equipped-strip" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+        <!-- Main Arena -->
+        <div class="relative w-full h-[360px] sm:h-[410px] rounded-2xl border border-slate-700/70 overflow-hidden shadow-inner">
           <canvas id="cannonCanvas"></canvas>
-          <div id="cannon-result-overlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-            <div class="bg-slate-900 border border-amber-500/50 rounded-2xl p-6 max-w-md w-full text-center space-y-3">
-              <div class="text-4xl">🐈‍⬛🪙</div>
-              <h3 id="cannon-result-title" class="text-xl font-extrabold text-white">Coin Payout!</h3>
-              <div class="text-3xl font-mono-tech font-extrabold text-yellow-300">+<span id="cannon-coin-tally-counter">0</span> 🪙</div>
-              <p id="cannon-result-breakdown" class="text-xs text-slate-300"></p>
-              <div class="flex flex-wrap gap-2 justify-center pt-2">
-                <button onclick="openLeaderboardModal()" class="px-4 py-2 rounded-xl bg-indigo-500/20 border border-indigo-400/50 text-indigo-200 font-bold text-xs">🏆 Scoreboard</button>
-                <button onclick="openLootboxModal()" class="px-4 py-2 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 font-bold text-xs">🎁 Crates</button>
-                <button onclick="startNewRound()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Next Round →</button>
+
+          <!-- Payout Overlay Modal -->
+          <div id="cannon-result-overlay" class="hidden absolute inset-0 bg-[#050814]/85 backdrop-blur-sm flex items-center justify-center p-4 z-20">
+            <div class="bg-[#0e1428] border border-slate-700/90 rounded-2xl p-6 sm:p-7 max-w-lg w-full text-center space-y-4 shadow-2xl">
+              <div class="w-11 h-11 mx-auto rounded-full bg-amber-400/20 border border-amber-400/60 flex items-center justify-center text-xl font-extrabold text-amber-300">
+                🪙
               </div>
+              <h3 id="cannon-result-title" class="text-2xl font-extrabold text-white tracking-tight">
+                Azure +120 Zone!
+              </h3>
+
+              <div class="bg-[#070b18] border border-slate-800 rounded-xl py-4 px-5 space-y-1">
+                <div class="text-[11px] font-mono-tech uppercase tracking-widest text-slate-400 font-bold">
+                  Coins Collected
+                </div>
+                <div class="flex items-center justify-center gap-2.5 text-4xl sm:text-5xl font-mono-tech font-extrabold text-amber-300">
+                  <span>+ <span id="cannon-coin-tally-counter">0</span></span>
+                  <span class="inline-flex w-8 h-8 rounded-full bg-amber-400 text-slate-950 text-lg items-center justify-center font-black">🪙</span>
+                </div>
+              </div>
+
+              <div id="cannon-result-breakdown" class="text-xs sm:text-sm font-mono-tech text-slate-300"></div>
+
+              <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                <button type="button" onclick="openLeaderboardModal()"
+                  class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-xs">
+                  🏆 Leaderboard
+                </button>
+                <button type="button" onclick="openLootboxModal()"
+                  class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-xs">
+                  🎁 Crates
+                </button>
+                <button type="button" onclick="openShopModal()"
+                  class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-xs">
+                  🛒 Shop
+                </button>
+              </div>
+
+              <button type="button" onclick="startNewRound()"
+                class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-105 text-slate-950 font-extrabold text-sm shadow-lg">
+                Next 3-Question Round →
+              </button>
             </div>
           </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-950/85 p-3 rounded-xl border border-slate-800">
-          <label class="flex items-center gap-2 text-xs font-bold text-slate-300">
-            Angle: <span id="angle-val-display" class="text-emerald-400 font-mono-tech">45°</span>
-            <input id="angle-slider" type="range" min="10" max="80" value="45" oninput="updateCannonAngle(this.value)" />
-          </label>
-          <button id="fire-cannon-btn" onclick="fireCannon()"
-            class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 text-white font-extrabold text-xs sm:text-sm">
-            🔥 FIRE CANNON!
-          </button>
+        <!-- Bottom Launch Bar -->
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4 bg-[#0d1326] px-4 py-3 rounded-xl border border-slate-800/90">
+          <div class="flex items-center gap-3 w-full md:w-auto flex-1">
+            <span class="text-xs sm:text-sm font-bold text-slate-200 whitespace-nowrap">
+              Launch Angle: <span id="angle-val-display" class="text-emerald-400 font-mono-tech font-extrabold">12°</span>
+            </span>
+            <input id="angle-slider" type="range" min="5" max="80" value="12"
+              class="cannon-slider flex-1 max-w-xs" oninput="updateCannonAngle(this.value)" />
+          </div>
+
+          <div class="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
+            <div class="text-xs sm:text-sm font-mono-tech text-slate-300 whitespace-nowrap">
+              Power: <strong id="cannon-power-display" class="text-cyan-400 font-extrabold">280%</strong>
+              <span class="mx-1.5 text-slate-600">•</span>
+              Flame: <strong id="cannon-flame-display" class="text-sky-300 font-extrabold">Thermal Exhaust</strong>
+            </div>
+
+            <button id="fire-cannon-btn" type="button" onclick="fireCannon()"
+              class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:brightness-105 text-white font-extrabold text-xs sm:text-sm shadow-lg whitespace-nowrap">
+              🔥 FIRE CANNON!
+            </button>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- SCOREBOARD MODAL -->
   <div id="leaderboard-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
       <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3">
@@ -626,6 +725,7 @@
     </div>
   </div>
 
+  <!-- LOCKER & CRATES MODAL -->
   <div id="lootbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
     <div class="bg-slate-900 border border-rose-500/40 rounded-2xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
@@ -660,6 +760,7 @@
     </div>
   </div>
 
+  <!-- SHOP MODAL -->
   <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -673,6 +774,7 @@
     </div>
   </div>
 
+  <!-- AUTH MODAL -->
   <div id="varlab-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 text-slate-100 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -730,7 +832,117 @@
     }
 
     /* =========================================================================
-       1. MODULAR QUESTION LOADER (question_module.json first)
+       SOUND EFFECTS (Rewarding Chime + Coin Stacking Sound <= 5s)
+       ========================================================================= */
+    let audioCtx = null;
+    let isMuted = false;
+    let lastCoinTickTime = 0;
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById("mute-icon").textContent = isMuted ? "🔇" : "🔊";
+    }
+
+    function ensureAudioContext() {
+      if (isMuted) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playRewardSound(comboStep = 1) {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const baseFreq = 523.25 * Math.pow(1.06, Math.min(8, comboStep));
+        const notes = [baseFreq, baseFreq * 1.25, baseFreq * 1.5];
+
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.055 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.055 + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.055);
+          osc.stop(now + idx * 0.055 + 0.25);
+        });
+      } catch (_) {}
+    }
+
+    // Crisp metallic coin-stack clink that rises subtly as stack grows
+    function playCoinStackTick(progressRatio = 0.5) {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const nowMs = performance.now();
+      if (nowMs - lastCoinTickTime < 45) return;
+      lastCoinTickTime = nowMs;
+
+      try {
+        const t = ctx.currentTime;
+        const pitch = 980 + Math.min(1, Math.max(0, progressRatio)) * 520;
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc1.type = "sine";
+        osc2.type = "triangle";
+        osc1.frequency.setValueAtTime(pitch, t);
+        osc1.frequency.exponentialRampToValueAtTime(pitch * 1.32, t + 0.055);
+        osc2.frequency.setValueAtTime(pitch * 2.01, t);
+        osc2.frequency.exponentialRampToValueAtTime(pitch * 2.45, t + 0.045);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(0.075, t + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0007, t + 0.075);
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(t);
+        osc2.start(t);
+        osc1.stop(t + 0.08);
+        osc2.stop(t + 0.08);
+      } catch (_) {}
+    }
+
+    /* =========================================================================
+       LATEX / MATH FORMATTER
+       ========================================================================= */
+    function renderTexRaw(tex) {
+      if (!tex) return "";
+      if (window.katex && typeof window.katex.renderToString === "function") {
+        try {
+          return window.katex.renderToString(String(tex), { throwOnError: false });
+        } catch (_) {}
+      }
+      return String(tex);
+    }
+
+    function formatMathText(str) {
+      if (!str) return "";
+      let out = String(str);
+      out = out.replace(/\$([^$]+)\$/g, (_, expr) => renderTexRaw(expr.trim()));
+      out = out.replace(/\(([^()]*(\\[a-zA-Z]+|[_^])[^()]*)\)/g, (_, inner) => {
+        return `(${renderTexRaw(inner.trim())})`;
+      });
+      out = out.replace(/(\\(?:frac|sqrt)\{[^}]*\}(?:\{[^}]*\})?)/g, (m) => renderTexRaw(m));
+      out = out.replace(/(?![^<]*>)(\\(?:rho|mu|theta|phi|omega|alpha|beta|gamma|Delta)\b|[A-Za-z](?:_\{[^}]+\}|_[A-Za-z0-9]+))/g, (m) => {
+        return renderTexRaw(m);
+      });
+      return out;
+    }
+
+    /* =========================================================================
+       1. MODULAR QUESTION LOADER
        ========================================================================= */
     const FALLBACK_QUESTIONS_MODULE = {
       bank: [
@@ -745,9 +957,9 @@
             { t: "2.0 m/s²", v: "ax", sym: "a_x", desc: "Acceleration", esDesc: "Aceleración" },
             { t: "for" },
             { t: "5.0 s.", v: "t", sym: "t", desc: "Time", esDesc: "Tiempo" },
-            { t: "Find its final velocity v_x." }
+            { t: "Find its final velocity (v_x)." }
           ],
-          hint: "Use v_x = v_{x0} + a_x t.",
+          hint: "Use $v_x = v_{x0} + a_x t$.",
           unknownOptions: [
             { en: "Final Velocity (v_x)", es: "Velocidad final (v_x)", correct: true },
             { en: "Initial Velocity (v_{x0})", es: "Velocidad inicial (v_{x0})", correct: false },
@@ -755,10 +967,10 @@
           ],
           equations: [
             { tex: "v_x = v_{x0} + a_x t", correct: true },
-            { tex: "v_{x0} = v_x - a_x t", correct: false, whyWrong: "This isolates initial velocity v_{x0}." },
-            { tex: "a_x = \\frac{v_x - v_{x0}}{t}", correct: false, whyWrong: "This isolates acceleration a_x." }
+            { tex: "v_{x0} = v_x - a_x t", correct: false, whyWrong: "This isolates initial velocity (v_{x0})." },
+            { tex: "a_x = \\frac{v_x - v_{x0}}{t}", correct: false, whyWrong: "This isolates acceleration (a_x)." }
           ],
-          explanation: "v_x = v_{x0} + a_x t directly solves for final velocity."
+          explanation: "$v_x = v_{x0} + a_x t$ directly solves for final velocity."
         },
         {
           id: "em_rho_rho",
@@ -769,11 +981,11 @@
             { t: "24.0 kg", v: "m", sym: "m", desc: "Mass", esDesc: "Masa" },
             { t: "sample occupies" },
             { t: "3.0 m³.", v: "V", sym: "V", desc: "Volume", esDesc: "Volumen" },
-            { t: "Find density rho." }
+            { t: "Find density (\\rho)." }
           ],
-          hint: "Divide mass by volume.",
+          hint: "Divide mass by volume: $\\rho = \\frac{m}{V}$.",
           unknownOptions: [
-            { en: "Density (rho)", es: "Densidad (rho)", correct: true },
+            { en: "Density (\\rho)", es: "Densidad (\\rho)", correct: true },
             { en: "Mass (m)", es: "Masa (m)", correct: false },
             { en: "Volume (V)", es: "Volumen (V)", correct: false }
           ],
@@ -782,7 +994,7 @@
             { tex: "m = \\rho V", correct: false, whyWrong: "This isolates mass m." },
             { tex: "V = \\frac{m}{\\rho}", correct: false, whyWrong: "This isolates volume V." }
           ],
-          explanation: "\\rho = m / V directly calculates density."
+          explanation: "$\\rho = \\frac{m}{V}$ directly calculates density."
         },
         {
           id: "chem_mol_M",
@@ -793,9 +1005,9 @@
             { t: "1.50 mol", v: "n", sym: "n", desc: "Moles of Solute", esDesc: "Moles de soluto" },
             { t: "of solute in" },
             { t: "3.00 L", v: "V", sym: "V", desc: "Solution Volume", esDesc: "Volumen de solución" },
-            { t: "of solution. Find molarity M." }
+            { t: "of solution. Find molarity (M)." }
           ],
-          hint: "Divide moles by liters of solution.",
+          hint: "Divide moles by liters of solution: $M = \\frac{n}{V}$.",
           unknownOptions: [
             { en: "Molarity (M)", es: "Molaridad (M)", correct: true },
             { en: "Moles (n)", es: "Moles (n)", correct: false },
@@ -806,7 +1018,7 @@
             { tex: "n = M V", correct: false, whyWrong: "This isolates moles n." },
             { tex: "V = \\frac{n}{M}", correct: false, whyWrong: "This isolates volume V." }
           ],
-          explanation: "M = n / V directly solves for molarity."
+          explanation: "$M = \\frac{n}{V}$ directly solves for molarity."
         }
       ]
     };
@@ -836,7 +1048,7 @@
     }
 
     /* =========================================================================
-       2. COSMETICS CATALOG (Balerion + 62 Items = 63) & DROP RATES (0.5% / 3.5%)
+       2. COSMETICS CATALOG (63 ITEMS) & CRATE ODDS (0.5% MYTHIC / 3.5% LEG)
        ========================================================================= */
     const RARITY_STYLES = {
       common:    { label: "COMMON",    badge: "bg-slate-700 text-slate-200 border border-slate-500" },
@@ -940,9 +1152,9 @@
     ];
 
     /* =========================================================================
-       3. STATE & SCOREBOARD (TODAY = 24H ROLLING, THIS WEEK, ALL TIME, LEGACY)
+       3. STATE & SCOREBOARD
        ========================================================================= */
-    const STORAGE_KEY = "varlab_save_v5";
+    const STORAGE_KEY = "varlab_save_v7";
 
     const state = {
       subjects: { mechanics: true, em: false, chem: false },
@@ -953,6 +1165,10 @@
       roundQuestions: [],
       currentQuestion: null,
       stage: 1,
+      step1Done: false,
+      step2Done: false,
+      step3Done: false,
+      step4Done: false,
       foundVarKeys: new Set(),
       matchedVarKeys: new Set(),
       selectedChipKey: null,
@@ -974,7 +1190,7 @@
 
     function loadSavedState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("varlab_save_v6");
         if (raw) {
           const d = JSON.parse(raw);
           if (typeof d.totalScore === "number") state.totalScore = d.totalScore;
@@ -1005,9 +1221,43 @@
       } catch (_) {}
     }
 
+    function getEquippedSet() {
+      return {
+        avatar: COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.avatar) || COSMETICS_CATALOG[0],
+        cannon: COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.cannon) || COSMETICS_CATALOG.find(c => c.slot === "cannon"),
+        ball: COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.ball) || COSMETICS_CATALOG.find(c => c.slot === "ball"),
+        trail: COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.trail) || COSMETICS_CATALOG.find(c => c.slot === "trail"),
+        effect: COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.effect) || COSMETICS_CATALOG.find(c => c.slot === "effect")
+      };
+    }
+
+    function renderEquippedStripInCannon() {
+      const strip = document.getElementById("cannon-equipped-strip");
+      if (!strip) return;
+      const eq = getEquippedSet();
+      const slots = [
+        { label: "Avatar", item: eq.avatar },
+        { label: "Cannon", item: eq.cannon },
+        { label: "Projectile", item: eq.ball },
+        { label: "Trail", item: eq.trail },
+        { label: "Burst FX", item: eq.effect }
+      ];
+      strip.innerHTML = slots.map(s => `
+        <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950/90 border border-slate-800/90">
+          <span class="text-lg leading-none">${s.item.icon}</span>
+          <div class="min-w-0">
+            <div class="text-[10px] font-mono-tech uppercase text-slate-400 leading-tight">${s.label}</div>
+            <div class="text-xs font-extrabold text-white truncate">${s.item.name}</div>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("cannon-flame-display").textContent = eq.trail.name;
+    }
+
     function updateHUD() {
-      const av = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.avatar) || COSMETICS_CATALOG[0];
-      document.getElementById("hud-avatar-icon").textContent = av.icon;
+      const eq = getEquippedSet();
+      document.getElementById("hud-avatar-icon").textContent = eq.avatar.icon;
       document.getElementById("hud-coins").textContent = Math.floor(state.coins).toLocaleString();
       document.getElementById("lootbox-coin-balance").textContent = `${Math.floor(state.coins).toLocaleString()} 🪙`;
       document.getElementById("shop-coin-balance").textContent = `${Math.floor(state.coins).toLocaleString()} 🪙`;
@@ -1016,17 +1266,11 @@
       document.getElementById("lb-player-score").textContent = `${state.totalScore.toLocaleString()} pts`;
       const pct = Math.min(100, Math.max(0, (state.roundScore / 600) * 100));
       document.getElementById("points-meter-fill").style.width = `${pct}%`;
-    }
-
-    function renderTex(tex) {
-      if (window.katex && typeof window.katex.renderToString === "function") {
-        try { return window.katex.renderToString(tex, { throwOnError: false }); } catch (_) {}
-      }
-      return tex;
+      renderEquippedStripInCannon();
     }
 
     /* =========================================================================
-       4. MODULAR QUIZ FLOW (STEPS 1 - 4)
+       4. MODULAR QUIZ FLOW
        ========================================================================= */
     function getActiveSubjects() {
       return Object.entries(state.subjects).filter(([, on]) => on).map(([k]) => k);
@@ -1047,6 +1291,7 @@
     }
 
     function startNewRound() {
+      stopCoinTallyAnimation();
       document.getElementById("cannon-view").classList.add("hidden");
       document.getElementById("quiz-view").classList.remove("hidden");
       state.roundScore = 0;
@@ -1061,25 +1306,70 @@
       loadQuestion(0);
     }
 
+    function syncActiveStepVisibility() {
+      document.getElementById("stage-2-panel").classList.toggle("hidden", state.stage !== 2 || state.step2Done);
+      document.getElementById("stage-3-panel").classList.toggle("hidden", state.stage !== 3 || state.step3Done);
+      document.getElementById("stage-4-panel").classList.toggle("hidden", state.stage !== 4);
+      document.getElementById("step1-counter-wrap").classList.toggle("hidden", state.step1Done);
+
+      const badge = document.getElementById("stage-instruction-badge");
+      if (state.stage === 1 && !state.step1Done) {
+        badge.textContent = "Step 1: Tap given quantities in the problem:";
+      } else if (state.stage === 2 && !state.step2Done) {
+        badge.textContent = "Step 2: Match each given value to its symbol:";
+      } else if (state.stage === 3 && !state.step3Done) {
+        badge.textContent = "Step 3: Identify what the problem asks you to find:";
+      } else {
+        badge.textContent = "Step 4: Choose the equation that solves for the target:";
+      }
+    }
+
     function loadQuestion(idx) {
       state.questionIndex = idx;
       state.currentQuestion = state.roundQuestions[idx];
       state.stage = 1;
+      state.step1Done = false;
+      state.step2Done = false;
+      state.step3Done = false;
+      state.step4Done = false;
       state.foundVarKeys.clear();
       state.matchedVarKeys.clear();
       state.selectedChipKey = null;
       state.hintUsed = false;
+
       document.getElementById("hud-q-num").textContent = String(idx + 1);
       document.getElementById("hint-box").classList.add("hidden");
-      document.getElementById("stage-2-panel").classList.add("hidden");
-      document.getElementById("stage-3-panel").classList.add("hidden");
-      document.getElementById("stage-4-panel").classList.add("hidden");
       document.getElementById("question-complete-bar").classList.add("hidden");
       document.getElementById("wrong-equation-feedback").classList.add("hidden");
+
       updateStepPills();
+      syncActiveStepVisibility();
       renderProblemTokens();
       updateHUD();
     }
+
+    function rerenderCurrentQuestionMath() {
+      if (!state.currentQuestion) return;
+      renderProblemTokens();
+      if (!document.getElementById("hint-box").classList.contains("hidden")) {
+        document.getElementById("hint-text").innerHTML = formatMathText(state.currentQuestion.hint || "");
+      }
+      if (state.stage === 2 && !state.step2Done) renderStage2();
+      if (state.stage === 3 && !state.step3Done) renderStage3();
+      if (state.stage === 4) {
+        renderStage4();
+        if (!document.getElementById("question-complete-bar").classList.contains("hidden")) {
+          document.getElementById("equation-explanation").innerHTML = formatMathText(state.currentQuestion.explanation || "");
+        }
+      }
+    }
+
+    window.__onKatexReady = function () {
+      rerenderCurrentQuestionMath();
+      if (!document.getElementById("lootbox-modal").classList.contains("hidden")) {
+        renderCosmeticsLocker();
+      }
+    };
 
     function updateStepPills() {
       for (let s = 1; s <= 4; s++) {
@@ -1106,22 +1396,25 @@
       (state.currentQuestion.segments || []).forEach((seg, idx) => {
         const span = document.createElement("span");
         span.className = "problem-token";
-        span.textContent = seg.t;
+        span.innerHTML = formatMathText(seg.t);
         if (seg.v) {
           const key = `${seg.v}_${idx}`;
           if (state.foundVarKeys.has(key)) span.classList.add("token-found");
           span.addEventListener("click", () => {
-            if (state.stage !== 1 || state.foundVarKeys.has(key)) return;
+            if (state.stage !== 1 || state.step1Done || state.foundVarKeys.has(key)) return;
             state.foundVarKeys.add(key);
             span.classList.add("token-found");
+            playRewardSound(state.foundVarKeys.size);
             state.roundScore += 50;
             state.totalScore += 50;
             document.getElementById("found-count").textContent = String(state.foundVarKeys.size);
             updateHUD();
             saveGameState();
             if (state.foundVarKeys.size >= givens.length) {
+              state.step1Done = true;
               state.stage = 2;
               updateStepPills();
+              syncActiveStepVisibility();
               renderStage2();
             }
           });
@@ -1132,7 +1425,7 @@
 
     function useHint() {
       if (!state.currentQuestion) return;
-      document.getElementById("hint-text").textContent = state.currentQuestion.hint || "Look for quantities and units.";
+      document.getElementById("hint-text").innerHTML = formatMathText(state.currentQuestion.hint || "Look for quantities and units.");
       document.getElementById("hint-box").classList.remove("hidden");
     }
 
@@ -1151,45 +1444,50 @@
         desc: seg.desc
       }));
 
-      document.getElementById("match-progress-label").textContent = `0 / ${givens.length} Matched`;
+      document.getElementById("match-progress-label").textContent = `${state.matchedVarKeys.size} / ${givens.length} Matched`;
 
       givens.forEach(g => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "drag-chip px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold text-white";
-        chip.textContent = g.text;
-        chip.addEventListener("click", () => {
-          state.selectedChipKey = g.key;
-          pool.querySelectorAll("button").forEach(b => b.classList.remove("selected-chip"));
-          chip.classList.add("selected-chip");
-        });
-        pool.appendChild(chip);
+        const alreadyMatched = state.matchedVarKeys.has(g.key);
+        if (!alreadyMatched) {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "drag-chip px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold text-white";
+          chip.innerHTML = formatMathText(g.text);
+          if (state.selectedChipKey === g.key) chip.classList.add("selected-chip");
+          chip.addEventListener("click", () => {
+            state.selectedChipKey = g.key;
+            pool.querySelectorAll("button").forEach(b => b.classList.remove("selected-chip"));
+            chip.classList.add("selected-chip");
+          });
+          pool.appendChild(chip);
+        }
 
         const slot = document.createElement("div");
-        slot.className = "drop-slot p-3 rounded-xl bg-slate-950 border-2 border-dashed border-slate-700 flex items-center justify-between";
+        slot.className = `drop-slot p-3 rounded-xl bg-slate-950 border-2 ${alreadyMatched ? "matched-slot" : "border-dashed border-slate-700"} flex items-center justify-between`;
         slot.innerHTML = `
           <div>
-            <div class="text-sm font-bold text-cyan-300">${renderTex(g.sym || "x")}</div>
-            <div class="text-[11px] text-slate-400">${g.desc || ""}</div>
+            <div class="text-sm font-bold text-cyan-300">${renderTexRaw(g.sym || "x")}</div>
+            <div class="text-[11px] text-slate-400">${formatMathText(g.desc || "")}</div>
           </div>
-          <span class="slot-status text-xs font-mono-tech text-slate-400">Tap to match</span>
+          <span class="slot-status text-xs font-mono-tech ${alreadyMatched ? "text-emerald-300 font-bold" : "text-slate-400"}">${alreadyMatched ? `✓ ${g.text}` : "Tap to match"}</span>
         `;
         slot.addEventListener("click", () => {
           if (state.selectedChipKey === g.key && !state.matchedVarKeys.has(g.key)) {
             state.matchedVarKeys.add(g.key);
-            slot.classList.add("matched-slot");
-            slot.querySelector(".slot-status").textContent = `✓ ${g.text}`;
-            slot.querySelector(".slot-status").className = "slot-status text-xs font-mono-tech text-emerald-300 font-bold";
             state.selectedChipKey = null;
+            playRewardSound(state.matchedVarKeys.size + 2);
             state.roundScore += 50;
             state.totalScore += 50;
-            document.getElementById("match-progress-label").textContent = `${state.matchedVarKeys.size} / ${givens.length} Matched`;
             updateHUD();
             saveGameState();
             if (state.matchedVarKeys.size >= givens.length) {
+              state.step2Done = true;
               state.stage = 3;
               updateStepPills();
+              syncActiveStepVisibility();
               renderStage3();
+            } else {
+              renderStage2();
             }
           }
         });
@@ -1206,13 +1504,16 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "p-3 rounded-xl bg-slate-950 border border-slate-700 hover:border-amber-400 text-left text-xs sm:text-sm font-bold text-white";
-        btn.textContent = opt.en;
+        btn.innerHTML = formatMathText(opt.en);
         btn.addEventListener("click", () => {
           if (opt.correct) {
+            state.step3Done = true;
+            playRewardSound(5);
             state.roundScore += 75;
             state.totalScore += 75;
             state.stage = 4;
             updateStepPills();
+            syncActiveStepVisibility();
             renderStage4();
             updateHUD();
             saveGameState();
@@ -1231,14 +1532,16 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "p-3.5 rounded-xl bg-slate-950 border border-slate-700 hover:border-emerald-400 text-white text-base";
-        btn.innerHTML = renderTex(eq.tex);
+        btn.innerHTML = renderTexRaw(eq.tex);
         btn.addEventListener("click", () => {
           const fb = document.getElementById("wrong-equation-feedback");
           if (eq.correct) {
+            state.step4Done = true;
             fb.classList.add("hidden");
+            playRewardSound(7);
             state.roundScore += 125;
             state.totalScore += 125;
-            document.getElementById("equation-explanation").textContent = state.currentQuestion.explanation || "Correct!";
+            document.getElementById("equation-explanation").innerHTML = formatMathText(state.currentQuestion.explanation || "Correct!");
             document.getElementById("question-complete-bar").classList.remove("hidden");
             document.getElementById("next-question-btn").textContent =
               state.questionIndex < 2 ? "Next Question →" : "🚀 Go to Coin Cannon!";
@@ -1246,7 +1549,7 @@
             saveGameState();
           } else {
             fb.classList.remove("hidden");
-            document.getElementById("wrong-equation-text").textContent = eq.whyWrong || "Check which variable is isolated.";
+            document.getElementById("wrong-equation-text").innerHTML = formatMathText(eq.whyWrong || "Check which variable is isolated.");
           }
         });
         grid.appendChild(btn);
@@ -1262,78 +1565,406 @@
     }
 
     /* =========================================================================
-       5. CANNON ROUND
+       5. RAINBOW COIN CANNON (1x / 4x / 16x, SKIP TO PAYOUT, <=5s COIN STACK)
        ========================================================================= */
-    const cannonState = { angleDeg: 45, fired: false, x: 70, y: 250, vx: 0, vy: 0, animId: null };
+    const LANDING_ZONES = [
+      { name: "Red",       coins: 15,  color: "#c93b2b" },
+      { name: "Vermilion", coins: 30,  color: "#d45a22" },
+      { name: "Amber",     coins: 50,  color: "#d6921d" },
+      { name: "Emerald",   coins: 80,  color: "#1f9d68" },
+      { name: "Azure",     coins: 120, color: "#1d70b8" },
+      { name: "Violet",    coins: 200, color: "#6d48c7" }
+    ];
+
+    const cannonState = {
+      angleDeg: 12,
+      speedMult: 1,
+      fired: false,
+      settled: false,
+      x: 90,
+      y: 280,
+      vx: 0,
+      vy: 0,
+      targetMult: 1,
+      hitTargets: new Set(),
+      trailPoints: [],
+      burstParticles: [],
+      stars: [],
+      targets: [],
+      animId: null,
+      tallyRafId: null
+    };
+
+    function initCannonScene() {
+      const canvas = document.getElementById("cannonCanvas");
+      canvas.width = Math.max(480, canvas.parentElement.clientWidth || 840);
+      canvas.height = Math.max(320, canvas.parentElement.clientHeight || 400);
+
+      cannonState.stars = Array.from({ length: 75 }, (_, i) => ({
+        x: ((i * 197) % 1000) / 1000 * canvas.width,
+        y: ((i * 313) % 720) / 720 * (canvas.height - 44),
+        r: (i % 3 === 0) ? 1.5 : 1,
+        alpha: 0.25 + ((i * 37) % 55) / 100
+      }));
+
+      cannonState.targets = [
+        { id: "t1", label: "x2", mult: 2, xFrac: 0.50, yFrac: 0.44, hit: false },
+        { id: "t2", label: "x3", mult: 3, xFrac: 0.72, yFrac: 0.30, hit: false },
+        { id: "t3", label: "x5", mult: 5, xFrac: 0.87, yFrac: 0.52, hit: false }
+      ];
+
+      resetCannonProjectile();
+    }
+
+    function resetCannonProjectile() {
+      const canvas = document.getElementById("cannonCanvas");
+      const zoneH = 38;
+      const groundY = canvas.height - zoneH;
+      cannonState.fired = false;
+      cannonState.settled = false;
+      cannonState.targetMult = 1;
+      cannonState.hitTargets.clear();
+      cannonState.targets.forEach(t => { t.hit = false; });
+      cannonState.trailPoints = [];
+      cannonState.burstParticles = [];
+      cannonState.x = 76;
+      cannonState.y = groundY - 14;
+      cannonState.vx = 0;
+      cannonState.vy = 0;
+      document.getElementById("cannon-mult-display").textContent = "1x";
+      document.getElementById("cannon-zone-label").textContent = "Red • 15";
+      document.getElementById("fire-cannon-btn").disabled = false;
+    }
+
     function openCannonEarly() { openCannonRound(); }
+
     function openCannonRound() {
+      stopCoinTallyAnimation();
       document.getElementById("quiz-view").classList.add("hidden");
       document.getElementById("cannon-view").classList.remove("hidden");
       document.getElementById("cannon-result-overlay").classList.add("hidden");
-      cannonState.fired = false;
-      document.getElementById("fire-cannon-btn").disabled = false;
-      document.getElementById("cannon-base-score").textContent = String(state.roundScore);
-      const canvas = document.getElementById("cannonCanvas");
-      canvas.width = canvas.parentElement.clientWidth || 800;
-      canvas.height = canvas.parentElement.clientHeight || 360;
-      cannonState.x = 70;
-      cannonState.y = canvas.height - 50;
+
+      const baseEnergy = Math.max(100, state.roundScore || 350);
+      document.getElementById("cannon-base-score").textContent = String(baseEnergy);
+      updateHUD();
+      initCannonScene();
       if (cannonState.animId) cancelAnimationFrame(cannonState.animId);
       renderCannonFrame();
     }
-    function updateCannonAngle(val) {
-      cannonState.angleDeg = Number(val) || 45;
-      document.getElementById("angle-val-display").textContent = `${cannonState.angleDeg}°`;
+
+    function setCannonSpeed(mult) {
+      cannonState.speedMult = mult;
+      [1, 4, 16].forEach(s => {
+        const btn = document.getElementById(`speed-btn-${s}`);
+        if (!btn) return;
+        btn.className = (s === mult)
+          ? "px-2.5 py-1 rounded-lg font-mono-tech text-xs font-extrabold bg-amber-400 text-slate-950"
+          : "px-2.5 py-1 rounded-lg font-mono-tech text-xs font-bold bg-slate-900 text-slate-300 hover:bg-slate-800";
+      });
     }
+
+    function updateCannonAngle(val) {
+      cannonState.angleDeg = Number(val) || 12;
+      document.getElementById("angle-val-display").textContent = `${cannonState.angleDeg}°`;
+      const powerPct = Math.round(160 + (cannonState.angleDeg / 80) * 220);
+      document.getElementById("cannon-power-display").textContent = `${powerPct}%`;
+    }
+
     function fireCannon() {
-      if (cannonState.fired) return;
+      if (cannonState.fired || cannonState.settled) return;
       cannonState.fired = true;
       document.getElementById("fire-cannon-btn").disabled = true;
+
       const rad = (cannonState.angleDeg * Math.PI) / 180;
-      const spd = 12 + Math.min(18, state.roundScore / 45);
-      cannonState.vx = Math.cos(rad) * spd;
-      cannonState.vy = -Math.sin(rad) * spd;
+      const baseEnergy = Math.max(100, state.roundScore || 350);
+      const speed = 13.5 + Math.min(13, baseEnergy / 75);
+      cannonState.vx = Math.cos(rad) * speed;
+      cannonState.vy = -Math.sin(rad) * speed;
+      playRewardSound(3);
     }
-    function renderCannonFrame() {
+
+    function skipToPayout() {
+      if (cannonState.settled) return;
       const canvas = document.getElementById("cannonCanvas");
-      const ctx = canvas.getContext("2d");
-      const groundY = canvas.height - 40;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(0, groundY, canvas.width, 40);
+      const zoneH = 38;
+      const groundY = canvas.height - zoneH;
 
-      const eqAv = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.avatar) || COSMETICS_CATALOG[0];
-      ctx.font = "26px sans-serif";
-      ctx.fillText(eqAv.icon, 20, groundY - 8);
+      // Pick landing zone based on angle & speedMult
+      const idx = Math.min(
+        LANDING_ZONES.length - 1,
+        Math.max(0, Math.floor(((cannonState.angleDeg / 80) * 0.75 + (cannonState.speedMult === 16 ? 0.25 : cannonState.speedMult === 4 ? 0.1 : 0)) * LANDING_ZONES.length))
+      );
+      const zone = LANDING_ZONES[idx];
+      const zoneW = canvas.width / LANDING_ZONES.length;
+      cannonState.x = Math.min(canvas.width - 28, Math.max(95, (idx + 0.55) * zoneW));
+      cannonState.y = groundY - 12;
+      cannonState.fired = false;
+      cannonState.settled = true;
 
-      if (cannonState.fired) {
-        cannonState.vy += 0.35;
-        cannonState.x += cannonState.vx;
-        cannonState.y += cannonState.vy;
-        if (cannonState.y >= groundY - 10) {
-          cannonState.y = groundY - 10;
-          const earned = Math.max(50, Math.round(state.roundScore * 0.4 + 75));
-          state.coins += earned;
-          saveGameState();
-          updateHUD();
-          document.getElementById("cannon-final-coins").textContent = `${earned} 🪙`;
-          document.getElementById("cannon-coin-tally-counter").textContent = String(earned);
-          document.getElementById("cannon-result-title").textContent = `Landed at ${Math.round(cannonState.x)}px!`;
-          document.getElementById("cannon-result-breakdown").textContent = `Converted ${state.roundScore} round energy into ${earned} coins.`;
-          document.getElementById("cannon-result-overlay").classList.remove("hidden");
-          return;
+      const boostMult = cannonState.targetMult > 1 ? cannonState.targetMult : 2;
+      finalizeCannonPayout(zone, boostMult, { fastCountUp: true });
+    }
+
+    function finalizeCannonPayout(zone, targetMult, opts = {}) {
+      const baseEnergy = Math.max(100, state.roundScore || 350);
+      const zoneBonus = zone.coins * 8;
+      const earnedCoins = Math.max(50, Math.round((baseEnergy * 0.65 + zoneBonus) * targetMult));
+
+      state.coins += earnedCoins;
+      saveGameState();
+      updateHUD();
+
+      document.getElementById("cannon-result-title").textContent = `${zone.name} +${zone.coins} Zone!`;
+      document.getElementById("cannon-result-breakdown").textContent =
+        `Base ${baseEnergy} • Zone +${zoneBonus} • Target ${targetMult}x`;
+      document.getElementById("cannon-result-overlay").classList.remove("hidden");
+
+      animateCoinCountUp(earnedCoins, opts.fastCountUp ? 900 : 2400);
+    }
+
+    function stopCoinTallyAnimation() {
+      if (cannonState.tallyRafId) {
+        cancelAnimationFrame(cannonState.tallyRafId);
+        cannonState.tallyRafId = null;
+      }
+    }
+
+    // Coin stacking sound during count-up, strictly <= 5000ms
+    function animateCoinCountUp(targetTotal, desiredDurationMs = 2400) {
+      stopCoinTallyAnimation();
+      const counterEl = document.getElementById("cannon-coin-tally-counter");
+      const durationMs = Math.min(5000, Math.max(450, desiredDurationMs));
+      const startTime = performance.now();
+      let lastSoundStep = -1;
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const currentVal = Math.round(eased * targetTotal);
+        counterEl.textContent = currentVal.toLocaleString();
+
+        const soundBucket = Math.floor(progress * 22);
+        if (soundBucket > lastSoundStep && progress < 1) {
+          lastSoundStep = soundBucket;
+          playCoinStackTick(progress);
+        }
+
+        if (progress < 1) {
+          cannonState.tallyRafId = requestAnimationFrame(step);
+        } else {
+          counterEl.textContent = targetTotal.toLocaleString();
+          playRewardSound(8);
+          cannonState.tallyRafId = null;
         }
       }
-      const eqBall = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.ball) || COSMETICS_CATALOG[2];
-      ctx.fillStyle = eqBall.color || "#38bdf8";
+
+      cannonState.tallyRafId = requestAnimationFrame(step);
+    }
+
+    function spawnImpactBurst(x, y, color) {
+      for (let i = 0; i < 18; i++) {
+        const ang = (Math.PI * 2 * i) / 18;
+        const spd = 1.5 + (i % 4) * 1.1;
+        cannonState.burstParticles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.2,
+          life: 1.0,
+          color
+        });
+      }
+    }
+
+    function renderCannonFrame() {
+      const canvas = document.getElementById("cannonCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const zoneH = 38;
+      const groundY = h - zoneH;
+      const eq = getEquippedSet();
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Stars
+      cannonState.stars.forEach(s => {
+        ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Multiplier Target Boxes (x2, x3, x5)
+      cannonState.targets.forEach(t => {
+        const tx = t.xFrac * w;
+        const ty = t.yFrac * groundY;
+        const bw = 54;
+        const bh = 46;
+        ctx.save();
+        ctx.shadowColor = t.hit ? "#4ade80" : "#facc15";
+        ctx.shadowBlur = t.hit ? 18 : 11;
+        ctx.fillStyle = t.hit ? "rgba(22, 101, 52, 0.72)" : "rgba(30, 27, 16, 0.85)";
+        ctx.strokeStyle = t.hit ? "#4ade80" : "#eab308";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(tx - bw / 2, ty - bh / 2, bw, bh, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = t.hit ? "#bbf7d0" : "#fef08a";
+        ctx.font = "bold 15px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(t.label, tx, ty);
+        ctx.restore();
+      });
+
+      // Physics Step (scaled by 1x / 4x / 16x)
+      if (cannonState.fired && !cannonState.settled) {
+        const subSteps = cannonState.speedMult;
+        for (let step = 0; step < subSteps; step++) {
+          cannonState.vy += 0.24;
+          cannonState.x += cannonState.vx;
+          cannonState.y += cannonState.vy;
+
+          cannonState.trailPoints.push({
+            x: cannonState.x,
+            y: cannonState.y,
+            age: 0
+          });
+          if (cannonState.trailPoints.length > 45) cannonState.trailPoints.shift();
+
+          // Check target hits
+          cannonState.targets.forEach(t => {
+            if (!t.hit) {
+              const tx = t.xFrac * w;
+              const ty = t.yFrac * groundY;
+              if (Math.abs(cannonState.x - tx) < 34 && Math.abs(cannonState.y - ty) < 30) {
+                t.hit = true;
+                cannonState.targetMult *= t.mult;
+                document.getElementById("cannon-mult-display").textContent = `${cannonState.targetMult}x`;
+                playRewardSound(4 + t.mult);
+                spawnImpactBurst(tx, ty, "#facc15");
+              }
+            }
+          });
+
+          // Right wall bounce
+          if (cannonState.x > w - 16) {
+            cannonState.x = w - 16;
+            cannonState.vx *= -0.65;
+          }
+
+          // Ground landing
+          if (cannonState.y >= groundY - 12) {
+            cannonState.y = groundY - 12;
+            cannonState.fired = false;
+            cannonState.settled = true;
+            const zoneW = w / LANDING_ZONES.length;
+            const zIdx = Math.min(LANDING_ZONES.length - 1, Math.max(0, Math.floor(cannonState.x / zoneW)));
+            const landedZone = LANDING_ZONES[zIdx];
+            document.getElementById("cannon-zone-label").textContent = `${landedZone.name} • ${landedZone.coins}`;
+            spawnImpactBurst(cannonState.x, groundY - 6, eq.effect.burstColor || landedZone.color);
+            finalizeCannonPayout(landedZone, cannonState.targetMult, { fastCountUp: cannonState.speedMult >= 4 });
+            break;
+          }
+        }
+      }
+
+      // Draw Equipped Trail
+      const trailColors = eq.trail.colors || ["#fb923c", "#fde047"];
+      cannonState.trailPoints.forEach((pt, idx) => {
+        const ratio = (idx + 1) / cannonState.trailPoints.length;
+        ctx.fillStyle = trailColors[idx % trailColors.length];
+        ctx.globalAlpha = Math.max(0.08, ratio * 0.72);
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4 + ratio * 7, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Draw Impact Burst Particles
+      for (let i = cannonState.burstParticles.length - 1; i >= 0; i--) {
+        const p = cannonState.burstParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12;
+        p.life -= 0.04;
+        if (p.life <= 0) {
+          cannonState.burstParticles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4 * p.life + 1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Draw Equipped Cannon Barrel + Avatar beside it
+      const pivotX = 64;
+      const pivotY = groundY - 14;
+      const rad = (-cannonState.angleDeg * Math.PI) / 180;
+
+      ctx.save();
+      ctx.translate(pivotX, pivotY);
+      ctx.rotate(rad);
+      ctx.fillStyle = eq.cannon.primary || "#334155";
+      ctx.strokeStyle = eq.cannon.trim || "#94a3b8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-8, -9, 44, 18, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Avatar aura & icon
+      ctx.save();
+      ctx.strokeStyle = eq.avatar.aura || "#f43f5e";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(28, groundY - 16, 17, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.font = "22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(eq.avatar.icon, 28, groundY - 15);
+      ctx.restore();
+
+      // Draw Equipped Ball
+      ctx.save();
+      ctx.shadowColor = eq.ball.glow || "#f43f5e";
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = eq.ball.color || "#ffffff";
       ctx.beginPath();
       ctx.arc(cannonState.x, cannonState.y, 11, 0, Math.PI * 2);
       ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = eq.ball.glow || "#f43f5e";
+      ctx.stroke();
+      ctx.restore();
+
+      // Bottom Colored Landing Zones Strip
+      const zoneW = w / LANDING_ZONES.length;
+      LANDING_ZONES.forEach((z, idx) => {
+        const zx = idx * zoneW;
+        ctx.fillStyle = z.color;
+        ctx.fillRect(zx, groundY, zoneW - 1.5, zoneH);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`${z.name} • ${z.coins} 🪙`, zx + zoneW / 2, groundY + zoneH / 2);
+      });
+
       cannonState.animId = requestAnimationFrame(renderCannonFrame);
     }
 
     /* =========================================================================
-       6. CRATES (0.5% MYTHIC / 3.5% LEGENDARY) & 4-TAB SCOREBOARD
+       6. CRATES & 4-TAB SCOREBOARD
        ========================================================================= */
     function rollFromWeights(weights) {
       const r = Math.random() * 100;
@@ -1353,6 +1984,7 @@
     }
     function closeLootboxModal() {
       document.getElementById("lootbox-modal").classList.add("hidden");
+      updateHUD();
     }
 
     function renderCrateTiers() {
@@ -1380,6 +2012,7 @@
           const prize = (pool.length ? pool : COSMETICS_CATALOG)[Math.floor(Math.random() * (pool.length || COSMETICS_CATALOG.length))];
           state.unlockedCosmetics.add(prize.id);
           state.equippedCosmetics[prize.slot] = prize.id;
+          playRewardSound(prize.rarity === "mythic" ? 9 : prize.rarity === "legendary" ? 7 : 4);
           saveGameState();
           updateHUD();
           renderCosmeticsLocker();
@@ -1428,6 +2061,7 @@
         if (unlocked && !equipped) {
           btn.addEventListener("click", () => {
             state.equippedCosmetics[item.slot] = item.id;
+            playRewardSound(2);
             saveGameState();
             updateHUD();
             renderCosmeticsLocker();
@@ -1497,9 +2131,10 @@
       const av = COSMETICS_CATALOG.find(c => c.id === state.equippedCosmetics.avatar) || COSMETICS_CATALOG[0];
       const nowMs = Date.now();
       const idx = state.currentSeasonEntries.findIndex(e => e.name.toLowerCase() === cleanName.toLowerCase());
-      const entry = { name: cleanName, score: state.totalScore, badge: av.icon, updatedAt: nowMs };
+      const entry = { name: cleanName, score: state.totalScore, badge: av.icon, updatedAt: nowMs, isCurrentSeason: true };
       if (idx >= 0) state.currentSeasonEntries[idx] = entry;
       else state.currentSeasonEntries.push(entry);
+      playRewardSound(5);
       saveGameState();
       renderLeaderboard();
       if (window.__varlabCloud && typeof window.__varlabCloud.pushRemoteScore === "function") {
@@ -1534,8 +2169,8 @@
 
       if (rows.length === 0) {
         const emptyMsg = state.leaderboardTab === "today"
-          ? "No live scores posted in the last 24 rolling hours yet."
-          : "No scores recorded in this category yet. Post your score to claim #1!";
+          ? "No current scores posted in the last 24 rolling hours yet."
+          : "No current scores posted yet. Post your score to start the new leaderboard!";
         list.innerHTML = `<div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center text-xs text-slate-400">${emptyMsg}</div>`;
         return;
       }
@@ -1571,6 +2206,7 @@
           if (state.coins < u.cost) return;
           state.coins -= u.cost;
           state.coins += 250;
+          playRewardSound(3);
           saveGameState();
           updateHUD();
         });
@@ -1581,15 +2217,12 @@
     function closeShopModal() {
       document.getElementById("shop-modal").classList.add("hidden");
     }
-    function toggleMute() {
-      const icon = document.getElementById("mute-icon");
-      icon.textContent = icon.textContent === "🔊" ? "🔇" : "🔊";
-    }
 
     window.addEventListener("DOMContentLoaded", async () => {
       loadSavedState();
       await loadModularQuestions();
       startNewRound();
+      rerenderCurrentQuestionMath();
     });
   </script>
 </body>
