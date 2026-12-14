@@ -391,7 +391,7 @@
       display: block;
       width: 100%;
       height: 100%;
-      background: radial-gradient(ellipse at 50% 25%, #121833 0%, #090d1f 62%, #060914 100%);
+      background: #050816;
       cursor: crosshair;
     }
     input[type="range"].cannon-slider {
@@ -451,6 +451,10 @@
         </div>
 
         <div class="flex items-center gap-1.5 flex-wrap">
+          <button onclick="openCodeModal()"
+            class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 font-bold text-xs">
+            🎟️ Code
+          </button>
           <button onclick="openLootboxModal()"
             class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 font-bold text-xs">
             🐈‍⬛ Locker &amp; Crates
@@ -478,14 +482,14 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 bg-slate-950/75 px-2.5 py-1 rounded-lg border border-slate-800">
+      <div class="flex items-center gap-2 bg-slate-950/75 px-2.5 py-1 rounded-lg border border-slate-800 flex-wrap">
         <span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-200 font-mono-tech text-[11px] font-bold">
           Q<span id="hud-q-num">1</span>/3
         </span>
-        <span id="hud-bank-count" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400 font-mono-tech text-[10px]">
-          31 Modular Qs
+        <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono-tech text-[10px] font-bold">
+          Answered: <span id="hud-total-answered">0</span> • Streak: <span id="hud-streak">0</span>x
         </span>
-        <div class="flex-1 h-3 rounded-full points-meter-track">
+        <div class="flex-1 min-w-[90px] h-3 rounded-full points-meter-track">
           <div id="points-meter-fill" class="points-meter-fill"></div>
         </div>
         <span class="font-mono-tech text-xs font-extrabold text-emerald-400">
@@ -567,17 +571,23 @@
     <section id="cannon-view" class="hidden w-full space-y-3">
       <div class="bg-[#0b1021]/95 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
-          <div class="flex items-center gap-3 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
             <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Rainbow Coin Cannon</h2>
-            <div class="flex items-center gap-2 text-xs font-mono-tech">
+            <div class="flex items-center gap-1.5 text-xs font-mono-tech flex-wrap">
               <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">
-                Base: <span id="cannon-base-score">0</span>
+                Energy: <span id="cannon-base-score">0</span>
               </span>
               <span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">
-                Ground Scale: <span id="cannon-zone-label">1.0x (Red)</span>
+                Ground: <span id="cannon-zone-label">1.0x (Red)</span>
               </span>
               <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-bold">
-                Flight Mult: <span id="cannon-mult-display">1x</span>
+                Flight: <span id="cannon-mult-display">1x</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-md bg-purple-500/15 border border-purple-500/30 text-purple-300 font-bold">
+                Streak: <span id="cannon-streak-mult">1.0x</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-200 font-bold">
+                Dist: <span id="cannon-dist-display">0m</span>
               </span>
             </div>
           </div>
@@ -615,7 +625,7 @@
                 🪙
               </div>
               <h3 id="cannon-result-title" class="text-2xl font-extrabold text-white tracking-tight">
-                Azure 3.0x Linear Zone!
+                Azure 3.0x Zone!
               </h3>
 
               <div class="bg-[#070b18] border border-slate-800 rounded-xl py-4 px-5 space-y-1">
@@ -679,6 +689,25 @@
     </section>
   </main>
 
+  <!-- CODE MODAL -->
+  <div id="code-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 class="text-base font-extrabold text-white">🎟️ Enter Access / Debug Code</h2>
+        <button onclick="closeCodeModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5">
+        <input id="redeem-code-input" type="text" placeholder="Enter code (e.g., debugcannon67)..."
+          class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono-tech text-sm" />
+        <div id="code-feedback-msg" class="hidden text-xs font-bold"></div>
+        <button type="button" onclick="submitAccessCode()"
+          class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm">
+          Apply Code
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- SCOREBOARD MODAL -->
   <div id="leaderboard-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
@@ -730,7 +759,7 @@
     </div>
   </div>
 
-  <!-- LOCKER & CRATES MODAL (1, 10, 100, MAX + STACKED SLOT ANIMATION) -->
+  <!-- LOCKER & CRATES MODAL -->
   <div id="lootbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
     <div class="bg-slate-900 border border-rose-500/40 rounded-2xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
@@ -748,7 +777,6 @@
 
       <div id="crate-tiers-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
 
-      <!-- Stacked Slot Machine Animation Stage -->
       <div id="slot-machine-stage" class="hidden bg-slate-950 border border-amber-400/40 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div id="slot-stage-title" class="text-sm font-extrabold text-amber-300">Slot Reel Opening...</div>
@@ -775,7 +803,7 @@
     </div>
   </div>
 
-  <!-- UPGRADE SHOP MODAL (8 SPECIFIED UPGRADES) -->
+  <!-- UPGRADE SHOP MODAL -->
   <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -1058,12 +1086,10 @@
           const data = await resp.json();
           if (Array.isArray(data.bank) && data.bank.length > 0) {
             QUESTION_BANK = data.bank;
-            document.getElementById("hud-bank-count").textContent = `${QUESTION_BANK.length} Modular Qs`;
             return;
           }
         } catch (_) {}
       }
-      document.getElementById("hud-bank-count").textContent = `${QUESTION_BANK.length} Modular Qs`;
     }
 
     /* =========================================================================
@@ -1171,100 +1197,20 @@
     ];
 
     const UPGRADE_DEFINITIONS = [
-      {
-        id: "powder_charge",
-        category: "CANNON PROPULSION",
-        icon: "🚀",
-        name: "Powder Charge",
-        maxLvl: 15,
-        baseCost: 150,
-        growth: 1.38,
-        perLevelPct: 10.67,
-        descTemplate: (lvl, pct) => `Increases cannon launch velocity by +${pct.toFixed(0)}% for longer rainbow flights.`
-      },
-      {
-        id: "overdrive_railgun",
-        category: "ELECTROMAGNETIC BOOST",
-        icon: "⚡",
-        name: "Overdrive Railgun",
-        maxLvl: 10,
-        baseCost: 220,
-        growth: 1.42,
-        perLevelPct: 15.4,
-        descTemplate: (lvl, pct) => `Adds +${pct.toFixed(0)}% electromagnetic muzzle acceleration on every shot.`
-      },
-      {
-        id: "thermal_afterburner",
-        category: "ROCKET PROPULSION",
-        icon: "🔥",
-        name: "Thermal Afterburner",
-        maxLvl: 8,
-        baseCost: 300,
-        growth: 1.45,
-        perLevelPct: 20.25,
-        descTemplate: (lvl, pct) => `Increases peak launch power ceiling by +${pct.toFixed(0)}% for extreme distance.`
-      },
-      {
-        id: "golden_magnet",
-        category: "COIN HARVESTER",
-        icon: "🧲",
-        name: "Golden Magnet",
-        maxLvl: 10,
-        baseCost: 250,
-        growth: 1.44,
-        perLevelPct: 13.2,
-        descTemplate: (lvl, pct) => `Boosts all cannon coin payouts by +${pct.toFixed(0)}%.`
-      },
-      {
-        id: "bouncy_core",
-        category: "PROJECTILE CORE",
-        icon: "🚀",
-        name: "Bouncy Core",
-        maxLvl: 8,
-        baseCost: 200,
-        growth: 1.36,
-        perLevelPct: 4.5,
-        descTemplate: (lvl, pct) => `Increases rainbow track elasticity (+${pct.toFixed(0)}% bounce retention).`
-      },
-      {
-        id: "laser_trajectory_sight",
-        category: "TARGETING OPTICS",
-        icon: "🎯",
-        name: "Laser Trajectory Sight",
-        maxLvl: 6,
-        baseCost: 180,
-        growth: 1.35,
-        perLevelPct: 29.17,
-        descTemplate: (lvl, pct) => `Extends dotted aiming arc preview by +${pct.toFixed(0)}%.`
-      },
-      {
-        id: "idle_coin_mine",
-        category: "PASSIVE INCOME",
-        icon: "⛏️",
-        name: "Idle Coin Mine",
-        maxLvl: 12,
-        baseCost: 240,
-        growth: 1.4,
-        perLevelRate: 0.65,
-        descTemplate: (lvl) => `Passively mines +${(lvl * 0.65).toFixed(2)} coins/sec while you solve problems.`
-      },
-      {
-        id: "combo_capacitor",
-        category: "ENERGY STORAGE",
-        icon: "🔋",
-        name: "Combo Capacitor",
-        maxLvl: 10,
-        baseCost: 210,
-        growth: 1.4,
-        perLevelPct: 13.2,
-        descTemplate: (lvl, pct) => `Increases round energy points earned per step by +${pct.toFixed(0)}%.`
-      }
+      { id: "powder_charge", category: "CANNON PROPULSION", icon: "🚀", name: "Powder Charge", maxLvl: 15, baseCost: 150, growth: 1.38, perLevelPct: 10.67, descTemplate: (lvl, pct) => `Increases cannon launch velocity by +${pct.toFixed(0)}% for longer rainbow flights.` },
+      { id: "overdrive_railgun", category: "ELECTROMAGNETIC BOOST", icon: "⚡", name: "Overdrive Railgun", maxLvl: 10, baseCost: 220, growth: 1.42, perLevelPct: 15.4, descTemplate: (lvl, pct) => `Adds +${pct.toFixed(0)}% electromagnetic muzzle acceleration on every shot.` },
+      { id: "thermal_afterburner", category: "ROCKET PROPULSION", icon: "🔥", name: "Thermal Afterburner", maxLvl: 8, baseCost: 300, growth: 1.45, perLevelPct: 20.25, descTemplate: (lvl, pct) => `Increases peak launch power ceiling by +${pct.toFixed(0)}% for extreme distance.` },
+      { id: "golden_magnet", category: "COIN HARVESTER", icon: "🧲", name: "Golden Magnet", maxLvl: 10, baseCost: 250, growth: 1.44, perLevelPct: 13.2, descTemplate: (lvl, pct) => `Boosts all cannon coin payouts by +${pct.toFixed(0)}%.` },
+      { id: "bouncy_core", category: "PROJECTILE CORE", icon: "🚀", name: "Bouncy Core", maxLvl: 8, baseCost: 200, growth: 1.36, perLevelPct: 4.5, descTemplate: (lvl, pct) => `Increases rainbow track elasticity (+${pct.toFixed(0)}% bounce retention).` },
+      { id: "laser_trajectory_sight", category: "TARGETING OPTICS", icon: "🎯", name: "Laser Trajectory Sight", maxLvl: 6, baseCost: 180, growth: 1.35, perLevelPct: 29.17, descTemplate: (lvl, pct) => `Extends dotted aiming arc preview by +${pct.toFixed(0)}%.` },
+      { id: "idle_coin_mine", category: "PASSIVE INCOME", icon: "⛏️", name: "Idle Coin Mine", maxLvl: 12, baseCost: 240, growth: 1.4, perLevelRate: 0.65, descTemplate: (lvl) => `Passively mines +${(lvl * 0.65).toFixed(2)} coins/sec while you solve problems.` },
+      { id: "combo_capacitor", category: "ENERGY STORAGE", icon: "🔋", name: "Combo Capacitor", maxLvl: 10, baseCost: 210, growth: 1.4, perLevelPct: 13.2, descTemplate: (lvl, pct) => `Increases round energy points earned per step by +${pct.toFixed(0)}%.` }
     ];
 
     /* =========================================================================
        3. STATE & SCOREBOARD
        ========================================================================= */
-    const STORAGE_KEY = "varlab_save_v8";
+    const STORAGE_KEY = "varlab_save_v9";
 
     const state = {
       subjects: { mechanics: true, em: false, chem: false },
@@ -1273,6 +1219,8 @@
       coins: 1200,
       questionIndex: 0,
       answeredQuestionsCount: 0,
+      totalQuestionsAnswered: 0,
+      currentStreak: 0,
       roundQuestions: [],
       currentQuestion: null,
       stage: 1,
@@ -1309,6 +1257,14 @@
       }
     };
 
+    function getStreakMultiplier() {
+      return Number((1 + state.currentStreak * 0.25).toFixed(2));
+    }
+
+    function getQuestionPowerBonus() {
+      return 1 + Math.min(2.5, state.totalQuestionsAnswered * 0.08);
+    }
+
     function getUpgradeCost(def, currentLvl) {
       return Math.round(def.baseCost * Math.pow(def.growth, currentLvl));
     }
@@ -1322,11 +1278,13 @@
 
     function loadSavedState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("varlab_save_v7");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("varlab_save_v8");
         if (raw) {
           const d = JSON.parse(raw);
           if (typeof d.totalScore === "number") state.totalScore = d.totalScore;
           if (typeof d.coins === "number") state.coins = d.coins;
+          if (typeof d.totalQuestionsAnswered === "number") state.totalQuestionsAnswered = d.totalQuestionsAnswered;
+          if (typeof d.currentStreak === "number") state.currentStreak = d.currentStreak;
           if (typeof d.playerName === "string") state.playerName = d.playerName;
           if (d.upgrades) state.upgrades = { ...state.upgrades, ...d.upgrades };
           if (Array.isArray(d.unlockedCosmetics)) state.unlockedCosmetics = new Set(d.unlockedCosmetics);
@@ -1344,6 +1302,8 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           totalScore: state.totalScore,
           coins: state.coins,
+          totalQuestionsAnswered: state.totalQuestionsAnswered,
+          currentStreak: state.currentStreak,
           playerName: state.playerName,
           upgrades: state.upgrades,
           unlockedCosmetics: Array.from(state.unlockedCosmetics),
@@ -1387,6 +1347,7 @@
       `).join("");
 
       document.getElementById("cannon-flame-display").textContent = eq.trail.name;
+      document.getElementById("cannon-streak-mult").textContent = `${getStreakMultiplier().toFixed(2)}x`;
     }
 
     function updateCannonButtonGate() {
@@ -1413,14 +1374,16 @@
       document.getElementById("shop-coin-balance").textContent = `${Math.floor(state.coins).toLocaleString()} 🪙`;
       document.getElementById("hud-round-score").textContent = String(state.roundScore);
       document.getElementById("hud-total-score").textContent = state.totalScore.toLocaleString();
+      document.getElementById("hud-total-answered").textContent = String(state.totalQuestionsAnswered);
+      document.getElementById("hud-streak").textContent = String(state.currentStreak);
       document.getElementById("lb-player-score").textContent = `${state.totalScore.toLocaleString()} pts`;
       const pct = Math.min(100, Math.max(0, (state.roundScore / 900) * 100));
       document.getElementById("points-meter-fill").style.width = `${pct}%`;
       updateCannonButtonGate();
       renderEquippedStripInCannon();
+      updateCannonAngle(cannonState.angleDeg);
     }
 
-    // Passive Idle Coin Mine tick every second
     setInterval(() => {
       const mineLvl = state.upgrades.idle_coin_mine || 0;
       if (mineLvl > 0) {
@@ -1431,7 +1394,40 @@
     }, 1000);
 
     /* =========================================================================
-       4. MODULAR QUIZ FLOW (3 QUESTIONS REQUIRED BEFORE CANNON)
+       CODE MODAL (debugcannon67)
+       ========================================================================= */
+    function openCodeModal() {
+      document.getElementById("code-feedback-msg").classList.add("hidden");
+      document.getElementById("redeem-code-input").value = "";
+      document.getElementById("code-modal").classList.remove("hidden");
+    }
+
+    function closeCodeModal() {
+      document.getElementById("code-modal").classList.add("hidden");
+    }
+
+    function submitAccessCode() {
+      const code = (document.getElementById("redeem-code-input").value || "").trim().toLowerCase();
+      const fb = document.getElementById("code-feedback-msg");
+      if (code === "debugcannon67") {
+        state.answeredQuestionsCount = 3;
+        state.totalQuestionsAnswered = Math.max(state.totalQuestionsAnswered, 6);
+        state.currentStreak = Math.max(state.currentStreak, 4);
+        state.roundScore = Math.max(state.roundScore, 670);
+        playRewardSound(7);
+        saveGameState();
+        updateHUD();
+        closeCodeModal();
+        openCannonRound();
+      } else {
+        fb.textContent = "Invalid code.";
+        fb.className = "text-xs font-bold text-rose-400";
+        fb.classList.remove("hidden");
+      }
+    }
+
+    /* =========================================================================
+       4. MODULAR QUIZ FLOW
        ========================================================================= */
     function getActiveSubjects() {
       return Object.entries(state.subjects).filter(([, on]) => on).map(([k]) => k);
@@ -1452,8 +1448,9 @@
     }
 
     function awardEnergyPoints(basePts) {
-      const mult = getUpgradeBoostMultiplier("combo_capacitor");
-      const pts = Math.round(basePts * mult);
+      const capMult = getUpgradeBoostMultiplier("combo_capacitor");
+      const streakMult = getStreakMultiplier();
+      const pts = Math.round(basePts * capMult * streakMult);
       state.roundScore += pts;
       state.totalScore += pts;
     }
@@ -1683,6 +1680,10 @@
             renderStage4();
             updateHUD();
             saveGameState();
+          } else {
+            state.currentStreak = 0;
+            updateHUD();
+            saveGameState();
           }
         });
         grid.appendChild(btn);
@@ -1705,6 +1706,8 @@
             if (!state.step4Done) {
               state.step4Done = true;
               state.answeredQuestionsCount = Math.min(3, state.answeredQuestionsCount + 1);
+              state.totalQuestionsAnswered += 1;
+              state.currentStreak += 1;
               awardEnergyPoints(125);
             }
             fb.classList.add("hidden");
@@ -1716,8 +1719,11 @@
             updateHUD();
             saveGameState();
           } else {
+            state.currentStreak = 0;
             fb.classList.remove("hidden");
             document.getElementById("wrong-equation-text").innerHTML = formatMathText(eq.whyWrong || "Check which variable is isolated.");
+            updateHUD();
+            saveGameState();
           }
         });
         grid.appendChild(btn);
@@ -1734,7 +1740,7 @@
     }
 
     /* =========================================================================
-       5. RAINBOW COIN CANNON (MID-FLIGHT MULT + LINEAR GROUND ZONES)
+       5. ENDLESS DOWNRANGE CANNON + CAMERA FOLLOW + MOVING TARGETS + SHOOTING STARS
        ========================================================================= */
     const LANDING_ZONES = [
       { name: "Red",       linearMult: 1.0, color: "#c93b2b" },
@@ -1750,59 +1756,83 @@
       speedMult: 1,
       fired: false,
       settled: false,
-      x: 90,
-      y: 280,
+      worldX: 76,
+      worldY: 280,
       vx: 0,
       vy: 0,
+      camX: 0,
+      camY: 0,
+      simTime: 0,
       flightMult: 1,
-      hitTargets: new Set(),
       trailPoints: [],
       burstParticles: [],
       stars: [],
+      shootingStars: [],
+      nextShootingStarAt: 1.2,
       targets: [],
       animId: null,
       tallyRafId: null
     };
 
+    function getEffectiveLaunchSpeed() {
+      const baseEnergy = Math.max(100, state.roundScore || 350);
+      const qPowerMult = getQuestionPowerBonus();
+      const upgMult = getUpgradeBoostMultiplier("powder_charge") * getUpgradeBoostMultiplier("overdrive_railgun") * getUpgradeBoostMultiplier("thermal_afterburner");
+      return (14 + Math.min(14, baseEnergy / 70)) * qPowerMult * Math.min(2.6, upgMult);
+    }
+
     function initCannonScene() {
       const canvas = document.getElementById("cannonCanvas");
       canvas.width = Math.max(480, canvas.parentElement.clientWidth || 840);
-      canvas.height = Math.max(320, canvas.parentElement.clientHeight || 400);
+      canvas.height = Math.max(320, canvas.parentElement.clientHeight || 410);
+      const groundY = canvas.height - 38;
 
-      cannonState.stars = Array.from({ length: 75 }, (_, i) => ({
-        x: ((i * 197) % 1000) / 1000 * canvas.width,
-        y: ((i * 313) % 720) / 720 * (canvas.height - 44),
-        r: (i % 3 === 0) ? 1.5 : 1,
-        alpha: 0.25 + ((i * 37) % 55) / 100
+      cannonState.stars = Array.from({ length: 130 }, (_, i) => ({
+        sx: ((i * 293) % 1000) / 1000,
+        sy: ((i * 521) % 1000) / 1000,
+        r: (i % 4 === 0) ? 1.8 : 1.05,
+        phase: i * 0.7
       }));
 
-      // Mid-flight multiplier targets only
+      cannonState.shootingStars = [];
+      cannonState.nextShootingStarAt = 0.8;
+
+      // Moving mid-flight targets placed ahead in world X
       cannonState.targets = [
-        { id: "t1", label: "x2", mult: 2, xFrac: 0.48, yFrac: 0.44, hit: false },
-        { id: "t2", label: "x3", mult: 3, xFrac: 0.69, yFrac: 0.28, hit: false },
-        { id: "t3", label: "x5", mult: 5, xFrac: 0.86, yFrac: 0.48, hit: false }
+        { id: "t1", label: "x2", mult: 2, baseX: 460, baseY: groundY * 0.42, ampX: 55, ampY: 36, speed: 2.1, phase: 0.2, hit: false },
+        { id: "t2", label: "x3", mult: 3, baseX: 820, baseY: groundY * 0.28, ampX: 70, ampY: 45, speed: 1.7, phase: 1.6, hit: false },
+        { id: "t3", label: "x5", mult: 5, baseX: 1260, baseY: groundY * 0.36, ampX: 85, ampY: 50, speed: 2.4, phase: 3.1, hit: false }
       ];
 
       resetCannonProjectile();
     }
 
+    function getTargetPos(t, timeSec) {
+      return {
+        x: t.baseX + Math.sin(timeSec * t.speed + t.phase) * t.ampX,
+        y: t.baseY + Math.cos(timeSec * (t.speed * 0.85) + t.phase) * t.ampY
+      };
+    }
+
     function resetCannonProjectile() {
       const canvas = document.getElementById("cannonCanvas");
-      const zoneH = 38;
-      const groundY = canvas.height - zoneH;
+      const groundY = canvas.height - 38;
       cannonState.fired = false;
       cannonState.settled = false;
       cannonState.flightMult = 1;
-      cannonState.hitTargets.clear();
+      cannonState.simTime = 0;
       cannonState.targets.forEach(t => { t.hit = false; });
       cannonState.trailPoints = [];
       cannonState.burstParticles = [];
-      cannonState.x = 76;
-      cannonState.y = groundY - 14;
+      cannonState.worldX = 76;
+      cannonState.worldY = groundY - 14;
       cannonState.vx = 0;
       cannonState.vy = 0;
+      cannonState.camX = 0;
+      cannonState.camY = 0;
       document.getElementById("cannon-mult-display").textContent = "1x";
       document.getElementById("cannon-zone-label").textContent = "1.0x (Red)";
+      document.getElementById("cannon-dist-display").textContent = "0m";
       document.getElementById("fire-cannon-btn").disabled = false;
     }
 
@@ -1840,8 +1870,9 @@
     function updateCannonAngle(val) {
       cannonState.angleDeg = Number(val) || 12;
       document.getElementById("angle-val-display").textContent = `${cannonState.angleDeg}°`;
-      const powerMult = getUpgradeBoostMultiplier("powder_charge") * getUpgradeBoostMultiplier("thermal_afterburner");
-      const powerPct = Math.round((160 + (cannonState.angleDeg / 80) * 220) * powerMult);
+      const qBoost = getQuestionPowerBonus();
+      const upgMult = getUpgradeBoostMultiplier("powder_charge") * getUpgradeBoostMultiplier("thermal_afterburner");
+      const powerPct = Math.round((160 + (cannonState.angleDeg / 80) * 220) * qBoost * upgMult);
       document.getElementById("cannon-power-display").textContent = `${powerPct}%`;
     }
 
@@ -1851,9 +1882,7 @@
       document.getElementById("fire-cannon-btn").disabled = true;
 
       const rad = (cannonState.angleDeg * Math.PI) / 180;
-      const baseEnergy = Math.max(100, state.roundScore || 350);
-      const velBoost = getUpgradeBoostMultiplier("powder_charge") * getUpgradeBoostMultiplier("overdrive_railgun");
-      const speed = (13.5 + Math.min(13, baseEnergy / 75)) * Math.min(2.2, velBoost);
+      const speed = getEffectiveLaunchSpeed();
       cannonState.vx = Math.cos(rad) * speed;
       cannonState.vy = -Math.sin(rad) * speed;
       playRewardSound(3);
@@ -1862,17 +1891,14 @@
     function skipToPayout() {
       if (cannonState.settled) return;
       const canvas = document.getElementById("cannonCanvas");
-      const zoneH = 38;
-      const groundY = canvas.height - zoneH;
-
+      const groundY = canvas.height - 38;
       const idx = Math.min(
         LANDING_ZONES.length - 1,
         Math.max(0, Math.floor(((cannonState.angleDeg / 80) * 0.75 + (cannonState.speedMult === 16 ? 0.25 : cannonState.speedMult === 4 ? 0.1 : 0)) * LANDING_ZONES.length))
       );
       const zone = LANDING_ZONES[idx];
-      const zoneW = canvas.width / LANDING_ZONES.length;
-      cannonState.x = Math.min(canvas.width - 28, Math.max(95, (idx + 0.55) * zoneW));
-      cannonState.y = groundY - 12;
+      cannonState.worldX = Math.max(240, cannonState.worldX + 600);
+      cannonState.worldY = groundY - 12;
       cannonState.fired = false;
       cannonState.settled = true;
 
@@ -1880,13 +1906,13 @@
       finalizeCannonPayout(zone, midFlightMult, { fastCountUp: true });
     }
 
-    // Ground zones scale linearly (zone.linearMult) while mid-flight targets multiply mid-flight hits
     function finalizeCannonPayout(zone, midFlightMult, opts = {}) {
       const baseEnergy = Math.max(100, state.roundScore || 350);
       const magnetMult = getUpgradeBoostMultiplier("golden_magnet");
+      const streakMult = getStreakMultiplier();
       const earnedCoins = Math.max(
         50,
-        Math.round(baseEnergy * 0.45 * zone.linearMult * midFlightMult * magnetMult)
+        Math.round(baseEnergy * 0.45 * zone.linearMult * midFlightMult * magnetMult * streakMult)
       );
 
       state.coins += earnedCoins;
@@ -1895,7 +1921,7 @@
 
       document.getElementById("cannon-result-title").textContent = `${zone.name} ${zone.linearMult.toFixed(1)}x Zone!`;
       document.getElementById("cannon-result-breakdown").textContent =
-        `Base ${baseEnergy} • Linear Ground ${zone.linearMult.toFixed(1)}x • Mid-Flight ${midFlightMult}x • Magnet ${magnetMult.toFixed(2)}x`;
+        `Base ${baseEnergy} • Linear Ground ${zone.linearMult.toFixed(1)}x • Mid-Flight ${midFlightMult}x • Streak ${streakMult.toFixed(2)}x`;
       document.getElementById("cannon-result-overlay").classList.remove("hidden");
 
       animateCoinCountUp(earnedCoins, opts.fastCountUp ? 900 : 2400);
@@ -1954,6 +1980,19 @@
       }
     }
 
+    function spawnShootingStar(w, h) {
+      const startX = Math.random() * w * 0.85 + w * 0.1;
+      const startY = Math.random() * h * 0.35;
+      cannonState.shootingStars.push({
+        x: startX,
+        y: startY,
+        vx: -8 - Math.random() * 5,
+        vy: 3.5 + Math.random() * 2.5,
+        len: 48 + Math.random() * 35,
+        life: 1.0
+      });
+    }
+
     function renderCannonFrame() {
       const canvas = document.getElementById("cannonCanvas");
       if (!canvas) return;
@@ -1964,55 +2003,122 @@
       const groundY = h - zoneH;
       const eq = getEquippedSet();
 
-      ctx.clearRect(0, 0, w, h);
+      // Advance simulation clock
+      const dt = 0.016 * cannonState.speedMult;
+      cannonState.simTime += dt;
 
+      // Sky-to-space starry gradient
+      const altitudeAboveGround = Math.max(0, groundY - cannonState.worldY);
+      const spaceBlend = Math.min(1, altitudeAboveGround / 260);
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+      skyGrad.addColorStop(0, "#030612");
+      skyGrad.addColorStop(0.55, spaceBlend > 0.35 ? "#070c22" : "#0b1433");
+      skyGrad.addColorStop(1, spaceBlend > 0.6 ? "#090f26" : "#131c3d");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, groundY);
+
+      // Parallax Stars (denser & brighter above the sky)
       cannonState.stars.forEach(s => {
-        ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
+        const px = ((s.sx * w * 1.8 - cannonState.camX * 0.12) % w + w) % w;
+        const py = ((s.sy * groundY * 1.4 - cannonState.camY * 0.12) % groundY + groundY) % groundY;
+        const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(cannonState.simTime * 3.5 + s.phase));
+        const starAlpha = twinkle * (0.45 + 0.55 * spaceBlend);
+        ctx.fillStyle = `rgba(226, 232, 240, ${starAlpha.toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.arc(px, py, s.r * (1 + spaceBlend * 0.25), 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // Laser Trajectory Sight preview (extended by targeting upgrade)
-      if (!cannonState.fired && !cannonState.settled) {
-        const sightMult = getUpgradeBoostMultiplier("laser_trajectory_sight");
-        const rad = (-cannonState.angleDeg * Math.PI) / 180;
-        const baseEnergy = Math.max(100, state.roundScore || 350);
-        const velBoost = getUpgradeBoostMultiplier("powder_charge") * getUpgradeBoostMultiplier("overdrive_railgun");
-        const spd = (13.5 + Math.min(13, baseEnergy / 75)) * Math.min(2.2, velBoost);
-        let px = 76;
-        let py = groundY - 14;
-        let pvx = Math.cos(rad) * spd;
-        let pvy = Math.sin(rad) * spd;
-        const dots = Math.round(14 * sightMult);
-        ctx.fillStyle = "rgba(74, 222, 128, 0.55)";
-        for (let d = 0; d < dots; d++) {
-          for (let sub = 0; sub < 2; sub++) {
-            pvy += 0.24;
-            px += pvx;
-            py += pvy;
+      // Shooting Stars (especially frequent when climbing high above the sky)
+      if (cannonState.simTime >= cannonState.nextShootingStarAt) {
+        spawnShootingStar(w, groundY);
+        cannonState.nextShootingStarAt = cannonState.simTime + (spaceBlend > 0.2 ? 0.75 : 1.7) + Math.random() * 1.1;
+      }
+
+      for (let i = cannonState.shootingStars.length - 1; i >= 0; i--) {
+        const st = cannonState.shootingStars[i];
+        st.x += st.vx * (cannonState.speedMult > 4 ? 1.8 : 1);
+        st.y += st.vy * (cannonState.speedMult > 4 ? 1.8 : 1);
+        st.life -= 0.025 * (cannonState.speedMult > 4 ? 1.5 : 1);
+        if (st.life <= 0) {
+          cannonState.shootingStars.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = `rgba(186, 230, 253, ${Math.max(0, st.life)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(st.x - st.vx * 4.5, st.y - st.vy * 4.5);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Physics Step (No right wall; endless downrange flight)
+      if (cannonState.fired && !cannonState.settled) {
+        const subSteps = cannonState.speedMult;
+        for (let step = 0; step < subSteps; step++) {
+          cannonState.vy += 0.22;
+          cannonState.worldX += cannonState.vx;
+          cannonState.worldY += cannonState.vy;
+
+          cannonState.trailPoints.push({ x: cannonState.worldX, y: cannonState.worldY });
+          if (cannonState.trailPoints.length > 55) cannonState.trailPoints.shift();
+
+          // Check moving mid-flight targets
+          cannonState.targets.forEach(t => {
+            if (!t.hit) {
+              const pos = getTargetPos(t, cannonState.simTime);
+              if (Math.abs(cannonState.worldX - pos.x) < 36 && Math.abs(cannonState.worldY - pos.y) < 32) {
+                t.hit = true;
+                cannonState.flightMult *= t.mult;
+                document.getElementById("cannon-mult-display").textContent = `${cannonState.flightMult}x`;
+                playRewardSound(4 + t.mult);
+                spawnImpactBurst(pos.x, pos.y, "#facc15");
+              }
+            }
+          });
+
+          // Camera smoothly follows the ball downrange and slightly upward when high
+          const desiredCamX = Math.max(0, cannonState.worldX - w * 0.34);
+          const desiredCamY = Math.min(0, (cannonState.worldY - groundY * 0.42) * 0.55);
+          cannonState.camX += (desiredCamX - cannonState.camX) * 0.14;
+          cannonState.camY += (desiredCamY - cannonState.camY) * 0.1;
+
+          document.getElementById("cannon-dist-display").textContent = `${Math.max(0, Math.round((cannonState.worldX - 76) / 10))}m`;
+
+          // Ground landing
+          if (cannonState.worldY >= groundY - 12) {
+            cannonState.worldY = groundY - 12;
+            cannonState.fired = false;
+            cannonState.settled = true;
+            const zoneW = w / LANDING_ZONES.length;
+            const zIdx = Math.min(LANDING_ZONES.length - 1, Math.max(0, Math.floor(cannonState.worldX / zoneW)));
+            const landedZone = LANDING_ZONES[zIdx];
+            document.getElementById("cannon-zone-label").textContent = `${landedZone.linearMult.toFixed(1)}x (${landedZone.name})`;
+            spawnImpactBurst(cannonState.worldX, groundY - 6, eq.effect.burstColor || landedZone.color);
+            finalizeCannonPayout(landedZone, cannonState.flightMult, { fastCountUp: cannonState.speedMult >= 4 });
+            break;
           }
-          if (py >= groundY) break;
-          ctx.beginPath();
-          ctx.arc(px, py, 2.5, 0, Math.PI * 2);
-          ctx.fill();
         }
       }
 
-      // Mid-Flight Multiplier Targets (x2, x3, x5)
+      // Draw Moving Mid-Flight Targets in camera space
       cannonState.targets.forEach(t => {
-        const tx = t.xFrac * w;
-        const ty = t.yFrac * groundY;
+        const pos = getTargetPos(t, cannonState.simTime);
+        const sx = pos.x - cannonState.camX;
+        const sy = pos.y - cannonState.camY;
+        if (sx < -80 || sx > w + 80) return;
         const bw = 54;
         const bh = 46;
         ctx.save();
         ctx.shadowColor = t.hit ? "#4ade80" : "#facc15";
         ctx.shadowBlur = t.hit ? 18 : 11;
-        ctx.fillStyle = t.hit ? "rgba(22, 101, 52, 0.72)" : "rgba(30, 27, 16, 0.85)";
+        ctx.fillStyle = t.hit ? "rgba(22, 101, 52, 0.78)" : "rgba(30, 27, 16, 0.88)";
         ctx.strokeStyle = t.hit ? "#4ade80" : "#eab308";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(tx - bw / 2, ty - bh / 2, bw, bh, 10);
+        ctx.roundRect(sx - bw / 2, sy - bh / 2, bw, bh, 10);
         ctx.fill();
         ctx.stroke();
         ctx.shadowBlur = 0;
@@ -2020,65 +2126,23 @@
         ctx.font = "bold 15px 'JetBrains Mono', monospace";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(t.label, tx, ty);
+        ctx.fillText(t.label, sx, sy);
         ctx.restore();
       });
 
-      if (cannonState.fired && !cannonState.settled) {
-        const subSteps = cannonState.speedMult;
-        for (let step = 0; step < subSteps; step++) {
-          cannonState.vy += 0.24;
-          cannonState.x += cannonState.vx;
-          cannonState.y += cannonState.vy;
-
-          cannonState.trailPoints.push({ x: cannonState.x, y: cannonState.y });
-          if (cannonState.trailPoints.length > 45) cannonState.trailPoints.shift();
-
-          cannonState.targets.forEach(t => {
-            if (!t.hit) {
-              const tx = t.xFrac * w;
-              const ty = t.yFrac * groundY;
-              if (Math.abs(cannonState.x - tx) < 34 && Math.abs(cannonState.y - ty) < 30) {
-                t.hit = true;
-                cannonState.flightMult *= t.mult;
-                document.getElementById("cannon-mult-display").textContent = `${cannonState.flightMult}x`;
-                playRewardSound(4 + t.mult);
-                spawnImpactBurst(tx, ty, "#facc15");
-              }
-            }
-          });
-
-          if (cannonState.x > w - 16) {
-            cannonState.x = w - 16;
-            cannonState.vx *= -0.65;
-          }
-
-          if (cannonState.y >= groundY - 12) {
-            cannonState.y = groundY - 12;
-            cannonState.fired = false;
-            cannonState.settled = true;
-            const zoneW = w / LANDING_ZONES.length;
-            const zIdx = Math.min(LANDING_ZONES.length - 1, Math.max(0, Math.floor(cannonState.x / zoneW)));
-            const landedZone = LANDING_ZONES[zIdx];
-            document.getElementById("cannon-zone-label").textContent = `${landedZone.linearMult.toFixed(1)}x (${landedZone.name})`;
-            spawnImpactBurst(cannonState.x, groundY - 6, eq.effect.burstColor || landedZone.color);
-            finalizeCannonPayout(landedZone, cannonState.flightMult, { fastCountUp: cannonState.speedMult >= 4 });
-            break;
-          }
-        }
-      }
-
+      // Draw Trail in camera space
       const trailColors = eq.trail.colors || ["#fb923c", "#fde047"];
       cannonState.trailPoints.forEach((pt, idx) => {
         const ratio = (idx + 1) / cannonState.trailPoints.length;
         ctx.fillStyle = trailColors[idx % trailColors.length];
         ctx.globalAlpha = Math.max(0.08, ratio * 0.72);
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 4 + ratio * 7, 0, Math.PI * 2);
+        ctx.arc(pt.x - cannonState.camX, pt.y - cannonState.camY, 4 + ratio * 7, 0, Math.PI * 2);
         ctx.fill();
       });
       ctx.globalAlpha = 1;
 
+      // Draw Impact Burst Particles
       for (let i = cannonState.burstParticles.length - 1; i >= 0; i--) {
         const p = cannonState.burstParticles[i];
         p.x += p.vx;
@@ -2092,13 +2156,14 @@
         ctx.globalAlpha = Math.max(0, p.life);
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 4 * p.life + 1, 0, Math.PI * 2);
+        ctx.arc(p.x - cannonState.camX, p.y - cannonState.camY, 4 * p.life + 1, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
 
-      const pivotX = 64;
-      const pivotY = groundY - 14;
+      // Draw Cannon & Avatar in camera space
+      const pivotX = 64 - cannonState.camX;
+      const pivotY = groundY - 14 - cannonState.camY;
       const rad = (-cannonState.angleDeg * Math.PI) / 180;
 
       ctx.save();
@@ -2113,34 +2178,42 @@
       ctx.stroke();
       ctx.restore();
 
+      const avX = 28 - cannonState.camX;
+      const avY = groundY - 16 - cannonState.camY;
       ctx.save();
       ctx.strokeStyle = eq.avatar.aura || "#f43f5e";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(28, groundY - 16, 17, 0, Math.PI * 2);
+      ctx.arc(avX, avY, 17, 0, Math.PI * 2);
       ctx.stroke();
       ctx.font = "22px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(eq.avatar.icon, 28, groundY - 15);
+      ctx.fillText(eq.avatar.icon, avX, avY + 1);
       ctx.restore();
 
+      // Draw Projectile Ball
+      const ballScreenX = cannonState.worldX - cannonState.camX;
+      const ballScreenY = cannonState.worldY - cannonState.camY;
       ctx.save();
       ctx.shadowColor = eq.ball.glow || "#f43f5e";
       ctx.shadowBlur = 14;
       ctx.fillStyle = eq.ball.color || "#ffffff";
       ctx.beginPath();
-      ctx.arc(cannonState.x, cannonState.y, 11, 0, Math.PI * 2);
+      ctx.arc(ballScreenX, ballScreenY, 11, 0, Math.PI * 2);
       ctx.fill();
       ctx.lineWidth = 2.5;
       ctx.strokeStyle = eq.ball.glow || "#f43f5e";
       ctx.stroke();
       ctx.restore();
 
-      // Linear Ground Zones Strip
+      // Bottom Linear Ground Zones Strip (scrolling with camX)
       const zoneW = w / LANDING_ZONES.length;
-      LANDING_ZONES.forEach((z, idx) => {
-        const zx = idx * zoneW;
+      const firstZoneIdx = Math.floor(cannonState.camX / zoneW);
+      for (let i = 0; i <= LANDING_ZONES.length + 1; i++) {
+        const zIndex = firstZoneIdx + i;
+        const z = LANDING_ZONES[zIndex % LANDING_ZONES.length];
+        const zx = zIndex * zoneW - cannonState.camX;
         ctx.fillStyle = z.color;
         ctx.fillRect(zx, groundY, zoneW - 1.5, zoneH);
         ctx.fillStyle = "#ffffff";
@@ -2148,13 +2221,13 @@
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(`${z.name} • ${z.linearMult.toFixed(1)}x`, zx + zoneW / 2, groundY + zoneH / 2);
-      });
+      }
 
       cannonState.animId = requestAnimationFrame(renderCannonFrame);
     }
 
     /* =========================================================================
-       6. CRATES (1, 10, 100, MAX + STACKED SLOT REEL ANIMATION) & SHOP
+       6. CRATES & SHOP
        ========================================================================= */
     let isOpeningCrates = false;
 
@@ -2242,7 +2315,6 @@
       return new Promise(resolve => setTimeout(resolve, ms));
     }
 
-    // 1 = 1 reel; 10 = 10 stacked reels; 100 = 10 stacked reels x 10 opens; MAX = 100-roll anim + MAX actual rolls
     async function handleCrateBatchOpen(tier, mode) {
       if (isOpeningCrates) return;
       const maxAfford = Math.floor(state.coins / tier.cost);
@@ -2280,7 +2352,7 @@
       stage.classList.remove("hidden");
       sumEl.classList.add("hidden");
 
-      const animRounds = (mode === "1") ? 1 : (mode === "10") ? 1 : 10; // 100 and MAX both play 10 rounds of 10 stacked slots
+      const animRounds = (mode === "1") ? 1 : (mode === "10") ? 1 : 10;
       const slotsPerRound = (mode === "1") ? 1 : 10;
 
       for (let r = 0; r < animRounds; r++) {
@@ -2295,7 +2367,6 @@
           : `${tier.name} — Open ${mode} Slot Reels`;
         progEl.textContent = `Wave ${r + 1} / ${animRounds}`;
 
-        // Spin phase
         for (let tick = 0; tick < 3; tick++) {
           const spinItems = Array.from({ length: slotsPerRound }, () => rollSingleCratePrize(tier));
           stackEl.innerHTML = spinItems.map((it, idx) => renderSlotReelRow(idx, it, true)).join("");
@@ -2303,7 +2374,6 @@
           await sleepMs(65);
         }
 
-        // Lock phase
         stackEl.innerHTML = roundSlice.map((it, idx) => renderSlotReelRow(idx, it, false)).join("");
         playRewardSound(4 + r);
         if (animRounds > 1) await sleepMs(90);
