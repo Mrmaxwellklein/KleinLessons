@@ -1,390 +1,776 @@
 {
   "bank": [
     {
-      "id": "mech_q1",
+      "id": "mech_kin1_vx",
       "subject": "mechanics",
-      "questionType": "Variable Extraction & Symbol Matching",
+      "questionType": "Kinematics • Solve for v_x",
       "segments": [
-        { "t": "A" },
-        { "t": "5.0 kg", "v": "m", "sym": "m", "desc": "Mass", "esDesc": "Masa" },
-        { "t": "glider starts" },
-        { "t": "from rest", "v": "vi", "sym": "v_i", "desc": "Initial Velocity (0 m/s)", "esDesc": "Velocidad inicial (0 m/s)" },
+        { "t": "A glider has initial velocity" },
+        { "t": "3.0 m/s", "v": "vx0", "sym": "v_{x0}", "desc": "Initial Velocity", "esDesc": "Velocidad inicial" },
         { "t": "and accelerates at" },
-        { "t": "3.0 m/s²", "v": "a", "sym": "a", "desc": "Acceleration", "esDesc": "Aceleración" },
+        { "t": "2.0 m/s²", "v": "ax", "sym": "a_x", "desc": "Acceleration", "esDesc": "Aceleración" },
+        { "t": "for" },
+        { "t": "5.0 s.", "v": "t", "sym": "t", "desc": "Time", "esDesc": "Tiempo" },
+        { "t": "Find its final velocity v_x." }
+      ],
+      "hint": "Use v_x = v_{x0} + a_x t.",
+      "unknownOptions": [
+        { "en": "Final Velocity (v_x)", "es": "Velocidad final (v_x)", "correct": true },
+        { "en": "Initial Velocity (v_{x0})", "es": "Velocidad inicial (v_{x0})", "correct": false },
+        { "en": "Acceleration (a_x)", "es": "Aceleración (a_x)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "v_x = v_{x0} + a_x t", "correct": true },
+        { "tex": "v_{x0} = v_x - a_x t", "correct": false, "whyWrong": "This isolates initial velocity v_{x0}." },
+        { "tex": "a_x = \\frac{v_x - v_{x0}}{t}", "correct": false, "whyWrong": "This isolates acceleration a_x." }
+      ],
+      "explanation": "v_x = v_{x0} + a_x t directly solves for final velocity."
+    },
+    {
+      "id": "mech_kin1_vx0",
+      "subject": "mechanics",
+      "questionType": "Kinematics • Solve for v_{x0}",
+      "segments": [
+        { "t": "A cart reaches" },
+        { "t": "14.0 m/s", "v": "vx", "sym": "v_x", "desc": "Final Velocity", "esDesc": "Velocidad final" },
+        { "t": "after accelerating at" },
+        { "t": "2.0 m/s²", "v": "ax", "sym": "a_x", "desc": "Acceleration", "esDesc": "Aceleración" },
         { "t": "for" },
         { "t": "4.0 s.", "v": "t", "sym": "t", "desc": "Time", "esDesc": "Tiempo" },
-        { "t": "What is its final speed?" }
+        { "t": "Find its initial velocity v_{x0}." }
       ],
-      "esSegments": [
-        { "t": "Un planeador de" },
-        { "t": "5.0 kg", "v": "m", "sym": "m", "desc": "Mass", "esDesc": "Masa" },
-        { "t": "parte" },
-        { "t": "del reposo", "v": "vi", "sym": "v_i", "desc": "Initial Velocity (0 m/s)", "esDesc": "Velocidad inicial (0 m/s)" },
-        { "t": "y acelera a" },
-        { "t": "3.0 m/s²", "v": "a", "sym": "a", "desc": "Acceleration", "esDesc": "Aceleración" },
-        { "t": "durante" },
+      "hint": "Subtract a_x t from v_x to isolate v_{x0}.",
+      "unknownOptions": [
+        { "en": "Initial Velocity (v_{x0})", "es": "Velocidad inicial (v_{x0})", "correct": true },
+        { "en": "Final Velocity (v_x)", "es": "Velocidad final (v_x)", "correct": false },
+        { "en": "Time (t)", "es": "Tiempo (t)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "v_{x0} = v_x - a_x t", "correct": true },
+        { "tex": "v_x = v_{x0} + a_x t", "correct": false, "whyWrong": "v_{x0} is not isolated on the left side." },
+        { "tex": "t = \\frac{v_x - v_{x0}}{a_x}", "correct": false, "whyWrong": "This isolates time t." }
+      ],
+      "explanation": "v_{x0} = v_x - a_x t isolates initial velocity."
+    },
+    {
+      "id": "mech_kin1_ax",
+      "subject": "mechanics",
+      "questionType": "Kinematics • Solve for a_x",
+      "segments": [
+        { "t": "A runner goes from" },
+        { "t": "2.0 m/s", "v": "vx0", "sym": "v_{x0}", "desc": "Initial Velocity", "esDesc": "Velocidad inicial" },
+        { "t": "to" },
+        { "t": "10.0 m/s", "v": "vx", "sym": "v_x", "desc": "Final Velocity", "esDesc": "Velocidad final" },
+        { "t": "in" },
         { "t": "4.0 s.", "v": "t", "sym": "t", "desc": "Time", "esDesc": "Tiempo" },
-        { "t": "¿Cuál es su rapidez final?" }
+        { "t": "Calculate acceleration a_x." }
       ],
-      "hint": "\"from rest\" gives v_i = 0 m/s; use constant-acceleration kinematics.",
-      "esHint": "\"del reposo\" indica v_i = 0 m/s; usa cinemática con aceleración constante.",
+      "hint": "Divide change in velocity by time.",
       "unknownOptions": [
-        { "en": "Final Speed (v_f)", "es": "Rapidez final (v_f)", "correct": true },
-        { "en": "Net Force (F_net)", "es": "Fuerza neta (F_net)", "correct": false },
-        { "en": "Kinetic Energy (KE)", "es": "Energía cinética (KE)", "correct": false },
-        { "en": "Spring Constant (k)", "es": "Constante del resorte (k)", "correct": false }
+        { "en": "Acceleration (a_x)", "es": "Aceleración (a_x)", "correct": true },
+        { "en": "Initial Velocity (v_{x0})", "es": "Velocidad inicial (v_{x0})", "correct": false },
+        { "en": "Final Velocity (v_x)", "es": "Velocidad final (v_x)", "correct": false }
       ],
       "equations": [
-        { "tex": "v_f = v_i + a t", "correct": true },
-        { "tex": "v_f = v_i + \\tfrac{1}{2} a t^2", "correct": false, "whyWrong": "v_i t + ½at² gives displacement Δx, not final velocity v_f." },
-        { "tex": "v_f = \\frac{a}{t}", "correct": false, "whyWrong": "Acceleration divided by time is jerk, not velocity." },
-        { "tex": "v_f = m a t", "correct": false, "whyWrong": "Multiplying by mass m does not give m/s." }
+        { "tex": "a_x = \\frac{v_x - v_{x0}}{t}", "correct": true },
+        { "tex": "t = \\frac{v_x - v_{x0}}{a_x}", "correct": false, "whyWrong": "This isolates time t." },
+        { "tex": "v_x = v_{x0} + a_x t", "correct": false, "whyWrong": "This is not solved for a_x." }
       ],
-      "explanation": "Constant acceleration relates initial speed, acceleration, and time via v_f = v_i + at.",
-      "esExplanation": "La aceleración constante relaciona rapidez inicial, aceleración y tiempo mediante v_f = v_i + at."
+      "explanation": "a_x = (v_x - v_{x0}) / t solves for acceleration."
     },
     {
-      "id": "mech_q2",
+      "id": "mech_kin1_t",
       "subject": "mechanics",
-      "questionType": "Proportional Scaling & Limiting Behavior",
+      "questionType": "Kinematics • Solve for t",
       "segments": [
-        { "t": "A satellite orbits a planet at radius" },
-        { "t": "r", "v": "r", "sym": "r", "desc": "Orbital Radius", "esDesc": "Radio orbital" },
-        { "t": "with centripetal force" },
-        { "t": "F_c.", "v": "Fc", "sym": "F_c", "desc": "Centripetal Force", "esDesc": "Fuerza centrípeta" },
-        { "t": "If orbital speed" },
-        { "t": "doubles", "v": "v2", "sym": "2v", "desc": "Doubled Speed (2v)", "esDesc": "Rapidez duplicada (2v)" },
-        { "t": "at the" },
-        { "t": "same radius,", "v": "rSame", "sym": "r", "desc": "Constant Radius", "esDesc": "Radio constante" },
-        { "t": "how does centripetal force scale?" }
+        { "t": "An object accelerates from" },
+        { "t": "5.0 m/s", "v": "vx0", "sym": "v_{x0}", "desc": "Initial Velocity", "esDesc": "Velocidad inicial" },
+        { "t": "to" },
+        { "t": "25.0 m/s", "v": "vx", "sym": "v_x", "desc": "Final Velocity", "esDesc": "Velocidad final" },
+        { "t": "at" },
+        { "t": "4.0 m/s².", "v": "ax", "sym": "a_x", "desc": "Acceleration", "esDesc": "Aceleración" },
+        { "t": "Find time t." }
       ],
-      "esSegments": [
-        { "t": "Un satélite orbita a radio" },
-        { "t": "r", "v": "r", "sym": "r", "desc": "Orbital Radius", "esDesc": "Radio orbital" },
-        { "t": "con fuerza centrípeta" },
-        { "t": "F_c.", "v": "Fc", "sym": "F_c", "desc": "Centripetal Force", "esDesc": "Fuerza centrípeta" },
-        { "t": "Si la rapidez se" },
-        { "t": "duplica", "v": "v2", "sym": "2v", "desc": "Doubled Speed (2v)", "esDesc": "Rapidez duplicada (2v)" },
-        { "t": "al" },
-        { "t": "mismo radio,", "v": "rSame", "sym": "r", "desc": "Constant Radius", "esDesc": "Radio constante" },
-        { "t": "¿cómo cambia la fuerza centrípeta?" }
-      ],
-      "hint": "In F_c = mv²/r, speed v is squared.",
-      "esHint": "En F_c = mv²/r, la rapidez v está elevada al cuadrado.",
+      "hint": "Divide velocity change by acceleration.",
       "unknownOptions": [
-        { "en": "Force Scaling Factor", "es": "Factor de escala de fuerza", "correct": true },
-        { "en": "Orbital Period (T)", "es": "Período orbital (T)", "correct": false },
-        { "en": "Gravitational Constant (G)", "es": "Constante gravitacional (G)", "correct": false },
-        { "en": "Angular Momentum (L)", "es": "Momento angular (L)", "correct": false }
+        { "en": "Time (t)", "es": "Tiempo (t)", "correct": true },
+        { "en": "Acceleration (a_x)", "es": "Aceleración (a_x)", "correct": false },
+        { "en": "Final Velocity (v_x)", "es": "Velocidad final (v_x)", "correct": false }
       ],
       "equations": [
-        { "tex": "F_{c,\\text{new}} = 4 F_c", "correct": true },
-        { "tex": "F_{c,\\text{new}} = 2 F_c", "correct": false, "whyWrong": "Because v is squared in mv²/r, doubling v multiplies F_c by 2² = 4." },
-        { "tex": "F_{c,\\text{new}} = \\tfrac{1}{2} F_c", "correct": false, "whyWrong": "Higher speed at fixed radius requires greater inward force, not less." },
-        { "tex": "F_{c,\\text{new}} = 8 F_c", "correct": false, "whyWrong": "Force scales with v² (factor of 4), not v³." }
+        { "tex": "t = \\frac{v_x - v_{x0}}{a_x}", "correct": true },
+        { "tex": "a_x = \\frac{v_x - v_{x0}}{t}", "correct": false, "whyWrong": "This isolates acceleration a_x." },
+        { "tex": "v_{x0} = v_x - a_x t", "correct": false, "whyWrong": "This isolates initial velocity v_{x0}." }
       ],
-      "explanation": "Since F_c is proportional to v², doubling v increases F_c by a factor of 2² = 4.",
-      "esExplanation": "Como F_c es proporcional a v², duplicar v aumenta F_c por 2² = 4."
+      "explanation": "t = (v_x - v_{x0}) / a_x solves for elapsed time."
     },
     {
-      "id": "mech_q3",
+      "id": "mech_kin2_x",
       "subject": "mechanics",
-      "questionType": "Unit & Dimensional Consistency",
+      "questionType": "Kinematics • Solve for x",
       "segments": [
-        { "t": "An engineer checks a formula for" },
-        { "t": "kinetic energy", "v": "KE", "sym": "KE", "desc": "Kinetic Energy (kg·m²/s²)", "esDesc": "Energía cinética (kg·m²/s²)" },
-        { "t": "using mass" },
-        { "t": "m", "v": "m", "sym": "m", "desc": "Mass (kg)", "esDesc": "Masa (kg)" },
-        { "t": "and speed" },
-        { "t": "v.", "v": "v", "sym": "v", "desc": "Speed (m/s)", "esDesc": "Rapidez (m/s)" },
-        { "t": "Which expression has valid energy units?" }
+        { "t": "Starting at" },
+        { "t": "0.0 m,", "v": "x0", "sym": "x_0", "desc": "Initial Position", "esDesc": "Posición inicial" },
+        { "t": "a car moves at" },
+        { "t": "6.0 m/s", "v": "vx0", "sym": "v_{x0}", "desc": "Initial Velocity", "esDesc": "Velocidad inicial" },
+        { "t": "for" },
+        { "t": "3.0 s", "v": "t", "sym": "t", "desc": "Time", "esDesc": "Tiempo" },
+        { "t": "with acceleration" },
+        { "t": "2.0 m/s².", "v": "ax", "sym": "a_x", "desc": "Acceleration", "esDesc": "Aceleración" },
+        { "t": "Find final position x." }
       ],
-      "esSegments": [
-        { "t": "Un ingeniero revisa una fórmula de" },
-        { "t": "energía cinética", "v": "KE", "sym": "KE", "desc": "Kinetic Energy (kg·m²/s²)", "esDesc": "Energía cinética (kg·m²/s²)" },
-        { "t": "usando masa" },
-        { "t": "m", "v": "m", "sym": "m", "desc": "Mass (kg)", "esDesc": "Masa (kg)" },
-        { "t": "y rapidez" },
-        { "t": "v.", "v": "v", "sym": "v", "desc": "Speed (m/s)", "esDesc": "Rapidez (m/s)" },
-        { "t": "¿Qué expresión tiene unidades válidas de energía?" }
-      ],
-      "hint": "1 Joule = 1 kg·m²/s².",
-      "esHint": "1 Joule = 1 kg·m²/s².",
+      "hint": "Use x = x_0 + v_{x0}t + 1/2 a_x t^2.",
       "unknownOptions": [
-        { "en": "Dimensionally Valid KE Formula", "es": "Fórmula dimensionalmente válida de KE", "correct": true },
-        { "en": "Impulse (J = FΔt)", "es": "Impulso (J = FΔt)", "correct": false },
-        { "en": "Frequency (f)", "es": "Frecuencia (f)", "correct": false },
-        { "en": "Pressure (P)", "es": "Presión (P)", "correct": false }
+        { "en": "Final Position (x)", "es": "Posición final (x)", "correct": true },
+        { "en": "Acceleration (a_x)", "es": "Aceleración (a_x)", "correct": false },
+        { "en": "Time (t)", "es": "Tiempo (t)", "correct": false }
       ],
       "equations": [
-        { "tex": "KE = \\tfrac{1}{2} m v^2", "correct": true },
-        { "tex": "KE = m v", "correct": false, "whyWrong": "mv has units of kg·m/s (momentum), not kg·m²/s² (energy)." },
-        { "tex": "KE = \\frac{m}{v^2}", "correct": false, "whyWrong": "kg / (m²/s²) does not match Joule dimensions." },
-        { "tex": "KE = m a", "correct": false, "whyWrong": "ma has units of Newtons (force), not Joules (energy)." }
+        { "tex": "x = x_0 + v_{x0}t + \\tfrac{1}{2}a_x t^2", "correct": true },
+        { "tex": "v_x = v_{x0} + a_x t", "correct": false, "whyWrong": "This solves for velocity, not position x." },
+        { "tex": "v_x^2 = v_{x0}^2 + 2a_x(x - x_0)", "correct": false, "whyWrong": "Position x is not isolated here." }
       ],
-      "explanation": "m (kg) times v² (m²/s²) yields kg·m²/s² = Joules.",
-      "esExplanation": "m (kg) por v² (m²/s²) produce kg·m²/s² = Joules."
+      "explanation": "x = x_0 + v_{x0}t + 1/2 a_x t^2 directly gives position x."
     },
     {
-      "id": "mech_q4",
+      "id": "mech_n2_Fnet",
       "subject": "mechanics",
-      "questionType": "Graphical / Physical Interpretation",
+      "questionType": "Newton Second Law • Solve for F_net",
       "segments": [
-        { "t": "On a" },
-        { "t": "velocity-time graph", "v": "vt", "sym": "v(t)", "desc": "Velocity vs. Time Curve", "esDesc": "Gráfica velocidad vs. tiempo" },
-        { "t": "of a cart," },
-        { "t": "acceleration", "v": "a", "sym": "a", "desc": "Acceleration", "esDesc": "Aceleración" },
-        { "t": "is represented by which graphical feature?" }
+        { "t": "A" },
+        { "t": "12.0 kg", "v": "m", "sym": "m", "desc": "Mass", "esDesc": "Masa" },
+        { "t": "block accelerates at" },
+        { "t": "3.5 m/s².", "v": "a", "sym": "a", "desc": "Acceleration", "esDesc": "Aceleración" },
+        { "t": "Find net force F_net." }
       ],
-      "esSegments": [
-        { "t": "En una gráfica" },
-        { "t": "velocidad-tiempo", "v": "vt", "sym": "v(t)", "desc": "Velocity vs. Time Curve", "esDesc": "Gráfica velocidad vs. tiempo" },
-        { "t": "de un carrito," },
-        { "t": "la aceleración", "v": "a", "sym": "a", "desc": "Acceleration", "esDesc": "Aceleración" },
-        { "t": "¿por qué característica gráfica se representa?" }
-      ],
-      "hint": "Rate of change of velocity with respect to time is the slope of v(t).",
-      "esHint": "El cambio de velocidad respecto al tiempo es la pendiente de v(t).",
+      "hint": "Multiply mass by acceleration.",
       "unknownOptions": [
-        { "en": "Slope of v vs. t Graph", "es": "Pendiente de la gráfica v vs. t", "correct": true },
-        { "en": "Intercept on Vertical Axis Only", "es": "Intersección vertical únicamente", "correct": false },
-        { "en": "Peak Height of Position Graph", "es": "Altura máxima de posición", "correct": false },
-        { "en": "Total Mass of Track", "es": "Masa total de la pista", "correct": false }
-      ],
-      "equations": [
-        { "tex": "a = \\frac{\\Delta v}{\\Delta t} = \\text{slope}_{v\\text{-}t}", "correct": true },
-        { "tex": "a = \\text{area}_{v\\text{-}t}", "correct": false, "whyWrong": "Area under a v-t graph gives displacement Δx, not acceleration a." },
-        { "tex": "a = \\frac{\\Delta t}{\\Delta v}", "correct": false, "whyWrong": "Δt/Δv has units of s/(m/s), which is not m/s²." },
-        { "tex": "a = v \\cdot t", "correct": false, "whyWrong": "Multiplying velocity by time gives meters, not m/s²." }
-      ],
-      "explanation": "Acceleration is Δv / Δt, which equals the slope of a velocity-time graph.",
-      "esExplanation": "La aceleración es Δv / Δt, igual a la pendiente de la gráfica velocidad-tiempo."
-    },
-    {
-      "id": "em_q1",
-      "subject": "em",
-      "questionType": "Circuit & Field Reasoning",
-      "segments": [
-        { "t": "Two identical resistors of resistance" },
-        { "t": "R", "v": "R", "sym": "R", "desc": "Single Resistance", "esDesc": "Resistencia individual" },
-        { "t": "are connected in" },
-        { "t": "parallel", "v": "par", "sym": "R_{\\text{eq}}", "desc": "Parallel Combination", "esDesc": "Conexión en paralelo" },
-        { "t": "across a battery. What is the equivalent resistance?" }
-      ],
-      "esSegments": [
-        { "t": "Dos resistencias idénticas de" },
-        { "t": "R", "v": "R", "sym": "R", "desc": "Single Resistance", "esDesc": "Resistencia individual" },
-        { "t": "se conectan en" },
-        { "t": "paralelo", "v": "par", "sym": "R_{\\text{eq}}", "desc": "Parallel Combination", "esDesc": "Conexión en paralelo" },
-        { "t": "a una batería. ¿Cuál es la resistencia equivalente?" }
-      ],
-      "hint": "Adding parallel paths lowers total resistance below any single branch.",
-      "esHint": "Agregar caminos en paralelo reduce la resistencia total.",
-      "unknownOptions": [
-        { "en": "Equivalent Resistance (R_eq)", "es": "Resistencia equivalente (R_eq)", "correct": true },
-        { "en": "Magnetic Flux (Φ_B)", "es": "Flujo magnético (Φ_B)", "correct": false },
-        { "en": "Electric Charge (Q)", "es": "Carga eléctrica (Q)", "correct": false },
-        { "en": "Wavelength (λ)", "es": "Longitud de onda (λ)", "correct": false }
-      ],
-      "equations": [
-        { "tex": "R_{\\text{eq}} = \\frac{R}{2}", "correct": true },
-        { "tex": "R_{\\text{eq}} = 2 R", "correct": false, "whyWrong": "2R is the equivalent resistance for two identical resistors in series, not parallel." },
-        { "tex": "R_{\\text{eq}} = R^2", "correct": false, "whyWrong": "Squaring resistance does not produce Ohms." },
-        { "tex": "R_{\\text{eq}} = \\frac{2}{R}", "correct": false, "whyWrong": "2/R has units of Siemens (1/Ω), not Ohms." }
-      ],
-      "explanation": "For two equal resistors R in parallel, 1/R_eq = 1/R + 1/R = 2/R, so R_eq = R/2.",
-      "esExplanation": "Para dos resistores iguales R en paralelo, 1/R_eq = 2/R, por lo que R_eq = R/2."
-    },
-    {
-      "id": "em_q2",
-      "subject": "em",
-      "questionType": "Proportional Scaling & Limiting Behavior",
-      "segments": [
-        { "t": "Two point charges experience force" },
-        { "t": "F_e", "v": "Fe", "sym": "F_e", "desc": "Electrostatic Force", "esDesc": "Fuerza electrostática" },
-        { "t": "at separation" },
-        { "t": "r.", "v": "r", "sym": "r", "desc": "Separation Distance", "esDesc": "Distancia de separación" },
-        { "t": "If their separation distance" },
-        { "t": "triples", "v": "r3", "sym": "3r", "desc": "Tripled Distance (3r)", "esDesc": "Distancia triplicada (3r)" },
-        { "t": "with charges unchanged, what is the new force?" }
-      ],
-      "esSegments": [
-        { "t": "Dos cargas puntuales tienen fuerza" },
-        { "t": "F_e", "v": "Fe", "sym": "F_e", "desc": "Electrostatic Force", "esDesc": "Fuerza electrostática" },
-        { "t": "a distancia" },
-        { "t": "r.", "v": "r", "sym": "r", "desc": "Separation Distance", "esDesc": "Distancia de separación" },
-        { "t": "Si la distancia se" },
-        { "t": "triplica", "v": "r3", "sym": "3r", "desc": "Distancia triplicada (3r)" },
-        { "t": "sin cambiar las cargas, ¿cuál es la nueva fuerza?" }
-      ],
-      "hint": "Coulomb's Law depends on 1/r².",
-      "esHint": "La Ley de Coulomb depende de 1/r².",
-      "unknownOptions": [
-        { "en": "Scaled Electrostatic Force", "es": "Fuerza electrostática escalada", "correct": true },
-        { "en": "Capacitance (C)", "es": "Capacitancia (C)", "correct": false },
-        { "en": "Electric Current (I)", "es": "Corriente eléctrica (I)", "correct": false },
-        { "en": "Molarity (M)", "es": "Molaridad (M)", "correct": false }
-      ],
-      "equations": [
-        { "tex": "F_{e,\\text{new}} = \\frac{F_e}{9}", "correct": true },
-        { "tex": "F_{e,\\text{new}} = \\frac{F_e}{3}", "correct": false, "whyWrong": "Because r is squared in Coulomb's Law, tripling r divides force by 3² = 9." },
-        { "tex": "F_{e,\\text{new}} = 9 F_e", "correct": false, "whyWrong": "Moving charges farther apart weakens the electrostatic force." },
-        { "tex": "F_{e,\\text{new}} = 3 F_e", "correct": false, "whyWrong": "Force decreases with distance rather than increasing." }
-      ],
-      "explanation": "Tripling r in F_e ∝ 1/r² reduces force by a factor of 3² = 9.",
-      "esExplanation": "Triplicar r en F_e ∝ 1/r² reduce la fuerza por 3² = 9."
-    },
-    {
-      "id": "em_q3",
-      "subject": "em",
-      "questionType": "Unit & Dimensional Consistency",
-      "segments": [
-        { "t": "A student calculates" },
-        { "t": "electric power", "v": "P", "sym": "P", "desc": "Power (Watts = J/s)", "esDesc": "Potencia (Watts = J/s)" },
-        { "t": "using current" },
-        { "t": "I", "v": "I", "sym": "I", "desc": "Current (A)", "esDesc": "Corriente (A)" },
-        { "t": "and resistance" },
-        { "t": "R.", "v": "R", "sym": "R", "desc": "Resistance (Ω)", "esDesc": "Resistencia (Ω)" },
-        { "t": "Which formula yields Watts?" }
-      ],
-      "esSegments": [
-        { "t": "Un estudiante calcula" },
-        { "t": "potencia eléctrica", "v": "P", "sym": "P", "desc": "Power (Watts = J/s)", "esDesc": "Potencia (Watts = J/s)" },
-        { "t": "usando corriente" },
-        { "t": "I", "v": "I", "sym": "I", "desc": "Current (A)", "esDesc": "Corriente (A)" },
-        { "t": "y resistencia" },
-        { "t": "R.", "v": "R", "sym": "R", "desc": "Resistance (Ω)", "esDesc": "Resistencia (Ω)" },
-        { "t": "¿Qué fórmula produce Watts?" }
-      ],
-      "hint": "Combine P = IV with V = IR.",
-      "esHint": "Combina P = IV con V = IR.",
-      "unknownOptions": [
-        { "en": "Power Formula in I and R", "es": "Fórmula de potencia en I y R", "correct": true },
-        { "en": "Charge (Q)", "es": "Carga (Q)", "correct": false },
-        { "en": "Magnetic Field (B)", "es": "Campo magnético (B)", "correct": false },
-        { "en": "Temperature (T)", "es": "Temperatura (T)", "correct": false }
-      ],
-      "equations": [
-        { "tex": "P = I^2 R", "correct": true },
-        { "tex": "P = I R", "correct": false, "whyWrong": "I·R equals voltage V (Volts), not power P (Watts)." },
-        { "tex": "P = \\frac{I}{R}", "correct": false, "whyWrong": "I/R does not have units of power." },
-        { "tex": "P = \\frac{R}{I^2}", "correct": false, "whyWrong": "Ω/A² does not equal Watts." }
-      ],
-      "explanation": "Substituting V = IR into P = IV gives P = I²R (in Watts).",
-      "esExplanation": "Sustituyendo V = IR en P = IV se obtiene P = I²R (en Watts)."
-    },
-    {
-      "id": "chem_q1",
-      "subject": "chem",
-      "questionType": "Stoichiometry & Gas/Solution Laws",
-      "segments": [
-        { "t": "A sample of ideal gas at" },
-        { "t": "STP", "v": "stp", "sym": "T = 273.15\\text{ K}", "desc": "Standard Temp & Pressure", "esDesc": "Temperatura y presión estándar" },
-        { "t": "occupies" },
-        { "t": "44.8 L.", "v": "V", "sym": "V", "desc": "Gas Volume", "esDesc": "Volumen del gas" },
-        { "t": "How many moles of gas are present?" }
-      ],
-      "esSegments": [
-        { "t": "Una muestra de gas ideal en" },
-        { "t": "CNPT (STP)", "v": "stp", "sym": "T = 273.15\\text{ K}", "desc": "Standard Temp & Pressure", "esDesc": "Temperatura y presión estándar" },
-        { "t": "ocupa" },
-        { "t": "44.8 L.", "v": "V", "sym": "V", "desc": "Gas Volume", "esDesc": "Volumen del gas" },
-        { "t": "¿Cuántos moles de gas hay?" }
-      ],
-      "hint": "At STP, 1 mole of an ideal gas occupies 22.4 L (or use n = PV / RT).",
-      "esHint": "En STP, 1 mol de gas ideal ocupa 22.4 L (o usa n = PV / RT).",
-      "unknownOptions": [
-        { "en": "Moles of Gas (n)", "es": "Moles de gas (n)", "correct": true },
-        { "en": "Specific Heat (c_p)", "es": "Calor específico (c_p)", "correct": false },
-        { "en": "Resistance (R_ohm)", "es": "Resistencia eléctrica", "correct": false },
+        { "en": "Net Force (F_net)", "es": "Fuerza neta (F_net)", "correct": true },
+        { "en": "Mass (m)", "es": "Masa (m)", "correct": false },
         { "en": "Acceleration (a)", "es": "Aceleración (a)", "correct": false }
       ],
       "equations": [
-        { "tex": "n = \\frac{V}{22.4\\text{ L/mol}} = \\frac{P V}{R T}", "correct": true },
-        { "tex": "n = V \\cdot 22.4", "correct": false, "whyWrong": "Multiplying liters by 22.4 L/mol gives L²/mol instead of moles." },
-        { "tex": "n = \\frac{22.4}{V}", "correct": false, "whyWrong": "This inverts the molar volume relation." },
-        { "tex": "n = \\frac{R T}{P V}", "correct": false, "whyWrong": "This formula is inverted (1/n)." }
+        { "tex": "F_{\\text{net}} = m a", "correct": true },
+        { "tex": "m = \\frac{F_{\\text{net}}}{a}", "correct": false, "whyWrong": "This isolates mass m." },
+        { "tex": "a = \\frac{F_{\\text{net}}}{m}", "correct": false, "whyWrong": "This isolates acceleration a." }
       ],
-      "explanation": "From PV = nRT (or molar volume at STP), n = PV/(RT) = V / 22.4 L/mol at STP.",
-      "esExplanation": "De PV = nRT (o volumen molar en STP), n = PV/(RT) = V / 22.4 L/mol."
+      "explanation": "F_net = m · a solves for net force."
     },
     {
-      "id": "chem_q2",
-      "subject": "chem",
-      "questionType": "Proportional Scaling & Limiting Behavior",
+      "id": "mech_n2_m",
+      "subject": "mechanics",
+      "questionType": "Newton Second Law • Solve for m",
       "segments": [
-        { "t": "A fixed amount of gas is heated at" },
-        { "t": "constant pressure", "v": "constP", "sym": "P", "desc": "Isobaric (Constant P)", "esDesc": "Presión constante" },
-        { "t": "from initial volume" },
-        { "t": "V_1", "v": "V1", "sym": "V_1", "desc": "Initial Volume", "esDesc": "Volumen inicial" },
-        { "t": "and Kelvin temperature" },
-        { "t": "T_1.", "v": "T1", "sym": "T_1", "desc": "Initial Kelvin Temp", "esDesc": "Temperatura inicial (K)" },
-        { "t": "If Kelvin temperature" },
-        { "t": "doubles,", "v": "T2", "sym": "2T_1", "desc": "Doubled Kelvin Temp", "esDesc": "Temperatura Kelvin duplicada" },
-        { "t": "what happens to volume?" }
+        { "t": "A net force of" },
+        { "t": "45.0 N", "v": "F", "sym": "F_{\\text{net}}", "desc": "Net Force", "esDesc": "Fuerza neta" },
+        { "t": "accelerates a sled at" },
+        { "t": "7.5 m/s².", "v": "a", "sym": "a", "desc": "Acceleration", "esDesc": "Aceleración" },
+        { "t": "Find mass m." }
       ],
-      "esSegments": [
-        { "t": "Una cantidad fija de gas se calienta a" },
-        { "t": "presión constante", "v": "constP", "sym": "P", "desc": "Isobaric (Constant P)", "esDesc": "Presión constante" },
-        { "t": "desde volumen inicial" },
-        { "t": "V_1", "v": "V1", "sym": "V_1", "desc": "Initial Volume", "esDesc": "Volumen inicial" },
-        { "t": "y temperatura Kelvin" },
-        { "t": "T_1.", "v": "T1", "sym": "T_1", "desc": "Initial Kelvin Temp", "esDesc": "Temperatura inicial (K)" },
-        { "t": "Si la temperatura Kelvin se" },
-        { "t": "duplica,", "v": "T2", "sym": "2T_1", "desc": "Doubled Kelvin Temp", "esDesc": "Temperatura Kelvin duplicada" },
-        { "t": "¿qué ocurre con el volumen?" }
-      ],
-      "hint": "Charles's Law states V / T is constant at fixed pressure (in Kelvin).",
-      "esHint": "La Ley de Charles establece que V / T es constante a presión fija (en Kelvin).",
+      "hint": "Divide net force by acceleration.",
       "unknownOptions": [
-        { "en": "New Volume (V_2)", "es": "Nuevo volumen (V_2)", "correct": true },
-        { "en": "Molar Mass (M)", "es": "Masa molar (M)", "correct": false },
-        { "en": "Voltage (V_volt)", "es": "Voltaje", "correct": false },
-        { "en": "Kinetic Friction (f_k)", "es": "Fricción cinética", "correct": false }
+        { "en": "Mass (m)", "es": "Masa (m)", "correct": true },
+        { "en": "Net Force (F_net)", "es": "Fuerza neta (F_net)", "correct": false },
+        { "en": "Acceleration (a)", "es": "Aceleración (a)", "correct": false }
       ],
       "equations": [
-        { "tex": "V_2 = 2 V_1", "correct": true },
-        { "tex": "V_2 = \\tfrac{1}{2} V_1", "correct": false, "whyWrong": "Heating a gas at constant pressure expands its volume rather than shrinking it." },
-        { "tex": "V_2 = 4 V_1", "correct": false, "whyWrong": "Volume scales linearly with Kelvin temperature (V ∝ T), not T²." },
-        { "tex": "V_2 = V_1", "correct": false, "whyWrong": "Volume changes when Kelvin temperature changes at constant pressure." }
+        { "tex": "m = \\frac{F_{\\text{net}}}{a}", "correct": true },
+        { "tex": "F_{\\text{net}} = m a", "correct": false, "whyWrong": "Mass m is not isolated." },
+        { "tex": "a = \\frac{F_{\\text{net}}}{m}", "correct": false, "whyWrong": "This isolates acceleration a." }
       ],
-      "explanation": "By Charles's Law (V_1/T_1 = V_2/T_2), doubling T in Kelvin doubles V to 2V_1.",
-      "esExplanation": "Por la Ley de Charles (V_1/T_1 = V_2/T_2), duplicar T en Kelvin duplica V a 2V_1."
+      "explanation": "m = F_net / a isolates mass."
     },
     {
-      "id": "chem_q3",
-      "subject": "chem",
-      "questionType": "Calorimetry & Phase/Thermal Concepts",
+      "id": "mech_n2_a",
+      "subject": "mechanics",
+      "questionType": "Newton Second Law • Solve for a",
       "segments": [
-        { "t": "A solution has" },
-        { "t": "0.75 mol", "v": "n", "sym": "n", "desc": "Moles of Solute", "esDesc": "Moles de soluto" },
+        { "t": "A" },
+        { "t": "9.0 kg", "v": "m", "sym": "m", "desc": "Mass", "esDesc": "Masa" },
+        { "t": "cart receives net force" },
+        { "t": "27.0 N.", "v": "F", "sym": "F_{\\text{net}}", "desc": "Net Force", "esDesc": "Fuerza neta" },
+        { "t": "Find acceleration a." }
+      ],
+      "hint": "Divide net force by mass.",
+      "unknownOptions": [
+        { "en": "Acceleration (a)", "es": "Aceleración (a)", "correct": true },
+        { "en": "Mass (m)", "es": "Masa (m)", "correct": false },
+        { "en": "Net Force (F_net)", "es": "Fuerza neta (F_net)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "a = \\frac{F_{\\text{net}}}{m}", "correct": true },
+        { "tex": "F_{\\text{net}} = m a", "correct": false, "whyWrong": "Acceleration a is not isolated." },
+        { "tex": "m = \\frac{F_{\\text{net}}}{a}", "correct": false, "whyWrong": "This isolates mass m." }
+      ],
+      "explanation": "a = F_net / m isolates acceleration."
+    },
+    {
+      "id": "mech_ke_K",
+      "subject": "mechanics",
+      "questionType": "Kinetic Energy • Solve for K",
+      "segments": [
+        { "t": "A" },
+        { "t": "4.0 kg", "v": "m", "sym": "m", "desc": "Mass", "esDesc": "Masa" },
+        { "t": "sphere moves at" },
+        { "t": "5.0 m/s.", "v": "v", "sym": "v", "desc": "Speed", "esDesc": "Rapidez" },
+        { "t": "Find kinetic energy K." }
+      ],
+      "hint": "Use K = 1/2 m v^2.",
+      "unknownOptions": [
+        { "en": "Kinetic Energy (K)", "es": "Energía cinética (K)", "correct": true },
+        { "en": "Mass (m)", "es": "Masa (m)", "correct": false },
+        { "en": "Speed (v)", "es": "Rapidez (v)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "K = \\tfrac{1}{2} m v^2", "correct": true },
+        { "tex": "m = \\frac{2K}{v^2}", "correct": false, "whyWrong": "This isolates mass m." },
+        { "tex": "v = \\sqrt{\\frac{2K}{m}}", "correct": false, "whyWrong": "This isolates speed v." }
+      ],
+      "explanation": "K = 1/2 m v^2 directly computes kinetic energy."
+    },
+    {
+      "id": "mech_ke_m",
+      "subject": "mechanics",
+      "questionType": "Kinetic Energy • Solve for m",
+      "segments": [
+        { "t": "An object moving at" },
+        { "t": "6.0 m/s", "v": "v", "sym": "v", "desc": "Speed", "esDesc": "Rapidez" },
+        { "t": "has kinetic energy" },
+        { "t": "180.0 J.", "v": "K", "sym": "K", "desc": "Kinetic Energy", "esDesc": "Energía cinética" },
+        { "t": "Find mass m." }
+      ],
+      "hint": "Multiply K by 2 and divide by v^2.",
+      "unknownOptions": [
+        { "en": "Mass (m)", "es": "Masa (m)", "correct": true },
+        { "en": "Kinetic Energy (K)", "es": "Energía cinética (K)", "correct": false },
+        { "en": "Speed (v)", "es": "Rapidez (v)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "m = \\frac{2K}{v^2}", "correct": true },
+        { "tex": "K = \\tfrac{1}{2} m v^2", "correct": false, "whyWrong": "Mass m is not isolated." },
+        { "tex": "v = \\sqrt{\\frac{2K}{m}}", "correct": false, "whyWrong": "This isolates speed v." }
+      ],
+      "explanation": "m = 2K / v^2 isolates mass."
+    },
+    {
+      "id": "mech_ke_v",
+      "subject": "mechanics",
+      "questionType": "Kinetic Energy • Solve for v",
+      "segments": [
+        { "t": "A" },
+        { "t": "2.0 kg", "v": "m", "sym": "m", "desc": "Mass", "esDesc": "Masa" },
+        { "t": "cart has kinetic energy" },
+        { "t": "64.0 J.", "v": "K", "sym": "K", "desc": "Kinetic Energy", "esDesc": "Energía cinética" },
+        { "t": "Find speed v." }
+      ],
+      "hint": "Take the square root of 2K/m.",
+      "unknownOptions": [
+        { "en": "Speed (v)", "es": "Rapidez (v)", "correct": true },
+        { "en": "Mass (m)", "es": "Masa (m)", "correct": false },
+        { "en": "Kinetic Energy (K)", "es": "Energía cinética (K)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "v = \\sqrt{\\frac{2K}{m}}", "correct": true },
+        { "tex": "K = \\tfrac{1}{2} m v^2", "correct": false, "whyWrong": "Speed v is not isolated." },
+        { "tex": "m = \\frac{2K}{v^2}", "correct": false, "whyWrong": "This isolates mass m." }
+      ],
+      "explanation": "v = sqrt(2K / m) isolates speed."
+    },
+    {
+      "id": "mech_ac_ac",
+      "subject": "mechanics",
+      "questionType": "Centripetal Acceleration • Solve for a_c",
+      "segments": [
+        { "t": "A car moves at" },
+        { "t": "12.0 m/s", "v": "v", "sym": "v", "desc": "Speed", "esDesc": "Rapidez" },
+        { "t": "around a curve of radius" },
+        { "t": "36.0 m.", "v": "r", "sym": "r", "desc": "Radius", "esDesc": "Radio" },
+        { "t": "Find centripetal acceleration a_c." }
+      ],
+      "hint": "Use a_c = v^2 / r.",
+      "unknownOptions": [
+        { "en": "Centripetal Acceleration (a_c)", "es": "Aceleración centrípeta (a_c)", "correct": true },
+        { "en": "Speed (v)", "es": "Rapidez (v)", "correct": false },
+        { "en": "Radius (r)", "es": "Radio (r)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "a_c = \\frac{v^2}{r}", "correct": true },
+        { "tex": "r = \\frac{v^2}{a_c}", "correct": false, "whyWrong": "This isolates radius r." },
+        { "tex": "v = \\sqrt{a_c r}", "correct": false, "whyWrong": "This isolates speed v." }
+      ],
+      "explanation": "a_c = v^2 / r directly gives centripetal acceleration."
+    },
+    {
+      "id": "mech_ac_r",
+      "subject": "mechanics",
+      "questionType": "Centripetal Acceleration • Solve for r",
+      "segments": [
+        { "t": "An object at speed" },
+        { "t": "8.0 m/s", "v": "v", "sym": "v", "desc": "Speed", "esDesc": "Rapidez" },
+        { "t": "has centripetal acceleration" },
+        { "t": "16.0 m/s².", "v": "ac", "sym": "a_c", "desc": "Centripetal Acceleration", "esDesc": "Aceleración centrípeta" },
+        { "t": "Find radius r." }
+      ],
+      "hint": "Divide v^2 by a_c.",
+      "unknownOptions": [
+        { "en": "Radius (r)", "es": "Radio (r)", "correct": true },
+        { "en": "Speed (v)", "es": "Rapidez (v)", "correct": false },
+        { "en": "Centripetal Acceleration (a_c)", "es": "Aceleración centrípeta (a_c)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "r = \\frac{v^2}{a_c}", "correct": true },
+        { "tex": "a_c = \\frac{v^2}{r}", "correct": false, "whyWrong": "Radius r is not isolated." },
+        { "tex": "v = \\sqrt{a_c r}", "correct": false, "whyWrong": "This isolates speed v." }
+      ],
+      "explanation": "r = v^2 / a_c isolates radius."
+    },
+    {
+      "id": "mech_ac_v",
+      "subject": "mechanics",
+      "questionType": "Centripetal Acceleration • Solve for v",
+      "segments": [
+        { "t": "A circular path of radius" },
+        { "t": "5.0 m", "v": "r", "sym": "r", "desc": "Radius", "esDesc": "Radio" },
+        { "t": "has centripetal acceleration" },
+        { "t": "20.0 m/s².", "v": "ac", "sym": "a_c", "desc": "Centripetal Acceleration", "esDesc": "Aceleración centrípeta" },
+        { "t": "Find speed v." }
+      ],
+      "hint": "Take the square root of a_c r.",
+      "unknownOptions": [
+        { "en": "Speed (v)", "es": "Rapidez (v)", "correct": true },
+        { "en": "Radius (r)", "es": "Radio (r)", "correct": false },
+        { "en": "Centripetal Acceleration (a_c)", "es": "Aceleración centrípeta (a_c)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "v = \\sqrt{a_c r}", "correct": true },
+        { "tex": "a_c = \\frac{v^2}{r}", "correct": false, "whyWrong": "Speed v is not isolated." },
+        { "tex": "r = \\frac{v^2}{a_c}", "correct": false, "whyWrong": "This isolates radius r." }
+      ],
+      "explanation": "v = sqrt(a_c r) isolates speed."
+    },
+    {
+      "id": "em_rho_rho",
+      "subject": "em",
+      "questionType": "Density • Solve for rho",
+      "segments": [
+        { "t": "A" },
+        { "t": "24.0 kg", "v": "m", "sym": "m", "desc": "Mass", "esDesc": "Masa" },
+        { "t": "sample occupies" },
+        { "t": "3.0 m³.", "v": "V", "sym": "V", "desc": "Volume", "esDesc": "Volumen" },
+        { "t": "Find density rho." }
+      ],
+      "hint": "Divide mass by volume.",
+      "unknownOptions": [
+        { "en": "Density (rho)", "es": "Densidad (rho)", "correct": true },
+        { "en": "Mass (m)", "es": "Masa (m)", "correct": false },
+        { "en": "Volume (V)", "es": "Volumen (V)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "\\rho = \\frac{m}{V}", "correct": true },
+        { "tex": "m = \\rho V", "correct": false, "whyWrong": "This isolates mass m." },
+        { "tex": "V = \\frac{m}{\\rho}", "correct": false, "whyWrong": "This isolates volume V." }
+      ],
+      "explanation": "\\rho = m / V directly calculates density."
+    },
+    {
+      "id": "em_rho_m",
+      "subject": "em",
+      "questionType": "Density • Solve for m",
+      "segments": [
+        { "t": "A fluid of density" },
+        { "t": "800 kg/m³", "v": "rho", "sym": "\\rho", "desc": "Density", "esDesc": "Densidad" },
+        { "t": "fills" },
+        { "t": "2.5 m³.", "v": "V", "sym": "V", "desc": "Volume", "esDesc": "Volumen" },
+        { "t": "Find mass m." }
+      ],
+      "hint": "Multiply density by volume.",
+      "unknownOptions": [
+        { "en": "Mass (m)", "es": "Masa (m)", "correct": true },
+        { "en": "Density (rho)", "es": "Densidad (rho)", "correct": false },
+        { "en": "Volume (V)", "es": "Volumen (V)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "m = \\rho V", "correct": true },
+        { "tex": "\\rho = \\frac{m}{V}", "correct": false, "whyWrong": "Mass m is not isolated." },
+        { "tex": "V = \\frac{m}{\\rho}", "correct": false, "whyWrong": "This isolates volume V." }
+      ],
+      "explanation": "m = \\rho V isolates mass."
+    },
+    {
+      "id": "em_rho_V",
+      "subject": "em",
+      "questionType": "Density • Solve for V",
+      "segments": [
+        { "t": "A" },
+        { "t": "15.0 kg", "v": "m", "sym": "m", "desc": "Mass", "esDesc": "Masa" },
+        { "t": "block has density" },
+        { "t": "3.0 kg/m³.", "v": "rho", "sym": "\\rho", "desc": "Density", "esDesc": "Densidad" },
+        { "t": "Find volume V." }
+      ],
+      "hint": "Divide mass by density.",
+      "unknownOptions": [
+        { "en": "Volume (V)", "es": "Volumen (V)", "correct": true },
+        { "en": "Mass (m)", "es": "Masa (m)", "correct": false },
+        { "en": "Density (rho)", "es": "Densidad (rho)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "V = \\frac{m}{\\rho}", "correct": true },
+        { "tex": "\\rho = \\frac{m}{V}", "correct": false, "whyWrong": "Volume V is not isolated." },
+        { "tex": "m = \\rho V", "correct": false, "whyWrong": "This isolates mass m." }
+      ],
+      "explanation": "V = m / \\rho isolates volume."
+    },
+    {
+      "id": "em_pres_P",
+      "subject": "em",
+      "questionType": "Pressure • Solve for P",
+      "segments": [
+        { "t": "A perpendicular force of" },
+        { "t": "120 N", "v": "F", "sym": "F_{\\perp}", "desc": "Perpendicular Force", "esDesc": "Fuerza perpendicular" },
+        { "t": "acts on area" },
+        { "t": "4.0 m².", "v": "A", "sym": "A", "desc": "Area", "esDesc": "Área" },
+        { "t": "Find pressure P." }
+      ],
+      "hint": "Divide perpendicular force by area.",
+      "unknownOptions": [
+        { "en": "Pressure (P)", "es": "Presión (P)", "correct": true },
+        { "en": "Perpendicular Force (F_{\\perp})", "es": "Fuerza perpendicular", "correct": false },
+        { "en": "Area (A)", "es": "Área (A)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "P = \\frac{F_{\\perp}}{A}", "correct": true },
+        { "tex": "F_{\\perp} = P A", "correct": false, "whyWrong": "This isolates force." },
+        { "tex": "A = \\frac{F_{\\perp}}{P}", "correct": false, "whyWrong": "This isolates area A." }
+      ],
+      "explanation": "P = F_{\\perp} / A calculates pressure."
+    },
+    {
+      "id": "em_pres_F",
+      "subject": "em",
+      "questionType": "Pressure • Solve for F_{\\perp}",
+      "segments": [
+        { "t": "Pressure of" },
+        { "t": "250 Pa", "v": "P", "sym": "P", "desc": "Pressure", "esDesc": "Presión" },
+        { "t": "acts over area" },
+        { "t": "2.0 m².", "v": "A", "sym": "A", "desc": "Area", "esDesc": "Área" },
+        { "t": "Find perpendicular force F_{\\perp}." }
+      ],
+      "hint": "Multiply pressure by area.",
+      "unknownOptions": [
+        { "en": "Perpendicular Force (F_{\\perp})", "es": "Fuerza perpendicular", "correct": true },
+        { "en": "Pressure (P)", "es": "Presión (P)", "correct": false },
+        { "en": "Area (A)", "es": "Área (A)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "F_{\\perp} = P A", "correct": true },
+        { "tex": "P = \\frac{F_{\\perp}}{A}", "correct": false, "whyWrong": "Force is not isolated." },
+        { "tex": "A = \\frac{F_{\\perp}}{P}", "correct": false, "whyWrong": "This isolates area A." }
+      ],
+      "explanation": "F_{\\perp} = P · A isolates perpendicular force."
+    },
+    {
+      "id": "em_pres_A",
+      "subject": "em",
+      "questionType": "Pressure • Solve for A",
+      "segments": [
+        { "t": "A force of" },
+        { "t": "600 N", "v": "F", "sym": "F_{\\perp}", "desc": "Perpendicular Force", "esDesc": "Fuerza perpendicular" },
+        { "t": "produces pressure" },
+        { "t": "150 Pa.", "v": "P", "sym": "P", "desc": "Pressure", "esDesc": "Presión" },
+        { "t": "Find area A." }
+      ],
+      "hint": "Divide force by pressure.",
+      "unknownOptions": [
+        { "en": "Area (A)", "es": "Área (A)", "correct": true },
+        { "en": "Pressure (P)", "es": "Presión (P)", "correct": false },
+        { "en": "Perpendicular Force (F_{\\perp})", "es": "Fuerza perpendicular", "correct": false }
+      ],
+      "equations": [
+        { "tex": "A = \\frac{F_{\\perp}}{P}", "correct": true },
+        { "tex": "P = \\frac{F_{\\perp}}{A}", "correct": false, "whyWrong": "Area A is not isolated." },
+        { "tex": "F_{\\perp} = P A", "correct": false, "whyWrong": "This isolates force." }
+      ],
+      "explanation": "A = F_{\\perp} / P isolates area."
+    },
+    {
+      "id": "chem_mol_M",
+      "subject": "chem",
+      "questionType": "Molarity • Solve for M",
+      "segments": [
+        { "t": "Dissolve" },
+        { "t": "1.50 mol", "v": "n", "sym": "n", "desc": "Moles of Solute", "esDesc": "Moles de soluto" },
         { "t": "of solute in" },
-        { "t": "1.50 L", "v": "V", "sym": "V", "desc": "Solution Volume", "esDesc": "Volumen de solución" },
-        { "t": "of solution. What is its molarity?" }
+        { "t": "3.00 L", "v": "V", "sym": "V", "desc": "Solution Volume", "esDesc": "Volumen de solución" },
+        { "t": "of solution. Find molarity M." }
       ],
-      "esSegments": [
-        { "t": "Una disolución tiene" },
-        { "t": "0.75 mol", "v": "n", "sym": "n", "desc": "Moles of Solute", "esDesc": "Moles de soluto" },
-        { "t": "de soluto en" },
-        { "t": "1.50 L", "v": "V", "sym": "V", "desc": "Solution Volume", "esDesc": "Volumen de solución" },
-        { "t": "¿Cuál es su molaridad?" }
-      ],
-      "hint": "Molarity M = moles of solute / liters of solution.",
-      "esHint": "La molaridad M = moles de soluto / litros de solución.",
+      "hint": "Divide moles by liters of solution.",
       "unknownOptions": [
         { "en": "Molarity (M)", "es": "Molaridad (M)", "correct": true },
-        { "en": "Pressure (P)", "es": "Presión (P)", "correct": false },
-        { "en": "Work (W)", "es": "Trabajo (W)", "correct": false },
-        { "en": "Current (I)", "es": "Corriente (I)", "correct": false }
+        { "en": "Moles (n)", "es": "Moles (n)", "correct": false },
+        { "en": "Volume (V)", "es": "Volumen (V)", "correct": false }
       ],
       "equations": [
         { "tex": "M = \\frac{n}{V}", "correct": true },
-        { "tex": "M = n V", "correct": false, "whyWrong": "Multiplying moles by liters gives mol·L, not mol/L (Molarity)." },
-        { "tex": "M = \\frac{V}{n}", "correct": false, "whyWrong": "V/n gives liters per mole rather than molarity." },
-        { "tex": "M = \\frac{n}{V^2}", "correct": false, "whyWrong": "Molarity is inversely proportional to V, not V²." }
+        { "tex": "n = M V", "correct": false, "whyWrong": "This isolates moles n." },
+        { "tex": "V = \\frac{n}{M}", "correct": false, "whyWrong": "This isolates volume V." }
       ],
-      "explanation": "Molarity is defined as moles of solute divided by liters of solution: M = n / V.",
-      "esExplanation": "La molaridad se define como moles de soluto entre litros de solución: M = n / V."
+      "explanation": "M = n / V directly solves for molarity."
+    },
+    {
+      "id": "chem_mol_n",
+      "subject": "chem",
+      "questionType": "Molarity • Solve for n",
+      "segments": [
+        { "t": "A" },
+        { "t": "2.00 L", "v": "V", "sym": "V", "desc": "Solution Volume", "esDesc": "Volumen de solución" },
+        { "t": "sample has molarity" },
+        { "t": "0.75 M.", "v": "M", "sym": "M", "desc": "Molarity", "esDesc": "Molaridad" },
+        { "t": "Find moles n." }
+      ],
+      "hint": "Multiply molarity by volume.",
+      "unknownOptions": [
+        { "en": "Moles (n)", "es": "Moles (n)", "correct": true },
+        { "en": "Molarity (M)", "es": "Molaridad (M)", "correct": false },
+        { "en": "Volume (V)", "es": "Volumen (V)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "n = M V", "correct": true },
+        { "tex": "M = \\frac{n}{V}", "correct": false, "whyWrong": "Moles n is not isolated." },
+        { "tex": "V = \\frac{n}{M}", "correct": false, "whyWrong": "This isolates volume V." }
+      ],
+      "explanation": "n = M · V isolates moles."
+    },
+    {
+      "id": "chem_mol_V",
+      "subject": "chem",
+      "questionType": "Molarity • Solve for V",
+      "segments": [
+        { "t": "A" },
+        { "t": "1.20 M", "v": "M", "sym": "M", "desc": "Molarity", "esDesc": "Molaridad" },
+        { "t": "solution contains" },
+        { "t": "0.60 mol", "v": "n", "sym": "n", "desc": "Moles of Solute", "esDesc": "Moles de soluto" },
+        { "t": "of solute. Find volume V." }
+      ],
+      "hint": "Divide moles by molarity.",
+      "unknownOptions": [
+        { "en": "Volume (V)", "es": "Volumen (V)", "correct": true },
+        { "en": "Molarity (M)", "es": "Molaridad (M)", "correct": false },
+        { "en": "Moles (n)", "es": "Moles (n)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "V = \\frac{n}{M}", "correct": true },
+        { "tex": "M = \\frac{n}{V}", "correct": false, "whyWrong": "Volume V is not isolated." },
+        { "tex": "n = M V", "correct": false, "whyWrong": "This isolates moles n." }
+      ],
+      "explanation": "V = n / M isolates volume."
+    },
+    {
+      "id": "chem_ig_P",
+      "subject": "chem",
+      "questionType": "Ideal Gas Law • Solve for P",
+      "segments": [
+        { "t": "A gas has" },
+        { "t": "2.0 mol", "v": "n", "sym": "n", "desc": "Moles", "esDesc": "Moles" },
+        { "t": "in" },
+        { "t": "10.0 L", "v": "V", "sym": "V", "desc": "Volume", "esDesc": "Volumen" },
+        { "t": "at" },
+        { "t": "300 K.", "v": "T", "sym": "T", "desc": "Temperature", "esDesc": "Temperatura" },
+        { "t": "Find pressure P." }
+      ],
+      "hint": "Solve PV = nRT for P.",
+      "unknownOptions": [
+        { "en": "Pressure (P)", "es": "Presión (P)", "correct": true },
+        { "en": "Volume (V)", "es": "Volumen (V)", "correct": false },
+        { "en": "Temperature (T)", "es": "Temperatura (T)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "P = \\frac{nRT}{V}", "correct": true },
+        { "tex": "V = \\frac{nRT}{P}", "correct": false, "whyWrong": "This isolates volume V." },
+        { "tex": "T = \\frac{PV}{nR}", "correct": false, "whyWrong": "This isolates temperature T." }
+      ],
+      "explanation": "P = nRT / V isolates pressure."
+    },
+    {
+      "id": "chem_ig_V",
+      "subject": "chem",
+      "questionType": "Ideal Gas Law • Solve for V",
+      "segments": [
+        { "t": "A gas has" },
+        { "t": "1.5 mol", "v": "n", "sym": "n", "desc": "Moles", "esDesc": "Moles" },
+        { "t": "at" },
+        { "t": "2.0 atm", "v": "P", "sym": "P", "desc": "Pressure", "esDesc": "Presión" },
+        { "t": "and" },
+        { "t": "400 K.", "v": "T", "sym": "T", "desc": "Temperature", "esDesc": "Temperatura" },
+        { "t": "Find volume V." }
+      ],
+      "hint": "Solve PV = nRT for V.",
+      "unknownOptions": [
+        { "en": "Volume (V)", "es": "Volumen (V)", "correct": true },
+        { "en": "Pressure (P)", "es": "Presión (P)", "correct": false },
+        { "en": "Moles (n)", "es": "Moles (n)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "V = \\frac{nRT}{P}", "correct": true },
+        { "tex": "P = \\frac{nRT}{V}", "correct": false, "whyWrong": "This isolates pressure P." },
+        { "tex": "n = \\frac{PV}{RT}", "correct": false, "whyWrong": "This isolates moles n." }
+      ],
+      "explanation": "V = nRT / P isolates volume."
+    },
+    {
+      "id": "chem_ig_n",
+      "subject": "chem",
+      "questionType": "Ideal Gas Law • Solve for n",
+      "segments": [
+        { "t": "A" },
+        { "t": "5.0 L", "v": "V", "sym": "V", "desc": "Volume", "esDesc": "Volumen" },
+        { "t": "tank is at" },
+        { "t": "3.0 atm", "v": "P", "sym": "P", "desc": "Pressure", "esDesc": "Presión" },
+        { "t": "and" },
+        { "t": "300 K.", "v": "T", "sym": "T", "desc": "Temperature", "esDesc": "Temperatura" },
+        { "t": "Find moles n." }
+      ],
+      "hint": "Solve PV = nRT for n.",
+      "unknownOptions": [
+        { "en": "Moles (n)", "es": "Moles (n)", "correct": true },
+        { "en": "Pressure (P)", "es": "Presión (P)", "correct": false },
+        { "en": "Volume (V)", "es": "Volumen (V)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "n = \\frac{PV}{RT}", "correct": true },
+        { "tex": "P = \\frac{nRT}{V}", "correct": false, "whyWrong": "This isolates pressure P." },
+        { "tex": "T = \\frac{PV}{nR}", "correct": false, "whyWrong": "This isolates temperature T." }
+      ],
+      "explanation": "n = PV / (RT) isolates moles."
+    },
+    {
+      "id": "chem_ig_T",
+      "subject": "chem",
+      "questionType": "Ideal Gas Law • Solve for T",
+      "segments": [
+        { "t": "A" },
+        { "t": "2.0 mol", "v": "n", "sym": "n", "desc": "Moles", "esDesc": "Moles" },
+        { "t": "sample in" },
+        { "t": "8.2 L", "v": "V", "sym": "V", "desc": "Volume", "esDesc": "Volumen" },
+        { "t": "is at" },
+        { "t": "3.0 atm.", "v": "P", "sym": "P", "desc": "Pressure", "esDesc": "Presión" },
+        { "t": "Find temperature T." }
+      ],
+      "hint": "Solve PV = nRT for T.",
+      "unknownOptions": [
+        { "en": "Temperature (T)", "es": "Temperatura (T)", "correct": true },
+        { "en": "Moles (n)", "es": "Moles (n)", "correct": false },
+        { "en": "Volume (V)", "es": "Volumen (V)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "T = \\frac{PV}{nR}", "correct": true },
+        { "tex": "P = \\frac{nRT}{V}", "correct": false, "whyWrong": "This isolates pressure P." },
+        { "tex": "V = \\frac{nRT}{P}", "correct": false, "whyWrong": "This isolates volume V." }
+      ],
+      "explanation": "T = PV / (nR) isolates temperature."
+    },
+    {
+      "id": "chem_cal_q",
+      "subject": "chem",
+      "questionType": "Calorimetry • Solve for q",
+      "segments": [
+        { "t": "A" },
+        { "t": "150 g", "v": "m", "sym": "m", "desc": "Mass", "esDesc": "Masa" },
+        { "t": "sample with specific heat" },
+        { "t": "4.184 J/(g·°C)", "v": "cp", "sym": "c_p", "desc": "Specific Heat", "esDesc": "Calor específico" },
+        { "t": "warms by" },
+        { "t": "20.0 °C.", "v": "dT", "sym": "\\Delta T", "desc": "Temperature Change", "esDesc": "Cambio de temperatura" },
+        { "t": "Find heat q." }
+      ],
+      "hint": "Use q = m c_p \\Delta T.",
+      "unknownOptions": [
+        { "en": "Heat (q)", "es": "Calor (q)", "correct": true },
+        { "en": "Mass (m)", "es": "Masa (m)", "correct": false },
+        { "en": "Temperature Change (\\Delta T)", "es": "Cambio de temperatura", "correct": false }
+      ],
+      "equations": [
+        { "tex": "q = m c_p \\Delta T", "correct": true },
+        { "tex": "m = \\frac{q}{c_p \\Delta T}", "correct": false, "whyWrong": "This isolates mass m." },
+        { "tex": "\\Delta T = \\frac{q}{m c_p}", "correct": false, "whyWrong": "This isolates \\Delta T." }
+      ],
+      "explanation": "q = m c_p \\Delta T directly calculates heat."
+    },
+    {
+      "id": "chem_cal_m",
+      "subject": "chem",
+      "questionType": "Calorimetry • Solve for m",
+      "segments": [
+        { "t": "Absorbing" },
+        { "t": "1800 J", "v": "q", "sym": "q", "desc": "Heat", "esDesc": "Calor" },
+        { "t": "raises temperature by" },
+        { "t": "15.0 °C", "v": "dT", "sym": "\\Delta T", "desc": "Temperature Change", "esDesc": "Cambio de temperatura" },
+        { "t": "with specific heat" },
+        { "t": "0.90 J/(g·°C).", "v": "cp", "sym": "c_p", "desc": "Specific Heat", "esDesc": "Calor específico" },
+        { "t": "Find mass m." }
+      ],
+      "hint": "Divide q by c_p \\Delta T.",
+      "unknownOptions": [
+        { "en": "Mass (m)", "es": "Masa (m)", "correct": true },
+        { "en": "Heat (q)", "es": "Calor (q)", "correct": false },
+        { "en": "Specific Heat (c_p)", "es": "Calor específico", "correct": false }
+      ],
+      "equations": [
+        { "tex": "m = \\frac{q}{c_p \\Delta T}", "correct": true },
+        { "tex": "q = m c_p \\Delta T", "correct": false, "whyWrong": "Mass m is not isolated." },
+        { "tex": "c_p = \\frac{q}{m \\Delta T}", "correct": false, "whyWrong": "This isolates c_p." }
+      ],
+      "explanation": "m = q / (c_p \\Delta T) isolates mass."
+    },
+    {
+      "id": "chem_cal_cp",
+      "subject": "chem",
+      "questionType": "Calorimetry • Solve for c_p",
+      "segments": [
+        { "t": "A" },
+        { "t": "200 g", "v": "m", "sym": "m", "desc": "Mass", "esDesc": "Masa" },
+        { "t": "sample absorbs" },
+        { "t": "900 J", "v": "q", "sym": "q", "desc": "Heat", "esDesc": "Calor" },
+        { "t": "and warms by" },
+        { "t": "10.0 °C.", "v": "dT", "sym": "\\Delta T", "desc": "Temperature Change", "esDesc": "Cambio de temperatura" },
+        { "t": "Find specific heat c_p." }
+      ],
+      "hint": "Divide q by m \\Delta T.",
+      "unknownOptions": [
+        { "en": "Specific Heat (c_p)", "es": "Calor específico", "correct": true },
+        { "en": "Heat (q)", "es": "Calor (q)", "correct": false },
+        { "en": "Mass (m)", "es": "Masa (m)", "correct": false }
+      ],
+      "equations": [
+        { "tex": "c_p = \\frac{q}{m \\Delta T}", "correct": true },
+        { "tex": "q = m c_p \\Delta T", "correct": false, "whyWrong": "Specific heat c_p is not isolated." },
+        { "tex": "m = \\frac{q}{c_p \\Delta T}", "correct": false, "whyWrong": "This isolates mass m." }
+      ],
+      "explanation": "c_p = q / (m \\Delta T) isolates specific heat."
+    },
+    {
+      "id": "chem_cal_dT",
+      "subject": "chem",
+      "questionType": "Calorimetry • Solve for \\Delta T",
+      "segments": [
+        { "t": "A" },
+        { "t": "100 g", "v": "m", "sym": "m", "desc": "Mass", "esDesc": "Masa" },
+        { "t": "sample with specific heat" },
+        { "t": "2.0 J/(g·°C)", "v": "cp", "sym": "c_p", "desc": "Specific Heat", "esDesc": "Calor específico" },
+        { "t": "absorbs" },
+        { "t": "1200 J.", "v": "q", "sym": "q", "desc": "Heat", "esDesc": "Calor" },
+        { "t": "Find temperature change \\Delta T." }
+      ],
+      "hint": "Divide q by m c_p.",
+      "unknownOptions": [
+        { "en": "Temperature Change (\\Delta T)", "es": "Cambio de temperatura", "correct": true },
+        { "en": "Heat (q)", "es": "Calor (q)", "correct": false },
+        { "en": "Specific Heat (c_p)", "es": "Calor específico", "correct": false }
+      ],
+      "equations": [
+        { "tex": "\\Delta T = \\frac{q}{m c_p}", "correct": true },
+        { "tex": "q = m c_p \\Delta T", "correct": false, "whyWrong": "\\Delta T is not isolated." },
+        { "tex": "m = \\frac{q}{c_p \\Delta T}", "correct": false, "whyWrong": "This isolates mass m." }
+      ],
+      "explanation": "\\Delta T = q / (m c_p) isolates temperature change."
     }
   ]
 }
