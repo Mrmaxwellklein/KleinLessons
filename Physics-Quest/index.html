@@ -48,9 +48,12 @@
       async syncCloudQuest(s) {
         if (!this.user || !s) return;
         const uid = this.user.uid;
-        const displayName = this.isSignedIn()
+        const rawDisp = this.isSignedIn()
           ? (this.user.displayName || 'Student').slice(0, 18)
           : `Scholar_${uid.slice(0, 5)}`;
+        const displayName = (typeof sanitizeLeaderboardName === 'function')
+          ? sanitizeLeaderboardName(rawDisp, uid)
+          : rawDisp;
         const score = Math.min(50000000, Math.max(0, (s.level || 0) * 1000 + (s.coins || 0) + (s.runCorrect || 0) * 25));
 
         try {
@@ -98,10 +101,25 @@
         const lbCol = collection(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard');
         const q = query(lbCol, orderBy('score', 'desc'), limit(50));
         const snap = await getDocs(q);
-        return snap.docs
-          .map(d => d.data())
-          .filter(row => !resetAfter || (Number(row.updatedAt || 0) >= resetAfter))
-          .slice(0, 25);
+        const cleanRows = [];
+        for (const d of snap.docs) {
+          const data = d.data() || {};
+          const rowUid = data.uid || d.id;
+          if (resetAfter && Number(data.updatedAt || 0) < resetAfter) continue;
+          if (typeof isInappropriateLeaderboardName === 'function' && isInappropriateLeaderboardName(data.displayName)) {
+            // Auto-remove inappropriate names from Firestore & hide immediately
+            deleteDoc(d.ref).catch(() => {});
+            continue;
+          }
+          cleanRows.push({ ...data, uid: rowUid });
+        }
+        return cleanRows.slice(0, 25);
+      },
+      async deleteLeaderboardEntry(targetUid) {
+        if (!targetUid) return false;
+        const entryRef = doc(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard', targetUid);
+        await deleteDoc(entryRef);
+        return true;
       },
       async resetLeaderboardAll() {
         const now = Date.now();
@@ -800,6 +818,49 @@
   <script src="./js/wardrobe.js"></script>
   <script src="./js/music.js"></script>
   <script>
+    
+    /* ==================== LEADERBOARD NAME MODERATION & SELECTIVE DELETE ==================== */
+    const BLOCKED_NAME_ROOTS = [
+      'fuck', 'fuk', 'fck', 'fuq', 'shit', 'sh1t', 'bitch', 'btch', 'asshole', 'azzhole',
+      'bastard', 'dick', 'd1ck', 'cock', 'c0ck', 'pussy', 'cunt', 'whore', 'slut',
+      'nigger', 'nigga', 'n1gger', 'n1gga', 'faggot', 'fag', 'retard', 'retarded',
+      'chink', 'spic', 'kike', 'wetback', 'tranny', 'dyke',
+      'penis', 'vagina', 'boob', 'titties', 'titty', 'dildo', 'porn', 'xxx', 'hentai',
+      'cum', 'jizz', 'blowjob', 'handjob', 'anal', 'rape', 'rapist', 'molest', 'pedo',
+      'hitler', 'nazi', 'kkk', 'swastika', 'isis', 'schoolshooter', 'kys', 'suicide'
+    ];
+    const EXACT_BLOCKED_WORDS = new Set(['ass', 'cum', 'fag', 'sex', 'tit', 'kkk', 'std']);
+
+    function normalizeForModeration(raw) {
+      const leetMap = { '@': 'a', '4': 'a', '3': 'e', '1': 'i', '!': 'i', '0': 'o', '$': 's', '5': 's', '7': 't', '+': 't', '8': 'b' };
+      const lower = String(raw || '').toLowerCase().replace(/[@431!0$57+8]/g, ch => leetMap[ch] || ch);
+      const collapsed = lower.replace(/[^a-z]/g, '');
+      const deduped = collapsed.replace(/(.)\1{2,}/g, '$1$1');
+      const tokens = lower.split(/[^a-z]+/).filter(Boolean);
+      return { collapsed, deduped, tokens };
+    }
+
+    function isInappropriateLeaderboardName(name) {
+      if (!name) return false;
+      const { collapsed, deduped, tokens } = normalizeForModeration(name);
+      if (!collapsed) return false;
+      for (const tok of tokens) {
+        if (EXACT_BLOCKED_WORDS.has(tok)) return true;
+      }
+      for (const root of BLOCKED_NAME_ROOTS) {
+        if (collapsed.includes(root) || deduped.includes(root)) return true;
+      }
+      return false;
+    }
+
+    function sanitizeLeaderboardName(rawName, uid = '') {
+      const cleaned = String(rawName || '').trim().replace(/\s+/g, ' ').slice(0, 18);
+      if (!cleaned || isInappropriateLeaderboardName(cleaned)) {
+        return `Scholar_${String(uid || '00000').slice(0, 5)}`;
+      }
+      return cleaned;
+    }
+
     /* ==================== 1. AUDIO SYNTHESIZER & DESMOS ==================== */
     const audio = {
       ctx: null, muted: false, sfxVolume: 1,
@@ -1527,6 +1588,18 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
         if (!document.getElementById('quickview-modal').classList.contains('hidden')) renderQuickViewCatalog();
         showFeedback('🔒 ResetUnlocks67 activated! All unlocks reset to default starter gear.', true);
         toast('🔒 All Unlocks Reset', window.innerWidth * 0.5, 95, '#fb7185');
+        inputEl.value = '';
+      } else if (code.toLowerCase() === 'moderateleaderboardklein67' || code.toLowerCase() === 'modleaderboardklein67') {
+        state.leaderboardModMode = !state.leaderboardModMode;
+        audio.tone(state.leaderboardModMode ? 760 : 320, 'triangle', 0.16);
+        if (!document.getElementById('leaderboard-modal').classList.contains('hidden')) loadLeaderboard();
+        showFeedback(
+          state.leaderboardModMode
+            ? '🛡️ Leaderboard Moderator Mode ON! Open 🏆 Leaderboard to selectively delete individual entries.'
+            : '🛡️ Leaderboard Moderator Mode OFF.',
+          true
+        );
+        toast(state.leaderboardModMode ? '🛡️ Moderator Mode ON' : '🛡️ Moderator Mode OFF', window.innerWidth * 0.5, 95, '#f43f5e');
         inputEl.value = '';
       } else if (code.toLowerCase() === 'resetleaderboardklein67') {
         try {
@@ -2771,10 +2844,19 @@ function markBossDefeated(unitNum) {
           return;
         }
 
-        container.innerHTML = rows.map((row, idx) => {
+        const isMod = Boolean(state.leaderboardModMode);
+        const modBanner = isMod
+          ? `<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-rose-950/75 border border-rose-500/60 text-[11px] text-rose-200 font-bold">
+              <span>🛡️ Teacher Moderator Mode Active — Click Delete on any row to remove that player</span>
+              <button type="button" onclick="state.leaderboardModMode=false; loadLeaderboard();" class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300">Exit Mod</button>
+            </div>`
+          : '';
+
+        container.innerHTML = modBanner + rows.map((row, idx) => {
           const rank = idx + 1;
           const isMe = myUid && row.uid === myUid;
           const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+          const safeName = String(row.displayName || 'Player').replace(/[<>&"']/g, '');
           const formattedVal = metric === 'score'
             ? `${row._metricVal.toLocaleString()} PTS`
             : metric === 'accuracy'
@@ -2791,18 +2873,37 @@ function markBossDefeated(unitNum) {
               <div class="flex items-center gap-2 min-w-0">
                 <span class="font-mono-tech font-extrabold text-sm w-7 text-amber-300">${medal}</span>
                 <div class="truncate">
-                  <div class="font-extrabold text-white truncate">${row.displayName || 'Player'} ${isMe ? `<span class="text-[10px] text-emerald-300">(You)</span>` : ''}</div>
+                  <div class="font-extrabold text-white truncate">${safeName} ${isMe ? `<span class="text-[10px] text-emerald-300">(You)</span>` : ''}</div>
                   <div class="text-[10px] text-slate-400">${subDetail}</div>
                 </div>
               </div>
-              <div class="text-right font-mono-tech shrink-0">
-                <div class="font-extrabold text-amber-300">${formattedVal}</div>
-                <div class="text-[10px] text-cyan-300">Lv. ${row.level || 0} • 🪙 ${(row.coins || 0).toLocaleString()}</div>
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="text-right font-mono-tech">
+                  <div class="font-extrabold text-amber-300">${formattedVal}</div>
+                  <div class="text-[10px] text-cyan-300">Lv. ${row.level || 0} • 🪙 ${(row.coins || 0).toLocaleString()}</div>
+                </div>
+                ${isMod ? `<button type="button" onclick="deleteLeaderboardPlayer('${row.uid}', '${safeName}')" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-[10px]">🗑️ Delete</button>` : ''}
               </div>
             </div>`;
         }).join('');
       } catch (err) {
         container.innerHTML = `<div class="text-center text-rose-300 py-6">Failed to load leaderboard: ${err.message}</div>`;
+      }
+    }
+
+    
+    async function deleteLeaderboardPlayer(uid, displayName) {
+      if (!uid) return;
+      try {
+        if (!window.__questCloud?.deleteLeaderboardEntry) {
+          throw new Error('Cloud helper not ready');
+        }
+        await window.__questCloud.deleteLeaderboardEntry(uid);
+        audio.tone(240, 'triangle', 0.16);
+        toast(`🗑️ Removed ${displayName}`, window.innerWidth * 0.5, 95, '#fb7185');
+        await loadLeaderboard();
+      } catch (err) {
+        alert(`Could not delete ${displayName}: ${err.message}`);
       }
     }
 
