@@ -1587,10 +1587,12 @@ function drawBackgroundLayers(r) {
     ctx.fillStyle = nightGrad;
     ctx.fillRect(0, 0, W, groundY);
 
-    for (let st = 0; st < 42; st++) {
-      const sx = ((st * 137 + 19) % Math.max(20, W));
-      const sy = 10 + ((st * 53) % Math.max(30, Math.round(groundY * 0.55)));
-      const tw = 0.35 + 0.65 * Math.abs(Math.sin(tick * 0.05 + st * 1.9));
+    for (let st = 0; st < 48; st++) {
+      const h1 = (((st + 11) * 2654435761) ^ ((st + 3) * 374761393)) >>> 0;
+      const h2 = (((st + 29) * 2246822519) ^ ((st + 7) * 668265263)) >>> 0;
+      const sx = ((h1 % 10000) / 10000) * Math.max(20, W);
+      const sy = 8 + ((h2 % 10000) / 10000) * Math.max(30, Math.round(groundY * 0.55));
+      const tw = 0.35 + 0.65 * Math.abs(Math.sin(tick * 0.05 + (h1 % 628) * 0.01));
       ctx.fillStyle = `rgba(254, 249, 195, ${tw.toFixed(2)})`;
       ctx.fillRect(sx, sy, st % 4 === 0 ? 2 : 1.3, st % 4 === 0 ? 2 : 1.3);
     }
@@ -2416,22 +2418,26 @@ function drawBackgroundLayers(r) {
     ctx.fillStyle = mwGrad;
     ctx.fillRect(-W * 0.8, -46, W * 1.6, 92);
 
-    // Dense Milky Way star dust
-    for (let mw = 0; mw < 95; mw++) {
-      const mx = ((mw * 67) % Math.max(40, Math.round(W * 1.4))) - W * 0.7;
-      const my = (((mw * 29) % 64) - 32) * 0.85;
+    // Dense organic Milky Way star dust (decorrelated hash so zero grid lines form)
+    for (let mw = 0; mw < 120; mw++) {
+      const mh1 = (((mw + 5) * 2654435761) ^ ((mw + 17) * 374761393)) >>> 0;
+      const mh2 = (((mw + 13) * 2246822519) ^ ((mw + 31) * 668265263)) >>> 0;
+      const mx = (((mh1 % 10000) / 10000) * Math.max(40, Math.round(W * 1.4))) - W * 0.7;
+      const my = (((mh2 % 10000) / 10000) - 0.5) * 56;
       ctx.fillStyle = mw % 3 === 0 ? 'rgba(224, 242, 254, 0.75)' : 'rgba(255, 255, 255, 0.55)';
       ctx.fillRect(mx, my, 1.3, 1.3);
     }
     ctx.restore();
 
-    // Twinkling stars across the entire night sky
-    for (let st = 0; st < 68; st++) {
-      const sx = (st * 113 + 29) % Math.max(20, W);
-      const sy = 8 + ((st * 47) % Math.max(25, groundY - 24));
-      const tw = 0.3 + 0.7 * Math.abs(Math.sin(tick * 0.045 + st * 1.7));
+    // Organic twinkling stars across the entire night sky (decorrelated hash)
+    for (let st = 0; st < 85; st++) {
+      const sh1 = (((st + 7) * 2654435761) ^ ((st + 19) * 374761393)) >>> 0;
+      const sh2 = (((st + 23) * 2246822519) ^ ((st + 41) * 668265263)) >>> 0;
+      const sx = ((sh1 % 10000) / 10000) * Math.max(20, W);
+      const sy = 6 + ((sh2 % 10000) / 10000) * Math.max(25, groundY - 22);
+      const tw = 0.3 + 0.7 * Math.abs(Math.sin(tick * 0.045 + (sh1 % 628) * 0.01));
       ctx.fillStyle = `rgba(248, 250, 252, ${tw.toFixed(2)})`;
-      const sz = st % 5 === 0 ? 2.1 : 1.3;
+      const sz = st % 6 === 0 ? 2.1 : 1.3;
       ctx.fillRect(sx, sy, sz, sz);
     }
 
@@ -2605,16 +2611,50 @@ function drawBackgroundLayers(r) {
       drawTombstoneShape(kx, groundY + 6, (k + 4) % 5, 1.62, '#64748b');
     }
 
-    // Drifting eerie fog across the graveyard
-    for (let fg = 0; fg < 6; fg++) {
-      const fogX = (((fg * 165 + tick * (0.28 + (fg % 2) * 0.12)) % (W + 240)) + (W + 240)) % (W + 240) - 120;
-      const fogY = groundY - 22 - (fg % 3) * 18 + Math.sin(tick * 0.02 + fg) * 6;
-      const fogGrad = ctx.createRadialGradient(fogX, fogY, 6, fogX, fogY, 72);
-      fogGrad.addColorStop(0, 'rgba(186, 230, 253, 0.22)');
-      fogGrad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+    // Clear shining moonlight rays streaming down from the Full Moon across the graveyard
+    const curWaveEn = (typeof getEnemyForWave === 'function') ? getEnemyForWave(state.activeRealm, state.encounterIdx) : null;
+    const isNecroFight = Boolean(curWaveEn && curWaveEn.visualType === 'necromancer' && state.enemyHp > 0);
+    ctx.save();
+    const moonBeamBoost = isNecroFight ? 1.65 : 1.0;
+    const moonTargets = [
+      { tx: W * 0.18, spread: 58, alpha: 0.11 * moonBeamBoost },
+      { tx: W * 0.44, spread: 74, alpha: 0.14 * moonBeamBoost },
+      { tx: W * 0.72, spread: 66, alpha: 0.16 * moonBeamBoost }
+    ];
+    moonTargets.forEach((mt, mIdx) => {
+      const sway = Math.sin(tick * 0.015 + mIdx * 1.7) * 14;
+      const beamGrad = ctx.createLinearGradient(moonX, moonY, mt.tx + sway, groundY);
+      beamGrad.addColorStop(0, `rgba(254, 249, 195, ${(mt.alpha * 1.4).toFixed(3)})`);
+      beamGrad.addColorStop(0.55, `rgba(224, 242, 254, ${mt.alpha.toFixed(3)})`);
+      beamGrad.addColorStop(1, 'rgba(224, 242, 254, 0)');
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.moveTo(moonX - 10, moonY);
+      ctx.lineTo(moonX + 10, moonY);
+      ctx.lineTo(mt.tx + mt.spread + sway, groundY);
+      ctx.lineTo(mt.tx - mt.spread + sway, groundY);
+      ctx.closePath();
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // Drifting eerie fog across the graveyard (rolls in HEAVY during Necromancer fight!)
+    const fogCount = isNecroFight ? 18 : 6;
+    const fogAlpha = isNecroFight ? 0.36 : 0.22;
+    const fogSpeedMult = isNecroFight ? 2.4 : 1.0;
+    for (let fg = 0; fg < fogCount; fg++) {
+      const spanW = W + 320;
+      const fogX = (((fg * (spanW / fogCount) + tick * (0.34 + (fg % 3) * 0.16) * fogSpeedMult) % spanW) + spanW) % spanW - 160;
+      const fogY = groundY - 14 - (fg % 4) * 16 + Math.sin(tick * 0.025 + fg) * 7;
+      const radX = isNecroFight ? 115 : 76;
+      const radY = isNecroFight ? 34 : 22;
+      const fogGrad = ctx.createRadialGradient(fogX, fogY, 8, fogX, fogY, radX);
+      fogGrad.addColorStop(0, `rgba(203, 213, 225, ${fogAlpha.toFixed(2)})`);
+      fogGrad.addColorStop(0.6, `rgba(148, 163, 184, ${(fogAlpha * 0.55).toFixed(2)})`);
+      fogGrad.addColorStop(1, 'rgba(148, 163, 184, 0)');
       ctx.fillStyle = fogGrad;
       ctx.beginPath();
-      ctx.ellipse(fogX, fogY, 76, 22, 0, 0, Math.PI * 2);
+      ctx.ellipse(fogX, fogY, radX, radY, 0, 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (r.prop === 'smaug_den') {
@@ -6480,7 +6520,16 @@ function drawEnemy(x, y, r, en) {
   ctx.restore();
 }
 
-function animate() {
+let _lastArenaFrameMs = 0;
+const TARGET_FRAME_MS = 1000 / 60;
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const ts = now || performance.now();
+  if (_lastArenaFrameMs && (ts - _lastArenaFrameMs) < (TARGET_FRAME_MS - 1.5)) {
+    return;
+  }
+  _lastArenaFrameMs = ts;
   tick++;
   const r = REALMS[state.activeRealm - 1], en = getEnemyForWave(state.activeRealm, state.encounterIdx);
   const isPirateBossStorm = (r.prop === 'dockside' && en.isBoss && state.enemyHp > 0);
@@ -6919,7 +6968,6 @@ function animate() {
     ctx.restore();
   }
 
-  requestAnimationFrame(animate);
 }
 
 /* ==================== 11. INTERACTIVE PETTING ROOM, DISHES & STRAWBERRY QUIZ ==================== */
@@ -7291,12 +7339,19 @@ function drawSanctuaryDishes(rctx, t) {
   rctx.restore();
 }
 
-function renderPetRoomLoop() {
+let _lastPetRoomFrameMs = 0;
+function renderPetRoomLoop(now) {
   const prCanvas = document.getElementById('pet-room-canvas');
   if (!prCanvas || document.getElementById('pet-room-modal').classList.contains('hidden')) {
     petRoomAnimId = null;
     return;
   }
+  petRoomAnimId = requestAnimationFrame(renderPetRoomLoop);
+  const ts = now || performance.now();
+  if (_lastPetRoomFrameMs && (ts - _lastPetRoomFrameMs) < (TARGET_FRAME_MS - 1.5)) {
+    return;
+  }
+  _lastPetRoomFrameMs = ts;
   const rctx = prCanvas.getContext('2d');
   const rw = prCanvas.width, rh = prCanvas.height;
   const room = PET_ROOMS.find(r => r.id === state.activePetRoom) || PET_ROOMS[0];
@@ -7395,7 +7450,6 @@ function renderPetRoomLoop() {
     rctx.restore();
   }
 
-  petRoomAnimId = requestAnimationFrame(renderPetRoomLoop);
 }
 
 
@@ -7482,7 +7536,10 @@ const bossArrivalState = {
   durationMs: 3000,
   particles: [],
   meteors: [],
+  shootingStars: [],
+  fogBanks: [],
   gusts: [],
+  lastFrameMs: 0,
   lastingSwitched: false,
   rafId: null
 };
@@ -7508,7 +7565,6 @@ function spawnSingleBossParticle(realmUnit, bType, vw, vh, isInitialWave) {
     };
   }
   if (realmUnit === 2 || bType === 'witch') {
-    // Small fireflies with gentle in-game bobbing & drifting motion (not rushing upward)
     return {
       x: Math.random() * vw,
       y: 40 + Math.random() * (vh - 80),
@@ -7521,7 +7577,6 @@ function spawnSingleBossParticle(realmUnit, bType, vw, vh, isInitialWave) {
     };
   }
   if (realmUnit === 3 || bType === 'wyvern') {
-    // Strong wind pushing smaller flames diagonally upward & to the right
     return {
       x: isInitialWave ? (Math.random() * (vw + 240) - 200) : (Math.random() < 0.55 ? -20 : Math.random() * vw * 0.85),
       y: isInitialWave ? (vh + Math.random() * (vh * 0.55)) : (vh + 16),
@@ -7533,7 +7588,6 @@ function spawnSingleBossParticle(realmUnit, bType, vw, vh, isInitialWave) {
     };
   }
   if (realmUnit === 4 || bType === 'yeti') {
-    // Snow blitz blowing down-and-right (matching in-game snow direction!)
     return {
       x: isInitialWave ? (Math.random() * (vw + 320) - 260) : (Math.random() < 0.5 ? -20 : Math.random() * vw),
       y: isInitialWave ? (Math.random() * vh - vh * 0.25) : -16,
@@ -7544,7 +7598,6 @@ function spawnSingleBossParticle(realmUnit, bType, vw, vh, isInitialWave) {
     };
   }
   if (realmUnit === 5 || bType === 'warden') {
-    // Occasional wind-blown leaves drifting right across the screen
     return {
       x: isInitialWave ? (Math.random() * vw) : -24,
       y: 25 + Math.random() * (vh - 60),
@@ -7558,7 +7611,6 @@ function spawnSingleBossParticle(realmUnit, bType, vw, vh, isInitialWave) {
     };
   }
   if (realmUnit === 6 || bType === 'pirate_captain') {
-    // Heavy rain slanted down-and-right in the exact direction it falls
     return {
       x: isInitialWave ? (Math.random() * (vw + 260) - 220) : (Math.random() < 0.45 ? -20 : Math.random() * vw),
       y: isInitialWave ? (Math.random() * vh - vh * 0.3) : -24,
@@ -7568,7 +7620,6 @@ function spawnSingleBossParticle(realmUnit, bType, vw, vh, isInitialWave) {
     };
   }
   if (realmUnit === 7 || bType === 'magma_golem') {
-    // Wind-pushed rising embers (matching wind rightward drift)
     return {
       x: isInitialWave ? (Math.random() * (vw + 160) - 120) : (Math.random() < 0.4 ? -15 : Math.random() * vw),
       y: isInitialWave ? (vh + Math.random() * (vh * 0.45)) : (vh + 14),
@@ -7580,18 +7631,17 @@ function spawnSingleBossParticle(realmUnit, bType, vw, vh, isInitialWave) {
     };
   }
   if (realmUnit === 8 || bType === 'lich') {
-    // Bats flying across the screen (left-to-right with the wind)
+    // Bats flying right-to-left across the screen!
     return {
-      x: isInitialWave ? (-30 - Math.random() * 280) : (-25 - Math.random() * 90),
+      x: isInitialWave ? (vw + 30 + Math.random() * 280) : (vw + 25 + Math.random() * 90),
       y: 45 + Math.random() * (vh - 100),
-      vx: 6.5 + Math.random() * 5.5,
+      vx: -(6.5 + Math.random() * 5.5),
       vy: (Math.random() - 0.5) * 2.4,
       size: 7.0 + Math.random() * 4.5,
       phase: Math.random() * Math.PI * 2
     };
   }
   if (realmUnit === 9 || bType === 'fae_treant') {
-    // Fae-colored petals swirling down-and-right
     return {
       x: isInitialWave ? (Math.random() * (vw + 220) - 180) : (Math.random() < 0.5 ? -20 : Math.random() * vw),
       y: isInitialWave ? (Math.random() * -vh) : -16,
@@ -7604,19 +7654,18 @@ function spawnSingleBossParticle(realmUnit, bType, vw, vh, isInitialWave) {
       col: faeCols[Math.floor(Math.random() * faeCols.length)]
     };
   }
-  if (realmUnit === 10 || bType === 'necromancer') {
-    // Stormy diagonal red droplets falling down-and-right
+  if (realmUnit === 10 || bType === 'necromancer' || realmUnit === 12 || bType === 'balerion_kitty') {
+    // Stormy diagonal crimson blood droplets falling down-and-right
     return {
       x: isInitialWave ? (Math.random() * (vw + 240) - 200) : (Math.random() < 0.45 ? -20 : Math.random() * vw),
       y: isInitialWave ? (Math.random() * -vh) : -20,
       vx: 5.5 + Math.random() * 3.8,
-      vy: 13.0 + Math.random() * 8.0,
+      vy: 13.5 + Math.random() * 8.5,
       size: 2.6 + Math.random() * 2.2,
-      col: Math.random() < 0.35 ? '#dc2626' : Math.random() < 0.65 ? '#b91c1c' : '#ef4444'
+      col: Math.random() < 0.35 ? '#dc2626' : Math.random() < 0.65 ? '#991b1b' : '#ef4444'
     };
   }
   if (realmUnit === 11 || bType === 'giant_spider') {
-    // Tiny, numerous bioluminescent jungle spores (fixed small pixel size regardless of viewport size)
     return {
       x: Math.random() * vw,
       y: Math.random() * vh,
@@ -7631,18 +7680,18 @@ function spawnSingleBossParticle(realmUnit, bType, vw, vh, isInitialWave) {
 }
 
 function getBossParticleCounts(realmUnit, bType) {
-  // Returns { initial, lasting } particle counts (lasting is much sparser so text stays easy to read)
-  if (realmUnit === 11 || bType === 'giant_spider') return { initial: 280, lasting: 115 };
-  if (realmUnit === 4  || bType === 'yeti')         return { initial: 185, lasting: 48 };
-  if (realmUnit === 6  || bType === 'pirate_captain')return { initial: 185, lasting: 46 };
-  if (realmUnit === 10 || bType === 'necromancer')  return { initial: 165, lasting: 42 };
-  if (realmUnit === 3  || bType === 'wyvern')       return { initial: 150, lasting: 36 };
-  if (realmUnit === 7  || bType === 'magma_golem')  return { initial: 135, lasting: 34 };
-  if (realmUnit === 9  || bType === 'fae_treant')   return { initial: 105, lasting: 26 };
-  if (realmUnit === 1  || bType === 'treant')       return { initial: 95,  lasting: 24 };
-  if (realmUnit === 2  || bType === 'witch')        return { initial: 65,  lasting: 22 };
-  if (realmUnit === 8  || bType === 'lich')         return { initial: 42,  lasting: 12 };
-  if (realmUnit === 5  || bType === 'warden')       return { initial: 16,  lasting: 8 };
+  if (realmUnit === 11 || bType === 'giant_spider')   return { initial: 280, lasting: 115 };
+  if (realmUnit === 4  || bType === 'yeti')           return { initial: 185, lasting: 48 };
+  if (realmUnit === 6  || bType === 'pirate_captain') return { initial: 185, lasting: 46 };
+  if (realmUnit === 12 || bType === 'balerion_kitty') return { initial: 175, lasting: 44 };
+  if (realmUnit === 10 || bType === 'necromancer')    return { initial: 165, lasting: 42 };
+  if (realmUnit === 3  || bType === 'wyvern')         return { initial: 150, lasting: 36 };
+  if (realmUnit === 7  || bType === 'magma_golem')    return { initial: 135, lasting: 34 };
+  if (realmUnit === 9  || bType === 'fae_treant')     return { initial: 105, lasting: 26 };
+  if (realmUnit === 1  || bType === 'treant')         return { initial: 95,  lasting: 24 };
+  if (realmUnit === 2  || bType === 'witch')          return { initial: 65,  lasting: 22 };
+  if (realmUnit === 8  || bType === 'lich')           return { initial: 42,  lasting: 12 };
+  if (realmUnit === 5  || bType === 'warden')         return { initial: 16,  lasting: 8 };
   return { initial: 0, lasting: 0 };
 }
 
@@ -7654,9 +7703,12 @@ function triggerBossArrivalEffect(realmUnit, enemyObj) {
   bossArrivalState.realm = realmUnit;
   bossArrivalState.bossType = bType;
   bossArrivalState.startTime = performance.now();
+  bossArrivalState.lastFrameMs = 0;
   bossArrivalState.durationMs = 3000;
   bossArrivalState.particles = [];
   bossArrivalState.meteors = [];
+  bossArrivalState.shootingStars = [];
+  bossArrivalState.fogBanks = [];
   bossArrivalState.gusts = [];
   bossArrivalState.lastingSwitched = false;
 
@@ -7672,7 +7724,7 @@ function triggerBossArrivalEffect(realmUnit, enemyObj) {
     if (pt) bossArrivalState.particles.push(pt);
   }
 
-  // Realm 7 (Magma Boss): Seed diagonal meteor shower across the page
+  // Realm 7 (Magma Boss): Diagonal meteor shower across the page
   if (realmUnit === 7 || bType === 'magma_golem') {
     for (let m = 0; m < 10; m++) {
       bossArrivalState.meteors.push({
@@ -7682,6 +7734,30 @@ function triggerBossArrivalEffect(realmUnit, enemyObj) {
         vy: 9.0 + Math.random() * 4.5,
         size: 3.5 + Math.random() * 3.0,
         tail: 55 + Math.random() * 45
+      });
+    }
+  }
+
+  // Realm 10 (Necromancer): Full-screen shooting stars + heavy rolling fog banks
+  if (realmUnit === 10 || bType === 'necromancer') {
+    for (let s = 0; s < 14; s++) {
+      bossArrivalState.shootingStars.push({
+        x: Math.random() * (vw + 280) - 220,
+        y: -30 - Math.random() * vh * 0.85,
+        vx: 12.0 + Math.random() * 6.5,
+        vy: 8.5 + Math.random() * 4.5,
+        tail: 65 + Math.random() * 55,
+        size: 2.0 + Math.random() * 1.6
+      });
+    }
+    for (let f = 0; f < 16; f++) {
+      bossArrivalState.fogBanks.push({
+        x: Math.random() * (vw + 400) - 200,
+        y: vh * (0.28 + Math.random() * 0.72),
+        vx: 3.5 + Math.random() * 4.5,
+        rx: 180 + Math.random() * 160,
+        ry: 55 + Math.random() * 45,
+        alpha: 0.24 + Math.random() * 0.16
       });
     }
   }
@@ -7703,9 +7779,37 @@ function triggerBossArrivalEffect(realmUnit, enemyObj) {
   bossArrivalState.rafId = requestAnimationFrame(renderBossArrivalLoop);
 }
 
+function drawFullScreenLightningBolt(g, startX, startY, endY, alpha) {
+  g.save();
+  g.globalAlpha = alpha;
+  g.strokeStyle = '#fef08a';
+  g.shadowColor = '#facc15';
+  g.shadowBlur = 18;
+  g.lineWidth = 3.2;
+  g.beginPath();
+  let cx = startX;
+  let cy = startY;
+  g.moveTo(cx, cy);
+  const steps = 8;
+  const stepY = (endY - startY) / steps;
+  for (let i = 1; i <= steps; i++) {
+    cx += (Math.random() - 0.45) * 44;
+    cy += stepY;
+    g.lineTo(cx, cy);
+  }
+  g.stroke();
+  g.restore();
+}
+
 function renderBossArrivalLoop(now) {
   const cv = document.getElementById('boss-arrival-canvas');
   if (!cv || !bossArrivalState.active) return;
+
+  bossArrivalState.rafId = requestAnimationFrame(renderBossArrivalLoop);
+  if (bossArrivalState.lastFrameMs && (now - bossArrivalState.lastFrameMs) < (TARGET_FRAME_MS - 1.5)) {
+    return;
+  }
+  bossArrivalState.lastFrameMs = now;
 
   const elapsed = now - bossArrivalState.startTime;
   const dur = bossArrivalState.durationMs;
@@ -7719,10 +7823,11 @@ function renderBossArrivalLoop(now) {
     state.enemyHp > 0 &&
     getEnemyForWave(state.activeRealm, state.encounterIdx).isBoss
   );
-  const keepLasting = Boolean(state && state.lastingBossEffects && bossStillAlive && u !== 12 && bType !== 'balerion_kitty');
+  const keepLasting = Boolean(state && state.lastingBossEffects && bossStillAlive);
 
   if (!inInitialLaunch && !keepLasting) {
     bossArrivalState.active = false;
+    cancelAnimationFrame(bossArrivalState.rafId);
     bossArrivalState.rafId = null;
     cv.classList.add('hidden');
     return;
@@ -7737,7 +7842,6 @@ function renderBossArrivalLoop(now) {
   const g = cv.getContext('2d');
   g.clearRect(0, 0, vw, vh);
 
-  // Switch particle pool down to sparser lasting density once the 3s initial launch finishes
   if (!inInitialLaunch && keepLasting && !bossArrivalState.lastingSwitched) {
     bossArrivalState.lastingSwitched = true;
     const counts = getBossParticleCounts(u, bType);
@@ -7747,17 +7851,18 @@ function renderBossArrivalLoop(now) {
     if (bossArrivalState.meteors.length > 3) {
       bossArrivalState.meteors.length = 3;
     }
+    if (bossArrivalState.shootingStars.length > 4) {
+      bossArrivalState.shootingStars.length = 4;
+    }
     if (bossArrivalState.gusts.length > 3) {
       bossArrivalState.gusts.length = 3;
     }
   }
 
-  const p = Math.min(1, elapsed / dur); // 0 -> 1 over initial 3.0s
-  // Envelope for tints/rays/darkness (ONLY active during initial 3s launch; 0 during lasting mode!)
+  const p = Math.min(1, elapsed / dur);
   const launchEnvelope = inInitialLaunch
     ? (p < 0.12 ? (p / 0.12) : p > 0.78 ? Math.max(0, (1 - p) / 0.22) : 1)
     : 0;
-  // Envelope for particles (1.0 during lasting mode, smooth fade-out if lasting is OFF)
   const particleEnvelope = inInitialLaunch
     ? (p < 0.12 ? (p / 0.12) : (!keepLasting && p > 0.78 ? Math.max(0, (1 - p) / 0.22) : 1))
     : 0.85;
@@ -7805,14 +7910,12 @@ function renderBossArrivalLoop(now) {
       g.restore();
     });
   } else if (u === 2 || bType === 'witch') {
-    // Screen-wide darkness ONLY during initial 3s launch
     if (inInitialLaunch) {
       const darkAlpha = 0.80 * Math.max(0, 1 - Math.pow(p, 1.15));
       g.fillStyle = `rgba(6, 12, 8, ${darkAlpha.toFixed(3)})`;
       g.fillRect(0, 0, vw, vh);
     }
 
-    // Small fireflies with gentle in-game swaying/bobbing motion
     bossArrivalState.particles.forEach(pt => {
       pt.baseX += pt.vx;
       if (pt.baseX > vw + 40) pt.baseX = -40;
@@ -7830,7 +7933,6 @@ function renderBossArrivalLoop(now) {
       g.beginPath(); g.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); g.fill();
     });
   } else if (u === 3 || bType === 'wyvern') {
-    // Bottom-to-top glow ONLY during initial 3s launch
     if (inInitialLaunch) {
       const bottomGlow = g.createLinearGradient(0, vh, 0, vh * (0.25 - p * 0.25));
       bottomGlow.addColorStop(0, `rgba(239, 68, 68, ${(0.42 * launchEnvelope).toFixed(3)})`);
@@ -7840,7 +7942,6 @@ function renderBossArrivalLoop(now) {
       g.fillRect(0, 0, vw, vh);
     }
 
-    // Strong wind pushing smaller flames diagonally upward & to the right
     bossArrivalState.particles.forEach(pt => {
       pt.x += pt.vx + Math.sin(now * 0.012 + pt.phase) * 1.4;
       pt.y += pt.vy;
@@ -7863,12 +7964,10 @@ function renderBossArrivalLoop(now) {
       g.restore();
     });
   } else if (u === 4 || bType === 'yeti') {
-    // Frost tint ONLY during initial 3s launch
     if (inInitialLaunch) {
       g.fillStyle = `rgba(224, 242, 254, ${(0.20 * launchEnvelope).toFixed(3)})`;
       g.fillRect(0, 0, vw, vh);
     }
-    // Snow blitz blowing down-and-right (matching in-game snow direction)
     bossArrivalState.particles.forEach(pt => {
       pt.x += pt.vx;
       pt.y += pt.vy;
@@ -7883,7 +7982,6 @@ function renderBossArrivalLoop(now) {
       g.restore();
     });
   } else if (u === 5 || bType === 'warden') {
-    // Golden light rays tilted toward the boss & player (initial 3s launch ONLY; light does not last)
     if (inInitialLaunch) {
       g.save();
       g.globalAlpha = launchEnvelope;
@@ -7894,7 +7992,6 @@ function renderBossArrivalLoop(now) {
       g.fillStyle = sunGlow;
       g.fillRect(0, 0, vw, vh);
 
-      // Angles tilted further left toward the hero & boss in the left-side arena (0.36 to 0.92 rad below horizontal-left)
       const rayAngles = [0.36, 0.45, 0.54, 0.63, 0.72, 0.82, 0.92];
       rayAngles.forEach((ang, idx) => {
         const sway = Math.sin(now * 0.003 + idx) * 0.025;
@@ -7916,7 +8013,6 @@ function renderBossArrivalLoop(now) {
       g.restore();
     }
 
-    // Whole-screen wind gusts & occasional leaves (DO persist if lastingBossEffects is ON!)
     drawWindGusts(`rgba(254, 249, 195, ${(0.34 * particleEnvelope).toFixed(3)})`);
     bossArrivalState.particles.forEach(pt => {
       pt.x += pt.vx;
@@ -7934,7 +8030,6 @@ function renderBossArrivalLoop(now) {
       g.restore();
     });
   } else if (u === 6 || bType === 'pirate_captain') {
-    // Heavy rain slanted down-and-right in the EXACT direction it falls (no tint in lasting mode)
     g.save();
     g.strokeStyle = `rgba(186, 230, 253, ${(0.75 * particleEnvelope).toFixed(3)})`;
     g.lineWidth = 2.0;
@@ -7954,7 +8049,6 @@ function renderBossArrivalLoop(now) {
     });
     g.restore();
   } else if (u === 7 || bType === 'magma_golem') {
-    // Wind-pushed rising embers + diagonal rain of blazing meteors!
     bossArrivalState.particles.forEach(pt => {
       pt.x += pt.vx + Math.sin(now * 0.008 + pt.phase) * 1.0;
       pt.y += pt.vy;
@@ -7973,7 +8067,6 @@ function renderBossArrivalLoop(now) {
       g.restore();
     });
 
-    // Diagonal rain of meteors across the whole screen
     bossArrivalState.meteors.forEach(mt => {
       mt.x += mt.vx;
       mt.y += mt.vy;
@@ -7999,7 +8092,6 @@ function renderBossArrivalLoop(now) {
       g.restore();
     });
   } else if (u === 8 || bType === 'lich') {
-    // Whole page darkens first and gets lit back up by Lich ONLY during initial 3s launch
     if (inInitialLaunch) {
       const darkCover = p < 0.35
         ? (p / 0.35) * 0.88
@@ -8020,12 +8112,12 @@ function renderBossArrivalLoop(now) {
       }
     }
 
-    // Bats flying across the screen (and respawning continuously when lastingBossEffects is ON!)
+    // Bats flying right-to-left across the screen!
     bossArrivalState.particles.forEach((pt, idx) => {
       pt.x += pt.vx;
       pt.y += pt.vy + Math.sin(now * 0.015 + pt.phase) * 1.2;
-      if (pt.x > vw + 50 && keepLasting) {
-        pt.x = -35 - Math.random() * 120;
+      if (pt.x < -50 && keepLasting) {
+        pt.x = vw + 35 + Math.random() * 120;
         pt.y = 45 + Math.random() * (vh - 100);
       }
       const flap = Math.sin(now * 0.03 + idx) * (pt.size * 0.65);
@@ -8048,7 +8140,81 @@ function renderBossArrivalLoop(now) {
       g.restore();
     });
   } else if (u === 10 || bType === 'necromancer') {
-    // NO screen tint; stormy diagonal crimson droplets falling down-and-right
+    // 1. Shining moonlight streaming down across the screen (initial 3s launch)
+    if (inInitialLaunch) {
+      g.save();
+      g.globalAlpha = launchEnvelope;
+      const moonOriginX = vw * 0.85;
+      const moonOriginY = 0;
+      const moonGlow = g.createRadialGradient(moonOriginX, moonOriginY, 15, moonOriginX, moonOriginY, Math.max(vw, vh) * 0.85);
+      moonGlow.addColorStop(0, 'rgba(254, 249, 195, 0.58)');
+      moonGlow.addColorStop(0.45, 'rgba(186, 230, 253, 0.22)');
+      moonGlow.addColorStop(1, 'rgba(186, 230, 253, 0)');
+      g.fillStyle = moonGlow;
+      g.fillRect(0, 0, vw, vh);
+
+      [0.42, 0.58, 0.75, 0.92].forEach((ang, idx) => {
+        const sway = Math.sin(now * 0.003 + idx) * 0.025;
+        const reach = Math.hypot(vw, vh) * 1.15;
+        const mGrad = g.createLinearGradient(moonOriginX, 0, moonOriginX - Math.cos(ang) * reach, Math.sin(ang) * reach);
+        mGrad.addColorStop(0, 'rgba(254, 249, 195, 0.42)');
+        mGrad.addColorStop(0.65, 'rgba(224, 242, 254, 0.14)');
+        mGrad.addColorStop(1, 'rgba(224, 242, 254, 0)');
+        g.fillStyle = mGrad;
+        g.beginPath();
+        g.moveTo(moonOriginX, 0);
+        g.lineTo(moonOriginX - Math.cos(ang + sway - 0.045) * reach, Math.sin(ang + sway - 0.045) * reach);
+        g.lineTo(moonOriginX - Math.cos(ang + sway + 0.045) * reach, Math.sin(ang + sway + 0.045) * reach);
+        g.closePath();
+        g.fill();
+      });
+      g.restore();
+
+      // 2. HEAVY fog rolling across the full screen (temporary during 3s launch)
+      bossArrivalState.fogBanks.forEach(fb => {
+        fb.x += fb.vx;
+        if (fb.x - fb.rx > vw + 60) fb.x = -fb.rx - 40;
+        g.save();
+        g.globalAlpha = fb.alpha * launchEnvelope;
+        const fg = g.createRadialGradient(fb.x, fb.y, 12, fb.x, fb.y, fb.rx);
+        fg.addColorStop(0, 'rgba(226, 232, 240, 0.85)');
+        fg.addColorStop(0.55, 'rgba(148, 163, 184, 0.48)');
+        fg.addColorStop(1, 'rgba(148, 163, 184, 0)');
+        g.fillStyle = fg;
+        g.beginPath();
+        g.ellipse(fb.x, fb.y, fb.rx, fb.ry, 0, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      });
+    }
+
+    // 3. Shooting stars falling all across the full screen
+    bossArrivalState.shootingStars.forEach(ss => {
+      ss.x += ss.vx;
+      ss.y += ss.vy;
+      if (ss.y > vh + 80 || ss.x > vw + 120) {
+        ss.x = Math.random() * (vw + 260) - 220;
+        ss.y = -40 - Math.random() * 140;
+      }
+      const mag = Math.hypot(ss.vx, ss.vy) || 1;
+      const tx = ss.x - (ss.vx / mag) * ss.tail;
+      const ty = ss.y - (ss.vy / mag) * ss.tail;
+      g.save();
+      g.globalAlpha = 0.90 * particleEnvelope;
+      const sGrad = g.createLinearGradient(ss.x, ss.y, tx, ty);
+      sGrad.addColorStop(0, '#ffffff');
+      sGrad.addColorStop(0.45, '#bae6fd');
+      sGrad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+      g.strokeStyle = sGrad;
+      g.lineWidth = ss.size * 1.4;
+      g.lineCap = 'round';
+      g.beginPath(); g.moveTo(ss.x, ss.y); g.lineTo(tx, ty); g.stroke();
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.arc(ss.x, ss.y, ss.size, 0, Math.PI * 2); g.fill();
+      g.restore();
+    });
+
+    // 4. Stormy diagonal crimson droplets falling down-and-right
     bossArrivalState.particles.forEach(pt => {
       pt.x += pt.vx;
       pt.y += pt.vy;
@@ -8068,7 +8234,6 @@ function renderBossArrivalLoop(now) {
       g.restore();
     });
   } else if (u === 11 || bType === 'giant_spider') {
-    // NO green screen tint; numerous tiny bioluminescent jungle spores matching the battle screen
     bossArrivalState.particles.forEach(pt => {
       pt.x += pt.vx + Math.sin(now * 0.004 + pt.phase) * 0.9;
       pt.y += pt.vy;
@@ -8084,29 +8249,97 @@ function renderBossArrivalLoop(now) {
       g.restore();
     });
   } else if (u === 12 || bType === 'balerion_kitty') {
-    // Balerion Boss: Full-screen dark shade that starts dark and gradually undims over 3s (initial launch only)
+    // 1. FULL-SCREEN BLACKOUT with HUGE feline cat eyes opening in the center of the screen, then fading out!
     if (inInitialLaunch) {
-      const shadeAlpha = 0.92 * Math.max(0, 1 - Math.pow(p, 1.05));
-      g.fillStyle = `rgba(3, 5, 10, ${shadeAlpha.toFixed(3)})`;
+      const blackoutAlpha = p < 0.45
+        ? 0.98
+        : Math.max(0, 0.98 * (1 - (p - 0.45) / 0.55));
+      g.fillStyle = `rgba(0, 0, 0, ${blackoutAlpha.toFixed(3)})`;
       g.fillRect(0, 0, vw, vh);
 
-      if (shadeAlpha > 0.12) {
-        g.save();
-        g.globalAlpha = Math.min(1, shadeAlpha * 1.15);
-        const ex = vw * 0.5;
-        const ey = vh * 0.36;
-        [-34, 34].forEach(dx => {
-          const eg = g.createRadialGradient(ex + dx, ey, 2, ex + dx, ey, 28);
-          eg.addColorStop(0, '#fef08a');
-          eg.addColorStop(0.45, '#f59e0b');
-          eg.addColorStop(1, 'rgba(245, 158, 11, 0)');
-          g.fillStyle = eg;
-          g.beginPath(); g.ellipse(ex + dx, ey, 24, 11, dx < 0 ? 0.14 : -0.14, 0, Math.PI * 2); g.fill();
+      // Lightning flashes during the blackout!
+      const boltPhase = Math.floor(elapsed / 260);
+      if ((elapsed % 260) < 65 && (boltPhase === 1 || boltPhase === 4 || boltPhase === 7)) {
+        g.fillStyle = 'rgba(254, 240, 138, 0.22)';
+        g.fillRect(0, 0, vw, vh);
+        drawFullScreenLightningBolt(g, vw * (0.22 + (boltPhase % 3) * 0.28), 0, vh * 0.78, 0.92);
+      }
+
+      // Huge cat eyes opening in the center of the screen (0..0.32 opens wide, then holds & fades with blackout)
+      const eyeOpenRatio = Math.min(1, p / 0.30);
+      const eyeAlpha = p < 0.50 ? 1 : Math.max(0, 1 - (p - 0.50) / 0.50);
+      if (eyeAlpha > 0.02) {
+        const cx = vw * 0.5;
+        const cy = vh * 0.45;
+        const eyeSpanX = Math.min(220, vw * 0.18);
+        const eyeW = Math.min(105, vw * 0.09);
+        const eyeH = Math.max(3, Math.min(54, vh * 0.075) * Math.sin(eyeOpenRatio * (Math.PI / 2)));
+
+        [-eyeSpanX, eyeSpanX].forEach((dx, sideIdx) => {
+          const ex = cx + dx;
+          const tilt = sideIdx === 0 ? 0.16 : -0.16;
+          g.save();
+          g.globalAlpha = eyeAlpha;
+          g.translate(ex, cy);
+          g.rotate(tilt);
+
+          // Intense emerald-gold feline aura
+          const aura = g.createRadialGradient(0, 0, 4, 0, 0, eyeW * 1.45);
+          aura.addColorStop(0, 'rgba(74, 222, 128, 0.85)');
+          aura.addColorStop(0.5, 'rgba(250, 204, 21, 0.35)');
+          aura.addColorStop(1, 'rgba(74, 222, 128, 0)');
+          g.fillStyle = aura;
+          g.beginPath();
+          g.ellipse(0, 0, eyeW * 1.45, eyeH * 1.65, 0, 0, Math.PI * 2);
+          g.fill();
+
+          // Almond-shaped glowing cat iris
+          g.fillStyle = '#4ade80';
+          g.strokeStyle = '#fef08a';
+          g.lineWidth = 3;
+          g.beginPath();
+          g.moveTo(-eyeW, 0);
+          g.quadraticCurveTo(0, -eyeH * 1.35, eyeW, 0);
+          g.quadraticCurveTo(0, eyeH * 1.35, -eyeW, 0);
+          g.closePath();
+          g.fill();
+          g.stroke();
+
+          // Vertical slit pupil
+          g.fillStyle = '#020617';
+          g.beginPath();
+          g.ellipse(0, 0, Math.max(4, eyeW * 0.13), eyeH * 0.92, 0, 0, Math.PI * 2);
+          g.fill();
+
+          // Eye glint
+          g.fillStyle = '#ffffff';
+          g.beginPath();
+          g.arc(-eyeW * 0.24, -eyeH * 0.25, Math.max(2.5, eyeH * 0.14), 0, Math.PI * 2);
+          g.fill();
+
+          g.restore();
         });
-        g.restore();
       }
     }
-  }
 
-  bossArrivalState.rafId = requestAnimationFrame(renderBossArrivalLoop);
+    // 2. Diagonal rain of blood droplets across the screen!
+    bossArrivalState.particles.forEach(pt => {
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      if (pt.y > vh + 24) { pt.y = -24; pt.x = Math.random() * (vw + 220) - 180; }
+      if (pt.x > vw + 30) pt.x = -25;
+      const angle = Math.atan2(pt.vy, pt.vx) - Math.PI * 0.5;
+      g.save();
+      g.globalAlpha = 0.90 * particleEnvelope;
+      g.translate(pt.x, pt.y);
+      g.rotate(angle);
+      g.fillStyle = pt.col;
+      g.beginPath();
+      g.moveTo(0, -pt.size * 1.8);
+      g.quadraticCurveTo(pt.size * 0.9, 0, 0, pt.size * 1.05);
+      g.quadraticCurveTo(-pt.size * 0.9, 0, 0, -pt.size * 1.8);
+      g.fill();
+      g.restore();
+    });
+  }
 }
