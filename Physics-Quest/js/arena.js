@@ -6483,8 +6483,15 @@ function drawEnemy(x, y, r, en) {
 function animate() {
   tick++;
   const r = REALMS[state.activeRealm - 1], en = getEnemyForWave(state.activeRealm, state.encounterIdx);
+  const isPirateBossStorm = (r.prop === 'dockside' && en.isBoss && state.enemyHp > 0);
   const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, r.sky[0]); sky.addColorStop(1, r.sky[1]);
+  if (isPirateBossStorm) {
+    sky.addColorStop(0, '#070f1a');
+    sky.addColorStop(0.55, '#1e293b');
+    sky.addColorStop(1, '#334155');
+  } else {
+    sky.addColorStop(0, r.sky[0]); sky.addColorStop(1, r.sky[1]);
+  }
   ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
   const groundY = H - 38;
@@ -6687,6 +6694,29 @@ function animate() {
 
   // 5. Front grass layer (in front of ground AND characters, equal count to back grass)
   drawForegroundLayer(r);
+
+  // 5a. Pirate Boss Fight In-Arena Tempest Rain & Storm Overcast
+  if (isPirateBossStorm) {
+    ctx.save();
+    // Subtle periodic lightning flash in the storm clouds
+    const flashCycle = tick % 210;
+    if (flashCycle < 5) {
+      ctx.fillStyle = `rgba(224, 242, 254, ${(0.22 - flashCycle * 0.04).toFixed(2)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
+    for (let ri = 0; ri < 95; ri++) {
+      const rx = ((ri * 73 + tick * 6.5) % (W + 120)) - 60;
+      const ry = ((ri * 41 + tick * 15.5) % (H + 40)) - 20;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 7, ry + 18);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 
   // 5b. Realm 8 (Cavern) Full-Scene Darkness Filter (covers foreground, ground, bats & characters!)
   //     with dynamic radial light cutouts wherever passing wall torches illuminate the cave!
@@ -7173,10 +7203,17 @@ function updatePetRoomUI() {
 }
 
 async function loadNextReviewQuestion() {
-  const unitToPull = Math.max(1, Math.min(state.activeRealm, 12));
+  const unlockedUnits = [];
+  for (let u = 1; u <= 12; u++) {
+    if (typeof isRealmUnlocked === 'function' ? isRealmUnlocked(u) : u <= Math.max(1, state.activeRealm || 1)) {
+      unlockedUnits.push(u);
+    }
+  }
+  const unitToPull = unlockedUnits.length ? pickRandom(unlockedUnits) : 1;
   const templates = await loadUnitTemplates(unitToPull);
   currentReviewQ = pickRandom(templates).generate();
-  renderMathText(document.getElementById('quiz-question-text'), currentReviewQ.prompt);
+  const qEl = document.getElementById('quiz-question-text');
+  renderMathText(qEl, `[Unit ${unitToPull}] ${currentReviewQ.prompt}`);
 
   const optsEl = document.getElementById('quiz-options');
   optsEl.innerHTML = '';
@@ -7433,4 +7470,468 @@ function drawStyledTreasureChest(targetCtx, palette = null, openProgress = 0, sh
   }
 
   targetCtx.restore();
+}
+
+
+/* ==================== 13. FULL-PAGE 3-SECOND BOSS ARRIVAL ENVIRONMENTAL EFFECTS ==================== */
+const bossArrivalState = {
+  active: false,
+  realm: 1,
+  bossType: '',
+  startTime: 0,
+  durationMs: 3000,
+  particles: [],
+  rafId: null
+};
+
+function triggerBossArrivalEffect(realmUnit, enemyObj) {
+  const cv = document.getElementById('boss-arrival-canvas');
+  if (!cv) return;
+  const bType = (enemyObj && enemyObj.visualType) || (REALMS[realmUnit - 1] && REALMS[realmUnit - 1].bossType) || '';
+  bossArrivalState.active = true;
+  bossArrivalState.realm = realmUnit;
+  bossArrivalState.bossType = bType;
+  bossArrivalState.startTime = performance.now();
+  bossArrivalState.durationMs = 3000;
+  bossArrivalState.particles = [];
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  cv.width = vw;
+  cv.height = vh;
+  cv.classList.remove('hidden');
+
+  // Seed particles customized to each of the 12 bosses
+  if (realmUnit === 1 || bType === 'treant') {
+    // Realm 1: Leafy green/emerald/olive petals swirling across the whole page
+    const leafCols = ['#22c55e', '#4ade80', '#16a34a', '#84cc16', '#15803d'];
+    for (let i = 0; i < 95; i++) {
+      bossArrivalState.particles.push({
+        x: Math.random() * (vw + 160) - 80,
+        y: Math.random() * -vh,
+        vx: 1.5 + Math.random() * 3.2,
+        vy: 3.2 + Math.random() * 4.5,
+        size: 7 + Math.random() * 8,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.14,
+        sway: Math.random() * 6,
+        col: leafCols[i % leafCols.length]
+      });
+    }
+  } else if (realmUnit === 2 || bType === 'witch') {
+    // Realm 2 (Witch): Screen-wide darkness fading out over 3s, lit by glowing fireflies
+    for (let i = 0; i < 65; i++) {
+      bossArrivalState.particles.push({
+        x: Math.random() * vw,
+        y: Math.random() * vh,
+        vx: (Math.random() - 0.5) * 2.2,
+        vy: -0.6 - Math.random() * 1.8,
+        size: 3 + Math.random() * 3.5,
+        phase: Math.random() * Math.PI * 2,
+        col: i % 2 === 0 ? '#bef264' : '#fde047'
+      });
+    }
+  } else if (realmUnit === 3 || bType === 'wyvern') {
+    // Realm 3 (Wyvern): Thick flames rushing up from bottom to top across the whole screen
+    const fireCols = ['#ef4444', '#f97316', '#f59e0b', '#fde047', '#dc2626'];
+    for (let i = 0; i < 150; i++) {
+      bossArrivalState.particles.push({
+        x: Math.random() * vw,
+        y: vh + Math.random() * (vh * 0.65),
+        vx: (Math.random() - 0.5) * 3.0,
+        vy: -11 - Math.random() * 12,
+        size: 16 + Math.random() * 26,
+        phase: Math.random() * Math.PI * 2,
+        col: fireCols[i % fireCols.length]
+      });
+    }
+  } else if (realmUnit === 4 || bType === 'yeti') {
+    // Realm 4 (Snow Boss / Yeti): Full-page snow blitz for 3 seconds
+    for (let i = 0; i < 180; i++) {
+      bossArrivalState.particles.push({
+        x: Math.random() * (vw + 300),
+        y: Math.random() * vh - vh * 0.3,
+        vx: -9 - Math.random() * 9,
+        vy: 5 + Math.random() * 7,
+        size: 3 + Math.random() * 6,
+        alpha: 0.65 + Math.random() * 0.35
+      });
+    }
+  } else if (realmUnit === 6 || bType === 'pirate_captain') {
+    // Realm 6 (Pirate Boss): Full-page heavy rain pouring across the whole screen for 3 seconds
+    for (let i = 0; i < 190; i++) {
+      bossArrivalState.particles.push({
+        x: Math.random() * (vw + 240),
+        y: Math.random() * vh - vh * 0.4,
+        vx: -5.5 - Math.random() * 3.5,
+        vy: 18 + Math.random() * 11,
+        len: 18 + Math.random() * 16
+      });
+    }
+  } else if (realmUnit === 7 || bType === 'magma_golem') {
+    // Realm 7 (Magma Boss): Full-page rising embers & glowing sparks for 3 seconds
+    const emberCols = ['#fb923c', '#f97316', '#fde047', '#ef4444'];
+    for (let i = 0; i < 135; i++) {
+      bossArrivalState.particles.push({
+        x: Math.random() * vw,
+        y: vh + Math.random() * (vh * 0.5),
+        vx: (Math.random() - 0.5) * 2.8,
+        vy: -5.5 - Math.random() * 7.5,
+        size: 2.5 + Math.random() * 4.5,
+        phase: Math.random() * Math.PI * 2,
+        col: emberCols[i % emberCols.length]
+      });
+    }
+  } else if (realmUnit === 8 || bType === 'lich') {
+    // Realm 8 (Lich): Whole page darkens first and gets lit back up by Lich + bats flying across the whole screen!
+    for (let i = 0; i < 42; i++) {
+      bossArrivalState.particles.push({
+        x: vw + 40 + Math.random() * 260,
+        y: 60 + Math.random() * (vh - 120),
+        vx: -9 - Math.random() * 8,
+        vy: (Math.random() - 0.5) * 3.2,
+        size: 10 + Math.random() * 7,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  } else if (realmUnit === 9 || bType === 'fae_treant') {
+    // Realm 9 (Fae Boss): Petals of fae colors (pink, magenta, violet, cyan) swirling across the whole page
+    const faeCols = ['#f472b6', '#e879f9', '#c084fc', '#38bdf8', '#fda4af'];
+    for (let i = 0; i < 105; i++) {
+      bossArrivalState.particles.push({
+        x: Math.random() * (vw + 160) - 80,
+        y: Math.random() * -vh,
+        vx: 1.2 + Math.random() * 2.8,
+        vy: 3.0 + Math.random() * 4.2,
+        size: 6 + Math.random() * 8,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.16,
+        sway: Math.random() * 6,
+        col: faeCols[i % faeCols.length]
+      });
+    }
+  } else if (realmUnit === 10 || bType === 'necromancer') {
+    // Realm 10 (Necromancer): Crimson red droplets raining across the whole screen for 3 seconds
+    for (let i = 0; i < 165; i++) {
+      bossArrivalState.particles.push({
+        x: Math.random() * vw,
+        y: Math.random() * -vh,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: 12 + Math.random() * 10,
+        size: 4 + Math.random() * 4.5,
+        col: i % 3 === 0 ? '#dc2626' : i % 3 === 1 ? '#b91c1c' : '#ef4444'
+      });
+    }
+  } else if (realmUnit === 11 || bType === 'giant_spider') {
+    // Realm 11 (Jungle Boss): Rush of glowing spores + big green tint on the screen that fades
+    const sporeCols = ['#4ade80', '#a3e635', '#86efac', '#bef264'];
+    for (let i = 0; i < 145; i++) {
+      bossArrivalState.particles.push({
+        x: Math.random() * vw,
+        y: Math.random() * vh,
+        vx: (Math.random() - 0.5) * 5.5,
+        vy: -2.5 - Math.random() * 4.5,
+        size: 3 + Math.random() * 5.5,
+        phase: Math.random() * Math.PI * 2,
+        col: sporeCols[i % sporeCols.length]
+      });
+    }
+  }
+
+  if (bossArrivalState.rafId) cancelAnimationFrame(bossArrivalState.rafId);
+  bossArrivalState.rafId = requestAnimationFrame(renderBossArrivalLoop);
+}
+
+function renderBossArrivalLoop(now) {
+  const cv = document.getElementById('boss-arrival-canvas');
+  if (!cv || !bossArrivalState.active) return;
+
+  const elapsed = now - bossArrivalState.startTime;
+  const dur = bossArrivalState.durationMs;
+  if (elapsed >= dur) {
+    bossArrivalState.active = false;
+    bossArrivalState.rafId = null;
+    cv.classList.add('hidden');
+    return;
+  }
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  if (cv.width !== vw || cv.height !== vh) {
+    cv.width = vw;
+    cv.height = vh;
+  }
+  const g = cv.getContext('2d');
+  g.clearRect(0, 0, vw, vh);
+
+  const p = elapsed / dur; // 0 -> 1 over 3.0 seconds
+  const fadeEnvelope = p < 0.12 ? (p / 0.12) : p > 0.78 ? Math.max(0, (1 - p) / 0.22) : 1;
+  const u = bossArrivalState.realm;
+  const bType = bossArrivalState.bossType;
+
+  if (u === 1 || bType === 'treant' || u === 9 || bType === 'fae_treant') {
+    // Leafy green petals (Realm 1) or Fae petals (Realm 9)
+    bossArrivalState.particles.forEach((pt, idx) => {
+      pt.x += pt.vx + Math.sin(elapsed * 0.006 + pt.sway) * 1.4;
+      pt.y += pt.vy;
+      pt.rot += pt.vrot;
+      if (pt.y > vh + 20) { pt.y = -20; pt.x = Math.random() * vw; }
+      if (pt.x > vw + 40) pt.x = -30;
+      g.save();
+      g.globalAlpha = 0.88 * fadeEnvelope;
+      g.translate(pt.x, pt.y);
+      g.rotate(pt.rot);
+      g.fillStyle = pt.col;
+      g.beginPath();
+      g.ellipse(0, 0, pt.size, pt.size * 0.52, 0, 0, Math.PI * 2);
+      g.fill();
+      if (u === 9) {
+        g.fillStyle = 'rgba(255,255,255,0.65)';
+        g.beginPath(); g.arc(0, 0, pt.size * 0.25, 0, Math.PI * 2); g.fill();
+      }
+      g.restore();
+    });
+  } else if (u === 2 || bType === 'witch') {
+    // Witch Boss: Screen-wide darkness fading over 3s, lit by glowing fireflies
+    const darkAlpha = 0.82 * Math.max(0, 1 - Math.pow(p, 1.15));
+    g.fillStyle = `rgba(6, 12, 8, ${darkAlpha.toFixed(3)})`;
+    g.fillRect(0, 0, vw, vh);
+
+    bossArrivalState.particles.forEach(pt => {
+      pt.x += pt.vx + Math.sin(elapsed * 0.005 + pt.phase) * 0.9;
+      pt.y += pt.vy;
+      if (pt.y < -20) pt.y = vh + 20;
+      const pulse = 0.55 + 0.45 * Math.sin(elapsed * 0.012 + pt.phase);
+      const glowRad = pt.size * 6.5;
+      const rad = g.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, glowRad);
+      rad.addColorStop(0, `rgba(217, 249, 157, ${(0.95 * pulse * fadeEnvelope).toFixed(3)})`);
+      rad.addColorStop(0.45, `rgba(163, 230, 53, ${(0.42 * pulse * fadeEnvelope).toFixed(3)})`);
+      rad.addColorStop(1, 'rgba(163, 230, 53, 0)');
+      g.fillStyle = rad;
+      g.beginPath(); g.arc(pt.x, pt.y, glowRad, 0, Math.PI * 2); g.fill();
+    });
+  } else if (u === 3 || bType === 'wyvern') {
+    // Wyvern Boss: Thick flames rushing up from bottom to top across the whole screen
+    const bottomGlow = g.createLinearGradient(0, vh, 0, vh * (0.25 - p * 0.25));
+    bottomGlow.addColorStop(0, `rgba(239, 68, 68, ${(0.48 * fadeEnvelope).toFixed(3)})`);
+    bottomGlow.addColorStop(0.5, `rgba(249, 115, 22, ${(0.24 * fadeEnvelope).toFixed(3)})`);
+    bottomGlow.addColorStop(1, 'rgba(249, 115, 22, 0)');
+    g.fillStyle = bottomGlow;
+    g.fillRect(0, 0, vw, vh);
+
+    bossArrivalState.particles.forEach(pt => {
+      pt.x += pt.vx + Math.sin(elapsed * 0.014 + pt.phase) * 1.8;
+      pt.y += pt.vy;
+      if (pt.y < -60) {
+        pt.y = vh + 30 + Math.random() * 80;
+        pt.x = Math.random() * vw;
+      }
+      g.save();
+      g.globalAlpha = 0.82 * fadeEnvelope;
+      const fGrad = g.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, pt.size);
+      fGrad.addColorStop(0, '#fef08a');
+      fGrad.addColorStop(0.45, pt.col);
+      fGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+      g.fillStyle = fGrad;
+      g.beginPath();
+      g.ellipse(pt.x, pt.y, pt.size * 0.75, pt.size * 1.45, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    });
+  } else if (u === 4 || bType === 'yeti') {
+    // Snow Boss: Full-page snow blitz for 3 seconds
+    g.fillStyle = `rgba(224, 242, 254, ${(0.22 * fadeEnvelope).toFixed(3)})`;
+    g.fillRect(0, 0, vw, vh);
+    bossArrivalState.particles.forEach(pt => {
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      if (pt.x < -30) pt.x = vw + 30;
+      if (pt.y > vh + 20) { pt.y = -20; pt.x = Math.random() * (vw + 200); }
+      g.save();
+      g.globalAlpha = pt.alpha * fadeEnvelope;
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    });
+  } else if (u === 5 || bType === 'warden') {
+    // Vale Boss: Big golden rays of shining light streaming down from the top-right corner
+    g.save();
+    g.globalAlpha = fadeEnvelope;
+    const sunGlow = g.createRadialGradient(vw, 0, 15, vw, 0, Math.max(vw, vh) * 0.85);
+    sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.72)');
+    sunGlow.addColorStop(0.4, 'rgba(250, 204, 21, 0.28)');
+    sunGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+    g.fillStyle = sunGlow;
+    g.fillRect(0, 0, vw, vh);
+
+    const rayAngles = [0.62, 0.74, 0.86, 0.98, 1.10, 1.22, 1.34];
+    rayAngles.forEach((ang, idx) => {
+      const sway = Math.sin(elapsed * 0.003 + idx) * 0.03;
+      const a1 = ang + sway - 0.045;
+      const a2 = ang + sway + 0.045;
+      const reach = Math.hypot(vw, vh) * 1.15;
+      const rayGrad = g.createLinearGradient(vw, 0, vw - Math.cos(ang) * reach, Math.sin(ang) * reach);
+      rayGrad.addColorStop(0, 'rgba(254, 249, 195, 0.58)');
+      rayGrad.addColorStop(0.65, 'rgba(250, 204, 21, 0.22)');
+      rayGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      g.fillStyle = rayGrad;
+      g.beginPath();
+      g.moveTo(vw, 0);
+      g.lineTo(vw - Math.cos(a1) * reach, Math.sin(a1) * reach);
+      g.lineTo(vw - Math.cos(a2) * reach, Math.sin(a2) * reach);
+      g.closePath();
+      g.fill();
+    });
+    g.restore();
+  } else if (u === 6 || bType === 'pirate_captain') {
+    // Pirate Boss: Heavy full-page rainstorm for 3 seconds
+    g.fillStyle = `rgba(15, 23, 42, ${(0.28 * fadeEnvelope).toFixed(3)})`;
+    g.fillRect(0, 0, vw, vh);
+    g.save();
+    g.strokeStyle = `rgba(186, 230, 253, ${(0.75 * fadeEnvelope).toFixed(3)})`;
+    g.lineWidth = 2.2;
+    g.lineCap = 'round';
+    bossArrivalState.particles.forEach(pt => {
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      if (pt.y > vh + 30) { pt.y = -30; pt.x = Math.random() * (vw + 200); }
+      if (pt.x < -40) pt.x = vw + 40;
+      g.beginPath();
+      g.moveTo(pt.x, pt.y);
+      g.lineTo(pt.x - 8, pt.y + pt.len);
+      g.stroke();
+    });
+    g.restore();
+  } else if (u === 7 || bType === 'magma_golem') {
+    // Magma Boss: Full-page rising embers & heat haze for 3 seconds
+    const heatGrad = g.createLinearGradient(0, vh, 0, 0);
+    heatGrad.addColorStop(0, `rgba(234, 88, 12, ${(0.32 * fadeEnvelope).toFixed(3)})`);
+    heatGrad.addColorStop(1, 'rgba(234, 88, 12, 0)');
+    g.fillStyle = heatGrad;
+    g.fillRect(0, 0, vw, vh);
+
+    bossArrivalState.particles.forEach(pt => {
+      pt.x += pt.vx + Math.sin(elapsed * 0.008 + pt.phase) * 1.1;
+      pt.y += pt.vy;
+      if (pt.y < -20) { pt.y = vh + 20; pt.x = Math.random() * vw; }
+      g.save();
+      g.globalAlpha = 0.92 * fadeEnvelope;
+      const eg = g.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, pt.size * 2.4);
+      eg.addColorStop(0, '#fef08a');
+      eg.addColorStop(0.5, pt.col);
+      eg.addColorStop(1, 'rgba(239, 68, 68, 0)');
+      g.fillStyle = eg;
+      g.beginPath(); g.arc(pt.x, pt.y, pt.size * 2.4, 0, Math.PI * 2); g.fill();
+      g.restore();
+    });
+  } else if (u === 8 || bType === 'lich') {
+    // Lich Boss: WHOLE page darkens first, then gets lit back up by Lich's spectral beam + bats flying across the screen!
+    const darkCover = p < 0.35
+      ? (p / 0.35) * 0.88
+      : Math.max(0, 0.88 * (1 - (p - 0.35) / 0.65));
+    g.fillStyle = `rgba(2, 4, 10, ${darkCover.toFixed(3)})`;
+    g.fillRect(0, 0, vw, vh);
+
+    if (p >= 0.25) {
+      const lichWave = Math.min(1, (p - 0.25) / 0.35) * (1 - Math.max(0, (p - 0.72) / 0.28));
+      const lx = vw * 0.55;
+      const ly = vh * 0.38;
+      const specGrad = g.createRadialGradient(lx, ly, 12, lx, ly, Math.max(vw, vh) * 0.75);
+      specGrad.addColorStop(0, `rgba(163, 230, 53, ${(0.52 * lichWave).toFixed(3)})`);
+      specGrad.addColorStop(0.45, `rgba(45, 212, 191, ${(0.24 * lichWave).toFixed(3)})`);
+      specGrad.addColorStop(1, 'rgba(45, 212, 191, 0)');
+      g.fillStyle = specGrad;
+      g.fillRect(0, 0, vw, vh);
+    }
+
+    // Bats flying across the whole webpage
+    bossArrivalState.particles.forEach((pt, idx) => {
+      pt.x += pt.vx;
+      pt.y += pt.vy + Math.sin(elapsed * 0.015 + pt.phase) * 1.4;
+      const flap = Math.sin(elapsed * 0.03 + idx) * (pt.size * 0.65);
+      g.save();
+      g.globalAlpha = fadeEnvelope;
+      g.fillStyle = '#090d16';
+      g.strokeStyle = '#a3e635';
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.moveTo(pt.x, pt.y);
+      g.lineTo(pt.x - pt.size * 1.3, pt.y - pt.size * 0.5 + flap);
+      g.lineTo(pt.x - pt.size * 0.5, pt.y + pt.size * 0.35);
+      g.lineTo(pt.x + pt.size * 0.5, pt.y + pt.size * 0.35);
+      g.lineTo(pt.x + pt.size * 1.3, pt.y - pt.size * 0.5 + flap);
+      g.closePath();
+      g.fill(); g.stroke();
+      g.fillStyle = '#ef4444';
+      g.fillRect(pt.x - 3, pt.y - 1, 2, 2);
+      g.fillRect(pt.x + 1.5, pt.y - 1, 2, 2);
+      g.restore();
+    });
+  } else if (u === 10 || bType === 'necromancer') {
+    // Necromancer Boss: Crimson red droplets raining across the whole screen for 3 seconds
+    g.fillStyle = `rgba(69, 10, 10, ${(0.22 * fadeEnvelope).toFixed(3)})`;
+    g.fillRect(0, 0, vw, vh);
+    bossArrivalState.particles.forEach(pt => {
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      if (pt.y > vh + 24) { pt.y = -24; pt.x = Math.random() * vw; }
+      g.save();
+      g.globalAlpha = 0.88 * fadeEnvelope;
+      g.fillStyle = pt.col;
+      g.beginPath();
+      g.moveTo(pt.x, pt.y - pt.size * 1.5);
+      g.quadraticCurveTo(pt.x + pt.size, pt.y, pt.x, pt.y + pt.size);
+      g.quadraticCurveTo(pt.x - pt.size, pt.y, pt.x, pt.y - pt.size * 1.5);
+      g.fill();
+      g.restore();
+    });
+  } else if (u === 11 || bType === 'giant_spider') {
+    // Jungle Boss: Rush of spores + big green tint across the screen that fades
+    const greenTintAlpha = 0.46 * Math.max(0, 1 - p);
+    g.fillStyle = `rgba(22, 163, 74, ${greenTintAlpha.toFixed(3)})`;
+    g.fillRect(0, 0, vw, vh);
+
+    bossArrivalState.particles.forEach(pt => {
+      pt.x += pt.vx + Math.cos(elapsed * 0.007 + pt.phase) * 1.5;
+      pt.y += pt.vy;
+      if (pt.y < -20) { pt.y = vh + 20; pt.x = Math.random() * vw; }
+      if (pt.x < -20) pt.x = vw + 20;
+      if (pt.x > vw + 20) pt.x = -20;
+      g.save();
+      g.globalAlpha = 0.9 * fadeEnvelope;
+      const sg = g.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, pt.size * 2.2);
+      sg.addColorStop(0, '#ecfccb');
+      sg.addColorStop(0.55, pt.col);
+      sg.addColorStop(1, 'rgba(74, 222, 128, 0)');
+      g.fillStyle = sg;
+      g.beginPath(); g.arc(pt.x, pt.y, pt.size * 2.2, 0, Math.PI * 2); g.fill();
+      g.restore();
+    });
+  } else if (u === 12 || bType === 'balerion_kitty') {
+    // Balerion Boss: Shade over the WHOLE screen that starts dark and gradually undims over 3 seconds until gone
+    const shadeAlpha = 0.92 * Math.max(0, 1 - Math.pow(p, 1.05));
+    g.fillStyle = `rgba(3, 5, 10, ${shadeAlpha.toFixed(3)})`;
+    g.fillRect(0, 0, vw, vh);
+
+    // Subtle glowing golden-amber dragon eyes peeking through the shadow as it undims
+    if (shadeAlpha > 0.12) {
+      g.save();
+      g.globalAlpha = Math.min(1, shadeAlpha * 1.15);
+      const ex = vw * 0.5;
+      const ey = vh * 0.36;
+      [-34, 34].forEach(dx => {
+        const eg = g.createRadialGradient(ex + dx, ey, 2, ex + dx, ey, 28);
+        eg.addColorStop(0, '#fef08a');
+        eg.addColorStop(0.45, '#f59e0b');
+        eg.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        g.fillStyle = eg;
+        g.beginPath(); g.ellipse(ex + dx, ey, 24, 11, dx < 0 ? 0.14 : -0.14, 0, Math.PI * 2); g.fill();
+      });
+      g.restore();
+    }
+  }
+
+  bossArrivalState.rafId = requestAnimationFrame(renderBossArrivalLoop);
 }
