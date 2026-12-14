@@ -213,6 +213,8 @@
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
+  <!-- Full-Page 3-Second Boss Arrival Environmental Overlay -->
+  <canvas id="boss-arrival-canvas" class="pointer-events-none fixed inset-0 z-[60] hidden"></canvas>
 
   <!-- TOP HUD (COLLAPSIBLE COMPACT DRAWER) -->
   <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b-2 border-slate-800 px-3 sm:px-5 py-1.5">
@@ -1948,6 +1950,8 @@ function markBossDefeated(unitNum) {
     function getEnemyForWave(realmUnit, idx) {
       const r = REALMS[realmUnit - 1];
       const scale = 1 + (realmUnit - 1) * 0.35;
+      // XP scales by +20% per region (Region 10 = +200% more XP, i.e., 3.0x base XP)
+      const xpScale = 1 + realmUnit * 0.20;
       const isBoss = realmUnit === 12 || idx === 4;
 
       const regionMaxLvl = getRealmXpCap(realmUnit);
@@ -1964,7 +1968,7 @@ function markBossDefeated(unitNum) {
           maxHp: Math.max(Math.round(refAtk * 8.2), Math.round(560 * scale)),
           dmg: Math.max(Math.round(52 * scale), lethalBossDmg),
           reward: Math.round(140 * scale),
-          xp: 120,
+          xp: Math.round(120 * xpScale),
           isBoss: true,
           singleEncounterOnly: true
         };
@@ -1983,7 +1987,7 @@ function markBossDefeated(unitNum) {
         maxHp: baseHp,
         dmg: enemyDmg,
         reward: Math.round((isBoss ? 120 : 25 + idx * 8) * scale),
-        xp: isBoss ? 100 : 24 + idx * 6,
+        xp: Math.round((isBoss ? 100 : 24 + idx * 6) * xpScale),
         isBoss,
         singleEncounterOnly: false
       };
@@ -2035,6 +2039,7 @@ function markBossDefeated(unitNum) {
       state.skillCharges = 1; state.critPrimed = false;
       await loadNextQuestion();
       refreshUI();
+      if (enemy.isBoss && typeof triggerBossArrivalEffect === 'function') triggerBossArrivalEffect(state.activeRealm, enemy);
       if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.syncTrack();
     }
 
@@ -2113,7 +2118,7 @@ function markBossDefeated(unitNum) {
       }
       state.currentQuestion = q;
       renderQuestionDiagram(q.diagram);
-      document.getElementById('q-topic-badge').textContent = q.topic;
+      renderMathText(document.getElementById('q-topic-badge'), q.topic);
       document.getElementById('q-difficulty-badge').textContent = `${'WAVE'} ${state.encounterIdx + 1}`;
       renderMathText(document.getElementById('question-prompt'), q.prompt);
       document.getElementById('explanation-box').classList.add('hidden');
@@ -2329,6 +2334,7 @@ function markBossDefeated(unitNum) {
       }
 
       renderMathText(document.getElementById('explanation-text'), state.currentQuestion.explain);
+      if (expBox && expBox.scrollIntoView) expBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       evaluateAchievements(false);
       saveQuest(); refreshUI();
     }
@@ -2436,12 +2442,14 @@ function markBossDefeated(unitNum) {
     }
 
     function rollUnifiedChestItem() {
+      // Wave / Standard Drop Chest Odds:
+      // Mythic = 0.1%, Legendary = 1.0%, Epic = 10.0%, Rare = 39.5%, Common = 49.4%
       const r = Math.random() * 100;
       let targetRarity = 'Common';
-      if (r < 2) targetRarity = 'Mythic';
-      else if (r < 10) targetRarity = 'Legendary';
-      else if (r < 28) targetRarity = 'Epic';
-      else if (r < 60) targetRarity = 'Rare';
+      if (r < 0.1) targetRarity = 'Mythic';
+      else if (r < 1.1) targetRarity = 'Legendary';
+      else if (r < 11.1) targetRarity = 'Epic';
+      else if (r < 50.6) targetRarity = 'Rare';
 
       const all = getUnifiedChestPool();
       const matching = all.filter(it => it.rarity === targetRarity);
