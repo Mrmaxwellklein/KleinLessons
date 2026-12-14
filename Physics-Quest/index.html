@@ -59,6 +59,27 @@
         try {
           const lbRef = doc(db, 'artifacts', 'kleinlessons-live', 'public', 'data', 'physics_quest_leaderboard', uid);
           const summary = (typeof buildFullStatsSummary === 'function') ? buildFullStatsSummary() : null;
+          const compactWardrobe = s.wardrobe ? {
+            outfitId: s.wardrobe.outfitId || 'custom',
+            topId: s.wardrobe.topId || 'top_sailor',
+            botId: s.wardrobe.botId || 'bot_trousers',
+            helmetId: s.wardrobe.helmetId || 'none',
+            helmetMetal: s.wardrobe.helmetMetal || 'iron',
+            weaponId: s.wardrobe.weaponId || 'cutlass',
+            weaponMetal: s.wardrobe.weaponMetal || 'iron',
+            hairId: s.wardrobe.hairId || 'hair_short',
+            hairColor: s.wardrobe.hairColor || 2,
+            shirtColor: s.wardrobe.shirtColor || 1,
+            shirtTrim: s.wardrobe.shirtTrim || 2,
+            pantsColor: s.wardrobe.pantsColor || 3,
+            shoeColor: s.wardrobe.shoeColor || 4,
+            hatColor: s.wardrobe.hatColor || 5,
+            accColor: s.wardrobe.accColor || 6,
+            skinTone: s.wardrobe.skinTone || 3,
+            body: s.wardrobe.body || 1,
+            face: s.wardrobe.face || 1,
+            accessory: s.wardrobe.accessory || 1
+          } : null;
           await setDoc(lbRef, {
             uid,
             displayName,
@@ -67,6 +88,10 @@
             score,
             selectedClass: s.selectedClass || 'mage',
             activeRealm: s.activeRealm || 1,
+            pet: (s.cosmetics && s.cosmetics.pet) || 'none',
+            petVariant: (s.cosmetics && s.cosmetics.petVariant) || 'classic',
+            petPattern: (s.cosmetics && s.cosmetics.petPattern) || 'solid',
+            wardrobe: compactWardrobe,
             statsSummary: summary,
             updatedAt: Date.now()
           }, { merge: true });
@@ -216,6 +241,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <button id="hud-inventory-btn" onclick="openModal('armory-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">🎒 Inventory</button>
         <button id="hud-stats-btn" onclick="openModal('stats-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-cyan-600 border-cyan-900 text-white font-extrabold text-xs">📊 Player Stats</button>
+        <button id="hud-achievements-btn" onclick="openModal('achievements-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-600 border-amber-900 text-white font-extrabold text-xs">🏅 Achievements (<span id="hud-ach-count">0</span>)</button>
         <button id="hud-cheats-btn" onclick="openModal('cheat-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-amber-300 font-extrabold text-xs">🎟️ Cheats</button>
         <button id="hud-leaderboard-btn" onclick="openModal('leaderboard-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-500/20 border-amber-700 text-amber-200 font-extrabold text-xs">🏆 Leaderboard</button>
         <button id="desmos-toggle-btn" onclick="toggleDesmos()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-teal-500 border-teal-800 text-slate-950 font-extrabold text-xs">🧮 Desmos</button>
@@ -354,6 +380,33 @@
     </div>
   </div>
 
+
+  <!-- ACHIEVEMENTS & FLAWLESS CHALLENGES MODAL -->
+  <div id="achievements-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="rpg-card max-w-3xl w-full p-4 space-y-3 max-h-[90vh] overflow-y-auto border-amber-400/60">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <div>
+          <h2 class="text-base font-extrabold text-amber-300">🏅 Achievements &amp; Flawless Challenges</h2>
+          <p id="ach-summary-sub" class="text-[11px] text-slate-400">Unlock milestones and flawless realm challenges for bonus Coins &amp; Chests!</p>
+        </div>
+        <button type="button" onclick="closeModal('achievements-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-xl p-2 text-xs">
+        <div class="flex gap-1">
+          <button type="button" id="ach-tab-all" onclick="setAchievementsFilter('all')" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px]">All</button>
+          <button type="button" id="ach-tab-milestone" onclick="setAchievementsFilter('milestone')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">🎯 Milestones</button>
+          <button type="button" id="ach-tab-challenge" onclick="setAchievementsFilter('challenge')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">👑 Flawless Challenges</button>
+        </div>
+        <div id="ach-gauntlet-pill" class="text-[11px] font-mono-tech font-bold text-emerald-300 bg-emerald-950/70 border border-emerald-500/40 px-2.5 py-1 rounded-lg">
+          Flawless Gauntlet: Realm 1 / 12
+        </div>
+      </div>
+
+      <div id="achievements-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+    </div>
+  </div>
+
   <!-- WORKSPACE: ARENA + DESMOS SCIENTIFIC SIDEBAR -->
   <div class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 flex flex-col xl:flex-row gap-4 items-start">
     <main class="flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -461,6 +514,22 @@
           <div id="explanation-title" class="font-extrabold text-sm"></div>
           <div id="explanation-text" class="leading-relaxed"></div>
           <button id="next-turn-btn" onclick="advanceTurn()" class="rpg-btn w-full py-2 rounded-xl bg-emerald-400 border-emerald-600 text-slate-950 font-extrabold text-xs">Continue →</button>
+        </div>
+
+        <!-- PRINTABLE UNIT REVIEW & EQUATION SHEET (BILINGUAL EN / ES) -->
+        <div id="unit-review-panel" class="mt-3 pt-3 border-t-2 border-slate-800 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1">
+              <button type="button" id="rev-tab-review" onclick="setUnitReviewTab('review')" class="px-2.5 py-1 rounded-lg bg-indigo-500 text-white font-extrabold text-[11px]">📖 Unit Review</button>
+              <button type="button" id="rev-tab-equations" onclick="setUnitReviewTab('equations')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">📐 Equation Sheet</button>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" id="rev-lang-en" onclick="setUnitReviewLang('en')" class="px-2 py-1 rounded-lg bg-emerald-400 text-slate-950 font-extrabold text-[10px]">EN</button>
+              <button type="button" id="rev-lang-es" onclick="setUnitReviewLang('es')" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[10px]">ES</button>
+              <button type="button" onclick="printCurrentUnitSheet()" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[10px]">🖨️ Print</button>
+            </div>
+          </div>
+          <div id="unit-review-body" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 max-h-[340px] overflow-y-auto space-y-2.5 text-xs"></div>
         </div>
       </section>
     </main>
@@ -817,6 +886,7 @@
   <script src="./js/data.js"></script>
   <script src="./js/wardrobe.js"></script>
   <script src="./js/music.js"></script>
+  <script src="./js/unit-reviews.js"></script>
   <script>
     
     /* ==================== LEADERBOARD NAME MODERATION & SELECTIVE DELETE ==================== */
@@ -1722,6 +1792,10 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     unlockedArmors: state.unlockedArmors,
     upgrades: state.upgrades,
     defeatedBossUnits: state.defeatedBossUnits,
+    unlockedAchievements: state.unlockedAchievements || [],
+    flawlessRealms: state.flawlessRealms || [],
+    flawlessGauntletCurrent: state.flawlessGauntletCurrent || 0,
+    flawlessGauntletBest: state.flawlessGauntletBest || 0,
     wardrobe: state.wardrobe,
     cosmetics: state.cosmetics
   }));
@@ -1876,7 +1950,7 @@ function markBossDefeated(unitNum) {
       state.bossStageChest = null;
       const st = getStats();
       state.encounterIdx = 0; state.heroMaxHp = st.maxHp; state.heroHp = st.maxHp;
-      state.streak = state.persistentStreak || 0; state.runCorrect = 0; state.runTotal = 0;
+      state.streak = state.persistentStreak || 0; state.runCorrect = 0; state.runTotal = 0; state.runFlawless = true;
       loadEncounter(0);
     }
 
@@ -2090,6 +2164,20 @@ function markBossDefeated(unitNum) {
             if (enemy.isBoss) {
               markBossDefeated(state.activeRealm);
               resetRealmPettingCounts();
+              if (state.runFlawless) {
+                if (!Array.isArray(state.flawlessRealms)) state.flawlessRealms = [];
+                if (!state.flawlessRealms.includes(state.activeRealm)) {
+                  state.flawlessRealms.push(state.activeRealm);
+                }
+                const expectedNext = (state.flawlessGauntletCurrent || 0) + 1;
+                if (state.activeRealm === expectedNext) {
+                  state.flawlessGauntletCurrent = expectedNext;
+                  state.flawlessGauntletBest = Math.max(state.flawlessGauntletBest || 0, state.flawlessGauntletCurrent);
+                } else if (state.activeRealm === 1) {
+                  state.flawlessGauntletCurrent = 1;
+                  state.flawlessGauntletBest = Math.max(state.flawlessGauntletBest || 0, 1);
+                }
+              }
               const bossDrop = rollUnifiedChestItem();
               bossLootMsg = grantUnifiedChestItem(bossDrop);
               audio.playChestOpen();
@@ -2132,6 +2220,8 @@ function markBossDefeated(unitNum) {
       } else {
         // Answering wrong ALWAYS deals full damage with sound & animation regardless of stance
         state.streak = 0;
+        state.runFlawless = false;
+        state.flawlessGauntletCurrent = 0;
         state.critPrimed = false;
         const taken = Math.max(4, Math.round(enemy.dmg * (1 - st.def / 100)));
         state.heroHp = Math.max(0, state.heroHp - taken);
@@ -2166,6 +2256,7 @@ function markBossDefeated(unitNum) {
       }
 
       renderMathText(document.getElementById('explanation-text'), state.currentQuestion.explain);
+      evaluateAchievements(false);
       saveQuest(); refreshUI();
     }
 
@@ -2871,7 +2962,8 @@ function markBossDefeated(unitNum) {
           return `
             <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${isMe ? 'bg-emerald-950/60 border-emerald-400' : 'bg-slate-950/85 border-slate-800'}">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="font-mono-tech font-extrabold text-sm w-7 text-amber-300">${medal}</span>
+                <span class="font-mono-tech font-extrabold text-sm w-7 text-amber-300 shrink-0">${medal}</span>
+                <canvas width="56" height="44" data-lb-idx="${idx}" class="rounded-lg bg-slate-900 border border-slate-700/80 shrink-0"></canvas>
                 <div class="truncate">
                   <div class="font-extrabold text-white truncate">${safeName} ${isMe ? `<span class="text-[10px] text-emerald-300">(You)</span>` : ''}</div>
                   <div class="text-[10px] text-slate-400">${subDetail}</div>
@@ -2886,6 +2978,42 @@ function markBossDefeated(unitNum) {
               </div>
             </div>`;
         }).join('');
+
+        // Render each player's equipped Pet + Character avatar on their leaderboard row
+        container.querySelectorAll('canvas[data-lb-idx]').forEach(cv => {
+          const rIdx = Number(cv.dataset.lbIdx);
+          const row = rows[rIdx];
+          if (!row) return;
+          const g = cv.getContext('2d');
+          const cw = cv.width, ch = cv.height;
+          g.clearRect(0, 0, cw, ch);
+          g.fillStyle = '#0f172a';
+          g.fillRect(0, 0, cw, ch);
+          g.fillStyle = '#1e293b';
+          g.fillRect(0, ch - 8, cw, 8);
+
+          const isLocalMe = myUid && row.uid === myUid;
+          const wCfg = isLocalMe ? state.wardrobe : (row.wardrobe || defaultWardrobeConfig());
+          const pId = isLocalMe ? state.cosmetics.pet : (row.pet || 'none');
+          const pVar = isLocalMe ? state.cosmetics.petVariant : (row.petVariant || 'classic');
+          const pPat = isLocalMe ? (state.cosmetics.petPattern || 'solid') : (row.petPattern || 'solid');
+          const tNow = (typeof tick !== 'undefined') ? tick : 0;
+
+          if (pId && pId !== 'none' && typeof drawPetCompanion === 'function') {
+            g.save();
+            g.translate(15, ch - 13);
+            g.scale(0.68, 0.68);
+            drawPetCompanion(g, 0, 0, pId, pVar, pPat, tNow);
+            g.restore();
+          }
+          if (typeof drawWardrobeHero === 'function') {
+            g.save();
+            g.translate(pId && pId !== 'none' ? 39 : 28, ch - 21);
+            g.scale(0.56, 0.56);
+            drawWardrobeHero(g, 0, 0, tNow, wCfg, false);
+            g.restore();
+          }
+        });
       } catch (err) {
         container.innerHTML = `<div class="text-center text-rose-300 py-6">Failed to load leaderboard: ${err.message}</div>`;
       }
@@ -2907,6 +3035,347 @@ function markBossDefeated(unitNum) {
       }
     }
 
+
+    /* ==================== ACHIEVEMENTS & FLAWLESS CHALLENGES SYSTEM ==================== */
+    function getAchievementCatalog() {
+      const list = [
+        // Question Milestones (25, 100, 1000, 10000)
+        { id: 'q_25',    cat: 'milestone', icon: '📝', title: 'Warm-Up Scholar',      desc: 'Answer 25 physics questions.',         target: 25,    rewardCoins: 75,   rewardChests: 1, metric: () => ensureAllTimeBucket('all').answered },
+        { id: 'q_100',   cat: 'milestone', icon: '📘', title: 'Century Problem Solver',desc: 'Answer 100 physics questions.',        target: 100,   rewardCoins: 200,  rewardChests: 2, metric: () => ensureAllTimeBucket('all').answered },
+        { id: 'q_1000',  cat: 'milestone', icon: '🎓', title: 'Physics Veteran',       desc: 'Answer 1,000 physics questions.',      target: 1000,  rewardCoins: 1000, rewardChests: 5, metric: () => ensureAllTimeBucket('all').answered },
+        { id: 'q_10000', cat: 'milestone', icon: '🌌', title: 'Grand Physicist',       desc: 'Answer 10,000 physics questions.',     target: 10000, rewardCoins: 5000, rewardChests: 15,metric: () => ensureAllTimeBucket('all').answered },
+
+        // Streak & Progression Milestones
+        { id: 'str_5',   cat: 'milestone', icon: '🔥', title: 'Hot Streak',            desc: 'Reach a 5-question correct streak.',   target: 5,     rewardCoins: 60,   rewardChests: 1, metric: () => ensureAllTimeBucket('all').highestStreak },
+        { id: 'str_15',  cat: 'milestone', icon: '⚡', title: 'Unstoppable Momentum',  desc: 'Reach a 15-question correct streak.',  target: 15,    rewardCoins: 250,  rewardChests: 2, metric: () => ensureAllTimeBucket('all').highestStreak },
+        { id: 'str_30',  cat: 'milestone', icon: '☄️', title: 'Relativistic Streak',   desc: 'Reach a 30-question correct streak.',  target: 30,    rewardCoins: 750,  rewardChests: 4, metric: () => ensureAllTimeBucket('all').highestStreak },
+        { id: 'boss_1',  cat: 'milestone', icon: '👑', title: 'First Realm Conqueror', desc: 'Defeat your first Realm Boss.',        target: 1,     rewardCoins: 100,  rewardChests: 1, metric: () => (state.defeatedBossUnits || []).length },
+        { id: 'boss_6',  cat: 'milestone', icon: '🗺️', title: 'Halfway to the Summit', desc: 'Defeat 6 different Realm Bosses.',     target: 6,     rewardCoins: 400,  rewardChests: 3, metric: () => (state.defeatedBossUnits || []).length },
+        { id: 'boss_12', cat: 'milestone', icon: '🐱', title: 'Master of All 12 Realms',desc: 'Defeat all 12 Realm Bosses.',         target: 12,    rewardCoins: 1500, rewardChests: 6, metric: () => (state.defeatedBossUnits || []).length },
+        { id: 'pets_5',  cat: 'milestone', icon: '🐾', title: 'Sanctuary Keeper',      desc: 'Collect 5 companion pets.',            target: 5,     rewardCoins: 200,  rewardChests: 2, metric: () => Math.max(0, (state.cosmetics?.unlockedPets || []).filter(p => p !== 'none').length) },
+        { id: 'lvl_30',  cat: 'milestone', icon: '⭐', title: 'Seasoned Adventurer',   desc: 'Reach Hero Level 30.',                 target: 30,    rewardCoins: 500,  rewardChests: 3, metric: () => state.level || 0 },
+        { id: 'lvl_60',  cat: 'milestone', icon: '🌟', title: 'Max Level Legend',      desc: 'Reach Hero Level 60.',                 target: 60,    rewardCoins: 2000, rewardChests: 8, metric: () => state.level || 0 }
+      ];
+
+      // Per-Realm Flawless Challenges (Beat Realm 1..12 without missing a question)
+      for (let u = 1; u <= 12; u++) {
+        const rm = REALMS[u - 1] || { unit: u, zone: `Realm ${u}`, icon: '⚔️' };
+        list.push({
+          id: `flawless_r${u}`,
+          cat: 'challenge',
+          icon: rm.icon,
+          title: `Flawless: Realm ${u} (${rm.zone})`,
+          desc: `Beat Realm ${u} from start to boss without missing a single question.`,
+          target: 1,
+          rewardCoins: 150 + u * 25,
+          rewardChests: u >= 9 ? 2 : 1,
+          metric: () => (state.flawlessRealms || []).includes(u) ? 1 : 0
+        });
+      }
+
+      // Grandmaster Gauntlet Challenge: Beat ALL 12 regions in a row without missing a question!
+      list.push({
+        id: 'flawless_all_12_streak',
+        cat: 'challenge',
+        icon: '🏆',
+        title: 'Grandmaster Flawless Gauntlet (1 → 12)',
+        desc: 'Beat ALL 12 realms in a row (Realm 1 through Realm 12) without missing a single question!',
+        target: 12,
+        rewardCoins: 10000,
+        rewardChests: 25,
+        metric: () => Math.max(state.flawlessGauntletBest || 0, state.flawlessGauntletCurrent || 0)
+      });
+
+      return list;
+    }
+
+    function evaluateAchievements(silent = false) {
+      if (!Array.isArray(state.unlockedAchievements)) state.unlockedAchievements = [];
+      if (!Array.isArray(state.flawlessRealms)) state.flawlessRealms = [];
+      const catalog = getAchievementCatalog();
+      let newlyUnlocked = 0;
+
+      for (const ach of catalog) {
+        if (state.unlockedAchievements.includes(ach.id)) continue;
+        const val = Number(ach.metric() || 0);
+        if (val >= ach.target) {
+          state.unlockedAchievements.push(ach.id);
+          state.coins = (state.coins || 0) + (ach.rewardCoins || 0);
+          state.chests = (state.chests || 0) + (ach.rewardChests || 0);
+          newlyUnlocked++;
+          if (!silent) {
+            audio.playLevelUp();
+            toast(`🏅 Achievement: ${ach.title}! (+${ach.rewardCoins} 🪙)`, window.innerWidth * 0.5, 105 + newlyUnlocked * 28, '#fde047');
+          }
+        }
+      }
+
+      const hudAch = document.getElementById('hud-ach-count');
+      if (hudAch) hudAch.textContent = `${state.unlockedAchievements.length}/${catalog.length}`;
+      return newlyUnlocked;
+    }
+
+    let currentAchFilter = 'all';
+    function setAchievementsFilter(f) {
+      currentAchFilter = f;
+      ['all', 'milestone', 'challenge'].forEach(k => {
+        const btn = document.getElementById(`ach-tab-${k}`);
+        if (btn) {
+          btn.className = k === f
+            ? 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px]'
+            : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]';
+        }
+      });
+      renderAchievementsModal();
+    }
+
+    function renderAchievementsModal() {
+      evaluateAchievements(true);
+      const catalog = getAchievementCatalog();
+      const unlockedSet = new Set(state.unlockedAchievements || []);
+      const subEl = document.getElementById('ach-summary-sub');
+      if (subEl) {
+        subEl.textContent = `Unlocked ${unlockedSet.size} of ${catalog.length} achievements • Earn bonus Coins & Loot Chests!`;
+      }
+      const gPill = document.getElementById('ach-gauntlet-pill');
+      if (gPill) {
+        const curG = state.flawlessGauntletCurrent || 0;
+        const bestG = state.flawlessGauntletBest || 0;
+        gPill.textContent = `Flawless Gauntlet: ${curG}/12 (Best: ${bestG}/12)`;
+      }
+
+      const filtered = catalog.filter(a => currentAchFilter === 'all' || a.cat === currentAchFilter);
+      const grid = document.getElementById('achievements-grid');
+      if (!grid) return;
+
+      grid.innerHTML = filtered.map(ach => {
+        const done = unlockedSet.has(ach.id);
+        const curVal = Math.min(ach.target, Number(ach.metric() || 0));
+        const pct = Math.min(100, Math.round((curVal / ach.target) * 100));
+        return `
+          <div class="p-3 rounded-xl border-2 ${done ? 'bg-emerald-950/50 border-emerald-400' : 'bg-slate-950/85 border-slate-800'} flex flex-col justify-between gap-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xl shrink-0">${ach.icon}</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white truncate">${ach.title}</div>
+                  <div class="text-[11px] text-slate-300 leading-snug">${ach.desc}</div>
+                </div>
+              </div>
+              <span class="text-[10px] font-mono-tech font-extrabold px-2 py-0.5 rounded shrink-0 ${done ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-amber-300'}">
+                ${done ? '✓ DONE' : `+${ach.rewardCoins}🪙 +${ach.rewardChests}🧰`}
+              </span>
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[10px] font-mono-tech text-slate-400">
+                <span>${ach.cat === 'challenge' ? 'Challenge' : 'Milestone'}</span>
+                <span>${curVal.toLocaleString()} / ${ach.target.toLocaleString()} (${pct}%)</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${done ? 'bg-emerald-400' : 'bg-amber-400'}" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    /* ==================== UNIT STUDY REVIEW & PRINTABLE EQUATION SHEET ==================== */
+    let currentUnitReviewTab = 'review';
+    let currentUnitReviewLang = 'en';
+
+    function setUnitReviewTab(tab) {
+      currentUnitReviewTab = tab;
+      const rBtn = document.getElementById('rev-tab-review');
+      const eBtn = document.getElementById('rev-tab-equations');
+      if (rBtn) rBtn.className = tab === 'review' ? 'px-2.5 py-1 rounded-lg bg-indigo-500 text-white font-extrabold text-[11px]' : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]';
+      if (eBtn) eBtn.className = tab === 'equations' ? 'px-2.5 py-1 rounded-lg bg-indigo-500 text-white font-extrabold text-[11px]' : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]';
+      renderUnitReviewPanel();
+    }
+
+    function setUnitReviewLang(lang) {
+      currentUnitReviewLang = lang;
+      const enBtn = document.getElementById('rev-lang-en');
+      const esBtn = document.getElementById('rev-lang-es');
+      if (enBtn) enBtn.className = lang === 'en' ? 'px-2 py-1 rounded-lg bg-emerald-400 text-slate-950 font-extrabold text-[10px]' : 'px-2 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[10px]';
+      if (esBtn) esBtn.className = lang === 'es' ? 'px-2 py-1 rounded-lg bg-emerald-400 text-slate-950 font-extrabold text-[10px]' : 'px-2 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[10px]';
+      renderUnitReviewPanel();
+    }
+
+    function renderUnitReviewPanel() {
+      const body = document.getElementById('unit-review-body');
+      if (!body) return;
+      const unitNum = state.activeRealm || 1;
+      const guide = (typeof UNIT_STUDY_GUIDES !== 'undefined') ? UNIT_STUDY_GUIDES[unitNum] : null;
+      const lang = currentUnitReviewLang;
+
+      if (!guide || !guide[lang]) {
+        const rm = REALMS[unitNum - 1] || { unit: unitNum, title: `Unit ${unitNum}` };
+        body.innerHTML = `
+          <div class="text-slate-300 font-bold">
+            ${lang === 'es'
+              ? `📘 Guía de Estudio y Hoja de Ecuaciones de la Unidad ${unitNum} (${rm.titleEs || rm.title}): Próximamente (Unidades 1–5 ya disponibles).`
+              : `📘 Unit ${unitNum} (${rm.title}) Study Review & Equation Sheet: Coming soon (Units 1–5 are active now).`}
+          </div>`;
+        return;
+      }
+
+      const data = guide[lang];
+      if (currentUnitReviewTab === 'equations') {
+        body.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+            <div>
+              <div class="font-extrabold text-amber-300">${data.title} — ${lang === 'es' ? 'Hoja de Ecuaciones' : 'Equation Sheet'}</div>
+              <div class="text-[10px] text-slate-400">${guide.teks}</div>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            ${data.equations.map(eq => `
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[11px] font-bold text-cyan-300">${eq.name}</div>
+                <div class="font-mono-tech text-xs font-extrabold text-white mt-0.5">${eq.formula}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">${eq.vars}</div>
+              </div>
+            `).join('')}
+          </div>`;
+      } else {
+        body.innerHTML = `
+          <div class="border-b border-slate-800 pb-1.5">
+            <div class="font-extrabold text-emerald-300">${data.title}</div>
+            <div class="text-[10px] text-slate-400">${data.subtitle} • ${guide.teks}</div>
+          </div>
+          ${data.sections.map(sec => `
+            <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-2.5 space-y-1">
+              <div class="font-extrabold text-indigo-300 text-xs">${sec.heading}</div>
+              <ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-200 leading-relaxed">
+                ${sec.bullets.map(b => `<li class="rev-math-item">${b}</li>`).join('')}
+              </ul>
+              ${sec.example ? `<div class="rev-math-item mt-1.5 p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-[11px] text-emerald-100">${sec.example}</div>` : ''}
+            </div>
+          `).join('')}`;
+
+        // Render KaTeX inside review bullets & worked examples
+        body.querySelectorAll('.rev-math-item').forEach(el => {
+          const raw = el.innerHTML;
+          if (window.katex && raw.includes('$')) {
+            el.innerHTML = raw.replace(/\$([^$]+)\$/g, (_, tex) => {
+              try { return window.katex.renderToString(tex.trim(), { throwOnError: false }); }
+              catch (_) { return tex; }
+            });
+          }
+        });
+      }
+    }
+
+    function printCurrentUnitSheet() {
+      const unitNum = state.activeRealm || 1;
+      const guide = (typeof UNIT_STUDY_GUIDES !== 'undefined') ? UNIT_STUDY_GUIDES[unitNum] : null;
+      const lang = currentUnitReviewLang;
+      if (!guide || !guide[lang]) {
+        alert(lang === 'es'
+          ? 'La hoja imprimible para esta unidad estará disponible pronto.'
+          : 'Printable sheet for this unit is coming soon.');
+        return;
+      }
+      const data = guide[lang];
+      const isEqOnly = currentUnitReviewTab === 'equations';
+      const formatPrintMath = (str) => String(str || '')
+        .replace(/\$([^$]+)\$/g, (_, m) => `<strong><em>${m
+          .replace(/\\text\{([^}]+)\}/g, '$1')
+          .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)')
+          .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
+          .replace(/\\Delta/g, 'Δ')
+          .replace(/\\theta/g, 'θ')
+          .replace(/\\pi/g, 'π')
+          .replace(/\\times/g, '×')
+          .replace(/\\approx/g, '≈')
+          .replace(/\\le/g, '≤')
+          .replace(/\\ge/g, '≥')
+          .replace(/\\ne/g, '≠')
+          .replace(/\\vec\{([^}]+)\}/g, '$1')
+          .replace(/\\Rightarrow/g, '⇒')
+          .replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>')
+          .replace(/_\{([^}]+)\}/g, '<sub>$1</sub>')}</em></strong>`);
+
+      const win = window.open('', '_blank', 'width=900,height=950');
+      if (!win) return;
+
+      const eqTableHtml = `
+        <h2>${lang === 'es' ? '📐 Hoja de Ecuaciones y Constantes' : '📐 Official Unit Equation & Reference Sheet'}</h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:28%">${lang === 'es' ? 'Concepto' : 'Concept'}</th>
+              <th style="width:36%">${lang === 'es' ? 'Ecuación' : 'Formula'}</th>
+              <th style="width:36%">${lang === 'es' ? 'Variables y Unidades' : 'Variables & Units'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.equations.map(eq => `
+              <tr>
+                <td><strong>${eq.name}</strong></td>
+                <td class="formula">${eq.formula}</td>
+                <td>${eq.vars}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>`;
+
+      const reviewSectionsHtml = isEqOnly ? '' : `
+        <h2>${lang === 'es' ? '📖 Guía de Estudio Completa' : '📖 Comprehensive Unit Study Guide'}</h2>
+        ${data.sections.map(sec => `
+          <div class="sec-box">
+            <h3>${sec.heading}</h3>
+            <ul>
+              ${sec.bullets.map(b => `<li>${formatPrintMath(b)}</li>`).join('')}
+            </ul>
+            ${sec.example ? `<div class="ex-box">${formatPrintMath(sec.example)}</div>` : ''}
+          </div>
+        `).join('')}`;
+
+      win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>${data.title} — KleinLessons Physics</title>
+  <style>
+    @page { size: letter; margin: 0.55in; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; line-height: 1.45; margin: 0; padding: 18px; }
+    .header { border-bottom: 3px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end; }
+    .header h1 { font-size: 18pt; margin: 0 0 4px 0; color: #0f172a; }
+    .header .sub { font-size: 10pt; color: #334155; }
+    .badge { font-size: 9pt; font-weight: bold; border: 1.5px solid #0f172a; padding: 4px 8px; border-radius: 6px; }
+    h2 { font-size: 13pt; margin: 16px 0 8px 0; color: #1e3a8a; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 3px; }
+    h3 { font-size: 11pt; margin: 0 0 6px 0; color: #0f172a; }
+    .sec-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; page-break-inside: avoid; }
+    ul { margin: 0; padding-left: 18px; font-size: 10pt; }
+    li { margin-bottom: 4px; }
+    .ex-box { margin-top: 8px; background: #f0fdf4; border-left: 4px solid #16a34a; padding: 6px 10px; font-size: 9.5pt; }
+    table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-bottom: 14px; }
+    th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; }
+    th { background: #e2e8f0; font-weight: bold; }
+    .formula { font-family: 'Times New Roman', Georgia, serif; font-size: 11pt; font-weight: bold; color: #0f172a; }
+    @media print { .no-print { display: none; } body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="background:#fef3c7;border:1px solid #f59e0b;padding:8px 12px;border-radius:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+    <span><strong>KleinLessons Physics Quest</strong> — ${lang === 'es' ? 'Vista de Impresión' : 'Print-Ready Study Sheet'}</span>
+    <button onclick="window.print()" style="padding:6px 14px;font-weight:bold;cursor:pointer;">🖨️ Print / Save PDF</button>
+  </div>
+  <div class="header">
+    <div>
+      <h1>${data.title}</h1>
+      <div class="sub">${data.subtitle}</div>
+    </div>
+    <div class="badge">${guide.teks}</div>
+  </div>
+  ${reviewSectionsHtml}
+  ${eqTableHtml}
+</body>
+</html>`);
+      win.document.close();
+    }
+
     /* ==================== 9. COMPACT DROPDOWN SOUNDTRACK SHOP, SLOT CHESTS & SUBMENU WARDROBE ==================== */
     function openModal(id) {
       if (id === 'leaderboard-modal') {
@@ -2914,6 +3383,9 @@ function markBossDefeated(unitNum) {
       }
       if (id === 'stats-modal') {
         renderPlayerStatsModal();
+      }
+      if (id === 'achievements-modal') {
+        renderAchievementsModal();
       }
       if (id === 'shop-modal') renderShop();
       if (id === 'armory-modal') {
@@ -3934,6 +4406,8 @@ function markBossDefeated(unitNum) {
       if (window.__questCloud) window.__questCloud.updateAuthUI();
 
       document.getElementById('hud-coins').textContent = state.coins;
+      if (typeof evaluateAchievements === 'function') evaluateAchievements(true);
+      if (typeof renderUnitReviewPanel === 'function') renderUnitReviewPanel();
       const hudStraw = document.getElementById('hud-strawberries');
       if (hudStraw) hudStraw.textContent = `🍓 ${state.strawberries || 0}`;
       const hudPetB = document.getElementById('hud-pet-bonus');
