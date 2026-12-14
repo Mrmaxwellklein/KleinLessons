@@ -678,6 +678,15 @@
         <button onclick="closeModal('settings-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
       </div>
       <div class="space-y-3 text-xs">
+        <label class="flex items-center justify-between gap-3 bg-slate-950 border border-cyan-500/40 rounded-xl p-3.5 cursor-pointer">
+          <div>
+            <div class="font-extrabold text-white text-sm">🌪️ Lasting Boss Effects</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Keep sparse boss weather &amp; particle effects active across the screen while a Boss is alive (no screen tints).</div>
+          </div>
+          <input id="setting-lasting-boss-effects" type="checkbox" onchange="toggleLastingBossEffects(this.checked)"
+            class="w-5 h-5 accent-cyan-400 rounded cursor-pointer shrink-0" />
+        </label>
+
         <label class="flex items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3.5 cursor-pointer">
           <div>
             <div class="font-extrabold text-white text-sm">🧰 Auto-Equip Chest Loot</div>
@@ -1537,7 +1546,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     const SAVE_KEY = 'physics_quest_modular_v3';
     const state = {
         enemyBleedStacks: 0,
-      coins: 0, chests: 1, level: 1, xp: 0, activeRealm: 1, autoEquipChests: false, autoPlayPetRoomMusic: true,
+      coins: 0, chests: 1, level: 1, xp: 0, activeRealm: 1, lastingBossEffects: false, autoEquipChests: false, autoPlayPetRoomMusic: true,
       unlockedTracks: ['auto', 'realm1'],
       strawberries: 2,
       activePetRoom: 'meadow',
@@ -1847,6 +1856,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     level: state.level,
     xp: state.xp,
     activeRealm: state.activeRealm,
+    lastingBossEffects: Boolean(state.lastingBossEffects),
     autoEquipChests: Boolean(state.autoEquipChests),
     autoPlayPetRoomMusic: state.autoPlayPetRoomMusic !== false,
     strawberries: state.strawberries,
@@ -1899,6 +1909,7 @@ function markBossDefeated(unitNum) {
           state.chestInventory = Object.assign({ unified: Math.max(0, Math.floor(Number(p.chests) || 0)) }, p.chestInventory || {});
           setChestCount(state.chestInventory.unified);
           state.level = Math.min(MAX_PLAYER_LEVEL, Math.max(0, state.level || 1));
+          state.lastingBossEffects = Boolean(p.lastingBossEffects);
           state.autoEquipChests = Boolean(p.autoEquipChests);
           state.autoPlayPetRoomMusic = (p.autoPlayPetRoomMusic !== undefined) ? Boolean(p.autoPlayPetRoomMusic) : true;
           if (!isRealmUnlocked(state.activeRealm)) state.activeRealm = 1;
@@ -3604,6 +3615,8 @@ function markBossDefeated(unitNum) {
         selectQuickViewItem(quickViewState.slot, quickViewState.itemId);
       }
       if (id === 'settings-modal') {
+        const lbeCb = document.getElementById('setting-lasting-boss-effects');
+        if (lbeCb) lbeCb.checked = Boolean(state.lastingBossEffects);
         const cb = document.getElementById('setting-auto-equip-chests');
         if (cb) cb.checked = Boolean(state.autoEquipChests);
         const petMusCb = document.getElementById('setting-auto-pet-music');
@@ -3648,6 +3661,19 @@ function markBossDefeated(unitNum) {
     function playSlotTick(speedRatio = 1) {
       const freq = 620 + (1 - speedRatio) * 420;
       audio.tone(freq, 'triangle', 0.028, 0, 0.15);
+    }
+
+    function toggleLastingBossEffects(val) {
+      state.lastingBossEffects = Boolean(val);
+      saveQuest();
+      if (!state.lastingBossEffects && typeof bossArrivalState !== 'undefined') {
+        const elapsed = performance.now() - (bossArrivalState.startTime || 0);
+        if (elapsed >= bossArrivalState.durationMs) {
+          bossArrivalState.active = false;
+          const cv = document.getElementById('boss-arrival-canvas');
+          if (cv) cv.classList.add('hidden');
+        }
+      }
     }
 
     function toggleAutoPlayPetRoomMusic(val) {
