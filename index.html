@@ -687,6 +687,88 @@
       background: rgba(245, 158, 11, 0.16);
     }
 
+    .featured-game.quest-hero {
+      grid-template-columns: 1.25fr 1fr;
+      background: linear-gradient(135deg, #06281e 0%, #10243e 52%, #1e1438 100%);
+      border: 3px solid #34d399;
+      padding: 2rem;
+      box-shadow: 0 18px 46px rgba(16, 185, 129, 0.25);
+    }
+
+    .featured-game.quest-hero h3 {
+      font-size: clamp(1.85rem, 3.2vw, 2.35rem);
+      line-height: 1.15;
+    }
+
+    .featured-game.quest-hero .preview-box canvas {
+      height: 225px;
+    }
+
+    .season-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #facc15, #f97316);
+      color: #1c0a00;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+      margin-left: 0.45rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+      margin-bottom: 1.75rem;
+    }
+
+    @media (max-width: 900px) {
+      .lessons-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .lessons-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lesson-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+      background: var(--bg-card);
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px;
+      padding: 1rem;
+      text-decoration: none;
+      color: var(--text-main);
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .lesson-card:hover {
+      transform: translateY(-2px);
+      background: var(--bg-card-hover);
+      border-color: #38bdf8;
+    }
+
+    .lesson-card.upcoming {
+      border-color: rgba(148, 163, 184, 0.28);
+      background: rgba(19, 28, 49, 0.72);
+    }
+
+    .lesson-card.upcoming:hover {
+      border-color: rgba(250, 204, 21, 0.55);
+    }
+
     footer {
       text-align: center;
       color: var(--text-muted);
@@ -931,7 +1013,8 @@
         <span>KleinLessons Physics</span>
       </a>
       <nav class="nav-links" aria-label="Simulations Navigation">
-        <a href="./Game/" class="nav-link nav-link-game">🚀 Variable Quest</a>
+        <a href="./Physics-Quest/" class="nav-link nav-link-game">⚔️ Physics Quest • Season 1!</a>
+        <a href="./Game/" class="nav-link">🚀 Variable Quest</a>
         <a href="./Wave%20Tycoon/" class="nav-link nav-link-tycoon">🧱 Wave Tycoon</a>
         <a href="./Doppler-Breaker/" class="nav-link nav-link-doppler">🌊 Doppler Breaker</a>
         <a href="./Pendulum-Pets/" class="nav-link nav-link-pets">🥚 Pendulum Pets</a>
@@ -989,12 +1072,72 @@
       </a>
     </div>
 
-    <!-- Featured Review Games (Variable Quest First at Top) -->
+    <!-- Lessons Section -->
     <div class="section-header">
-      <h2>Interactive Physics Review Games (4)</h2>
+      <h2>Lessons (Unit 4)</h2>
+    </div>
+
+    <div class="lessons-grid" aria-label="Unit 4 Interactive Lessons">
+      <a href="./Unit4Lesson3/" class="lesson-card">
+        <div>
+          <span class="pill-tag pill-emerald" style="margin-bottom:0.4rem;">Available Now</span>
+          <div style="font-weight:800; font-size:1.05rem;">📘 Lesson 3</div>
+          <div style="color:var(--text-muted); font-size:0.82rem; margin-top:0.2rem;">Unit 4 • Interactive Physics Lesson</div>
+        </div>
+        <span style="color:#34d399; font-weight:800; font-size:0.84rem;">Open Lesson 3 →</span>
+      </a>
+
+      <a href="./Unit4Lesson4/" class="lesson-card">
+        <div>
+          <span class="pill-tag pill-emerald" style="margin-bottom:0.4rem;">Available Now</span>
+          <div style="font-weight:800; font-size:1.05rem;">📗 Lesson 4</div>
+          <div style="color:var(--text-muted); font-size:0.82rem; margin-top:0.2rem;">Unit 4 • Interactive Physics Lesson</div>
+        </div>
+        <span style="color:#34d399; font-weight:800; font-size:0.84rem;">Open Lesson 4 →</span>
+      </a>
+
+      <a href="./Unit4Lesson5/" class="lesson-card upcoming">
+        <div>
+          <span class="pill-tag" style="margin-bottom:0.4rem; background:rgba(245,158,11,0.18); color:#fcd34d; border:1px solid rgba(245,158,11,0.4);">Coming Soon</span>
+          <div style="font-weight:800; font-size:1.05rem;">📙 Lesson 5</div>
+          <div style="color:var(--text-muted); font-size:0.82rem; margin-top:0.2rem;">Unit 4 • Not Yet Posted</div>
+        </div>
+        <span style="color:#fcd34d; font-weight:800; font-size:0.84rem;">Lesson 5 (Soon) →</span>
+      </a>
+
+      <a href="./Unit4Lesson6/" class="lesson-card upcoming">
+        <div>
+          <span class="pill-tag" style="margin-bottom:0.4rem; background:rgba(245,158,11,0.18); color:#fcd34d; border:1px solid rgba(245,158,11,0.4);">Coming Soon</span>
+          <div style="font-weight:800; font-size:1.05rem;">📕 Lesson 6</div>
+          <div style="color:var(--text-muted); font-size:0.82rem; margin-top:0.2rem;">Unit 4 • Not Yet Posted</div>
+        </div>
+        <span style="color:#fcd34d; font-weight:800; font-size:0.84rem;">Lesson 6 (Soon) →</span>
+      </a>
+    </div>
+
+    <!-- Featured Review Games (Huge Physics Quest First at Top) -->
+    <div class="section-header">
+      <h2>Interactive Physics Review Games (5)</h2>
     </div>
 
     <div class="games-showcase">
+      <!-- Game 1 (HUGE Top Feature): Physics Quest -->
+      <section class="featured-game quest-hero" aria-label="Physics Quest RPG">
+        <div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center;">
+            <span class="pill-tag pill-emerald">12-Realm Physics RPG • Pets &amp; Loot • Global Leaderboard</span>
+            <span class="season-badge">🏆 Season 1!</span>
+          </div>
+          <h3>⚔️ Physics Quest: Summit Roguelite</h3>
+          <p style="font-size:1.03rem; color:#e2e8f0;">Battle across diverse physics realms, unlock rare armor, weapons, and companion pets, climb the Season 1 Global Leaderboard, and master every unit from Kinematics to Optics!</p>
+          <a href="./Physics-Quest/" class="btn-primary" style="font-size:1.12rem; padding:0.9rem 1.75rem;">⚔️ Launch Physics Quest (Season 1!) →</a>
+        </div>
+
+        <a href="./Physics-Quest/" class="preview-box" aria-label="Preview of Physics Quest Realms">
+          <canvas id="questPreview" width="520" height="225"></canvas>
+          <span class="preview-caption">Season 1 Live • Click to Enter Physics Quest →</span>
+        </a>
+      </section>
       <!-- Game 1 (Top): Variable Quest -->
       <section class="featured-game" aria-label="Variable Quest Physics Game">
         <div>
@@ -1233,6 +1376,115 @@
 
     const tycoonCanvas = document.getElementById("tycoonPreview");
     const tCtx = tycoonCanvas.getContext("2d");
+
+    const questCanvas = document.getElementById("questPreview");
+    const qCtx = questCanvas ? questCanvas.getContext("2d") : null;
+    const questShowcaseRealms = [
+      { num: 1,  name: "Realm 1: Whispering Forest",      icon: "🌲", sky0: "#38bdf8", sky1: "#bae6fd", ground: "#15803d", accent: "#4ade80" },
+      { num: 2,  name: "Realm 2: Toxic Dusk Swamp",       icon: "🐸", sky0: "#1e1035", sky1: "#7c2d12", ground: "#1a2e1a", accent: "#a3e635" },
+      { num: 3,  name: "Realm 3: Parabolic Peaks",        icon: "🏔️", sky0: "#0c2d48", sky1: "#38bdf8", ground: "#2e5a27", accent: "#7dd3fc" },
+      { num: 4,  name: "Realm 4: Frostbite Summit",       icon: "❄️", sky0: "#0f172a", sky1: "#60a5fa", ground: "#e2e8f0", accent: "#bae6fd" },
+      { num: 5,  name: "Realm 5: Vale of the Arryns",     icon: "🏰", sky0: "#2e1065", sky1: "#f59e0b", ground: "#57534e", accent: "#fde047" },
+      { num: 6,  name: "Realm 6: Portside Corsair Deck",  icon: "🏴‍☠️", sky0: "#0c4a6e", sky1: "#bae6fd", ground: "#78350f", accent: "#fbbf24" },
+      { num: 7,  name: "Realm 7: Magma Joule Foundry",    icon: "🌋", sky0: "#1f0704", sky1: "#9a3412", ground: "#292524", accent: "#fb923c" },
+      { num: 8,  name: "Realm 8: Gemstone Impulse Cavern",icon: "💎", sky0: "#02090d", sky1: "#0b2b2c", ground: "#0f3938", accent: "#2dd4bf" },
+      { num: 9,  name: "Realm 9: Twilight Fae Forest",    icon: "🧚", sky0: "#2e1065", sky1: "#be185d", ground: "#581c87", accent: "#f472b6" },
+      { num: 10, name: "Realm 10: Moonlit Boneyard",      icon: "🪦", sky0: "#010206", sky1: "#090d1a", ground: "#1c1917", accent: "#cbd5e1" },
+      { num: 11, name: "Realm 11: Overgrown Optic Jungle",icon: "🕷️", sky0: "#052e16", sky1: "#15803d", ground: "#14532d", accent: "#86efac" }
+    ];
+
+    function drawRealmLayer(c, w, h, rm, alpha) {
+      c.save();
+      c.globalAlpha = alpha;
+      const gY = h - 38;
+      const grad = c.createLinearGradient(0, 0, 0, gY);
+      grad.addColorStop(0, rm.sky0);
+      grad.addColorStop(1, rm.sky1);
+      c.fillStyle = grad;
+      c.fillRect(0, 0, w, gY);
+
+      // Scenic silhouettes tailored to each realm
+      c.fillStyle = "rgba(15, 23, 42, 0.34)";
+      for (let i = 0; i < 6; i++) {
+        const px = ((i * 110 - t * 0.35) % (w + 120) + (w + 120)) % (w + 120) - 60;
+        if (rm.num === 3 || rm.num === 4 || rm.num === 5) {
+          c.beginPath(); c.moveTo(px - 55, gY); c.lineTo(px, gY - 82 - (i % 3) * 18); c.lineTo(px + 55, gY); c.closePath(); c.fill();
+        } else if (rm.num === 7) {
+          c.beginPath(); c.moveTo(px - 60, gY); c.lineTo(px - 14, gY - 78); c.lineTo(px + 14, gY - 78); c.lineTo(px + 60, gY); c.closePath(); c.fill();
+        } else {
+          c.beginPath(); c.arc(px, gY - 46 - (i % 2) * 14, 34, 0, Math.PI * 2); c.fill();
+          c.fillRect(px - 6, gY - 46, 12, 46);
+        }
+      }
+
+      // Ground
+      c.fillStyle = rm.ground;
+      c.fillRect(0, gY, w, h - gY);
+
+      // Ambient particles
+      c.fillStyle = rm.accent;
+      for (let p = 0; p < 16; p++) {
+        const sx = ((p * 47 + t * (rm.num === 4 ? 1.4 : 0.45)) % w);
+        const sy = 20 + ((p * 29 + Math.sin(t * 0.04 + p) * 14) % (gY - 26));
+        c.beginPath(); c.arc(sx, sy, 2.1, 0, Math.PI * 2); c.fill();
+      }
+
+      // Hero & Companion silhouette on the left
+      const bob = Math.sin(t * 0.1) * 2.5;
+      c.fillStyle = "#4f46e5";
+      c.beginPath(); c.roundRect(74, gY - 28 + bob, 22, 22, 5); c.fill();
+      c.fillStyle = "#fde68a";
+      c.beginPath(); c.arc(85, gY - 36 + bob, 9, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#fde047";
+      c.beginPath(); c.moveTo(77, gY - 43 + bob); c.lineTo(81, gY - 51 + bob); c.lineTo(85, gY - 44 + bob); c.lineTo(89, gY - 51 + bob); c.lineTo(93, gY - 43 + bob); c.closePath(); c.fill();
+      // Little Robson companion pup
+      c.fillStyle = "#ffffff";
+      c.beginPath(); c.arc(52, gY - 10 - Math.abs(Math.sin(t * 0.16)) * 4, 6.5, 0, Math.PI * 2); c.fill();
+
+      // Realm title pill at top-left
+      c.fillStyle = "rgba(9, 13, 22, 0.82)";
+      c.strokeStyle = rm.accent;
+      c.lineWidth = 1.5;
+      c.beginPath();
+      if (typeof c.roundRect === "function") c.roundRect(12, 12, 250, 28, 8);
+      else c.rect(12, 12, 250, 28);
+      c.fill(); c.stroke();
+      c.fillStyle = "#f8fafc";
+      c.font = "bold 12px sans-serif";
+      c.textAlign = "left";
+      c.fillText(`${rm.icon} ${rm.name}`, 22, 30);
+
+      // Season 1 pill at top-right
+      c.fillStyle = "#facc15";
+      c.beginPath();
+      if (typeof c.roundRect === "function") c.roundRect(w - 104, 12, 92, 26, 8);
+      else c.rect(w - 104, 12, 92, 26);
+      c.fill();
+      c.fillStyle = "#1c0a00";
+      c.font = "900 11px sans-serif";
+      c.textAlign = "center";
+      c.fillText("SEASON 1!", w - 58, 29);
+      c.restore();
+    }
+
+    function drawQuestPreview() {
+      if (!qCtx) return;
+      const w = questCanvas.width;
+      const h = questCanvas.height;
+      qCtx.clearRect(0, 0, w, h);
+
+      const cycleLen = 210; // ~3.5s per realm with gentle cross-fade
+      const fadeFrames = 45;
+      const idx = Math.floor(t / cycleLen) % questShowcaseRealms.length;
+      const nextIdx = (idx + 1) % questShowcaseRealms.length;
+      const localT = t % cycleLen;
+
+      drawRealmLayer(qCtx, w, h, questShowcaseRealms[idx], 1);
+      if (localT > cycleLen - fadeFrames) {
+        const blend = (localT - (cycleLen - fadeFrames)) / fadeFrames;
+        drawRealmLayer(qCtx, w, h, questShowcaseRealms[nextIdx], blend);
+      }
+    }
 
     function drawTycoonPreview() {
       const w = tycoonCanvas.width;
@@ -1537,6 +1789,7 @@
       ctx.restore();
 
       t++;
+      drawQuestPreview();
       drawTopSimMinis();
       drawTycoonPreview();
       drawDopplerPreview();
