@@ -253,7 +253,7 @@ const REALMS = [
         { id: 'pegasus_pony',    name: 'Skyward Pegasus',      rarity: 'Epic',      icon: '🪽', desc: 'Feathered sky-blue winged pony.' },
         { id: 'royal_pony',      name: 'Royal Alicorn',        rarity: 'Mythic',    icon: '👑', desc: 'Winged & horned celestial alicorn.' },
         { id: 'strawberry_ele',  name: 'Berry Elephant',       rarity: 'Legendary', icon: '🐘', desc: 'Seed-speckled pink strawberry elephant.' },
-        { id: 'mini_dragon',        name: 'Ember Wyrmling',       rarity: 'Mythic',    icon: '🐲', desc: 'Pocket-sized crimson fire dragon.' },
+        { id: 'mini_dragon',        name: 'Ember Wyrmling',       rarity: 'Mythic',    icon: '🐉', desc: 'Adorable chibi pastel-mint baby dragon.' },
         { id: 'snowball_pet',       name: 'Snowball Pet',         rarity: 'Common',    icon: '⚪', seasonal: 'christmas', desc: 'Chilly bouncing snowball buddy with rosy cheeks.' },
         { id: 'snowman_pet',        name: 'Frosty Snowman',       rarity: 'Rare',      icon: '⛄', seasonal: 'christmas', desc: 'Jolly three-tier snowman with a carrot nose & top hat.' },
         { id: 'present_pet',        name: 'Holiday Present Box',  rarity: 'Epic',      icon: '🎁', seasonal: 'christmas', desc: 'Bouncing wrapped gift box tied with a golden ribbon.' },
