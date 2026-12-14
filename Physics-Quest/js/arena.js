@@ -2826,10 +2826,11 @@ function renderHeroEntity(targetCtx, x, y, scale = 1, customOpts = null) {
   }
 
   if (opts.pet && opts.pet !== 'none') {
-    drawPetCompanion(targetCtx, -36, 20, opts.pet, opts.petVariant || 'classic', opts.petPattern || 'solid', tick);
+    const petOffsetX = targetCtx === ctx ? -Math.min(36, Math.max(24, x - 28)) : -36;
+    drawPetCompanion(targetCtx, petOffsetX, 20, opts.pet, opts.petVariant || 'classic', opts.petPattern || 'solid', tick);
     const pStat = (state.petStats && state.petStats[opts.pet]) || { happiness: 0 };
     if (targetCtx === ctx && pStat.happiness >= 70 && (pStat.heartsRemainingRealms || 0) > 0) {
-      drawCompanionRealmHearts(targetCtx, -36, 2, tick);
+      drawCompanionRealmHearts(targetCtx, petOffsetX, 2, tick);
     }
   }
 
