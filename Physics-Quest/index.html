@@ -242,9 +242,8 @@
         <button id="hud-inventory-btn" onclick="openModal('armory-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">🎒 Inventory</button>
         <button id="hud-stats-btn" onclick="openModal('stats-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-cyan-600 border-cyan-900 text-white font-extrabold text-xs">📊 Player Stats</button>
         <button id="hud-achievements-btn" onclick="openModal('achievements-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-600 border-amber-900 text-white font-extrabold text-xs">🏅 Achievements (<span id="hud-ach-count">0</span>)</button>
-        <button id="hud-cheats-btn" onclick="openModal('cheat-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-amber-300 font-extrabold text-xs">🎟️ Cheats</button>
+        <button id="hud-cheats-btn" onclick="openModal('cheat-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-amber-300 font-extrabold text-xs">🎟️ Codes</button>
         <button id="hud-leaderboard-btn" onclick="openModal('leaderboard-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-amber-500/20 border-amber-700 text-amber-200 font-extrabold text-xs">🏆 Leaderboard</button>
-        <button id="desmos-toggle-btn" onclick="toggleDesmos()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-teal-500 border-teal-800 text-slate-950 font-extrabold text-xs">🧮 Desmos</button>
         <button id="quest-auth-btn" onclick="window.__questCloud.isSignedIn() ? window.__questCloud.signOutUser() : window.__questCloud.signInWithGoogle()" class="rpg-btn px-3 py-1.5 rounded-2xl bg-slate-800 border-slate-950 text-slate-100 font-bold text-xs">🔑 Sign In</button>
         <div class="bg-slate-900 border-2 border-amber-400/60 rounded-2xl px-3 py-1 font-mono-tech font-extrabold text-sm text-amber-300">🪙 <span id="hud-coins">0</span></div>
         <button id="hud-loot-btn" onclick="openModal('loot-modal')" class="rpg-btn px-3 py-1.5 rounded-2xl bg-purple-600 border-purple-900 text-white font-bold text-xs">🧰 Loot (<span id="hud-chest-count">1</span>)</button>
@@ -519,9 +518,10 @@
         <!-- PRINTABLE UNIT REVIEW & EQUATION SHEET (BILINGUAL EN / ES) -->
         <div id="unit-review-panel" class="mt-3 pt-3 border-t-2 border-slate-800 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-1.5">
-            <div class="flex items-center gap-1">
+            <div class="flex flex-wrap items-center gap-1">
               <button type="button" id="rev-tab-review" onclick="setUnitReviewTab('review')" class="px-2.5 py-1 rounded-lg bg-indigo-500 text-white font-extrabold text-[11px]">📖 Unit Review</button>
               <button type="button" id="rev-tab-equations" onclick="setUnitReviewTab('equations')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">📐 Equation Sheet</button>
+              <button type="button" id="desmos-toggle-btn" onclick="toggleDesmos()" class="px-2.5 py-1 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-[11px]">🧮 Desmos</button>
             </div>
             <div class="flex items-center gap-1">
               <button type="button" id="rev-lang-en" onclick="setUnitReviewLang('en')" class="px-2 py-1 rounded-lg bg-emerald-400 text-slate-950 font-extrabold text-[10px]">EN</button>
@@ -709,7 +709,7 @@
   <div id="cheat-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="rpg-card max-w-md w-full p-5 space-y-4 border-amber-400/60">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
-        <h2 id="cheat-modal-title" class="text-lg font-extrabold text-amber-300">🎟️ Enter Secret Cheat Code</h2>
+        <h2 id="cheat-modal-title" class="text-lg font-extrabold text-amber-300">🎟️ Enter Secret Code</h2>
         <button onclick="closeModal('cheat-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
       </div>
       <p id="cheat-modal-desc" class="text-xs text-slate-300">Type a secret code below and press <strong>Redeem</strong>:</p>
@@ -889,7 +889,7 @@
       <div class="flex justify-between items-center border-b border-slate-700 pb-2">
         <div>
           <h2 id="realms-modal-title" class="text-lg font-extrabold text-emerald-300">🗺️ All 12 Physics Realms</h2>
-          <p id="realms-modal-sub" class="text-xs text-slate-400">Unlock each new realm every 5 levels (Max Level: 60).</p>
+          <p id="realms-modal-sub" class="text-xs text-slate-400">Defeat the previous realm’s Boss (or reach every 5 levels) to unlock the next realm (Max Level: 60).</p>
         </div>
         <button onclick="closeModal('realms-modal')" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
       </div>
@@ -1553,7 +1553,13 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     }
 
     function isRealmUnlocked(unitNum) {
-      return state.level >= getRealmUnlockLevel(unitNum);
+      if (unitNum <= 1) return true;
+      if (state.level >= getRealmUnlockLevel(unitNum)) return true;
+      const prevUnit = unitNum - 1;
+      if (Array.isArray(state.defeatedBossUnits) && state.defeatedBossUnits.includes(prevUnit)) return true;
+      if (Array.isArray(state.flawlessRealms) && state.flawlessRealms.includes(prevUnit)) return true;
+      if (typeof defeatedBossRealms !== 'undefined' && defeatedBossRealms.has(prevUnit)) return true;
+      return false;
     }
 
     function getRealmXpCap(unitNum = state.activeRealm) {
@@ -1727,7 +1733,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
         inputEl.value = '';
       } else {
         audio.tone(130, 'sawtooth', 0.18);
-        showFeedback('❌ Invalid cheat code. Check capitalization and try again.', false);
+        showFeedback('❌ Invalid code. Check capitalization and try again.', false);
       }
     }
 
@@ -1957,7 +1963,7 @@ function markBossDefeated(unitNum) {
       if (!isRealmUnlocked(unitNum)) {
         const req = getRealmUnlockLevel(unitNum);
         audio.tone(150, 'sawtooth', 0.16);
-        toast(`🔒 Requires Level ${req}`, window.innerWidth * 0.5, 110, '#fb7185');
+        toast(`🔒 Defeat Realm ${unitNum - 1} Boss or reach Lv. ${req}`, window.innerWidth * 0.5, 110, '#fb7185');
         return;
       }
       if (state.activeRealm !== unitNum) advancePetHeartsRegion();
@@ -3238,6 +3244,60 @@ function markBossDefeated(unitNum) {
       renderUnitReviewPanel();
     }
 
+    function formatPhysicsMathHtml(rawStr) {
+      let s = String(rawStr || '');
+      if (!s) return '';
+
+      // 1. Render any explicit $...$ LaTeX blocks with KaTeX if loaded, else clean HTML fallback
+      if (s.includes('$')) {
+        s = s.replace(/\$([^$]+)\$/g, (_, tex) => {
+          if (window.katex && typeof window.katex.renderToString === 'function') {
+            try {
+              return window.katex.renderToString(tex.trim(), { throwOnError: false });
+            } catch (_) {}
+          }
+          return tex
+            .replace(/\\text\{([^}]+)\}/g, '$1')
+            .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '<span class="inline-block align-middle text-center mx-0.5"><span class="block border-b border-current px-1 leading-tight">$1</span><span class="block px-1 leading-tight">$2</span></span>')
+            .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
+            .replace(/\\Delta/g, 'Δ')
+            .replace(/\\theta/g, 'θ')
+            .replace(/\\pi/g, 'π')
+            .replace(/\\times/g, '×')
+            .replace(/\\approx/g, '≈')
+            .replace(/\\le/g, '≤')
+            .replace(/\\ge/g, '≥')
+            .replace(/\\ne/g, '≠')
+            .replace(/\\to/g, '→')
+            .replace(/\\rightarrow/g, '→')
+            .replace(/\\Rightarrow/g, '⇒')
+            .replace(/\\implies/g, '⇒')
+            .replace(/\\vec\{([^}]+)\}/g, '$1')
+            .replace(/\\phi/g, 'φ')
+            .replace(/\\mu/g, 'μ')
+            .replace(/\\Omega/g, 'Ω')
+            .replace(/\\lambda/g, 'λ')
+            .replace(/\\hbar/g, 'ℏ')
+            .replace(/\\infty/g, '∞')
+            .replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>')
+            .replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
+        });
+      }
+
+      // 2. Convert plain formula subscripts (e.g., v_avg, d_total, t_total, v_f, v_i, x_f, x_i, F_net, PE_g, KE_max, R_eq, T_pend, a_c, F_c, F_g, F_N, μ_k, μ_s, d_o, d_i, h_o, h_i, n₁, θ₁)
+      //    while avoiding HTML tags (<...>) and KaTeX markup
+      const parts = s.split(/(<[^>]+>)/g);
+      s = parts.map(part => {
+        if (!part || part.startsWith('<')) return part;
+        return part
+          .replace(/([A-Za-zΔθμφλΩ])_\{([^}]+)\}/g, '$1<sub>$2</sub>')
+          .replace(/([A-Za-zΔθμφλΩ])_([A-Za-z0-9,∥]+)/g, '$1<sub>$2</sub>')
+          .replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
+      }).join('');
+
+      return s;
+    }
+
     function renderUnitReviewPanel() {
       const body = document.getElementById('unit-review-body');
       if (!body) return;
@@ -3257,13 +3317,6 @@ function markBossDefeated(unitNum) {
       }
 
       const data = guide[lang];
-      const renderInlineMath = (htmlStr) => {
-        if (!window.katex || !htmlStr || !htmlStr.includes('$')) return htmlStr;
-        return htmlStr.replace(/\$([^$]+)\$/g, (_, tex) => {
-          try { return window.katex.renderToString(tex.trim(), { throwOnError: false }); }
-          catch (_) { return tex; }
-        });
-      };
 
       if (currentUnitReviewTab === 'equations') {
         body.innerHTML = `
@@ -3276,9 +3329,9 @@ function markBossDefeated(unitNum) {
           <div class="space-y-1.5">
             ${data.equations.map(eq => `
               <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
-                <div class="text-[11px] font-bold text-cyan-300">${eq.name}</div>
-                <div class="font-mono-tech text-xs font-extrabold text-white mt-0.5">${eq.formula}</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">${eq.vars}</div>
+                <div class="text-[11px] font-bold text-cyan-300">${formatPhysicsMathHtml(eq.name)}</div>
+                <div class="text-sm font-bold text-white mt-0.5 tracking-wide" style="font-family: 'Times New Roman', Georgia, serif;">${formatPhysicsMathHtml(eq.formula)}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">${formatPhysicsMathHtml(eq.vars)}</div>
               </div>
             `).join('')}
           </div>`;
@@ -3288,11 +3341,11 @@ function markBossDefeated(unitNum) {
 
         const sectionsHtml = data.sections.map(sec => `
           <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-2.5 space-y-1">
-            <div class="font-extrabold text-indigo-300 text-xs">${sec.heading}</div>
+            <div class="font-extrabold text-indigo-300 text-xs">${formatPhysicsMathHtml(sec.heading)}</div>
             <ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-200 leading-relaxed">
-              ${sec.bullets.map(b => `<li class="rev-math-item">${b}</li>`).join('')}
+              ${sec.bullets.map(b => `<li>${formatPhysicsMathHtml(b)}</li>`).join('')}
             </ul>
-            ${sec.example ? `<div class="rev-math-item mt-1.5 p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-[11px] text-emerald-100">${sec.example}</div>` : ''}
+            ${sec.example ? `<div class="mt-1.5 p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-[11px] text-emerald-100">${formatPhysicsMathHtml(sec.example)}</div>` : ''}
           </div>
         `).join('');
 
@@ -3303,9 +3356,9 @@ function markBossDefeated(unitNum) {
             </div>
             ${solvedList.map(ex => `
               <div class="bg-slate-950/80 border border-emerald-500/25 rounded-lg p-2 space-y-1 text-[11px]">
-                <div class="rev-math-item text-slate-100">${ex.problem}</div>
-                <div class="rev-math-item text-emerald-200 border-t border-slate-800 pt-1">
-                  <strong>${lang === 'es' ? 'Solución:' : 'Solution:'}</strong> ${ex.solution}
+                <div class="text-slate-100">${formatPhysicsMathHtml(ex.problem)}</div>
+                <div class="text-emerald-200 border-t border-slate-800 pt-1">
+                  <strong>${lang === 'es' ? 'Solución:' : 'Solution:'}</strong> ${formatPhysicsMathHtml(ex.solution)}
                 </div>
               </div>
             `).join('')}
@@ -3323,29 +3376,25 @@ function markBossDefeated(unitNum) {
               </button>
             </div>
             <ol class="list-decimal pl-4 space-y-1.5 text-[11px] text-slate-200">
-              ${practiceList.map(pr => `<li class="rev-math-item">${pr.q}</li>`).join('')}
+              ${practiceList.map(pr => `<li>${formatPhysicsMathHtml(pr.q)}</li>`).join('')}
             </ol>
             <div id="rev-practice-key" class="hidden border-t border-amber-500/30 pt-1.5 space-y-1 text-[11px] text-amber-200">
               <div class="font-extrabold text-[10px] uppercase tracking-wider text-amber-300">
                 ${lang === 'es' ? 'Clave de Respuestas:' : 'Answer Key:'}
               </div>
-              ${practiceList.map((pr, idx) => `<div class="rev-math-item"><strong>${idx + 1}.</strong> ${pr.ans}</div>`).join('')}
+              ${practiceList.map((pr, idx) => `<div><strong>${idx + 1}.</strong> ${formatPhysicsMathHtml(pr.ans)}</div>`).join('')}
             </div>
           </div>` : '';
 
         body.innerHTML = `
           <div class="border-b border-slate-800 pb-1.5">
-            <div class="font-extrabold text-emerald-300">${data.title}</div>
-            <div class="text-[10px] text-slate-400">${data.subtitle} • ${guide.teks}</div>
+            <div class="font-extrabold text-emerald-300">${formatPhysicsMathHtml(data.title)}</div>
+            <div class="text-[10px] text-slate-400">${formatPhysicsMathHtml(data.subtitle)} • ${guide.teks}</div>
           </div>
           ${sectionsHtml}
           ${solvedHtml}
           ${practiceHtml}
         `;
-
-        body.querySelectorAll('.rev-math-item').forEach(el => {
-          el.innerHTML = renderInlineMath(el.innerHTML);
-        });
       }
     }
 
@@ -3405,8 +3454,8 @@ function markBossDefeated(unitNum) {
             ${data.equations.map(eq => `
               <tr>
                 <td><strong>${eq.name}</strong></td>
-                <td class="formula">${eq.formula}</td>
-                <td>${eq.vars}</td>
+                <td class="formula">${eq.formula.replace(/([A-Za-zΔθμφλΩ])_([A-Za-z0-9,∥]+)/g, "$1<sub>$2</sub>")}</td>
+                <td>${eq.vars.replace(/([A-Za-zΔθμφλΩ])_([A-Za-z0-9,∥]+)/g, "$1<sub>$2</sub>")}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -4685,11 +4734,11 @@ function markBossDefeated(unitNum) {
             <span class="text-xl">${r.icon}</span>
             <span class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded ${unlocked ? 'bg-slate-800 text-cyan-300' : 'bg-rose-950/80 text-rose-300 border border-rose-500/40'}">
               ${unlocked
-                ? `Unit${r.unit}.txt • ${'XP Cap Lv.'}${xpCap}`
-                : (`🔒 Req. Lv.${reqLvl}`)}
+                ? `Unit${r.unit}.txt • XP Cap Lv.${xpCap}`
+                : `🔒 Beat Realm ${r.unit - 1} Boss or Lv.${reqLvl}`}
             </span>
           </div>
-          <div class="font-extrabold text-sm text-white mt-1">${'Unit'} ${r.unit}: ${r.title}</div>
+          <div class="font-extrabold text-sm text-white mt-1">Unit ${r.unit}: ${r.title}</div>
           <div class="text-xs text-slate-400">${r.zone}</div>
         </button>`;
       }).join('');
@@ -4789,6 +4838,12 @@ function markBossDefeated(unitNum) {
     resizeCanvas();
     startNewRun();
     requestAnimationFrame(animate);
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof renderUnitReviewPanel === 'function') renderUnitReviewPanel();
+      if (state.currentQuestion && typeof renderMathText === 'function') {
+        renderMathText(document.getElementById('question-prompt'), state.currentQuestion.prompt);
+      }
+    });
   </script>
 </body>
 </html>
