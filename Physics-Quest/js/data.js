@@ -21,10 +21,10 @@ const REALMS = [
         unit: 3, title: 'Projectiles', titleEs: 'Proyectiles',
         zone: 'Parabolic Peaks', zoneEs: 'Picos Parabólicos', icon: '🏔️',
         sky: ['#0c2d48', '#38bdf8'], ground: '#2e5a27', accent: '#38bdf8', prop: 'peaks',
-        boss: 'Apex Trajectory Wyvern',
-        bossType: 'wyvern',
-        minions: ['Crag Goblin', 'Pickaxe Dwarf', 'Hill-Tunnel Goblin', 'Forge-Guard Dwarf'],
-        enemyTypes: ['goblin', 'dwarf', 'goblin', 'dwarf']
+        boss: 'Highland War Mammoth',
+        bossType: 'war_mammoth',
+        minions: ['Crag Goblin', 'Iron-Maul Ogre', 'Hill-Tunnel Goblin', 'Siege-Guard Ogre'],
+        enemyTypes: ['goblin', 'ogre', 'goblin', 'ogre']
       },
       {
         unit: 4, title: 'Forces', titleEs: 'Fuerzas',
