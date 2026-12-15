@@ -582,7 +582,7 @@
               ⚔️ Strike
             </button>
             <button id="mode-defend-btn" onclick="setCombatStance('defend')" class="rpg-btn px-2.5 py-2.5 rounded-2xl bg-slate-800 border-slate-950 text-emerald-300 font-extrabold text-xs">
-              🛡️ Defend (+10%)
+              🛡️ Defend (+25%)
             </button>
           </div>
           <div id="combat-log" class="sm:col-span-4 bg-slate-950/85 border border-slate-800 rounded-2xl px-3 py-2.5 text-xs text-slate-200 font-semibold truncate">
@@ -2459,7 +2459,7 @@ function markBossDefeated(unitNum) {
         const xpBonusMult = 1 + state.correctXpStacks * 0.05; // up to 1.15x after 3 correct
 
         if (state.combatStance === 'defend') {
-          const defHeal = Math.max(1, Math.round(state.heroMaxHp * 0.10));
+          const defHeal = Math.max(1, Math.round(state.heroMaxHp * 0.25));
           state.heroHp = Math.min(state.heroMaxHp, state.heroHp + defHeal);
           audio.playHeal();
           toast(`🛡️ +${defHeal} ${'HP'}`, heroScreenX, rect.top + H * 0.42, '#4ade80');
