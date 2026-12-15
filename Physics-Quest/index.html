@@ -2214,7 +2214,7 @@ function markBossDefeated(unitNum) {
       const refMaxHp = Math.max(50, 95 + cls.hp + arm.hp + (regionMaxLvl - 1) * 14);
       const refAtk = Math.max(10, 22 + cls.atk + (regionMaxLvl - 1) * 5);
       const mitigation = Math.max(0.25, 1 - arm.def / 100);
-      const lethalBossDmg = Math.ceil(((refMaxHp / mitigation) / 4.85) * .25);
+      const lethalBossDmg = Math.ceil(((refMaxHp / mitigation) / 4.85) * .4);
 
       if (realmUnit === 12) {
         return {
