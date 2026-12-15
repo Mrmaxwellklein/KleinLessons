@@ -1385,7 +1385,313 @@
                                 }
                         ],
                         "explanation": "M = n / V directly solves for molarity."
+                },
+
+                {
+                                "id": "mech_kin_rest_vx",
+                                "subject": "mechanics",
+                                "questionType": "Kinematics • Implicit v_{x0}=0 • Solve for v_x",
+                                "segments": [
+                                                {
+                                                                "t": "A lab glider accelerates"
+                                                },
+                                                {
+                                                                "t": "from rest",
+                                                                "v": "vx0_imp",
+                                                                "sym": "v_{x0}",
+                                                                "desc": "Initial Velocity (from rest = 0 m/s)",
+                                                                "esDesc": "Velocidad inicial (desde el reposo = 0 m/s)",
+                                                                "implicitValue": "0.0 m/s"
+                                                },
+                                                {
+                                                                "t": "at"
+                                                },
+                                                {
+                                                                "t": "2.4 m/s²",
+                                                                "v": "ax",
+                                                                "sym": "a_x",
+                                                                "desc": "Acceleration",
+                                                                "esDesc": "Aceleración"
+                                                },
+                                                {
+                                                                "t": "for"
+                                                },
+                                                {
+                                                                "t": "3.5 s.",
+                                                                "v": "t",
+                                                                "sym": "t",
+                                                                "desc": "Time",
+                                                                "esDesc": "Tiempo"
+                                                },
+                                                {
+                                                                "t": "Find its final velocity v_x."
+                                                }
+                                ],
+                                "hint": "\"From rest\" gives an implicit initial velocity of v_{x0} = 0 m/s.",
+                                "unknownOptions": [
+                                                {
+                                                                "en": "Final Velocity (v_x)",
+                                                                "es": "Velocidad final (v_x)",
+                                                                "correct": true
+                                                },
+                                                {
+                                                                "en": "Initial Velocity (v_{x0})",
+                                                                "es": "Velocidad inicial (v_{x0})",
+                                                                "correct": false
+                                                },
+                                                {
+                                                                "en": "Acceleration (a_x)",
+                                                                "es": "Aceleración (a_x)",
+                                                                "correct": false
+                                                }
+                                ],
+                                "equations": [
+                                                {
+                                                                "tex": "v_x = v_{x0} + a_x t",
+                                                                "correct": true
+                                                },
+                                                {
+                                                                "tex": "v_x = \\sqrt{v_{x0}^2 + 2a_x t}",
+                                                                "correct": false,
+                                                                "whyWrong": "This formula is not valid with time t in place of displacement."
+                                                },
+                                                {
+                                                                "tex": "v_x = a_x / t",
+                                                                "correct": false,
+                                                                "whyWrong": "Dividing acceleration by time does not give velocity."
+                                                }
+                                ],
+                                "explanation": "\"From rest\" means v_{x0} = 0 m/s, so v_x = 0 + (2.4)(3.5) = 8.4 m/s."
+                },
+                {
+                                "id": "mech_kin_stop_ax",
+                                "subject": "mechanics",
+                                "questionType": "Kinematics • Implicit v_x=0 • Solve for a_x",
+                                "segments": [
+                                                {
+                                                                "t": "A sled moving at"
+                                                },
+                                                {
+                                                                "t": "12.0 m/s",
+                                                                "v": "vx0",
+                                                                "sym": "v_{x0}",
+                                                                "desc": "Initial Velocity",
+                                                                "esDesc": "Velocidad inicial"
+                                                },
+                                                {
+                                                                "t": "brakes until it"
+                                                },
+                                                {
+                                                                "t": "comes to a stop",
+                                                                "v": "vx_imp",
+                                                                "sym": "v_x",
+                                                                "desc": "Final Velocity (stop = 0 m/s)",
+                                                                "esDesc": "Velocidad final (parada = 0 m/s)",
+                                                                "implicitValue": "0.0 m/s"
+                                                },
+                                                {
+                                                                "t": "in"
+                                                },
+                                                {
+                                                                "t": "3.0 s.",
+                                                                "v": "t",
+                                                                "sym": "t",
+                                                                "desc": "Time",
+                                                                "esDesc": "Tiempo"
+                                                },
+                                                {
+                                                                "t": "Find acceleration a_x."
+                                                }
+                                ],
+                                "hint": "\"Comes to a stop\" means final velocity v_x = 0 m/s.",
+                                "unknownOptions": [
+                                                {
+                                                                "en": "Acceleration (a_x)",
+                                                                "es": "Aceleración (a_x)",
+                                                                "correct": true
+                                                },
+                                                {
+                                                                "en": "Final Velocity (v_x)",
+                                                                "es": "Velocidad final (v_x)",
+                                                                "correct": false
+                                                },
+                                                {
+                                                                "en": "Time (t)",
+                                                                "es": "Tiempo (t)",
+                                                                "correct": false
+                                                }
+                                ],
+                                "equations": [
+                                                {
+                                                                "tex": "a_x = \\frac{v_x - v_{x0}}{t}",
+                                                                "correct": true
+                                                },
+                                                {
+                                                                "tex": "t = \\frac{v_x - v_{x0}}{a_x}",
+                                                                "correct": false,
+                                                                "whyWrong": "This isolates time t rather than acceleration a_x."
+                                                },
+                                                {
+                                                                "tex": "a_x = \\frac{v_{x0}}{t^2}",
+                                                                "correct": false,
+                                                                "whyWrong": "Acceleration has units of m/s², not m/s³."
+                                                }
+                                ],
+                                "explanation": "Stopping sets v_x = 0 m/s, giving a_x = (0 - 12.0)/3.0 = -4.0 m/s²."
+                },
+                {
+                                "id": "chem_cal_imp_copper_dT",
+                                "subject": "chem",
+                                "questionType": "Specific Heat • Implicit c_p (Copper) • Solve for \\Delta T",
+                                "segments": [
+                                                {
+                                                                "t": "A"
+                                                },
+                                                {
+                                                                "t": "250 g",
+                                                                "v": "m",
+                                                                "sym": "m",
+                                                                "desc": "Mass",
+                                                                "esDesc": "Masa"
+                                                },
+                                                {
+                                                                "t": "solid"
+                                                },
+                                                {
+                                                                "t": "copper",
+                                                                "v": "cp_imp",
+                                                                "sym": "c_p",
+                                                                "desc": "Specific Heat of Copper (≈ 0.385 J/(g·°C))",
+                                                                "esDesc": "Calor específico del cobre (≈ 0.385 J/(g·°C))",
+                                                                "implicitValue": "0.385 J/(g·°C)"
+                                                },
+                                                {
+                                                                "t": "block absorbs"
+                                                },
+                                                {
+                                                                "t": "1925 J",
+                                                                "v": "q",
+                                                                "sym": "q",
+                                                                "desc": "Heat",
+                                                                "esDesc": "Calor"
+                                                },
+                                                {
+                                                                "t": "of thermal energy. Find temperature change \\Delta T."
+                                                }
+                                ],
+                                "hint": "Look up the implicit specific heat of copper: c_p ≈ 0.385 J/(g·°C).",
+                                "unknownOptions": [
+                                                {
+                                                                "en": "Temperature Change (\\Delta T)",
+                                                                "es": "Cambio de temperatura (\\Delta T)",
+                                                                "correct": true
+                                                },
+                                                {
+                                                                "en": "Specific Heat (c_p)",
+                                                                "es": "Calor específico (c_p)",
+                                                                "correct": false
+                                                },
+                                                {
+                                                                "en": "Mass (m)",
+                                                                "es": "Masa (m)",
+                                                                "correct": false
+                                                }
+                                ],
+                                "equations": [
+                                                {
+                                                                "tex": "\\Delta T = \\frac{q}{m c_p}",
+                                                                "correct": true
+                                                },
+                                                {
+                                                                "tex": "q = m c_p \\Delta T",
+                                                                "correct": false,
+                                                                "whyWrong": "Heat q is not isolated on the left side."
+                                                },
+                                                {
+                                                                "tex": "c_p = \\frac{q}{m \\Delta T}",
+                                                                "correct": false,
+                                                                "whyWrong": "This isolates specific heat c_p instead of \\Delta T."
+                                                }
+                                ],
+                                "explanation": "Copper has implicit specific heat c_p ≈ 0.385 J/(g·°C), so \\Delta T = 1925 / (250 × 0.385) = 20.0 °C."
+                },
+                {
+                                "id": "chem_cal_imp_water_q",
+                                "subject": "chem",
+                                "questionType": "Specific Heat • Implicit c_p (Liquid Water) • Solve for q",
+                                "segments": [
+                                                {
+                                                                "t": "A"
+                                                },
+                                                {
+                                                                "t": "120 g",
+                                                                "v": "m",
+                                                                "sym": "m",
+                                                                "desc": "Mass",
+                                                                "esDesc": "Masa"
+                                                },
+                                                {
+                                                                "t": "sample of"
+                                                },
+                                                {
+                                                                "t": "liquid water",
+                                                                "v": "cp_imp",
+                                                                "sym": "c_p",
+                                                                "desc": "Specific Heat of Liquid Water (4.184 J/(g·°C))",
+                                                                "esDesc": "Calor específico del agua líquida (4.184 J/(g·°C))",
+                                                                "implicitValue": "4.184 J/(g·°C)"
+                                                },
+                                                {
+                                                                "t": "warms by"
+                                                },
+                                                {
+                                                                "t": "15.0 °C.",
+                                                                "v": "dT",
+                                                                "sym": "\\Delta T",
+                                                                "desc": "Temperature Change",
+                                                                "esDesc": "Cambio de temperatura"
+                                                },
+                                                {
+                                                                "t": "Find heat q."
+                                                }
+                                ],
+                                "hint": "Liquid water has an implicit specific heat of c_p = 4.184 J/(g·°C).",
+                                "unknownOptions": [
+                                                {
+                                                                "en": "Heat (q)",
+                                                                "es": "Calor (q)",
+                                                                "correct": true
+                                                },
+                                                {
+                                                                "en": "Specific Heat (c_p)",
+                                                                "es": "Calor específico (c_p)",
+                                                                "correct": false
+                                                },
+                                                {
+                                                                "en": "Temperature Change (\\Delta T)",
+                                                                "es": "Cambio de temperatura (\\Delta T)",
+                                                                "correct": false
+                                                }
+                                ],
+                                "equations": [
+                                                {
+                                                                "tex": "q = m c_p \\Delta T",
+                                                                "correct": true
+                                                },
+                                                {
+                                                                "tex": "\\Delta T = \\frac{q}{m c_p}",
+                                                                "correct": false,
+                                                                "whyWrong": "This isolates temperature change \\Delta T, not heat q."
+                                                },
+                                                {
+                                                                "tex": "m = \\frac{q}{c_p \\Delta T}",
+                                                                "correct": false,
+                                                                "whyWrong": "This isolates mass m, not heat q."
+                                                }
+                                ],
+                                "explanation": "Liquid water provides implicit c_p = 4.184 J/(g·°C), giving q = 120 × 4.184 × 15.0 = 7531.2 J."
                 }
+
         ]
 };
 
@@ -1961,7 +2267,8 @@
         key: `${seg.v}_${idx}`,
         text: seg.t,
         sym: seg.sym,
-        desc: seg.desc
+        desc: seg.desc,
+        implicitValue: seg.implicitValue || ""
       }));
 
       document.getElementById("match-progress-label").textContent = `${state.matchedVarKeys.size} / ${givens.length} Matched`;
@@ -1989,7 +2296,7 @@
             <div class="text-sm font-bold text-cyan-300">${renderTexRaw(g.sym || "x")}</div>
             <div class="text-[11px] text-slate-400">${formatMathText(g.desc || "")}</div>
           </div>
-          <span class="slot-status text-xs font-mono-tech ${alreadyMatched ? "text-emerald-300 font-bold" : "text-slate-400"}">${alreadyMatched ? `✓ ${g.text}` : "Tap to match"}</span>
+          <span class="slot-status text-xs font-mono-tech ${alreadyMatched ? "text-emerald-300 font-bold" : "text-slate-400"}">${alreadyMatched ? `✓ ${g.implicitValue ? `${g.text} (${g.implicitValue})` : g.text}` : "Tap to match"}</span>
         `;
         slot.addEventListener("click", (ev) => {
           if (state.matchedVarKeys.has(g.key)) return;
@@ -2842,13 +3149,15 @@
     function renderHorizontalSlotWindow(index, item, scrolling, stripItems = []) {
       const rStyle = RARITY_STYLES[item.rarity] || RARITY_STYLES.common;
       const trackList = scrolling && stripItems.length > 0 ? stripItems : [item];
+      const settleDuration = 220 + index * 55;
       return `
-        <div class="p-2.5 rounded-xl bg-slate-900 border ${scrolling ? "border-amber-400/75" : "border-slate-700"} overflow-hidden min-h-[96px] flex flex-col justify-center">
-          <div class="text-[9px] font-mono-tech uppercase text-slate-500 mb-1 flex items-center justify-between">
-            <span>Reel #${index + 1}</span>
-            <span>${scrolling ? "◄◄ ►►" : rStyle.label}</span>
+        <div class="relative p-2.5 rounded-xl bg-slate-900 border ${scrolling ? "border-amber-400/75" : "border-emerald-400/50"} overflow-hidden min-h-[96px] flex flex-col justify-center transition-all" style="transition-duration:${settleDuration}ms">
+          <div class="pointer-events-none absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-amber-400/45 z-10"></div>
+          <div class="relative z-20 text-[9px] font-mono-tech uppercase text-slate-400 mb-1 flex items-center justify-between">
+            <span>Wheel #${index + 1}</span>
+            <span>${scrolling ? "◄◄ ►►" : "✓ " + rStyle.label}</span>
           </div>
-          <div class="${scrolling ? "slot-reel-scrolling flex items-center gap-2 whitespace-nowrap" : "flex items-center gap-2"}">
+          <div class="relative z-20 ${scrolling ? "slot-reel-scrolling flex items-center gap-2 whitespace-nowrap" : "flex items-center justify-center gap-2"}">
             ${trackList.map(entry => {
               const eStyle = RARITY_STYLES[entry.rarity] || RARITY_STYLES.common;
               return `
