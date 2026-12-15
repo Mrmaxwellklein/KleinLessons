@@ -12,10 +12,10 @@ const REALMS = [
         unit: 2, title: 'Linear Motion', titleEs: 'Movimiento Lineal',
         zone: 'Toxic Dusk Swamp', zoneEs: 'Pantano Tóxico del Crepúsculo', icon: '🐸',
         sky: ['#1e1035', '#7c2d12'], ground: '#1a2e1a', accent: '#84cc16', prop: 'swamp',
-        boss: 'Arch-Hag of the Mire',
+        boss: 'Bog Hag',
         bossType: 'witch',
-        minions: ['Venom Slime', 'Bog Goblin', 'Hex Witch', 'Mire Stalker'],
-        enemyTypes: ['slime', 'goblin', 'witch', 'goblin']
+        minions: ['Mire Slime', 'Shambler', 'Woody Horror', 'Bog-Man'],
+        enemyTypes: ['slime', 'shambler', 'woody_horror', 'bog_man']
       },
       {
         unit: 3, title: 'Projectiles', titleEs: 'Proyectiles',
