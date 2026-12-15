@@ -4630,25 +4630,26 @@ function drawShapeSlime(variantKey = 'slime', accentCol = '#22c55e', coreType = 
     ctx.beginPath(); ctx.moveTo(9, 8);  ctx.lineTo(15, 4);  ctx.stroke();
     ctx.restore();
   } else if (coreType === 'dagger') {
-    const floatY = Math.sin(tick * 0.09) * 2.0;
-    const tilt = -0.58 + Math.sin(tick * 0.07) * 0.12;
-    ctx.save();
-    ctx.translate(1, 9 + floatY);
-    ctx.rotate(tilt);
-    ctx.fillStyle = '#78350f';
-    ctx.strokeStyle = '#1c1917';
-    ctx.lineWidth = 1.2;
-    ctx.fillRect(-12, -1.8, 7, 3.6);
-    ctx.strokeRect(-12, -1.8, 7, 3.6);
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(-5, -5, 2.6, 10);
-    ctx.strokeRect(-5, -5, 2.6, 10);
-    ctx.fillStyle = '#e2e8f0';
-    ctx.beginPath();
-    ctx.moveTo(-2.4, -2.5); ctx.lineTo(11, -1.5); ctx.lineTo(15, 0); ctx.lineTo(11, 1.5); ctx.lineTo(-2.4, 2.5);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.restore();
-  }
+  const floatY = Math.sin(tick * 0.09) * 2.0;
+  const tilt = -0.58 + Math.sin(tick * 0.07) * 0.12;
+  ctx.save();
+  ctx.translate(1, 9 + floatY);
+  ctx.rotate(tilt);
+  ctx.scale(0.5, 0.5);
+  ctx.fillStyle = '#78350f';
+  ctx.strokeStyle = '#1c1917';
+  ctx.lineWidth = 1.2;
+  ctx.fillRect(-12, -1.8, 7, 3.6);
+  ctx.strokeRect(-12, -1.8, 7, 3.6);
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(-5, -5, 2.6, 10);
+  ctx.strokeRect(-5, -5, 2.6, 10);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.beginPath();
+  ctx.moveTo(-2.4, -2.5); ctx.lineTo(11, -1.5); ctx.lineTo(15, 0); ctx.lineTo(11, 1.5); ctx.lineTo(-2.4, 2.5);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
 
   // Slime eyes & highlight
   ctx.fillStyle = '#090d16';
