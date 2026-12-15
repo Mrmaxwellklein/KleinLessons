@@ -1380,7 +1380,66 @@ function drawBackgroundLayers(r) {
         }
       });
     });
-    drawWindStreams('rgba(224, 242, 254, 0.24)', 1.25);
+    // Realm 3 War Mammoth Boss Fight: Nighttime burning-village glow & background arrow rain!
+    const curR3En = (typeof getEnemyForWave === 'function') ? getEnemyForWave(state.activeRealm, state.encounterIdx) : null;
+    const isMammothBossFight = Boolean(curR3En && curR3En.isBoss && state.enemyHp > 0);
+    if (isMammothBossFight) {
+      // Twinkling stars in the dark night sky
+      for (let st = 0; st < 42; st++) {
+        const sx = ((st * 197 + 31) % Math.max(20, W));
+        const sy = 8 + ((st * 89 + 17) % Math.max(20, Math.round(groundY * 0.42)));
+        const tw = 0.35 + 0.65 * Math.abs(Math.sin(tick * 0.05 + st));
+        ctx.fillStyle = `rgba(248, 250, 252, ${tw.toFixed(2)})`;
+        ctx.fillRect(sx, sy, st % 4 === 0 ? 2 : 1.3, st % 4 === 0 ? 2 : 1.3);
+      }
+
+      // Warm firelight halos radiating from the burning villages & wheat fields
+      [0.04, 0.26, 0.50, 0.75, 0.95].forEach((frac, fIdx) => {
+        const gx = (((villageSpan * frac - tick * 0.20) % villageSpan) + villageSpan) % villageSpan - 180;
+        const gy = groundY - 34;
+        const flick = Math.sin(tick * 0.2 + fIdx * 1.7) * 10;
+        const fireGlow = ctx.createRadialGradient(gx, gy, 6, gx, gy, 118 + flick);
+        fireGlow.addColorStop(0, 'rgba(254, 240, 138, 0.48)');
+        fireGlow.addColorStop(0.45, 'rgba(249, 115, 22, 0.26)');
+        fireGlow.addColorStop(1, 'rgba(249, 115, 22, 0)');
+        ctx.fillStyle = fireGlow;
+        ctx.beginPath();
+        ctx.arc(gx, gy, 118 + flick, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Background arrows raining down across the night sky
+      ctx.save();
+      for (let ba = 0; ba < 24; ba++) {
+        const vx = 2.6;
+        const vy = 7.4;
+        const spanW = W + 160;
+        const spanH = groundY + 20;
+        const ax = (((ba * 67 + tick * vx) % spanW) + spanW) % spanW - 80;
+        const ay = (((ba * 43 + tick * vy) % spanH) + spanH) % spanH - 10;
+        const ang = Math.atan2(vy, vx);
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(ang);
+        ctx.strokeStyle = 'rgba(203, 213, 225, 0.65)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-11, 0);
+        ctx.lineTo(7, 0);
+        ctx.stroke();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(10, 0);
+        ctx.lineTo(5, -2.2);
+        ctx.lineTo(5, 2.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    } else {
+      drawWindStreams('rgba(224, 242, 254, 0.24)', 1.25);
+    }
   } else if (r.prop === 'icy_peaks') {
     const span = W + 380;
 
@@ -7025,11 +7084,16 @@ function animate(now) {
   tick++;
   const r = REALMS[state.activeRealm - 1], en = getEnemyForWave(state.activeRealm, state.encounterIdx);
   const isPirateBossStorm = (r.prop === 'dockside' && en.isBoss && state.enemyHp > 0);
+  const isRealm3BossNight = (r.prop === 'peaks' && en.isBoss && state.enemyHp > 0);
   const sky = ctx.createLinearGradient(0, 0, 0, H);
   if (isPirateBossStorm) {
     sky.addColorStop(0, '#070f1a');
     sky.addColorStop(0.55, '#1e293b');
     sky.addColorStop(1, '#334155');
+  } else if (isRealm3BossNight) {
+    sky.addColorStop(0, '#030712');
+    sky.addColorStop(0.62, '#0f172a');
+    sky.addColorStop(1, '#1e1b4b');
   } else {
     sky.addColorStop(0, r.sky[0]); sky.addColorStop(1, r.sky[1]);
   }
@@ -7133,6 +7197,45 @@ function animate(now) {
       }
       ctx.restore();
     }
+  }
+
+  // Realm 3 War Mammoth Boss Fight: Arrows landing in the arena behind the player
+  if (r.prop === 'peaks' && en.isBoss && state.enemyHp > 0) {
+    ctx.save();
+    for (let fa = 0; fa < 6; fa++) {
+      const cycle = (tick * 1.35 + fa * 47) % 140;
+      const landX = Math.max(36, hx - 48) + ((fa * 39) % 105);
+      const landY = groundY - 4 - (fa % 3) * 4;
+      const ang = Math.atan2(7.6, 2.5);
+      if (cycle < 55) {
+        const p = cycle / 55;
+        const ax = landX - (1 - p) * 95;
+        const ay = landY - (1 - p) * 285;
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(ang);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(9, 0); ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(7, -2.8); ctx.lineTo(7, 2.8); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      } else {
+        const fade = Math.max(0, 1 - (cycle - 55) / 85);
+        ctx.save();
+        ctx.globalAlpha = fade;
+        ctx.translate(landX, landY);
+        ctx.rotate(ang);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(4, 0); ctx.stroke();
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(-15, -2, 4, 1.5);
+        ctx.fillRect(-15, 0.5, 4, 1.5);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
   }
 
   renderHeroEntity(ctx, hx, groundY - 30, 1);
@@ -7258,7 +7361,54 @@ function animate(now) {
     }
     ctx.restore();
   }
+// 5a2. Realm 3 War Mammoth Boss Fight: Nighttime vignette + foreground arrows landing in front of the player
+  if (isRealm3BossNight) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.34)';
+    ctx.fillRect(0, 0, W, H);
 
+    // Warm firelight reflection on the foreground grass near the village fires
+    const fgGlow = ctx.createLinearGradient(0, groundY - 24, 0, H);
+    fgGlow.addColorStop(0, 'rgba(251, 146, 60, 0.16)');
+    fgGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+    ctx.fillStyle = fgGlow;
+    ctx.fillRect(0, groundY - 24, W, H - (groundY - 24));
+
+    for (let fga = 0; fga < 5; fga++) {
+      const cycle = (tick * 1.45 + fga * 59 + 22) % 150;
+      const landX = Math.max(24, hx - 36) + ((fga * 43) % 96);
+      const landY = groundY + 12 + (fga % 3) * 7;
+      const ang = Math.atan2(7.8, 2.6);
+      if (cycle < 52) {
+        const p = cycle / 52;
+        const ax = landX - (1 - p) * 105;
+        const ay = landY - (1 - p) * 310;
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(ang);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(10, 0); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(8, -3); ctx.lineTo(8, 3); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      } else {
+        const fade = Math.max(0, 1 - (cycle - 52) / 98);
+        ctx.save();
+        ctx.globalAlpha = fade;
+        ctx.translate(landX, landY);
+        ctx.rotate(ang);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(4, 0); ctx.stroke();
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(-17, -2.2, 4.5, 1.6);
+        ctx.fillRect(-17, 0.6, 4.5, 1.6);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
   // 5b. Realm 8 (Cavern) Full-Scene Darkness Filter (covers foreground, ground, bats & characters!)
   //     with dynamic radial light cutouts wherever passing wall torches illuminate the cave!
   if (r.prop === 'cavern') {
@@ -8068,15 +8218,14 @@ function spawnSingleBossParticle(realmUnit, bType, vw, vh, isInitialWave) {
       col: Math.random() < 0.5 ? '#bef264' : '#fde047'
     };
   }
-  if (realmUnit === 3 || bType === 'wyvern') {
+  if (realmUnit === 3 || bType === 'war_mammoth' || bType === 'wyvern') {
     return {
-      x: isInitialWave ? (Math.random() * (vw + 240) - 200) : (Math.random() < 0.55 ? -20 : Math.random() * vw * 0.85),
-      y: isInitialWave ? (vh + Math.random() * (vh * 0.55)) : (vh + 16),
-      vx: 9.0 + Math.random() * 7.0,
-      vy: -8.5 - Math.random() * 6.5,
-      size: 5.0 + Math.random() * 5.5,
-      phase: Math.random() * Math.PI * 2,
-      col: fireCols[Math.floor(Math.random() * fireCols.length)]
+      x: isInitialWave ? (Math.random() * (vw + 320) - 260) : (Math.random() < 0.45 ? -24 : Math.random() * vw),
+      y: isInitialWave ? (Math.random() * -vh) : -24,
+      vx: 5.2 + Math.random() * 3.4,
+      vy: 15.5 + Math.random() * 7.5,
+      len: 22 + Math.random() * 12,
+      alpha: 0.72 + Math.random() * 0.28
     };
   }
   if (realmUnit === 4 || bType === 'yeti') {
@@ -8177,12 +8326,12 @@ function getBossParticleCounts(realmUnit, bType) {
   if (realmUnit === 6  || bType === 'pirate_captain') return { initial: 185, lasting: 46 };
   if (realmUnit === 12 || bType === 'balerion_kitty') return { initial: 175, lasting: 44 };
   if (realmUnit === 10 || bType === 'necromancer')    return { initial: 165, lasting: 42 };
-  if (realmUnit === 3  || bType === 'wyvern')         return { initial: 150, lasting: 36 };
+  if (realmUnit === 3  || bType === 'war_mammoth' || bType === 'wyvern') return { initial: 165, lasting: 34 };
   if (realmUnit === 7  || bType === 'magma_golem')    return { initial: 135, lasting: 34 };
   if (realmUnit === 9  || bType === 'fae_treant')     return { initial: 105, lasting: 26 };
   if (realmUnit === 1  || bType === 'treant')         return { initial: 95,  lasting: 24 };
   if (realmUnit === 2  || bType === 'witch')          return { initial: 65,  lasting: 22 };
-  if (realmUnit === 8  || bType === 'lich')           return { initial: 42,  lasting: 12 };
+  if (realmUnit === 8  || bType === 'lich')           return { initial: 42,  lasting: 22 };
   if (realmUnit === 5  || bType === 'warden')         return { initial: 16,  lasting: 8 };
   return { initial: 0, lasting: 0 };
 }
@@ -8424,35 +8573,42 @@ function renderBossArrivalLoop(now) {
       g.fillStyle = `rgba(254, 249, 195, ${(0.95 * pulse * particleEnvelope).toFixed(3)})`;
       g.beginPath(); g.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); g.fill();
     });
-  } else if (u === 3 || bType === 'wyvern') {
-    if (inInitialLaunch) {
-      const bottomGlow = g.createLinearGradient(0, vh, 0, vh * (0.25 - p * 0.25));
-      bottomGlow.addColorStop(0, `rgba(239, 68, 68, ${(0.42 * launchEnvelope).toFixed(3)})`);
-      bottomGlow.addColorStop(0.5, `rgba(249, 115, 22, ${(0.20 * launchEnvelope).toFixed(3)})`);
-      bottomGlow.addColorStop(1, 'rgba(249, 115, 22, 0)');
-      g.fillStyle = bottomGlow;
-      g.fillRect(0, 0, vw, vh);
-    }
-
+  } else if (u === 3 || bType === 'war_mammoth' || bType === 'wyvern') {
     bossArrivalState.particles.forEach(pt => {
-      pt.x += pt.vx + Math.sin(now * 0.012 + pt.phase) * 1.4;
+      pt.x += pt.vx;
       pt.y += pt.vy;
-      if (pt.y < -40 || pt.x > vw + 40) {
-        pt.y = vh + 15 + Math.random() * 50;
-        pt.x = Math.random() * (vw + 160) - 140;
-      }
+      if (pt.y > vh + 30) { pt.y = -30; pt.x = Math.random() * (vw + 260) - 220; }
+      if (pt.x > vw + 40) pt.x = -30;
+
+      const ang = Math.atan2(pt.vy, pt.vx);
       g.save();
-      g.globalAlpha = 0.82 * particleEnvelope;
-      const fGrad = g.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, pt.size);
-      fGrad.addColorStop(0, '#fef08a');
-      fGrad.addColorStop(0.45, pt.col);
-      fGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
-      g.fillStyle = fGrad;
+      g.globalAlpha = pt.alpha * particleEnvelope;
       g.translate(pt.x, pt.y);
-      g.rotate(Math.atan2(pt.vy, pt.vx) + Math.PI * 0.5);
+      g.rotate(ang);
+
+      // Wooden arrow shaft
+      g.strokeStyle = '#cbd5e1';
+      g.lineWidth = 2.0;
+      g.lineCap = 'round';
       g.beginPath();
-      g.ellipse(0, 0, pt.size * 0.65, pt.size * 1.45, 0, 0, Math.PI * 2);
+      g.moveTo(-pt.len * 0.65, 0);
+      g.lineTo(pt.len * 0.35, 0);
+      g.stroke();
+
+      // Steel arrowhead tip
+      g.fillStyle = '#f8fafc';
+      g.beginPath();
+      g.moveTo(pt.len * 0.35 + 6, 0);
+      g.lineTo(pt.len * 0.35 - 1, -3);
+      g.lineTo(pt.len * 0.35 - 1, 3);
+      g.closePath();
       g.fill();
+
+      // Fletching feathers at tail
+      g.fillStyle = '#38bdf8';
+      g.fillRect(-pt.len * 0.65 - 2, -2.5, 5, 1.8);
+      g.fillRect(-pt.len * 0.65 - 2, 0.7, 5, 1.8);
+
       g.restore();
     });
   } else if (u === 4 || bType === 'yeti') {
