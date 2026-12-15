@@ -2214,14 +2214,14 @@ function markBossDefeated(unitNum) {
       const refMaxHp = Math.max(50, 95 + cls.hp + arm.hp + (regionMaxLvl - 1) * 14);
       const refAtk = Math.max(10, 22 + cls.atk + (regionMaxLvl - 1) * 5);
       const mitigation = Math.max(0.25, 1 - arm.def / 100);
-      const lethalBossDmg = Math.ceil((refMaxHp / mitigation) / 4.85);
+      const lethalBossDmg = Math.ceil(((refMaxHp / mitigation) / 4.85) * 0.25);
 
       if (realmUnit === 12) {
         return {
           name: r.boss,
           visualType: 'balerion_kitty',
           maxHp: Math.max(Math.round(refAtk * 8.2), Math.round(560 * scale)),
-          dmg: Math.max(Math.round(52 * scale), lethalBossDmg),
+          dmg: Math.max(Math.round(52 * scale * 0.25), lethalBossDmg),
           reward: Math.round(140 * scale),
           xp: Math.round(120 * xpScale),
           isBoss: true,
@@ -2233,7 +2233,7 @@ function markBossDefeated(unitNum) {
         ? Math.max(Math.round(refAtk * 7.8), Math.round(420 * scale))
         : Math.round((55 + idx * 20) * scale);
       const enemyDmg = isBoss
-        ? Math.max(Math.round(46 * scale), lethalBossDmg)
+        ? Math.max(Math.round(46 * scale * 0.25), lethalBossDmg)
         : Math.round((22 + idx * 4) * scale);
 
       return {
