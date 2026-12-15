@@ -1378,7 +1378,7 @@
     };
 
     function getStreakMultiplier() {
-      return Number((1 + state.currentStreak * 0.25).toFixed(2));
+      return Number((1 + state.currentStreak * 0.05).toFixed(2));
     }
 
     function getQuestionPowerBonus() {
@@ -2305,50 +2305,215 @@
       }
       ctx.globalAlpha = 1;
 
-      // Draw Cannon & Avatar in camera space
+      // Draw Styled Cannon in camera space
       const pivotX = 64 - cannonState.camX;
       const pivotY = groundY - 14 - cannonState.camY;
       const rad = (-cannonState.angleDeg * Math.PI) / 180;
+      const cType = eq.cannon.visualType || eq.cannon.id;
+      const cPrimary = eq.cannon.primary || "#334155";
+      const cTrim = eq.cannon.trim || "#94a3b8";
 
       ctx.save();
-      ctx.translate(pivotX, pivotY);
-      ctx.rotate(rad);
-      ctx.fillStyle = eq.cannon.primary || "#334155";
-      ctx.strokeStyle = eq.cannon.trim || "#94a3b8";
-      ctx.lineWidth = 2;
+      // Carriage base
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = cTrim;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(-8, -9, 44, 18, 5);
+      ctx.roundRect(pivotX - 16, pivotY + 2, 32, 10, 4);
       ctx.fill();
       ctx.stroke();
+
+      ctx.translate(pivotX, pivotY);
+      ctx.rotate(rad);
+
+      if (cType === "tesla_coil" || eq.cannon.id === "cannon_tesla") {
+        ctx.fillStyle = cPrimary;
+        ctx.strokeStyle = cTrim;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-8, -8, 44, 16, 5);
+        ctx.fill();
+        ctx.stroke();
+        [-2, 10, 22].forEach(rx => {
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(rx, 0, 4, 11, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+      } else if (cType === "medieval_bombard" || cType === "siege_culverin" || eq.cannon.id === "cannon_medieval_iron" || eq.cannon.id === "cannon_medieval_culverin") {
+        ctx.fillStyle = cPrimary;
+        ctx.strokeStyle = cTrim;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-10, -8);
+        ctx.lineTo(38, -11);
+        ctx.lineTo(38, 11);
+        ctx.lineTo(-10, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        [2, 16, 30].forEach(bx => {
+          ctx.strokeStyle = cTrim;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(bx, -9.5);
+          ctx.lineTo(bx, 9.5);
+          ctx.stroke();
+        });
+      } else if (cType === "circus_cannon" || cType === "circus_calliope" || eq.cannon.id === "cannon_circus_bigtop" || eq.cannon.id === "cannon_circus_calliope") {
+        ctx.fillStyle = cPrimary;
+        ctx.strokeStyle = cTrim;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-8, -9, 44, 18, 6);
+        ctx.fill();
+        ctx.stroke();
+        for (let sx = -4; sx < 32; sx += 10) {
+          ctx.fillStyle = cTrim;
+          ctx.fillRect(sx, -8, 5, 16);
+        }
+      } else {
+        ctx.shadowColor = cTrim;
+        ctx.shadowBlur = eq.cannon.rarity === "mythic" || eq.cannon.rarity === "legendary" ? 12 : 4;
+        ctx.fillStyle = cPrimary;
+        ctx.strokeStyle = cTrim;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-8, -9, 44, 18, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = cTrim;
+        ctx.fillRect(28, -10, 6, 20);
+      }
       ctx.restore();
 
+      // Draw Styled Avatar in camera space
       const avX = 28 - cannonState.camX;
       const avY = groundY - 16 - cannonState.camY;
+      const avAura = eq.avatar.aura || "#f43f5e";
+      const avType = eq.avatar.visualType || eq.avatar.id;
       ctx.save();
-      ctx.strokeStyle = eq.avatar.aura || "#f43f5e";
-      ctx.lineWidth = 2;
+      ctx.shadowColor = avAura;
+      ctx.shadowBlur = 12;
+      ctx.strokeStyle = avAura;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.arc(avX, avY, 17, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.font = "22px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(eq.avatar.icon, avX, avY + 1);
+      ctx.shadowBlur = 0;
+
+      if (avType === "balerion_black_kitty" || eq.avatar.id === "balerion_black_kitty") {
+        // Obsidian kitty silhouette with glowing eyes & whiskers
+        ctx.fillStyle = "#09090b";
+        ctx.beginPath();
+        ctx.arc(avX, avY + 1, 12, 0, Math.PI * 2);
+        ctx.fill();
+        // Ears
+        ctx.beginPath();
+        ctx.moveTo(avX - 10, avY - 4);
+        ctx.lineTo(avX - 7, avY - 14);
+        ctx.lineTo(avX - 2, avY - 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(avX + 10, avY - 4);
+        ctx.lineTo(avX + 7, avY - 14);
+        ctx.lineTo(avX + 2, avY - 8);
+        ctx.closePath();
+        ctx.fill();
+        // Glowing eyes
+        ctx.fillStyle = "#f43f5e";
+        ctx.beginPath();
+        ctx.arc(avX - 4, avY, 2, 0, Math.PI * 2);
+        ctx.arc(avX + 4, avY, 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.font = "22px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(eq.avatar.icon, avX, avY + 1);
+      }
       ctx.restore();
 
-      // Draw Projectile Ball
+      // Draw Styled Projectile Ball in camera space
       const ballScreenX = cannonState.worldX - cannonState.camX;
       const ballScreenY = cannonState.worldY - cannonState.camY;
+      const bType = eq.ball.visualType || eq.ball.id;
+      const bColor = eq.ball.color || "#ffffff";
+      const bGlow = eq.ball.glow || "#f43f5e";
+
       ctx.save();
-      ctx.shadowColor = eq.ball.glow || "#f43f5e";
+      ctx.translate(ballScreenX, ballScreenY);
+      ctx.shadowColor = bGlow;
       ctx.shadowBlur = 14;
-      ctx.fillStyle = eq.ball.color || "#ffffff";
-      ctx.beginPath();
-      ctx.arc(ballScreenX, ballScreenY, 11, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = eq.ball.glow || "#f43f5e";
-      ctx.stroke();
+
+      if (bType === "shuriken" || eq.ball.id === "ball_shuriken") {
+        ctx.rotate(cannonState.simTime * 14);
+        ctx.fillStyle = bColor;
+        ctx.strokeStyle = bGlow;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let k = 0; k < 4; k++) {
+          const a = (k * Math.PI) / 2;
+          ctx.moveTo(Math.cos(a) * 15, Math.sin(a) * 15);
+          ctx.lineTo(Math.cos(a + 0.42) * 5, Math.sin(a + 0.42) * 5);
+          ctx.lineTo(Math.cos(a - 0.42) * 5, Math.sin(a - 0.42) * 5);
+          ctx.closePath();
+        }
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (bType === "angry_bird" || eq.ball.id === "ball_angry_bird") {
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.moveTo(9, 1);
+        ctx.lineTo(16, 4);
+        ctx.lineTo(9, 7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#09090b";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-4, -5);
+        ctx.lineTo(2, -2);
+        ctx.moveTo(8, -5);
+        ctx.lineTo(2, -2);
+        ctx.stroke();
+      } else if (bType === "lorentz" || eq.ball.id === "ball_lorentz") {
+        ctx.fillStyle = bColor;
+        ctx.beginPath();
+        ctx.arc(0, 0, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 16, 6, cannonState.simTime * 5, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = bColor;
+        ctx.beginPath();
+        ctx.arc(0, 0, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = bGlow;
+        ctx.stroke();
+        if (eq.ball.rarity === "mythic" || eq.ball.rarity === "legendary") {
+          ctx.strokeStyle = bGlow;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 14.5, cannonState.simTime * 4, cannonState.simTime * 4 + Math.PI * 1.2);
+          ctx.stroke();
+        }
+      }
       ctx.restore();
 
       // Bottom Linear Ground Zones Strip (scrolling with camX)
