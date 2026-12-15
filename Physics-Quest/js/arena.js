@@ -1408,15 +1408,20 @@ function drawBackgroundLayers(r) {
         ctx.fill();
       });
 
-      // Background arrows raining down across the night sky (right-to-left)
+      // Background arrows raining down across the night sky (right-to-left, organic scattered positions)
       ctx.save();
-      for (let ba = 0; ba < 24; ba++) {
-        const vx = -2.6;
-        const vy = 7.4;
-        const spanW = W + 160;
-        const spanH = groundY + 20;
-        const ax = (((ba * 67 + tick * vx) % spanW) + spanW) % spanW - 80;
-        const ay = (((ba * 43 + tick * vy) % spanH) + spanH) % spanH - 10;
+      for (let ba = 0; ba < 26; ba++) {
+        const h1 = ((ba * 2654435761) >>> 0);
+        const h2 = ((ba * 2246822519) >>> 0);
+        const speedMult = 0.78 + ((h1 % 100) / 100) * 0.52;
+        const vx = -(2.2 + ((h2 % 100) / 100) * 1.1) * speedMult;
+        const vy = (6.6 + ((h1 % 100) / 100) * 2.2) * speedMult;
+        const spanW = W + 220;
+        const spanH = groundY + 40;
+        const startX = ((h1 % 10000) / 10000) * spanW;
+        const startY = ((h2 % 10000) / 10000) * spanH;
+        const ax = (((startX + tick * vx) % spanW) + spanW) % spanW - 110;
+        const ay = (((startY + tick * vy) % spanH) + spanH) % spanH - 20;
         const ang = Math.atan2(vy, vx);
         ctx.save();
         ctx.translate(ax, ay);
@@ -7382,7 +7387,6 @@ function animate(now) {
       if (cycle < 52) {
         const p = cycle / 52;
         const ax = landX + (1 - p) * 105;
-        const ay = landY - (1 - p) * 310;
         const ay = landY - (1 - p) * 310;
         ctx.save();
         ctx.translate(ax, ay);
