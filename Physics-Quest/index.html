@@ -29,7 +29,7 @@
     import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const app = initializeApp({
-      apiKey: "AIzaSyD9crMTHqdO30LV1DBEk60YFCaIjCcC1RM",
+      apiKey: "AIzaSyD9crMTHqdO30LV1DBEkYFCaIjCcC1RM",
       authDomain: "kleinlessons-4881d.firebaseapp.com",
       projectId: "kleinlessons-4881d",
       storageBucket: "kleinlessons-4881d.firebasestorage.app",
@@ -2214,7 +2214,7 @@ function markBossDefeated(unitNum) {
       const refMaxHp = Math.max(50, 95 + cls.hp + arm.hp + (regionMaxLvl - 1) * 14);
       const refAtk = Math.max(10, 22 + cls.atk + (regionMaxLvl - 1) * 5);
       const mitigation = Math.max(0.25, 1 - arm.def / 100);
-      const lethalBossDmg = Math.ceil(((refMaxHp / mitigation) / 4.85) * 6);
+      const lethalBossDmg = Math.ceil(((refMaxHp / mitigation) / 4.85) * 25);
 
       if (realmUnit === 12) {
         return {
