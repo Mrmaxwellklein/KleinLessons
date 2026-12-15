@@ -1408,10 +1408,10 @@ function drawBackgroundLayers(r) {
         ctx.fill();
       });
 
-      // Background arrows raining down across the night sky
+      // Background arrows raining down across the night sky (right-to-left)
       ctx.save();
       for (let ba = 0; ba < 24; ba++) {
-        const vx = 2.6;
+        const vx = -2.6;
         const vy = 7.4;
         const spanW = W + 160;
         const spanH = groundY + 20;
@@ -7206,10 +7206,10 @@ function animate(now) {
       const cycle = (tick * 1.35 + fa * 47) % 140;
       const landX = Math.max(36, hx - 48) + ((fa * 39) % 105);
       const landY = groundY - 4 - (fa % 3) * 4;
-      const ang = Math.atan2(7.6, 2.5);
+      const ang = Math.atan2(7.6, -2.5);
       if (cycle < 55) {
         const p = cycle / 55;
-        const ax = landX - (1 - p) * 95;
+        const ax = landX + (1 - p) * 95;
         const ay = landY - (1 - p) * 285;
         ctx.save();
         ctx.translate(ax, ay);
@@ -7378,10 +7378,11 @@ function animate(now) {
       const cycle = (tick * 1.45 + fga * 59 + 22) % 150;
       const landX = Math.max(24, hx - 36) + ((fga * 43) % 96);
       const landY = groundY + 12 + (fga % 3) * 7;
-      const ang = Math.atan2(7.8, 2.6);
+      const ang = Math.atan2(7.8, -2.6);
       if (cycle < 52) {
         const p = cycle / 52;
-        const ax = landX - (1 - p) * 105;
+        const ax = landX + (1 - p) * 105;
+        const ay = landY - (1 - p) * 310;
         const ay = landY - (1 - p) * 310;
         ctx.save();
         ctx.translate(ax, ay);
@@ -8220,9 +8221,9 @@ function spawnSingleBossParticle(realmUnit, bType, vw, vh, isInitialWave) {
   }
   if (realmUnit === 3 || bType === 'war_mammoth' || bType === 'wyvern') {
     return {
-      x: isInitialWave ? (Math.random() * (vw + 320) - 260) : (Math.random() < 0.45 ? -24 : Math.random() * vw),
+      x: isInitialWave ? (Math.random() * (vw + 320) - 60) : (Math.random() < 0.45 ? vw + 24 : Math.random() * vw),
       y: isInitialWave ? (Math.random() * -vh) : -24,
-      vx: 5.2 + Math.random() * 3.4,
+      vx: -(5.2 + Math.random() * 3.4),
       vy: 15.5 + Math.random() * 7.5,
       len: 22 + Math.random() * 12,
       alpha: 0.72 + Math.random() * 0.28
@@ -8326,7 +8327,7 @@ function getBossParticleCounts(realmUnit, bType) {
   if (realmUnit === 6  || bType === 'pirate_captain') return { initial: 185, lasting: 46 };
   if (realmUnit === 12 || bType === 'balerion_kitty') return { initial: 175, lasting: 44 };
   if (realmUnit === 10 || bType === 'necromancer')    return { initial: 165, lasting: 42 };
-  if (realmUnit === 3  || bType === 'war_mammoth' || bType === 'wyvern') return { initial: 165, lasting: 34 };
+  if (realmUnit === 3  || bType === 'war_mammoth' || bType === 'wyvern') return { initial: 165, lasting: 24 };
   if (realmUnit === 7  || bType === 'magma_golem')    return { initial: 135, lasting: 34 };
   if (realmUnit === 9  || bType === 'fae_treant')     return { initial: 105, lasting: 26 };
   if (realmUnit === 1  || bType === 'treant')         return { initial: 95,  lasting: 24 };
@@ -8577,8 +8578,8 @@ function renderBossArrivalLoop(now) {
     bossArrivalState.particles.forEach(pt => {
       pt.x += pt.vx;
       pt.y += pt.vy;
-      if (pt.y > vh + 30) { pt.y = -30; pt.x = Math.random() * (vw + 260) - 220; }
-      if (pt.x > vw + 40) pt.x = -30;
+      if (pt.y > vh + 30) { pt.y = -30; pt.x = Math.random() * (vw + 260) - 40; }
+      if (pt.x < -40) pt.x = vw + 30;
 
       const ang = Math.atan2(pt.vy, pt.vx);
       g.save();
