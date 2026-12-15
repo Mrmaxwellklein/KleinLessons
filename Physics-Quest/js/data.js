@@ -30,10 +30,10 @@ const REALMS = [
         unit: 4, title: 'Forces', titleEs: 'Fuerzas',
         zone: 'Frostbite Summit', zoneEs: 'Cima Glacial', icon: '❄️',
         sky: ['#0f172a', '#60a5fa'], ground: '#e2e8f0', accent: '#38bdf8', prop: 'icy_peaks',
-        boss: 'Glacial Yeti Monarch',
-        bossType: 'yeti',
-        minions: ['Ice Slime', 'Frostbite Zombie', 'Avalanche Yeti', 'Permafrost Ghoul'],
-        enemyTypes: ['ice_slime', 'frozen_zombie', 'yeti', 'frozen_zombie']
+        boss: 'The Other',
+        bossType: 'the_other',
+        minions: ['Ice Slime', 'Frostbound Wight', 'Avalanche Yeti', 'Rime-Forged Wight'],
+        enemyTypes: ['ice_slime', 'wight', 'yeti', 'wight']
       },
       {
         unit: 5, title: 'Gravitation & Circular Motion', titleEs: 'Gravitación y Movimiento Circular',
@@ -59,8 +59,8 @@ const REALMS = [
         sky: ['#1f0704', '#9a3412'], ground: '#292524', accent: '#f97316', prop: 'lava',
         boss: 'Infernal Magma Golem',
         bossType: 'magma_golem',
-        minions: ['Magma Slime', 'Cinder Fire Spirit', 'Molten Slime', 'Solar Wisp'],
-        enemyTypes: ['magma_slime', 'fire_spirit', 'magma_slime', 'fire_spirit']
+        minions: ['Magma Slime', 'Cinder Firegheist', 'Molten Slime', 'Pyre Firegheist'],
+        enemyTypes: ['magma_slime', 'firegheist', 'magma_slime', 'firegheist']
       },
       {
         unit: 8, title: 'Electrostatics', titleEs: 'Electrostática',
@@ -93,10 +93,10 @@ const REALMS = [
         unit: 11, title: 'Light and Optics', titleEs: 'Luz y Óptica',
         zone: 'Overgrown Optic Jungle', zoneEs: 'Selva Óptica Densa', icon: '🕷️',
         sky: ['#052e16', '#15803d'], ground: '#14532d', accent: '#4ade80', prop: 'jungle',
-        boss: 'Plantera-Queen Arachnid',
-        bossType: 'giant_spider',
+        boss: 'Queen Arachne',
+        bossType: 'jungle_spider_boss',
         minions: ['Jungle Slime', 'Moss Hornet', 'Giant Enemy Spider', 'Man-Eater Vine'],
-        enemyTypes: ['slime', 'bat', 'giant_spider', 'treant']
+        enemyTypes: ['slime', 'moss_hornet', 'giant_spider', 'treant']
       },
       {
         unit: 12, title: 'Quantum Physics', titleEs: 'Física Cuántica',
