@@ -1159,22 +1159,352 @@
                                         "correct": true
                                 },
                                 {
-                                        "tex": "v_x = \sqrt{v_{x0}^2 + 2 a_x t}",
+                                        "tex": "v_x = v_{x0} - a_x t",
                                         "correct": false,
-                                        "whyWrong": "Real kinematics uses v_x^2 = v_{x0}^2 + 2a_x\Delta x (with displacement, not time t alone)."
+                                        "whyWrong": "Uses a minus sign instead of adding a_x t during acceleration."
                                 },
                                 {
-                                        "tex": "v_x = v_{x0} + \tfrac{1}{2} a_x t^2",
+                                        "tex": "v_{x0} = v_x - a_x t",
                                         "correct": false,
-                                        "whyWrong": "This non-existent hybrid mixes velocity and position-displacement terms."
+                                        "whyWrong": "Isolates initial velocity v_{x0} instead of final velocity v_x."
                                 },
                                 {
-                                        "tex": "v_x = \frac{v_{x0} + a_x}{t}",
+                                        "tex": "v_x = v_{x0} + a_x t^2",
                                         "correct": false,
-                                        "whyWrong": "This non-existent ratio divides velocity plus acceleration by time."
+                                        "whyWrong": "Squares time t on the velocity term, which is dimensionally inconsistent."
                                 }
                         ],
                         "explanation": "v_x = v_{x0} + a_x t directly solves for final velocity."
+                },
+                {
+                        "id": "mech_kin1_vx0",
+                        "subject": "mechanics",
+                        "questionType": "Kinematics • Solve for v_{x0}",
+                        "segments": [
+                                {
+                                        "t": "A cart reaches"
+                                },
+                                {
+                                        "t": "14.0 m/s",
+                                        "v": "vx",
+                                        "sym": "v_x",
+                                        "desc": "Final Velocity",
+                                        "esDesc": "Velocidad final"
+                                },
+                                {
+                                        "t": "after accelerating at"
+                                },
+                                {
+                                        "t": "2.0 m/s²",
+                                        "v": "ax",
+                                        "sym": "a_x",
+                                        "desc": "Acceleration",
+                                        "esDesc": "Aceleración"
+                                },
+                                {
+                                        "t": "for"
+                                },
+                                {
+                                        "t": "4.0 s.",
+                                        "v": "t",
+                                        "sym": "t",
+                                        "desc": "Time",
+                                        "esDesc": "Tiempo"
+                                },
+                                {
+                                        "t": "Find its initial velocity v_{x0}."
+                                }
+                        ],
+                        "hint": "Subtract a_x t from v_x to isolate v_{x0}.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Initial Velocity (v_{x0})",
+                                        "es": "Velocidad inicial (v_{x0})",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Final Velocity (v_x)",
+                                        "es": "Velocidad final (v_x)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Time (t)",
+                                        "es": "Tiempo (t)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "v_{x0} = v_x - a_x t",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "v_{x0} = v_x + a_x t",
+                                        "correct": false,
+                                        "whyWrong": "Adds a_x t instead of subtracting it when solving backward for v_{x0}."
+                                },
+                                {
+                                        "tex": "v_x = v_{x0} + a_x t",
+                                        "correct": false,
+                                        "whyWrong": "A real kinematic equation, but v_{x0} is not isolated on the left side."
+                                },
+                                {
+                                        "tex": "v_{x0} = \\frac{v_x - a_x}{t}",
+                                        "correct": false,
+                                        "whyWrong": "Divides by t instead of multiplying a_x by t before subtracting."
+                                }
+                        ],
+                        "explanation": "v_{x0} = v_x - a_x t isolates initial velocity."
+                },
+                {
+                        "id": "mech_kin1_ax",
+                        "subject": "mechanics",
+                        "questionType": "Kinematics • Solve for a_x",
+                        "segments": [
+                                {
+                                        "t": "A runner goes from"
+                                },
+                                {
+                                        "t": "2.0 m/s",
+                                        "v": "vx0",
+                                        "sym": "v_{x0}",
+                                        "desc": "Initial Velocity",
+                                        "esDesc": "Velocidad inicial"
+                                },
+                                {
+                                        "t": "to"
+                                },
+                                {
+                                        "t": "10.0 m/s",
+                                        "v": "vx",
+                                        "sym": "v_x",
+                                        "desc": "Final Velocity",
+                                        "esDesc": "Velocidad final"
+                                },
+                                {
+                                        "t": "in"
+                                },
+                                {
+                                        "t": "4.0 s.",
+                                        "v": "t",
+                                        "sym": "t",
+                                        "desc": "Time",
+                                        "esDesc": "Tiempo"
+                                },
+                                {
+                                        "t": "Calculate acceleration a_x."
+                                }
+                        ],
+                        "hint": "Divide change in velocity by time.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Acceleration (a_x)",
+                                        "es": "Aceleración (a_x)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Initial Velocity (v_{x0})",
+                                        "es": "Velocidad inicial (v_{x0})",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Final Velocity (v_x)",
+                                        "es": "Velocidad final (v_x)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "a_x = \\frac{v_x - v_{x0}}{t}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "a_x = \\frac{v_x + v_{x0}}{t}",
+                                        "correct": false,
+                                        "whyWrong": "Adds velocities instead of finding the change in velocity (v_x - v_{x0})."
+                                },
+                                {
+                                        "tex": "a_x = \\frac{v_x - v_{x0}}{a_x}",
+                                        "correct": false,
+                                        "whyWrong": "Divides by acceleration rather than time t."
+                                },
+                                {
+                                        "tex": "a_x = t(v_x - v_{x0})",
+                                        "correct": false,
+                                        "whyWrong": "Multiplies by time t instead of dividing the velocity change by t."
+                                }
+                        ],
+                        "explanation": "a_x = (v_x - v_{x0}) / t solves for acceleration."
+                },
+                {
+                        "id": "mech_kin1_t",
+                        "subject": "mechanics",
+                        "questionType": "Kinematics • Solve for t",
+                        "segments": [
+                                {
+                                        "t": "An object accelerates from"
+                                },
+                                {
+                                        "t": "5.0 m/s",
+                                        "v": "vx0",
+                                        "sym": "v_{x0}",
+                                        "desc": "Initial Velocity",
+                                        "esDesc": "Velocidad inicial"
+                                },
+                                {
+                                        "t": "to"
+                                },
+                                {
+                                        "t": "25.0 m/s",
+                                        "v": "vx",
+                                        "sym": "v_x",
+                                        "desc": "Final Velocity",
+                                        "esDesc": "Velocidad final"
+                                },
+                                {
+                                        "t": "at"
+                                },
+                                {
+                                        "t": "4.0 m/s².",
+                                        "v": "ax",
+                                        "sym": "a_x",
+                                        "desc": "Acceleration",
+                                        "esDesc": "Aceleración"
+                                },
+                                {
+                                        "t": "Find time t."
+                                }
+                        ],
+                        "hint": "Divide velocity change by acceleration.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Time (t)",
+                                        "es": "Tiempo (t)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Acceleration (a_x)",
+                                        "es": "Aceleración (a_x)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Final Velocity (v_x)",
+                                        "es": "Velocidad final (v_x)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "t = \\frac{v_x - v_{x0}}{a_x}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "t = \\frac{v_x + v_{x0}}{a_x}",
+                                        "correct": false,
+                                        "whyWrong": "Adds initial and final velocities instead of taking their difference."
+                                },
+                                {
+                                        "tex": "t = \\frac{a_x}{v_x - v_{x0}}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the fraction—putting acceleration in the numerator instead of the denominator."
+                                },
+                                {
+                                        "tex": "t = a_x(v_x - v_{x0})",
+                                        "correct": false,
+                                        "whyWrong": "Multiplies by a_x instead of dividing by acceleration."
+                                }
+                        ],
+                        "explanation": "t = (v_x - v_{x0}) / a_x solves for elapsed time."
+                },
+                {
+                        "id": "mech_kin2_x",
+                        "subject": "mechanics",
+                        "questionType": "Kinematics • Solve for x",
+                        "segments": [
+                                {
+                                        "t": "Starting at"
+                                },
+                                {
+                                        "t": "0.0 m,",
+                                        "v": "x0",
+                                        "sym": "x_0",
+                                        "desc": "Initial Position",
+                                        "esDesc": "Posición inicial"
+                                },
+                                {
+                                        "t": "a car moves at"
+                                },
+                                {
+                                        "t": "6.0 m/s",
+                                        "v": "vx0",
+                                        "sym": "v_{x0}",
+                                        "desc": "Initial Velocity",
+                                        "esDesc": "Velocidad inicial"
+                                },
+                                {
+                                        "t": "for"
+                                },
+                                {
+                                        "t": "3.0 s",
+                                        "v": "t",
+                                        "sym": "t",
+                                        "desc": "Time",
+                                        "esDesc": "Tiempo"
+                                },
+                                {
+                                        "t": "with acceleration"
+                                },
+                                {
+                                        "t": "2.0 m/s².",
+                                        "v": "ax",
+                                        "sym": "a_x",
+                                        "desc": "Acceleration",
+                                        "esDesc": "Aceleración"
+                                },
+                                {
+                                        "t": "Find final position x."
+                                }
+                        ],
+                        "hint": "Use x = x_0 + v_{x0}t + 1/2 a_x t^2.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Final Position (x)",
+                                        "es": "Posición final (x)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Acceleration (a_x)",
+                                        "es": "Aceleración (a_x)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Time (t)",
+                                        "es": "Tiempo (t)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "x = x_0 + v_{x0}t + \\tfrac{1}{2}a_x t^2",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "x = x_0 + v_{x0}t + a_x t^2",
+                                        "correct": false,
+                                        "whyWrong": "Omits the \\tfrac{1}{2} factor in front of the constant-acceleration term."
+                                },
+                                {
+                                        "tex": "x = x_0 + v_{x0}t - \\tfrac{1}{2}a_x t^2",
+                                        "correct": false,
+                                        "whyWrong": "Subtracts the acceleration displacement instead of adding it."
+                                },
+                                {
+                                        "tex": "x = v_{x0}t + \\tfrac{1}{2}a_x t^2",
+                                        "correct": false,
+                                        "whyWrong": "Drops initial position x_0 from the position equation."
+                                }
+                        ],
+                        "explanation": "x = x_0 + v_{x0}t + 1/2 a_x t^2 directly gives position x."
                 },
                 {
                         "id": "mech_n2_Fnet",
@@ -1225,26 +1555,586 @@
                         ],
                         "equations": [
                                 {
-                                        "tex": "F_{\text{net}} = m a",
+                                        "tex": "F_{\\text{net}} = m a",
                                         "correct": true
                                 },
                                 {
-                                        "tex": "F_{\text{net}} = \frac{m v^2}{r}",
+                                        "tex": "F_{\\text{net}} = \\frac{m}{a}",
                                         "correct": false,
-                                        "whyWrong": "F_c = \frac{mv^2}{r} is a real centripetal force formula, not general F_{\text{net}} = ma here."
+                                        "whyWrong": "Divides mass by acceleration instead of multiplying them."
                                 },
                                 {
-                                        "tex": "F_{\text{net}} = \frac{m a^2}{r}",
+                                        "tex": "F_{\\text{net}} = \\frac{a}{m}",
                                         "correct": false,
-                                        "whyWrong": "This non-existent formula mixes acceleration squared with a radius r."
+                                        "whyWrong": "Inverts mass and acceleration in the ratio."
                                 },
                                 {
-                                        "tex": "F_{\text{net}} = m v a",
+                                        "tex": "F_{\\text{net}} = m g",
                                         "correct": false,
-                                        "whyWrong": "This non-existent product includes an extra velocity factor v."
+                                        "whyWrong": "A real force formula (weight), but uses gravitational acceleration g rather than given acceleration a."
                                 }
                         ],
                         "explanation": "F_net = m · a solves for net force."
+                },
+                {
+                        "id": "mech_n2_m",
+                        "subject": "mechanics",
+                        "questionType": "Newton Second Law • Solve for m",
+                        "segments": [
+                                {
+                                        "t": "A net force of"
+                                },
+                                {
+                                        "t": "45.0 N",
+                                        "v": "F",
+                                        "sym": "F_{\\text{net}}",
+                                        "desc": "Net Force",
+                                        "esDesc": "Fuerza neta"
+                                },
+                                {
+                                        "t": "accelerates a sled at"
+                                },
+                                {
+                                        "t": "7.5 m/s².",
+                                        "v": "a",
+                                        "sym": "a",
+                                        "desc": "Acceleration",
+                                        "esDesc": "Aceleración"
+                                },
+                                {
+                                        "t": "Find mass m."
+                                }
+                        ],
+                        "hint": "Divide net force by acceleration.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Mass (m)",
+                                        "es": "Masa (m)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Net Force (F_net)",
+                                        "es": "Fuerza neta (F_net)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Acceleration (a)",
+                                        "es": "Aceleración (a)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "m = \\frac{F_{\\text{net}}}{a}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "m = F_{\\text{net}} \\cdot a",
+                                        "correct": false,
+                                        "whyWrong": "Multiplies net force by acceleration instead of dividing by a."
+                                },
+                                {
+                                        "tex": "m = \\frac{a}{F_{\\text{net}}}",
+                                        "correct": false,
+                                        "whyWrong": "Flips the fraction upside down—dividing acceleration by force."
+                                },
+                                {
+                                        "tex": "m = \\frac{F_{\\text{net}}}{g}",
+                                        "correct": false,
+                                        "whyWrong": "Divides by g instead of the object's given acceleration a."
+                                }
+                        ],
+                        "explanation": "m = F_net / a isolates mass."
+                },
+                {
+                        "id": "mech_n2_a",
+                        "subject": "mechanics",
+                        "questionType": "Newton Second Law • Solve for a",
+                        "segments": [
+                                {
+                                        "t": "A"
+                                },
+                                {
+                                        "t": "9.0 kg",
+                                        "v": "m",
+                                        "sym": "m",
+                                        "desc": "Mass",
+                                        "esDesc": "Masa"
+                                },
+                                {
+                                        "t": "cart receives net force"
+                                },
+                                {
+                                        "t": "27.0 N.",
+                                        "v": "F",
+                                        "sym": "F_{\\text{net}}",
+                                        "desc": "Net Force",
+                                        "esDesc": "Fuerza neta"
+                                },
+                                {
+                                        "t": "Find acceleration a."
+                                }
+                        ],
+                        "hint": "Divide net force by mass.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Acceleration (a)",
+                                        "es": "Aceleración (a)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Mass (m)",
+                                        "es": "Masa (m)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Net Force (F_net)",
+                                        "es": "Fuerza neta (F_net)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "a = \\frac{F_{\\text{net}}}{m}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "a = \\frac{m}{F_{\\text{net}}}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the fraction—dividing mass by net force instead of force by mass."
+                                },
+                                {
+                                        "tex": "a = F_{\\text{net}} \\cdot m",
+                                        "correct": false,
+                                        "whyWrong": "Multiplies force by mass rather than dividing by mass."
+                                },
+                                {
+                                        "tex": "a = \\frac{F_{\\text{net}} - f_k}{m}",
+                                        "correct": false,
+                                        "whyWrong": "Includes a friction term f_k that isn't given separately from F_{\\text{net}}."
+                                }
+                        ],
+                        "explanation": "a = F_net / m isolates acceleration."
+                },
+                {
+                        "id": "mech_ke_K",
+                        "subject": "mechanics",
+                        "questionType": "Kinetic Energy • Solve for K",
+                        "segments": [
+                                {
+                                        "t": "A"
+                                },
+                                {
+                                        "t": "4.0 kg",
+                                        "v": "m",
+                                        "sym": "m",
+                                        "desc": "Mass",
+                                        "esDesc": "Masa"
+                                },
+                                {
+                                        "t": "sphere moves at"
+                                },
+                                {
+                                        "t": "5.0 m/s.",
+                                        "v": "v",
+                                        "sym": "v",
+                                        "desc": "Speed",
+                                        "esDesc": "Rapidez"
+                                },
+                                {
+                                        "t": "Find kinetic energy K."
+                                }
+                        ],
+                        "hint": "Use K = 1/2 m v^2.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Kinetic Energy (K)",
+                                        "es": "Energía cinética (K)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Mass (m)",
+                                        "es": "Masa (m)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Speed (v)",
+                                        "es": "Rapidez (v)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "K = \\tfrac{1}{2} m v^2",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "K = m v^2",
+                                        "correct": false,
+                                        "whyWrong": "Forgets the \\tfrac{1}{2} factor in the kinetic energy formula."
+                                },
+                                {
+                                        "tex": "K = \\tfrac{1}{2} m v",
+                                        "correct": false,
+                                        "whyWrong": "Forgets to square the speed v."
+                                },
+                                {
+                                        "tex": "K = \\tfrac{1}{2} m^2 v",
+                                        "correct": false,
+                                        "whyWrong": "Squares mass m instead of squaring speed v."
+                                }
+                        ],
+                        "explanation": "K = 1/2 m v^2 directly computes kinetic energy."
+                },
+                {
+                        "id": "mech_ke_m",
+                        "subject": "mechanics",
+                        "questionType": "Kinetic Energy • Solve for m",
+                        "segments": [
+                                {
+                                        "t": "An object moving at"
+                                },
+                                {
+                                        "t": "6.0 m/s",
+                                        "v": "v",
+                                        "sym": "v",
+                                        "desc": "Speed",
+                                        "esDesc": "Rapidez"
+                                },
+                                {
+                                        "t": "has kinetic energy"
+                                },
+                                {
+                                        "t": "180.0 J.",
+                                        "v": "K",
+                                        "sym": "K",
+                                        "desc": "Kinetic Energy",
+                                        "esDesc": "Energía cinética"
+                                },
+                                {
+                                        "t": "Find mass m."
+                                }
+                        ],
+                        "hint": "Multiply K by 2 and divide by v^2.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Mass (m)",
+                                        "es": "Masa (m)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Kinetic Energy (K)",
+                                        "es": "Energía cinética (K)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Speed (v)",
+                                        "es": "Rapidez (v)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "m = \\frac{2K}{v^2}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "m = \\frac{K}{v^2}",
+                                        "correct": false,
+                                        "whyWrong": "Forgets to multiply K by 2 when isolating mass."
+                                },
+                                {
+                                        "tex": "m = \\frac{2K}{v}",
+                                        "correct": false,
+                                        "whyWrong": "Divides by v instead of v^2."
+                                },
+                                {
+                                        "tex": "m = \\frac{K}{2v^2}",
+                                        "correct": false,
+                                        "whyWrong": "Divides by 2 instead of multiplying the numerator by 2."
+                                }
+                        ],
+                        "explanation": "m = 2K / v^2 isolates mass."
+                },
+                {
+                        "id": "mech_ke_v",
+                        "subject": "mechanics",
+                        "questionType": "Kinetic Energy • Solve for v",
+                        "segments": [
+                                {
+                                        "t": "A"
+                                },
+                                {
+                                        "t": "2.0 kg",
+                                        "v": "m",
+                                        "sym": "m",
+                                        "desc": "Mass",
+                                        "esDesc": "Masa"
+                                },
+                                {
+                                        "t": "cart has kinetic energy"
+                                },
+                                {
+                                        "t": "64.0 J.",
+                                        "v": "K",
+                                        "sym": "K",
+                                        "desc": "Kinetic Energy",
+                                        "esDesc": "Energía cinética"
+                                },
+                                {
+                                        "t": "Find speed v."
+                                }
+                        ],
+                        "hint": "Take the square root of 2K/m.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Speed (v)",
+                                        "es": "Rapidez (v)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Mass (m)",
+                                        "es": "Masa (m)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Kinetic Energy (K)",
+                                        "es": "Energía cinética (K)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "v = \\sqrt{\\frac{2K}{m}}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "v = \\frac{2K}{m}",
+                                        "correct": false,
+                                        "whyWrong": "Forgets to take the square root after solving for v^2."
+                                },
+                                {
+                                        "tex": "v = \\sqrt{\\frac{K}{m}}",
+                                        "correct": false,
+                                        "whyWrong": "Omits the factor of 2 inside the square root."
+                                },
+                                {
+                                        "tex": "v = \\sqrt{\\frac{m}{2K}}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the fraction inside the square root."
+                                }
+                        ],
+                        "explanation": "v = sqrt(2K / m) isolates speed."
+                },
+                {
+                        "id": "mech_ac_ac",
+                        "subject": "mechanics",
+                        "questionType": "Centripetal Acceleration • Solve for a_c",
+                        "segments": [
+                                {
+                                        "t": "A car moves at"
+                                },
+                                {
+                                        "t": "12.0 m/s",
+                                        "v": "v",
+                                        "sym": "v",
+                                        "desc": "Speed",
+                                        "esDesc": "Rapidez"
+                                },
+                                {
+                                        "t": "around a curve of radius"
+                                },
+                                {
+                                        "t": "36.0 m.",
+                                        "v": "r",
+                                        "sym": "r",
+                                        "desc": "Radius",
+                                        "esDesc": "Radio"
+                                },
+                                {
+                                        "t": "Find centripetal acceleration a_c."
+                                }
+                        ],
+                        "hint": "Use a_c = v^2 / r.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Centripetal Acceleration (a_c)",
+                                        "es": "Aceleración centrípeta (a_c)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Speed (v)",
+                                        "es": "Rapidez (v)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Radius (r)",
+                                        "es": "Radio (r)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "a_c = \\frac{v^2}{r}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "a_c = \\frac{v}{r}",
+                                        "correct": false,
+                                        "whyWrong": "Forgets to square the speed v in the numerator."
+                                },
+                                {
+                                        "tex": "a_c = \\frac{v^2}{r^2}",
+                                        "correct": false,
+                                        "whyWrong": "Squares radius r in the denominator instead of keeping r to the first power."
+                                },
+                                {
+                                        "tex": "a_c = v^2 r",
+                                        "correct": false,
+                                        "whyWrong": "Multiplies by radius r instead of dividing by r."
+                                }
+                        ],
+                        "explanation": "a_c = v^2 / r directly gives centripetal acceleration."
+                },
+                {
+                        "id": "mech_ac_r",
+                        "subject": "mechanics",
+                        "questionType": "Centripetal Acceleration • Solve for r",
+                        "segments": [
+                                {
+                                        "t": "An object at speed"
+                                },
+                                {
+                                        "t": "8.0 m/s",
+                                        "v": "v",
+                                        "sym": "v",
+                                        "desc": "Speed",
+                                        "esDesc": "Rapidez"
+                                },
+                                {
+                                        "t": "has centripetal acceleration"
+                                },
+                                {
+                                        "t": "16.0 m/s².",
+                                        "v": "ac",
+                                        "sym": "a_c",
+                                        "desc": "Centripetal Acceleration",
+                                        "esDesc": "Aceleración centrípeta"
+                                },
+                                {
+                                        "t": "Find radius r."
+                                }
+                        ],
+                        "hint": "Divide v^2 by a_c.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Radius (r)",
+                                        "es": "Radio (r)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Speed (v)",
+                                        "es": "Rapidez (v)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Centripetal Acceleration (a_c)",
+                                        "es": "Aceleración centrípeta (a_c)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "r = \\frac{v^2}{a_c}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "r = \\frac{a_c}{v^2}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the fraction—putting a_c in the numerator instead of v^2."
+                                },
+                                {
+                                        "tex": "r = \\frac{v^2}{a_c^2}",
+                                        "correct": false,
+                                        "whyWrong": "Squares a_c in the denominator."
+                                },
+                                {
+                                        "tex": "r = a_c v^2",
+                                        "correct": false,
+                                        "whyWrong": "Multiplies by a_c instead of dividing by a_c."
+                                }
+                        ],
+                        "explanation": "r = v^2 / a_c isolates radius."
+                },
+                {
+                        "id": "mech_ac_v",
+                        "subject": "mechanics",
+                        "questionType": "Centripetal Acceleration • Solve for v",
+                        "segments": [
+                                {
+                                        "t": "A circular path of radius"
+                                },
+                                {
+                                        "t": "5.0 m",
+                                        "v": "r",
+                                        "sym": "r",
+                                        "desc": "Radius",
+                                        "esDesc": "Radio"
+                                },
+                                {
+                                        "t": "has centripetal acceleration"
+                                },
+                                {
+                                        "t": "20.0 m/s².",
+                                        "v": "ac",
+                                        "sym": "a_c",
+                                        "desc": "Centripetal Acceleration",
+                                        "esDesc": "Aceleración centrípeta"
+                                },
+                                {
+                                        "t": "Find speed v."
+                                }
+                        ],
+                        "hint": "Take the square root of a_c r.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Speed (v)",
+                                        "es": "Rapidez (v)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Radius (r)",
+                                        "es": "Radio (r)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Centripetal Acceleration (a_c)",
+                                        "es": "Aceleración centrípeta (a_c)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "v = \\sqrt{a_c r}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "v = a_c r",
+                                        "correct": false,
+                                        "whyWrong": "Forgets to take the square root to solve for v from v^2."
+                                },
+                                {
+                                        "tex": "v = \\sqrt{\\frac{a_c}{r}}",
+                                        "correct": false,
+                                        "whyWrong": "Divides a_c by r instead of multiplying them under the radical."
+                                },
+                                {
+                                        "tex": "v = \\sqrt{\\frac{r}{a_c}}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the ratio under the square root."
+                                }
+                        ],
+                        "explanation": "v = sqrt(a_c r) isolates speed."
                 },
                 {
                         "id": "em_rho_rho",
@@ -1295,26 +2185,376 @@
                         ],
                         "equations": [
                                 {
-                                        "tex": "\rho = \frac{m}{V}",
+                                        "tex": "\\rho = \\frac{m}{V}",
                                         "correct": true
                                 },
                                 {
-                                        "tex": "\rho = \frac{P}{g h}",
+                                        "tex": "\\rho = \\frac{V}{m}",
                                         "correct": false,
-                                        "whyWrong": "\frac{P}{gh} is a real hydrostatic fluid density relation, not from mass m and volume V."
+                                        "whyWrong": "Inverts mass and volume—giving specific volume instead of density."
                                 },
                                 {
-                                        "tex": "\rho = \frac{m V}{2}",
+                                        "tex": "\\rho = m V",
                                         "correct": false,
-                                        "whyWrong": "This non-existent formula multiplies mass by volume instead of dividing."
+                                        "whyWrong": "Multiplies mass by volume instead of dividing m by V."
                                 },
                                 {
-                                        "tex": "\rho = \frac{V}{m}",
+                                        "tex": "\\rho = \\frac{m}{V^2}",
                                         "correct": false,
-                                        "whyWrong": "This inverted ratio gives specific volume (m^3/kg), not density."
+                                        "whyWrong": "Squares volume V in the denominator."
                                 }
                         ],
-                        "explanation": "\rho = m / V directly calculates density."
+                        "explanation": "\\rho = m / V directly calculates density."
+                },
+                {
+                        "id": "em_rho_m",
+                        "subject": "em",
+                        "questionType": "Density • Solve for m",
+                        "segments": [
+                                {
+                                        "t": "A fluid of density"
+                                },
+                                {
+                                        "t": "800 kg/m³",
+                                        "v": "rho",
+                                        "sym": "\\rho",
+                                        "desc": "Density",
+                                        "esDesc": "Densidad"
+                                },
+                                {
+                                        "t": "fills"
+                                },
+                                {
+                                        "t": "2.5 m³.",
+                                        "v": "V",
+                                        "sym": "V",
+                                        "desc": "Volume",
+                                        "esDesc": "Volumen"
+                                },
+                                {
+                                        "t": "Find mass m."
+                                }
+                        ],
+                        "hint": "Multiply density by volume.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Mass (m)",
+                                        "es": "Masa (m)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Density (rho)",
+                                        "es": "Densidad (rho)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Volume (V)",
+                                        "es": "Volumen (V)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "m = \\rho V",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "m = \\frac{\\rho}{V}",
+                                        "correct": false,
+                                        "whyWrong": "Divides density by volume instead of multiplying \\rho by V."
+                                },
+                                {
+                                        "tex": "m = \\frac{V}{\\rho}",
+                                        "correct": false,
+                                        "whyWrong": "Divides volume by density instead of multiplying."
+                                },
+                                {
+                                        "tex": "m = \\rho^2 V",
+                                        "correct": false,
+                                        "whyWrong": "Squares density \\rho unnecessarily."
+                                }
+                        ],
+                        "explanation": "m = \\rho V isolates mass."
+                },
+                {
+                        "id": "em_rho_V",
+                        "subject": "em",
+                        "questionType": "Density • Solve for V",
+                        "segments": [
+                                {
+                                        "t": "A"
+                                },
+                                {
+                                        "t": "15.0 kg",
+                                        "v": "m",
+                                        "sym": "m",
+                                        "desc": "Mass",
+                                        "esDesc": "Masa"
+                                },
+                                {
+                                        "t": "block has density"
+                                },
+                                {
+                                        "t": "3.0 kg/m³.",
+                                        "v": "rho",
+                                        "sym": "\\rho",
+                                        "desc": "Density",
+                                        "esDesc": "Densidad"
+                                },
+                                {
+                                        "t": "Find volume V."
+                                }
+                        ],
+                        "hint": "Divide mass by density.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Volume (V)",
+                                        "es": "Volumen (V)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Mass (m)",
+                                        "es": "Masa (m)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Density (rho)",
+                                        "es": "Densidad (rho)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "V = \\frac{m}{\\rho}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "V = \\rho m",
+                                        "correct": false,
+                                        "whyWrong": "Multiplies density by mass instead of dividing m by \\rho."
+                                },
+                                {
+                                        "tex": "V = \\frac{\\rho}{m}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the fraction—dividing density by mass instead of mass by density."
+                                },
+                                {
+                                        "tex": "V = \\frac{m}{\\rho^2}",
+                                        "correct": false,
+                                        "whyWrong": "Squares density \\rho in the denominator."
+                                }
+                        ],
+                        "explanation": "V = m / \\rho isolates volume."
+                },
+                {
+                        "id": "em_pres_P",
+                        "subject": "em",
+                        "questionType": "Pressure • Solve for P",
+                        "segments": [
+                                {
+                                        "t": "A perpendicular force of"
+                                },
+                                {
+                                        "t": "120 N",
+                                        "v": "F",
+                                        "sym": "F_{\\perp}",
+                                        "desc": "Perpendicular Force",
+                                        "esDesc": "Fuerza perpendicular"
+                                },
+                                {
+                                        "t": "acts on area"
+                                },
+                                {
+                                        "t": "4.0 m².",
+                                        "v": "A",
+                                        "sym": "A",
+                                        "desc": "Area",
+                                        "esDesc": "Área"
+                                },
+                                {
+                                        "t": "Find pressure P."
+                                }
+                        ],
+                        "hint": "Divide perpendicular force by area.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Pressure (P)",
+                                        "es": "Presión (P)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Perpendicular Force (F_{\\perp})",
+                                        "es": "Fuerza perpendicular",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Area (A)",
+                                        "es": "Área (A)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "P = \\frac{F_{\\perp}}{A}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "P = \\frac{A}{F_{\\perp}}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts force and area—putting area A in the numerator."
+                                },
+                                {
+                                        "tex": "P = F_{\\perp} A",
+                                        "correct": false,
+                                        "whyWrong": "Multiplies force by area instead of dividing by area."
+                                },
+                                {
+                                        "tex": "P = \\frac{F_{\\perp}}{A^2}",
+                                        "correct": false,
+                                        "whyWrong": "Squares area A in the denominator."
+                                }
+                        ],
+                        "explanation": "P = F_{\\perp} / A calculates pressure."
+                },
+                {
+                        "id": "em_pres_F",
+                        "subject": "em",
+                        "questionType": "Pressure • Solve for F_{\\perp}",
+                        "segments": [
+                                {
+                                        "t": "Pressure of"
+                                },
+                                {
+                                        "t": "250 Pa",
+                                        "v": "P",
+                                        "sym": "P",
+                                        "desc": "Pressure",
+                                        "esDesc": "Presión"
+                                },
+                                {
+                                        "t": "acts over area"
+                                },
+                                {
+                                        "t": "2.0 m².",
+                                        "v": "A",
+                                        "sym": "A",
+                                        "desc": "Area",
+                                        "esDesc": "Área"
+                                },
+                                {
+                                        "t": "Find perpendicular force F_{\\perp}."
+                                }
+                        ],
+                        "hint": "Multiply pressure by area.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Perpendicular Force (F_{\\perp})",
+                                        "es": "Fuerza perpendicular",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Pressure (P)",
+                                        "es": "Presión (P)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Area (A)",
+                                        "es": "Área (A)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "F_{\\perp} = P A",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "F_{\\perp} = \\frac{P}{A}",
+                                        "correct": false,
+                                        "whyWrong": "Divides pressure by area instead of multiplying P by A."
+                                },
+                                {
+                                        "tex": "F_{\\perp} = \\frac{A}{P}",
+                                        "correct": false,
+                                        "whyWrong": "Divides area by pressure instead of multiplying."
+                                },
+                                {
+                                        "tex": "F_{\\text{net}} = P A",
+                                        "correct": false,
+                                        "whyWrong": "Uses F_{\\text{net}} instead of perpendicular force F_{\\perp}."
+                                }
+                        ],
+                        "explanation": "F_{\\perp} = P · A isolates perpendicular force."
+                },
+                {
+                        "id": "em_pres_A",
+                        "subject": "em",
+                        "questionType": "Pressure • Solve for A",
+                        "segments": [
+                                {
+                                        "t": "A force of"
+                                },
+                                {
+                                        "t": "600 N",
+                                        "v": "F",
+                                        "sym": "F_{\\perp}",
+                                        "desc": "Perpendicular Force",
+                                        "esDesc": "Fuerza perpendicular"
+                                },
+                                {
+                                        "t": "produces pressure"
+                                },
+                                {
+                                        "t": "150 Pa.",
+                                        "v": "P",
+                                        "sym": "P",
+                                        "desc": "Pressure",
+                                        "esDesc": "Presión"
+                                },
+                                {
+                                        "t": "Find area A."
+                                }
+                        ],
+                        "hint": "Divide force by pressure.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Area (A)",
+                                        "es": "Área (A)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Pressure (P)",
+                                        "es": "Presión (P)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Perpendicular Force (F_{\\perp})",
+                                        "es": "Fuerza perpendicular",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "A = \\frac{F_{\\perp}}{P}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "A = P F_{\\perp}",
+                                        "correct": false,
+                                        "whyWrong": "Multiplies pressure by force instead of dividing F_{\\perp} by P."
+                                },
+                                {
+                                        "tex": "A = \\frac{P}{F_{\\perp}}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the fraction—dividing pressure by force instead of force by pressure."
+                                },
+                                {
+                                        "tex": "A = \\sqrt{\\frac{F_{\\perp}}{P}}",
+                                        "correct": false,
+                                        "whyWrong": "Takes a square root when area is linear in F_{\\perp}/P."
+                                }
+                        ],
+                        "explanation": "A = F_{\\perp} / P isolates area."
                 },
                 {
                         "id": "chem_mol_M",
@@ -1365,333 +2605,1131 @@
                         ],
                         "equations": [
                                 {
-                                        "tex": "M = \frac{n}{V}",
+                                        "tex": "M = \\frac{n}{V}",
                                         "correct": true
                                 },
                                 {
-                                        "tex": "M = \frac{P}{R T}",
+                                        "tex": "M = \\frac{V}{n}",
                                         "correct": false,
-                                        "whyWrong": "\frac{P}{RT} is a real molar concentration relation for an ideal gas, not from moles n and solution volume V."
+                                        "whyWrong": "Inverts moles and volume—giving liters per mole instead of molarity (mol/L)."
                                 },
                                 {
                                         "tex": "M = n V",
                                         "correct": false,
-                                        "whyWrong": "This non-existent product multiplies moles by liters instead of dividing."
+                                        "whyWrong": "Multiplies moles by liters instead of dividing n by V."
                                 },
                                 {
-                                        "tex": "M = \frac{V}{n}",
+                                        "tex": "M = \\frac{n}{m_{\\text{solv}}}",
                                         "correct": false,
-                                        "whyWrong": "This inverted ratio gives liters per mole rather than molarity (mol/L)."
+                                        "whyWrong": "Divides moles by solvent mass—which is molality, not molarity."
                                 }
                         ],
                         "explanation": "M = n / V directly solves for molarity."
                 },
-
                 {
-                                "id": "mech_kin_rest_vx",
-                                "subject": "mechanics",
-                                "questionType": "Kinematics • Implicit v_{x0}=0 • Solve for v_x",
-                                "segments": [
-                                                {
-                                                                "t": "A lab glider accelerates"
-                                                },
-                                                {
-                                                                "t": "from rest",
-                                                                "v": "vx0_imp",
-                                                                "sym": "v_{x0}",
-                                                                "desc": "Initial Velocity (from rest = 0 m/s)",
-                                                                "esDesc": "Velocidad inicial (desde el reposo = 0 m/s)",
-                                                                "implicitValue": "0.0 m/s"
-                                                },
-                                                {
-                                                                "t": "at"
-                                                },
-                                                {
-                                                                "t": "2.4 m/s²",
-                                                                "v": "ax",
-                                                                "sym": "a_x",
-                                                                "desc": "Acceleration",
-                                                                "esDesc": "Aceleración"
-                                                },
-                                                {
-                                                                "t": "for"
-                                                },
-                                                {
-                                                                "t": "3.5 s.",
-                                                                "v": "t",
-                                                                "sym": "t",
-                                                                "desc": "Time",
-                                                                "esDesc": "Tiempo"
-                                                },
-                                                {
-                                                                "t": "Find its final velocity v_x."
-                                                }
-                                ],
-                                "hint": "\"From rest\" gives an implicit initial velocity of v_{x0} = 0 m/s.",
-                                "unknownOptions": [
-                                                {
-                                                                "en": "Final Velocity (v_x)",
-                                                                "es": "Velocidad final (v_x)",
-                                                                "correct": true
-                                                },
-                                                {
-                                                                "en": "Initial Velocity (v_{x0})",
-                                                                "es": "Velocidad inicial (v_{x0})",
-                                                                "correct": false
-                                                },
-                                                {
-                                                                "en": "Acceleration (a_x)",
-                                                                "es": "Aceleración (a_x)",
-                                                                "correct": false
-                                                }
-                                ],
-                                "equations": [
-                                                {
-                                                                "tex": "v_x = v_{x0} + a_x t",
-                                                                "correct": true
-                                                },
-                                                {
-                                                                "tex": "v_x = \\sqrt{v_{x0}^2 + 2a_x t}",
-                                                                "correct": false,
-                                                                "whyWrong": "This formula is not valid with time t in place of displacement."
-                                                },
-                                                {
-                                                                "tex": "v_x = a_x / t",
-                                                                "correct": false,
-                                                                "whyWrong": "Dividing acceleration by time does not give velocity."
-                                                }
-                                ],
-                                "explanation": "\"From rest\" means v_{x0} = 0 m/s, so v_x = 0 + (2.4)(3.5) = 8.4 m/s."
+                        "id": "chem_mol_n",
+                        "subject": "chem",
+                        "questionType": "Molarity • Solve for n",
+                        "segments": [
+                                {
+                                        "t": "A"
+                                },
+                                {
+                                        "t": "2.00 L",
+                                        "v": "V",
+                                        "sym": "V",
+                                        "desc": "Solution Volume",
+                                        "esDesc": "Volumen de solución"
+                                },
+                                {
+                                        "t": "sample has molarity"
+                                },
+                                {
+                                        "t": "0.75 M.",
+                                        "v": "M",
+                                        "sym": "M",
+                                        "desc": "Molarity",
+                                        "esDesc": "Molaridad"
+                                },
+                                {
+                                        "t": "Find moles n."
+                                }
+                        ],
+                        "hint": "Multiply molarity by volume.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Moles (n)",
+                                        "es": "Moles (n)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Molarity (M)",
+                                        "es": "Molaridad (M)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Volume (V)",
+                                        "es": "Volumen (V)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "n = M V",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "n = \\frac{M}{V}",
+                                        "correct": false,
+                                        "whyWrong": "Divides molarity by volume instead of multiplying M by V."
+                                },
+                                {
+                                        "tex": "n = \\frac{V}{M}",
+                                        "correct": false,
+                                        "whyWrong": "Divides volume by molarity instead of multiplying."
+                                },
+                                {
+                                        "tex": "n = M + V",
+                                        "correct": false,
+                                        "whyWrong": "Adds molarity and volume together instead of multiplying."
+                                }
+                        ],
+                        "explanation": "n = M · V isolates moles."
                 },
                 {
-                                "id": "mech_kin_stop_ax",
-                                "subject": "mechanics",
-                                "questionType": "Kinematics • Implicit v_x=0 • Solve for a_x",
-                                "segments": [
-                                                {
-                                                                "t": "A sled moving at"
-                                                },
-                                                {
-                                                                "t": "12.0 m/s",
-                                                                "v": "vx0",
-                                                                "sym": "v_{x0}",
-                                                                "desc": "Initial Velocity",
-                                                                "esDesc": "Velocidad inicial"
-                                                },
-                                                {
-                                                                "t": "brakes until it"
-                                                },
-                                                {
-                                                                "t": "comes to a stop",
-                                                                "v": "vx_imp",
-                                                                "sym": "v_x",
-                                                                "desc": "Final Velocity (stop = 0 m/s)",
-                                                                "esDesc": "Velocidad final (parada = 0 m/s)",
-                                                                "implicitValue": "0.0 m/s"
-                                                },
-                                                {
-                                                                "t": "in"
-                                                },
-                                                {
-                                                                "t": "3.0 s.",
-                                                                "v": "t",
-                                                                "sym": "t",
-                                                                "desc": "Time",
-                                                                "esDesc": "Tiempo"
-                                                },
-                                                {
-                                                                "t": "Find acceleration a_x."
-                                                }
-                                ],
-                                "hint": "\"Comes to a stop\" means final velocity v_x = 0 m/s.",
-                                "unknownOptions": [
-                                                {
-                                                                "en": "Acceleration (a_x)",
-                                                                "es": "Aceleración (a_x)",
-                                                                "correct": true
-                                                },
-                                                {
-                                                                "en": "Final Velocity (v_x)",
-                                                                "es": "Velocidad final (v_x)",
-                                                                "correct": false
-                                                },
-                                                {
-                                                                "en": "Time (t)",
-                                                                "es": "Tiempo (t)",
-                                                                "correct": false
-                                                }
-                                ],
-                                "equations": [
-                                                {
-                                                                "tex": "a_x = \\frac{v_x - v_{x0}}{t}",
-                                                                "correct": true
-                                                },
-                                                {
-                                                                "tex": "t = \\frac{v_x - v_{x0}}{a_x}",
-                                                                "correct": false,
-                                                                "whyWrong": "This isolates time t rather than acceleration a_x."
-                                                },
-                                                {
-                                                                "tex": "a_x = \\frac{v_{x0}}{t^2}",
-                                                                "correct": false,
-                                                                "whyWrong": "Acceleration has units of m/s², not m/s³."
-                                                }
-                                ],
-                                "explanation": "Stopping sets v_x = 0 m/s, giving a_x = (0 - 12.0)/3.0 = -4.0 m/s²."
+                        "id": "chem_mol_V",
+                        "subject": "chem",
+                        "questionType": "Molarity • Solve for V",
+                        "segments": [
+                                {
+                                        "t": "A"
+                                },
+                                {
+                                        "t": "1.20 M",
+                                        "v": "M",
+                                        "sym": "M",
+                                        "desc": "Molarity",
+                                        "esDesc": "Molaridad"
+                                },
+                                {
+                                        "t": "solution contains"
+                                },
+                                {
+                                        "t": "0.60 mol",
+                                        "v": "n",
+                                        "sym": "n",
+                                        "desc": "Moles of Solute",
+                                        "esDesc": "Moles de soluto"
+                                },
+                                {
+                                        "t": "of solute. Find volume V."
+                                }
+                        ],
+                        "hint": "Divide moles by molarity.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Volume (V)",
+                                        "es": "Volumen (V)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Molarity (M)",
+                                        "es": "Molaridad (M)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Moles (n)",
+                                        "es": "Moles (n)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "V = \\frac{n}{M}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "V = M n",
+                                        "correct": false,
+                                        "whyWrong": "Multiplies molarity by moles instead of dividing n by M."
+                                },
+                                {
+                                        "tex": "V = \\frac{M}{n}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the fraction—dividing molarity by moles instead of moles by molarity."
+                                },
+                                {
+                                        "tex": "V = \\frac{n}{M^2}",
+                                        "correct": false,
+                                        "whyWrong": "Squares molarity M in the denominator."
+                                }
+                        ],
+                        "explanation": "V = n / M isolates volume."
                 },
                 {
-                                "id": "chem_cal_imp_copper_dT",
-                                "subject": "chem",
-                                "questionType": "Specific Heat • Implicit c_p (Copper) • Solve for \\Delta T",
-                                "segments": [
-                                                {
-                                                                "t": "A"
-                                                },
-                                                {
-                                                                "t": "250 g",
-                                                                "v": "m",
-                                                                "sym": "m",
-                                                                "desc": "Mass",
-                                                                "esDesc": "Masa"
-                                                },
-                                                {
-                                                                "t": "solid"
-                                                },
-                                                {
-                                                                "t": "copper",
-                                                                "v": "cp_imp",
-                                                                "sym": "c_p",
-                                                                "desc": "Specific Heat of Copper (≈ 0.385 J/(g·°C))",
-                                                                "esDesc": "Calor específico del cobre (≈ 0.385 J/(g·°C))",
-                                                                "implicitValue": "0.385 J/(g·°C)"
-                                                },
-                                                {
-                                                                "t": "block absorbs"
-                                                },
-                                                {
-                                                                "t": "1925 J",
-                                                                "v": "q",
-                                                                "sym": "q",
-                                                                "desc": "Heat",
-                                                                "esDesc": "Calor"
-                                                },
-                                                {
-                                                                "t": "of thermal energy. Find temperature change \\Delta T."
-                                                }
-                                ],
-                                "hint": "Look up the implicit specific heat of copper: c_p ≈ 0.385 J/(g·°C).",
-                                "unknownOptions": [
-                                                {
-                                                                "en": "Temperature Change (\\Delta T)",
-                                                                "es": "Cambio de temperatura (\\Delta T)",
-                                                                "correct": true
-                                                },
-                                                {
-                                                                "en": "Specific Heat (c_p)",
-                                                                "es": "Calor específico (c_p)",
-                                                                "correct": false
-                                                },
-                                                {
-                                                                "en": "Mass (m)",
-                                                                "es": "Masa (m)",
-                                                                "correct": false
-                                                }
-                                ],
-                                "equations": [
-                                                {
-                                                                "tex": "\\Delta T = \\frac{q}{m c_p}",
-                                                                "correct": true
-                                                },
-                                                {
-                                                                "tex": "q = m c_p \\Delta T",
-                                                                "correct": false,
-                                                                "whyWrong": "Heat q is not isolated on the left side."
-                                                },
-                                                {
-                                                                "tex": "c_p = \\frac{q}{m \\Delta T}",
-                                                                "correct": false,
-                                                                "whyWrong": "This isolates specific heat c_p instead of \\Delta T."
-                                                }
-                                ],
-                                "explanation": "Copper has implicit specific heat c_p ≈ 0.385 J/(g·°C), so \\Delta T = 1925 / (250 × 0.385) = 20.0 °C."
+                        "id": "chem_ig_P",
+                        "subject": "chem",
+                        "questionType": "Ideal Gas Law • Solve for P",
+                        "segments": [
+                                {
+                                        "t": "A gas has"
+                                },
+                                {
+                                        "t": "2.0 mol",
+                                        "v": "n",
+                                        "sym": "n",
+                                        "desc": "Moles",
+                                        "esDesc": "Moles"
+                                },
+                                {
+                                        "t": "in"
+                                },
+                                {
+                                        "t": "10.0 L",
+                                        "v": "V",
+                                        "sym": "V",
+                                        "desc": "Volume",
+                                        "esDesc": "Volumen"
+                                },
+                                {
+                                        "t": "at"
+                                },
+                                {
+                                        "t": "300 K.",
+                                        "v": "T",
+                                        "sym": "T",
+                                        "desc": "Temperature",
+                                        "esDesc": "Temperatura"
+                                },
+                                {
+                                        "t": "Find pressure P."
+                                }
+                        ],
+                        "hint": "Solve PV = nRT for P.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Pressure (P)",
+                                        "es": "Presión (P)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Volume (V)",
+                                        "es": "Volumen (V)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Temperature (T)",
+                                        "es": "Temperatura (T)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "P = \\frac{nRT}{V}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "P = \\frac{nR}{VT}",
+                                        "correct": false,
+                                        "whyWrong": "Puts temperature T in the denominator instead of multiplying nRT in the numerator."
+                                },
+                                {
+                                        "tex": "P = \\frac{VT}{nR}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the Ideal Gas Law expression."
+                                },
+                                {
+                                        "tex": "P = \\frac{nT}{VR}",
+                                        "correct": false,
+                                        "whyWrong": "Moves gas constant R into the denominator."
+                                }
+                        ],
+                        "explanation": "P = nRT / V isolates pressure."
                 },
                 {
-                                "id": "chem_cal_imp_water_q",
-                                "subject": "chem",
-                                "questionType": "Specific Heat • Implicit c_p (Liquid Water) • Solve for q",
-                                "segments": [
-                                                {
-                                                                "t": "A"
-                                                },
-                                                {
-                                                                "t": "120 g",
-                                                                "v": "m",
-                                                                "sym": "m",
-                                                                "desc": "Mass",
-                                                                "esDesc": "Masa"
-                                                },
-                                                {
-                                                                "t": "sample of"
-                                                },
-                                                {
-                                                                "t": "liquid water",
-                                                                "v": "cp_imp",
-                                                                "sym": "c_p",
-                                                                "desc": "Specific Heat of Liquid Water (4.184 J/(g·°C))",
-                                                                "esDesc": "Calor específico del agua líquida (4.184 J/(g·°C))",
-                                                                "implicitValue": "4.184 J/(g·°C)"
-                                                },
-                                                {
-                                                                "t": "warms by"
-                                                },
-                                                {
-                                                                "t": "15.0 °C.",
-                                                                "v": "dT",
-                                                                "sym": "\\Delta T",
-                                                                "desc": "Temperature Change",
-                                                                "esDesc": "Cambio de temperatura"
-                                                },
-                                                {
-                                                                "t": "Find heat q."
-                                                }
-                                ],
-                                "hint": "Liquid water has an implicit specific heat of c_p = 4.184 J/(g·°C).",
-                                "unknownOptions": [
-                                                {
-                                                                "en": "Heat (q)",
-                                                                "es": "Calor (q)",
-                                                                "correct": true
-                                                },
-                                                {
-                                                                "en": "Specific Heat (c_p)",
-                                                                "es": "Calor específico (c_p)",
-                                                                "correct": false
-                                                },
-                                                {
-                                                                "en": "Temperature Change (\\Delta T)",
-                                                                "es": "Cambio de temperatura (\\Delta T)",
-                                                                "correct": false
-                                                }
-                                ],
-                                "equations": [
-                                                {
-                                                                "tex": "q = m c_p \\Delta T",
-                                                                "correct": true
-                                                },
-                                                {
-                                                                "tex": "\\Delta T = \\frac{q}{m c_p}",
-                                                                "correct": false,
-                                                                "whyWrong": "This isolates temperature change \\Delta T, not heat q."
-                                                },
-                                                {
-                                                                "tex": "m = \\frac{q}{c_p \\Delta T}",
-                                                                "correct": false,
-                                                                "whyWrong": "This isolates mass m, not heat q."
-                                                }
-                                ],
-                                "explanation": "Liquid water provides implicit c_p = 4.184 J/(g·°C), giving q = 120 × 4.184 × 15.0 = 7531.2 J."
+                        "id": "chem_ig_V",
+                        "subject": "chem",
+                        "questionType": "Ideal Gas Law • Solve for V",
+                        "segments": [
+                                {
+                                        "t": "A gas has"
+                                },
+                                {
+                                        "t": "1.5 mol",
+                                        "v": "n",
+                                        "sym": "n",
+                                        "desc": "Moles",
+                                        "esDesc": "Moles"
+                                },
+                                {
+                                        "t": "at"
+                                },
+                                {
+                                        "t": "2.0 atm",
+                                        "v": "P",
+                                        "sym": "P",
+                                        "desc": "Pressure",
+                                        "esDesc": "Presión"
+                                },
+                                {
+                                        "t": "and"
+                                },
+                                {
+                                        "t": "400 K.",
+                                        "v": "T",
+                                        "sym": "T",
+                                        "desc": "Temperature",
+                                        "esDesc": "Temperatura"
+                                },
+                                {
+                                        "t": "Find volume V."
+                                }
+                        ],
+                        "hint": "Solve PV = nRT for V.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Volume (V)",
+                                        "es": "Volumen (V)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Pressure (P)",
+                                        "es": "Presión (P)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Moles (n)",
+                                        "es": "Moles (n)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "V = \\frac{nRT}{P}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "V = \\frac{PV}{nT}",
+                                        "correct": false,
+                                        "whyWrong": "Leaves V on the right side and omits R."
+                                },
+                                {
+                                        "tex": "V = \\frac{P}{nRT}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the fraction—putting pressure P in the numerator."
+                                },
+                                {
+                                        "tex": "V = \\frac{nRT}{P^2}",
+                                        "correct": false,
+                                        "whyWrong": "Squares pressure P in the denominator."
+                                }
+                        ],
+                        "explanation": "V = nRT / P isolates volume."
+                },
+                {
+                        "id": "chem_ig_n",
+                        "subject": "chem",
+                        "questionType": "Ideal Gas Law • Solve for n",
+                        "segments": [
+                                {
+                                        "t": "A"
+                                },
+                                {
+                                        "t": "5.0 L",
+                                        "v": "V",
+                                        "sym": "V",
+                                        "desc": "Volume",
+                                        "esDesc": "Volumen"
+                                },
+                                {
+                                        "t": "tank is at"
+                                },
+                                {
+                                        "t": "3.0 atm",
+                                        "v": "P",
+                                        "sym": "P",
+                                        "desc": "Pressure",
+                                        "esDesc": "Presión"
+                                },
+                                {
+                                        "t": "and"
+                                },
+                                {
+                                        "t": "300 K.",
+                                        "v": "T",
+                                        "sym": "T",
+                                        "desc": "Temperature",
+                                        "esDesc": "Temperatura"
+                                },
+                                {
+                                        "t": "Find moles n."
+                                }
+                        ],
+                        "hint": "Solve PV = nRT for n.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Moles (n)",
+                                        "es": "Moles (n)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Pressure (P)",
+                                        "es": "Presión (P)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Volume (V)",
+                                        "es": "Volumen (V)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "n = \\frac{PV}{RT}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "n = \\frac{nRT}{PV}",
+                                        "correct": false,
+                                        "whyWrong": "Leaves n on the right side instead of isolating it."
+                                },
+                                {
+                                        "tex": "n = \\frac{RT}{PV}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the fraction—putting RT in the numerator and PV in the denominator."
+                                },
+                                {
+                                        "tex": "n = \\frac{PVR}{T}",
+                                        "correct": false,
+                                        "whyWrong": "Multiplies by R in the numerator and divides only by T."
+                                }
+                        ],
+                        "explanation": "n = PV / (RT) isolates moles."
+                },
+                {
+                        "id": "chem_ig_T",
+                        "subject": "chem",
+                        "questionType": "Ideal Gas Law • Solve for T",
+                        "segments": [
+                                {
+                                        "t": "A"
+                                },
+                                {
+                                        "t": "2.0 mol",
+                                        "v": "n",
+                                        "sym": "n",
+                                        "desc": "Moles",
+                                        "esDesc": "Moles"
+                                },
+                                {
+                                        "t": "sample in"
+                                },
+                                {
+                                        "t": "8.2 L",
+                                        "v": "V",
+                                        "sym": "V",
+                                        "desc": "Volume",
+                                        "esDesc": "Volumen"
+                                },
+                                {
+                                        "t": "is at"
+                                },
+                                {
+                                        "t": "3.0 atm.",
+                                        "v": "P",
+                                        "sym": "P",
+                                        "desc": "Pressure",
+                                        "esDesc": "Presión"
+                                },
+                                {
+                                        "t": "Find temperature T."
+                                }
+                        ],
+                        "hint": "Solve PV = nRT for T.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Temperature (T)",
+                                        "es": "Temperatura (T)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Moles (n)",
+                                        "es": "Moles (n)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Volume (V)",
+                                        "es": "Volumen (V)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "T = \\frac{PV}{nR}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "T = \\frac{nR}{PV}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the fraction—putting nR in the numerator instead of PV."
+                                },
+                                {
+                                        "tex": "T = \\frac{PV}{n}",
+                                        "correct": false,
+                                        "whyWrong": "Omits the ideal gas constant R in the denominator."
+                                },
+                                {
+                                        "tex": "T = \\frac{PR}{nV}",
+                                        "correct": false,
+                                        "whyWrong": "Places gas constant R in the numerator instead of the denominator."
+                                }
+                        ],
+                        "explanation": "T = PV / (nR) isolates temperature."
+                },
+                {
+                        "id": "chem_cal_q",
+                        "subject": "chem",
+                        "questionType": "Calorimetry • Solve for q",
+                        "segments": [
+                                {
+                                        "t": "A"
+                                },
+                                {
+                                        "t": "150 g",
+                                        "v": "m",
+                                        "sym": "m",
+                                        "desc": "Mass",
+                                        "esDesc": "Masa"
+                                },
+                                {
+                                        "t": "sample with specific heat"
+                                },
+                                {
+                                        "t": "4.184 J/(g·°C)",
+                                        "v": "cp",
+                                        "sym": "c_p",
+                                        "desc": "Specific Heat",
+                                        "esDesc": "Calor específico"
+                                },
+                                {
+                                        "t": "warms by"
+                                },
+                                {
+                                        "t": "20.0 °C.",
+                                        "v": "dT",
+                                        "sym": "\\Delta T",
+                                        "desc": "Temperature Change",
+                                        "esDesc": "Cambio de temperatura"
+                                },
+                                {
+                                        "t": "Find heat q."
+                                }
+                        ],
+                        "hint": "Use q = m c_p \\Delta T.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Heat (q)",
+                                        "es": "Calor (q)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Mass (m)",
+                                        "es": "Masa (m)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Temperature Change (\\Delta T)",
+                                        "es": "Cambio de temperatura",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "q = m c_p \\Delta T",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "q = \\frac{m c_p}{\\Delta T}",
+                                        "correct": false,
+                                        "whyWrong": "Divides by \\Delta T instead of multiplying by \\Delta T."
+                                },
+                                {
+                                        "tex": "q = m \\Delta T",
+                                        "correct": false,
+                                        "whyWrong": "Omits specific heat c_p from the calorimetry equation."
+                                },
+                                {
+                                        "tex": "q = \\frac{\\Delta T}{m c_p}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the product—putting \\Delta T in the numerator and m c_p in the denominator."
+                                }
+                        ],
+                        "explanation": "q = m c_p \\Delta T directly calculates heat."
+                },
+                {
+                        "id": "chem_cal_m",
+                        "subject": "chem",
+                        "questionType": "Calorimetry • Solve for m",
+                        "segments": [
+                                {
+                                        "t": "Absorbing"
+                                },
+                                {
+                                        "t": "1800 J",
+                                        "v": "q",
+                                        "sym": "q",
+                                        "desc": "Heat",
+                                        "esDesc": "Calor"
+                                },
+                                {
+                                        "t": "raises temperature by"
+                                },
+                                {
+                                        "t": "15.0 °C",
+                                        "v": "dT",
+                                        "sym": "\\Delta T",
+                                        "desc": "Temperature Change",
+                                        "esDesc": "Cambio de temperatura"
+                                },
+                                {
+                                        "t": "with specific heat"
+                                },
+                                {
+                                        "t": "0.90 J/(g·°C).",
+                                        "v": "cp",
+                                        "sym": "c_p",
+                                        "desc": "Specific Heat",
+                                        "esDesc": "Calor específico"
+                                },
+                                {
+                                        "t": "Find mass m."
+                                }
+                        ],
+                        "hint": "Divide q by c_p \\Delta T.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Mass (m)",
+                                        "es": "Masa (m)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Heat (q)",
+                                        "es": "Calor (q)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Specific Heat (c_p)",
+                                        "es": "Calor específico",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "m = \\frac{q}{c_p \\Delta T}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "m = \\frac{q \\Delta T}{c_p}",
+                                        "correct": false,
+                                        "whyWrong": "Multiplies by \\Delta T in the numerator instead of dividing by c_p \\Delta T."
+                                },
+                                {
+                                        "tex": "m = \\frac{c_p \\Delta T}{q}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the fraction—putting c_p \\Delta T in the numerator instead of q."
+                                },
+                                {
+                                        "tex": "m = \\frac{q}{c_p}",
+                                        "correct": false,
+                                        "whyWrong": "Omits temperature change \\Delta T from the denominator."
+                                }
+                        ],
+                        "explanation": "m = q / (c_p \\Delta T) isolates mass."
+                },
+                {
+                        "id": "chem_cal_cp",
+                        "subject": "chem",
+                        "questionType": "Calorimetry • Solve for c_p",
+                        "segments": [
+                                {
+                                        "t": "A"
+                                },
+                                {
+                                        "t": "200 g",
+                                        "v": "m",
+                                        "sym": "m",
+                                        "desc": "Mass",
+                                        "esDesc": "Masa"
+                                },
+                                {
+                                        "t": "sample absorbs"
+                                },
+                                {
+                                        "t": "900 J",
+                                        "v": "q",
+                                        "sym": "q",
+                                        "desc": "Heat",
+                                        "esDesc": "Calor"
+                                },
+                                {
+                                        "t": "and warms by"
+                                },
+                                {
+                                        "t": "10.0 °C.",
+                                        "v": "dT",
+                                        "sym": "\\Delta T",
+                                        "desc": "Temperature Change",
+                                        "esDesc": "Cambio de temperatura"
+                                },
+                                {
+                                        "t": "Find specific heat c_p."
+                                }
+                        ],
+                        "hint": "Divide q by m \\Delta T.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Specific Heat (c_p)",
+                                        "es": "Calor específico",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Heat (q)",
+                                        "es": "Calor (q)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Mass (m)",
+                                        "es": "Masa (m)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "c_p = \\frac{q}{m \\Delta T}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "c_p = \\frac{q m}{\\Delta T}",
+                                        "correct": false,
+                                        "whyWrong": "Multiplies by mass m in the numerator instead of dividing by m."
+                                },
+                                {
+                                        "tex": "c_p = \\frac{m \\Delta T}{q}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the fraction—putting m \\Delta T in the numerator instead of q."
+                                },
+                                {
+                                        "tex": "c_p = \\frac{q}{m}",
+                                        "correct": false,
+                                        "whyWrong": "Omits temperature change \\Delta T from the denominator."
+                                }
+                        ],
+                        "explanation": "c_p = q / (m \\Delta T) isolates specific heat."
+                },
+                {
+                        "id": "chem_cal_dT",
+                        "subject": "chem",
+                        "questionType": "Calorimetry • Solve for \\Delta T",
+                        "segments": [
+                                {
+                                        "t": "A"
+                                },
+                                {
+                                        "t": "100 g",
+                                        "v": "m",
+                                        "sym": "m",
+                                        "desc": "Mass",
+                                        "esDesc": "Masa"
+                                },
+                                {
+                                        "t": "sample with specific heat"
+                                },
+                                {
+                                        "t": "2.0 J/(g·°C)",
+                                        "v": "cp",
+                                        "sym": "c_p",
+                                        "desc": "Specific Heat",
+                                        "esDesc": "Calor específico"
+                                },
+                                {
+                                        "t": "absorbs"
+                                },
+                                {
+                                        "t": "1200 J.",
+                                        "v": "q",
+                                        "sym": "q",
+                                        "desc": "Heat",
+                                        "esDesc": "Calor"
+                                },
+                                {
+                                        "t": "Find temperature change \\Delta T."
+                                }
+                        ],
+                        "hint": "Divide q by m c_p.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Temperature Change (\\Delta T)",
+                                        "es": "Cambio de temperatura",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Heat (q)",
+                                        "es": "Calor (q)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Specific Heat (c_p)",
+                                        "es": "Calor específico",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "\\Delta T = \\frac{q}{m c_p}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "\\Delta T = \\frac{m c_p}{q}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the fraction—putting m c_p in the numerator instead of q."
+                                },
+                                {
+                                        "tex": "\\Delta T = \\frac{q c_p}{m}",
+                                        "correct": false,
+                                        "whyWrong": "Multiplies by c_p in the numerator instead of dividing by c_p."
+                                },
+                                {
+                                        "tex": "\\Delta T = \\frac{q}{m}",
+                                        "correct": false,
+                                        "whyWrong": "Omits specific heat c_p from the denominator."
+                                }
+                        ],
+                        "explanation": "\\Delta T = q / (m c_p) isolates temperature change."
+                },
+                {
+                        "id": "mech_kin_rest_vx",
+                        "subject": "mechanics",
+                        "questionType": "Kinematics • Implicit v_{x0}=0 • Solve for v_x",
+                        "segments": [
+                                {
+                                        "t": "A lab glider accelerates"
+                                },
+                                {
+                                        "t": "from rest",
+                                        "v": "vx0_imp",
+                                        "sym": "v_{x0}",
+                                        "desc": "Initial Velocity (from rest = 0 m/s)",
+                                        "esDesc": "Velocidad inicial (desde el reposo = 0 m/s)",
+                                        "implicitValue": "0.0 m/s"
+                                },
+                                {
+                                        "t": "at"
+                                },
+                                {
+                                        "t": "2.4 m/s²",
+                                        "v": "ax",
+                                        "sym": "a_x",
+                                        "desc": "Acceleration",
+                                        "esDesc": "Aceleración"
+                                },
+                                {
+                                        "t": "for"
+                                },
+                                {
+                                        "t": "3.5 s.",
+                                        "v": "t",
+                                        "sym": "t",
+                                        "desc": "Time",
+                                        "esDesc": "Tiempo"
+                                },
+                                {
+                                        "t": "Find its final velocity v_x."
+                                }
+                        ],
+                        "hint": "\"From rest\" gives an implicit initial velocity of v_{x0} = 0 m/s.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Final Velocity (v_x)",
+                                        "es": "Velocidad final (v_x)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Initial Velocity (v_{x0})",
+                                        "es": "Velocidad inicial (v_{x0})",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Acceleration (a_x)",
+                                        "es": "Aceleración (a_x)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "v_x = v_{x0} + a_x t",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "v_x = v_{x0} - a_x t",
+                                        "correct": false,
+                                        "whyWrong": "Uses a minus sign instead of adding a_x t."
+                                },
+                                {
+                                        "tex": "v_x = v_{x0} + a_x t^2",
+                                        "correct": false,
+                                        "whyWrong": "Squares time t on the velocity term."
+                                },
+                                {
+                                        "tex": "v_{x0} = v_x - a_x t",
+                                        "correct": false,
+                                        "whyWrong": "Isolates initial velocity v_{x0} instead of final velocity v_x."
+                                }
+                        ],
+                        "explanation": "\"From rest\" means v_{x0} = 0 m/s, so v_x = 0 + (2.4)(3.5) = 8.4 m/s."
+                },
+                {
+                        "id": "mech_kin_stop_ax",
+                        "subject": "mechanics",
+                        "questionType": "Kinematics • Implicit v_x=0 • Solve for a_x",
+                        "segments": [
+                                {
+                                        "t": "A sled moving at"
+                                },
+                                {
+                                        "t": "12.0 m/s",
+                                        "v": "vx0",
+                                        "sym": "v_{x0}",
+                                        "desc": "Initial Velocity",
+                                        "esDesc": "Velocidad inicial"
+                                },
+                                {
+                                        "t": "brakes until it"
+                                },
+                                {
+                                        "t": "comes to a stop",
+                                        "v": "vx_imp",
+                                        "sym": "v_x",
+                                        "desc": "Final Velocity (stop = 0 m/s)",
+                                        "esDesc": "Velocidad final (parada = 0 m/s)",
+                                        "implicitValue": "0.0 m/s"
+                                },
+                                {
+                                        "t": "in"
+                                },
+                                {
+                                        "t": "3.0 s.",
+                                        "v": "t",
+                                        "sym": "t",
+                                        "desc": "Time",
+                                        "esDesc": "Tiempo"
+                                },
+                                {
+                                        "t": "Find acceleration a_x."
+                                }
+                        ],
+                        "hint": "\"Comes to a stop\" means final velocity v_x = 0 m/s.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Acceleration (a_x)",
+                                        "es": "Aceleración (a_x)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Final Velocity (v_x)",
+                                        "es": "Velocidad final (v_x)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Time (t)",
+                                        "es": "Tiempo (t)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "a_x = \\frac{v_x - v_{x0}}{t}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "a_x = \\frac{v_x + v_{x0}}{t}",
+                                        "correct": false,
+                                        "whyWrong": "Adds velocities instead of taking v_x - v_{x0}."
+                                },
+                                {
+                                        "tex": "a_x = t(v_x - v_{x0})",
+                                        "correct": false,
+                                        "whyWrong": "Multiplies by time t instead of dividing by t."
+                                },
+                                {
+                                        "tex": "a_x = \\frac{v_{x0}}{t}",
+                                        "correct": false,
+                                        "whyWrong": "Omits final velocity v_x from the numerator (v_x - v_{x0})."
+                                }
+                        ],
+                        "explanation": "Stopping sets v_x = 0 m/s, giving a_x = (0 - 12.0)/3.0 = -4.0 m/s²."
+                },
+                {
+                        "id": "chem_cal_imp_copper_dT",
+                        "subject": "chem",
+                        "questionType": "Specific Heat • Implicit c_p (Copper) • Solve for \\Delta T",
+                        "segments": [
+                                {
+                                        "t": "A"
+                                },
+                                {
+                                        "t": "250 g",
+                                        "v": "m",
+                                        "sym": "m",
+                                        "desc": "Mass",
+                                        "esDesc": "Masa"
+                                },
+                                {
+                                        "t": "solid"
+                                },
+                                {
+                                        "t": "copper",
+                                        "v": "cp_imp",
+                                        "sym": "c_p",
+                                        "desc": "Specific Heat of Copper (≈ 0.385 J/(g·°C))",
+                                        "esDesc": "Calor específico del cobre (≈ 0.385 J/(g·°C))",
+                                        "implicitValue": "0.385 J/(g·°C)"
+                                },
+                                {
+                                        "t": "block absorbs"
+                                },
+                                {
+                                        "t": "1925 J",
+                                        "v": "q",
+                                        "sym": "q",
+                                        "desc": "Heat",
+                                        "esDesc": "Calor"
+                                },
+                                {
+                                        "t": "of thermal energy. Find temperature change \\Delta T."
+                                }
+                        ],
+                        "hint": "Look up the implicit specific heat of copper: c_p ≈ 0.385 J/(g·°C).",
+                        "unknownOptions": [
+                                {
+                                        "en": "Temperature Change (\\Delta T)",
+                                        "es": "Cambio de temperatura (\\Delta T)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Specific Heat (c_p)",
+                                        "es": "Calor específico (c_p)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Mass (m)",
+                                        "es": "Masa (m)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "\\Delta T = \\frac{q}{m c_p}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "\\Delta T = \\frac{m c_p}{q}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the fraction—putting m c_p in the numerator instead of q."
+                                },
+                                {
+                                        "tex": "\\Delta T = \\frac{q c_p}{m}",
+                                        "correct": false,
+                                        "whyWrong": "Multiplies by c_p in the numerator instead of dividing by c_p."
+                                },
+                                {
+                                        "tex": "\\Delta T = \\frac{q}{m}",
+                                        "correct": false,
+                                        "whyWrong": "Omits copper's specific heat c_p from the denominator."
+                                }
+                        ],
+                        "explanation": "Copper has implicit specific heat c_p ≈ 0.385 J/(g·°C), so \\Delta T = 1925 / (250 × 0.385) = 20.0 °C."
+                },
+                {
+                        "id": "chem_cal_imp_water_q",
+                        "subject": "chem",
+                        "questionType": "Specific Heat • Implicit c_p (Liquid Water) • Solve for q",
+                        "segments": [
+                                {
+                                        "t": "A"
+                                },
+                                {
+                                        "t": "120 g",
+                                        "v": "m",
+                                        "sym": "m",
+                                        "desc": "Mass",
+                                        "esDesc": "Masa"
+                                },
+                                {
+                                        "t": "sample of"
+                                },
+                                {
+                                        "t": "liquid water",
+                                        "v": "cp_imp",
+                                        "sym": "c_p",
+                                        "desc": "Specific Heat of Liquid Water (4.184 J/(g·°C))",
+                                        "esDesc": "Calor específico del agua líquida (4.184 J/(g·°C))",
+                                        "implicitValue": "4.184 J/(g·°C)"
+                                },
+                                {
+                                        "t": "warms by"
+                                },
+                                {
+                                        "t": "15.0 °C.",
+                                        "v": "dT",
+                                        "sym": "\\Delta T",
+                                        "desc": "Temperature Change",
+                                        "esDesc": "Cambio de temperatura"
+                                },
+                                {
+                                        "t": "Find heat q."
+                                }
+                        ],
+                        "hint": "Liquid water has an implicit specific heat of c_p = 4.184 J/(g·°C).",
+                        "unknownOptions": [
+                                {
+                                        "en": "Heat (q)",
+                                        "es": "Calor (q)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Specific Heat (c_p)",
+                                        "es": "Calor específico (c_p)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Temperature Change (\\Delta T)",
+                                        "es": "Cambio de temperatura (\\Delta T)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "q = m c_p \\Delta T",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "q = \\frac{m c_p}{\\Delta T}",
+                                        "correct": false,
+                                        "whyWrong": "Divides by \\Delta T instead of multiplying by \\Delta T."
+                                },
+                                {
+                                        "tex": "q = m \\Delta T",
+                                        "correct": false,
+                                        "whyWrong": "Omits liquid water's specific heat c_p."
+                                },
+                                {
+                                        "tex": "q = \\frac{\\Delta T}{m c_p}",
+                                        "correct": false,
+                                        "whyWrong": "Inverts the calorimetry formula."
+                                }
+                        ],
+                        "explanation": "Liquid water provides implicit c_p = 4.184 J/(g·°C), giving q = 120 × 4.184 × 15.0 = 7531.2 J."
                 }
-
         ]
 };
 
@@ -2363,7 +4401,9 @@
       panel.classList.remove("hidden");
       const grid = document.getElementById("equations-grid");
       grid.innerHTML = "";
-      (state.currentQuestion.equations || []).forEach(eq => {
+      const eqList = [...(state.currentQuestion.equations || [])];
+      eqList.sort((a, b) => String(a.tex).localeCompare(String(b.tex)));
+      eqList.forEach(eq => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "p-3.5 rounded-xl bg-slate-950 border border-slate-700 hover:border-emerald-400 text-white text-base";
