@@ -208,8 +208,8 @@ const REALMS = [
         { id: 'keytar',      name: 'Synthwave Keytar',      rarity: 'Epic',      icon: '🎹', desc: '80s harmonic wave synthesizer.' }
       ],
       pets: [
-        { id: 'none',            name: 'No Companion',         rarity: 'Common',    icon: '🚫', desc: 'Fight solo without a companion pet.' },
-        { id: 'robson',          name: 'Dobson',               rarity: 'Legendary', icon: '🐶', desc: 'Fluffy pure-white curly pup with a pink collar.' },
+        { id: 'none',            name: 'No Companion',         rarity: 'Common',    icon: '🚫', desc: 'Heh, I work alone, kid.' },
+        { id: 'robson',          name: 'Robson',               rarity: 'Legendary', icon: '🐶', desc: 'Fluffy pure-white curly pup with a pink collar.' },
         { id: 'balerion',        name: 'Balerion',             rarity: 'Mythic',    icon: '🐈‍⬛', desc: 'Sleek black kitty with bright green eyes.' },
         { id: 'puppy',           name: 'Golden Pup',           rarity: 'Common',    icon: '🐶', desc: 'Loyal floppy-eared adventure pup.' },
         { id: 'weiner_dog',      name: 'Dachshund Dash',       rarity: 'Rare',      icon: '🌭', desc: 'Long-bodied wiener dog with boundless energy.' },
@@ -254,6 +254,12 @@ const REALMS = [
         { id: 'royal_pony',      name: 'Royal Alicorn',        rarity: 'Mythic',    icon: '👑', desc: 'Winged & horned celestial alicorn.' },
         { id: 'strawberry_ele',  name: 'Berry Elephant',       rarity: 'Legendary', icon: '🐘', desc: 'Seed-speckled pink strawberry elephant.' },
         { id: 'mini_dragon',        name: 'Ember Wyrmling',       rarity: 'Mythic',    icon: '🐉', desc: 'Adorable chibi pastel-mint baby dragon.' },
+        { id: 'ice_spiderling',     name: 'Ice Spiderling',       rarity: 'Epic',      icon: '🕷️', desc: 'Frosted baby spider with bright glacial eyes.' },
+        { id: 'ember_gheist',       name: 'Ember Gheist',         rarity: 'Epic',      icon: '🔥', desc: 'Tiny hooded pyre spirit floating beside you.' },
+        { id: 'magma_salamander',   name: 'Magma Salamander',     rarity: 'Legendary', icon: '🦎', desc: 'Obsidian lizard with glowing molten spots.' },
+        { id: 'honey_hornet',       name: 'Honey Hornet',         rarity: 'Rare',      icon: '🐝', desc: 'Bouncy moss-green & black jungle hornet cub.' },
+        { id: 'crystal_fox',        name: 'Crystal Fox',          rarity: 'Legendary', icon: '🦊', desc: 'Translucent ice-crystal kitsune companion.' },
+        { id: 'frost_wisp',         name: 'Frost Wisp',           rarity: 'Rare',      icon: '❄️', desc: 'Orbiting spirit of glacial starlight.' },
         { id: 'snowball_pet',       name: 'Snowball Pet',         rarity: 'Common',    icon: '⚪', seasonal: 'christmas', desc: 'Chilly bouncing snowball buddy with rosy cheeks.' },
         { id: 'snowman_pet',        name: 'Frosty Snowman',       rarity: 'Rare',      icon: '⛄', seasonal: 'christmas', desc: 'Jolly three-tier snowman with a carrot nose & top hat.' },
         { id: 'present_pet',        name: 'Holiday Present Box',  rarity: 'Epic',      icon: '🎁', seasonal: 'christmas', desc: 'Bouncing wrapped gift box tied with a golden ribbon.' },
