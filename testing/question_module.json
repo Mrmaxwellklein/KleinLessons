@@ -63,14 +63,19 @@
           "correct": true
         },
         {
-          "tex": "v_{x0} = v_x - a_x t",
+          "tex": "v_x = v_{x0} - a_x t",
           "correct": false,
-          "whyWrong": "This isolates initial velocity v_{x0}."
+          "whyWrong": "Uses a minus sign instead of adding a_x t during acceleration."
         },
         {
-          "tex": "a_x = \\frac{v_x - v_{x0}}{t}",
+          "tex": "v_{x0} = v_x - a_x t",
           "correct": false,
-          "whyWrong": "This isolates acceleration a_x."
+          "whyWrong": "Isolates initial velocity v_{x0} instead of final velocity v_x."
+        },
+        {
+          "tex": "v_x = v_{x0} + a_x t^2",
+          "correct": false,
+          "whyWrong": "Squares time t on the velocity term, which is dimensionally inconsistent."
         }
       ],
       "explanation": "v_x = v_{x0} + a_x t directly solves for final velocity."
@@ -138,14 +143,19 @@
           "correct": true
         },
         {
-          "tex": "v_x = v_{x0} + a_x t",
+          "tex": "v_{x0} = v_x + a_x t",
           "correct": false,
-          "whyWrong": "v_{x0} is not isolated on the left side."
+          "whyWrong": "Adds a_x t instead of subtracting it when solving backward for v_{x0}."
         },
         {
-          "tex": "t = \\frac{v_x - v_{x0}}{a_x}",
+          "tex": "v_x = v_{x0} + a_x t",
           "correct": false,
-          "whyWrong": "This isolates time t."
+          "whyWrong": "A real kinematic equation, but v_{x0} is not isolated on the left side."
+        },
+        {
+          "tex": "v_{x0} = \\frac{v_x - a_x}{t}",
+          "correct": false,
+          "whyWrong": "Divides by t instead of multiplying a_x by t before subtracting."
         }
       ],
       "explanation": "v_{x0} = v_x - a_x t isolates initial velocity."
@@ -213,14 +223,19 @@
           "correct": true
         },
         {
-          "tex": "t = \\frac{v_x - v_{x0}}{a_x}",
+          "tex": "a_x = \\frac{v_x + v_{x0}}{t}",
           "correct": false,
-          "whyWrong": "This isolates time t."
+          "whyWrong": "Adds velocities instead of finding the change in velocity (v_x - v_{x0})."
         },
         {
-          "tex": "v_x = v_{x0} + a_x t",
+          "tex": "a_x = \\frac{v_x - v_{x0}}{a_x}",
           "correct": false,
-          "whyWrong": "This is not solved for a_x."
+          "whyWrong": "Divides by acceleration rather than time t."
+        },
+        {
+          "tex": "a_x = t(v_x - v_{x0})",
+          "correct": false,
+          "whyWrong": "Multiplies by time t instead of dividing the velocity change by t."
         }
       ],
       "explanation": "a_x = (v_x - v_{x0}) / t solves for acceleration."
@@ -288,14 +303,19 @@
           "correct": true
         },
         {
-          "tex": "a_x = \\frac{v_x - v_{x0}}{t}",
+          "tex": "t = \\frac{v_x + v_{x0}}{a_x}",
           "correct": false,
-          "whyWrong": "This isolates acceleration a_x."
+          "whyWrong": "Adds initial and final velocities instead of taking their difference."
         },
         {
-          "tex": "v_{x0} = v_x - a_x t",
+          "tex": "t = \\frac{a_x}{v_x - v_{x0}}",
           "correct": false,
-          "whyWrong": "This isolates initial velocity v_{x0}."
+          "whyWrong": "Inverts the fraction—putting acceleration in the numerator instead of the denominator."
+        },
+        {
+          "tex": "t = a_x(v_x - v_{x0})",
+          "correct": false,
+          "whyWrong": "Multiplies by a_x instead of dividing by acceleration."
         }
       ],
       "explanation": "t = (v_x - v_{x0}) / a_x solves for elapsed time."
@@ -373,14 +393,19 @@
           "correct": true
         },
         {
-          "tex": "v_x = v_{x0} + a_x t",
+          "tex": "x = x_0 + v_{x0}t + a_x t^2",
           "correct": false,
-          "whyWrong": "This solves for velocity, not position x."
+          "whyWrong": "Omits the \\tfrac{1}{2} factor in front of the constant-acceleration term."
         },
         {
-          "tex": "v_x^2 = v_{x0}^2 + 2a_x(x - x_0)",
+          "tex": "x = x_0 + v_{x0}t - \\tfrac{1}{2}a_x t^2",
           "correct": false,
-          "whyWrong": "Position x is not isolated here."
+          "whyWrong": "Subtracts the acceleration displacement instead of adding it."
+        },
+        {
+          "tex": "x = v_{x0}t + \\tfrac{1}{2}a_x t^2",
+          "correct": false,
+          "whyWrong": "Drops initial position x_0 from the position equation."
         }
       ],
       "explanation": "x = x_0 + v_{x0}t + 1/2 a_x t^2 directly gives position x."
@@ -438,14 +463,19 @@
           "correct": true
         },
         {
-          "tex": "m = \\frac{F_{\\text{net}}}{a}",
+          "tex": "F_{\\text{net}} = \\frac{m}{a}",
           "correct": false,
-          "whyWrong": "This isolates mass m."
+          "whyWrong": "Divides mass by acceleration instead of multiplying them."
         },
         {
-          "tex": "a = \\frac{F_{\\text{net}}}{m}",
+          "tex": "F_{\\text{net}} = \\frac{a}{m}",
           "correct": false,
-          "whyWrong": "This isolates acceleration a."
+          "whyWrong": "Inverts mass and acceleration in the ratio."
+        },
+        {
+          "tex": "F_{\\text{net}} = m g",
+          "correct": false,
+          "whyWrong": "A real force formula (weight), but uses gravitational acceleration g rather than given acceleration a."
         }
       ],
       "explanation": "F_net = m · a solves for net force."
@@ -503,14 +533,19 @@
           "correct": true
         },
         {
-          "tex": "F_{\\text{net}} = m a",
+          "tex": "m = F_{\\text{net}} \\cdot a",
           "correct": false,
-          "whyWrong": "Mass m is not isolated."
+          "whyWrong": "Multiplies net force by acceleration instead of dividing by a."
         },
         {
-          "tex": "a = \\frac{F_{\\text{net}}}{m}",
+          "tex": "m = \\frac{a}{F_{\\text{net}}}",
           "correct": false,
-          "whyWrong": "This isolates acceleration a."
+          "whyWrong": "Flips the fraction upside down—dividing acceleration by force."
+        },
+        {
+          "tex": "m = \\frac{F_{\\text{net}}}{g}",
+          "correct": false,
+          "whyWrong": "Divides by g instead of the object's given acceleration a."
         }
       ],
       "explanation": "m = F_net / a isolates mass."
@@ -568,14 +603,19 @@
           "correct": true
         },
         {
-          "tex": "F_{\\text{net}} = m a",
+          "tex": "a = \\frac{m}{F_{\\text{net}}}",
           "correct": false,
-          "whyWrong": "Acceleration a is not isolated."
+          "whyWrong": "Inverts the fraction—dividing mass by net force instead of force by mass."
         },
         {
-          "tex": "m = \\frac{F_{\\text{net}}}{a}",
+          "tex": "a = F_{\\text{net}} \\cdot m",
           "correct": false,
-          "whyWrong": "This isolates mass m."
+          "whyWrong": "Multiplies force by mass rather than dividing by mass."
+        },
+        {
+          "tex": "a = \\frac{F_{\\text{net}} - f_k}{m}",
+          "correct": false,
+          "whyWrong": "Includes a friction term f_k that isn't given separately from F_{\\text{net}}."
         }
       ],
       "explanation": "a = F_net / m isolates acceleration."
@@ -633,14 +673,19 @@
           "correct": true
         },
         {
-          "tex": "m = \\frac{2K}{v^2}",
+          "tex": "K = m v^2",
           "correct": false,
-          "whyWrong": "This isolates mass m."
+          "whyWrong": "Forgets the \\tfrac{1}{2} factor in the kinetic energy formula."
         },
         {
-          "tex": "v = \\sqrt{\\frac{2K}{m}}",
+          "tex": "K = \\tfrac{1}{2} m v",
           "correct": false,
-          "whyWrong": "This isolates speed v."
+          "whyWrong": "Forgets to square the speed v."
+        },
+        {
+          "tex": "K = \\tfrac{1}{2} m^2 v",
+          "correct": false,
+          "whyWrong": "Squares mass m instead of squaring speed v."
         }
       ],
       "explanation": "K = 1/2 m v^2 directly computes kinetic energy."
@@ -698,14 +743,19 @@
           "correct": true
         },
         {
-          "tex": "K = \\tfrac{1}{2} m v^2",
+          "tex": "m = \\frac{K}{v^2}",
           "correct": false,
-          "whyWrong": "Mass m is not isolated."
+          "whyWrong": "Forgets to multiply K by 2 when isolating mass."
         },
         {
-          "tex": "v = \\sqrt{\\frac{2K}{m}}",
+          "tex": "m = \\frac{2K}{v}",
           "correct": false,
-          "whyWrong": "This isolates speed v."
+          "whyWrong": "Divides by v instead of v^2."
+        },
+        {
+          "tex": "m = \\frac{K}{2v^2}",
+          "correct": false,
+          "whyWrong": "Divides by 2 instead of multiplying the numerator by 2."
         }
       ],
       "explanation": "m = 2K / v^2 isolates mass."
@@ -763,14 +813,19 @@
           "correct": true
         },
         {
-          "tex": "K = \\tfrac{1}{2} m v^2",
+          "tex": "v = \\frac{2K}{m}",
           "correct": false,
-          "whyWrong": "Speed v is not isolated."
+          "whyWrong": "Forgets to take the square root after solving for v^2."
         },
         {
-          "tex": "m = \\frac{2K}{v^2}",
+          "tex": "v = \\sqrt{\\frac{K}{m}}",
           "correct": false,
-          "whyWrong": "This isolates mass m."
+          "whyWrong": "Omits the factor of 2 inside the square root."
+        },
+        {
+          "tex": "v = \\sqrt{\\frac{m}{2K}}",
+          "correct": false,
+          "whyWrong": "Inverts the fraction inside the square root."
         }
       ],
       "explanation": "v = sqrt(2K / m) isolates speed."
@@ -828,14 +883,19 @@
           "correct": true
         },
         {
-          "tex": "r = \\frac{v^2}{a_c}",
+          "tex": "a_c = \\frac{v}{r}",
           "correct": false,
-          "whyWrong": "This isolates radius r."
+          "whyWrong": "Forgets to square the speed v in the numerator."
         },
         {
-          "tex": "v = \\sqrt{a_c r}",
+          "tex": "a_c = \\frac{v^2}{r^2}",
           "correct": false,
-          "whyWrong": "This isolates speed v."
+          "whyWrong": "Squares radius r in the denominator instead of keeping r to the first power."
+        },
+        {
+          "tex": "a_c = v^2 r",
+          "correct": false,
+          "whyWrong": "Multiplies by radius r instead of dividing by r."
         }
       ],
       "explanation": "a_c = v^2 / r directly gives centripetal acceleration."
@@ -893,14 +953,19 @@
           "correct": true
         },
         {
-          "tex": "a_c = \\frac{v^2}{r}",
+          "tex": "r = \\frac{a_c}{v^2}",
           "correct": false,
-          "whyWrong": "Radius r is not isolated."
+          "whyWrong": "Inverts the fraction—putting a_c in the numerator instead of v^2."
         },
         {
-          "tex": "v = \\sqrt{a_c r}",
+          "tex": "r = \\frac{v^2}{a_c^2}",
           "correct": false,
-          "whyWrong": "This isolates speed v."
+          "whyWrong": "Squares a_c in the denominator."
+        },
+        {
+          "tex": "r = a_c v^2",
+          "correct": false,
+          "whyWrong": "Multiplies by a_c instead of dividing by a_c."
         }
       ],
       "explanation": "r = v^2 / a_c isolates radius."
@@ -958,14 +1023,19 @@
           "correct": true
         },
         {
-          "tex": "a_c = \\frac{v^2}{r}",
+          "tex": "v = a_c r",
           "correct": false,
-          "whyWrong": "Speed v is not isolated."
+          "whyWrong": "Forgets to take the square root to solve for v from v^2."
         },
         {
-          "tex": "r = \\frac{v^2}{a_c}",
+          "tex": "v = \\sqrt{\\frac{a_c}{r}}",
           "correct": false,
-          "whyWrong": "This isolates radius r."
+          "whyWrong": "Divides a_c by r instead of multiplying them under the radical."
+        },
+        {
+          "tex": "v = \\sqrt{\\frac{r}{a_c}}",
+          "correct": false,
+          "whyWrong": "Inverts the ratio under the square root."
         }
       ],
       "explanation": "v = sqrt(a_c r) isolates speed."
@@ -1023,14 +1093,19 @@
           "correct": true
         },
         {
-          "tex": "m = \\rho V",
+          "tex": "\\rho = \\frac{V}{m}",
           "correct": false,
-          "whyWrong": "This isolates mass m."
+          "whyWrong": "Inverts mass and volume—giving specific volume instead of density."
         },
         {
-          "tex": "V = \\frac{m}{\\rho}",
+          "tex": "\\rho = m V",
           "correct": false,
-          "whyWrong": "This isolates volume V."
+          "whyWrong": "Multiplies mass by volume instead of dividing m by V."
+        },
+        {
+          "tex": "\\rho = \\frac{m}{V^2}",
+          "correct": false,
+          "whyWrong": "Squares volume V in the denominator."
         }
       ],
       "explanation": "\\rho = m / V directly calculates density."
@@ -1088,14 +1163,19 @@
           "correct": true
         },
         {
-          "tex": "\\rho = \\frac{m}{V}",
+          "tex": "m = \\frac{\\rho}{V}",
           "correct": false,
-          "whyWrong": "Mass m is not isolated."
+          "whyWrong": "Divides density by volume instead of multiplying \\rho by V."
         },
         {
-          "tex": "V = \\frac{m}{\\rho}",
+          "tex": "m = \\frac{V}{\\rho}",
           "correct": false,
-          "whyWrong": "This isolates volume V."
+          "whyWrong": "Divides volume by density instead of multiplying."
+        },
+        {
+          "tex": "m = \\rho^2 V",
+          "correct": false,
+          "whyWrong": "Squares density \\rho unnecessarily."
         }
       ],
       "explanation": "m = \\rho V isolates mass."
@@ -1153,14 +1233,19 @@
           "correct": true
         },
         {
-          "tex": "\\rho = \\frac{m}{V}",
+          "tex": "V = \\rho m",
           "correct": false,
-          "whyWrong": "Volume V is not isolated."
+          "whyWrong": "Multiplies density by mass instead of dividing m by \\rho."
         },
         {
-          "tex": "m = \\rho V",
+          "tex": "V = \\frac{\\rho}{m}",
           "correct": false,
-          "whyWrong": "This isolates mass m."
+          "whyWrong": "Inverts the fraction—dividing density by mass instead of mass by density."
+        },
+        {
+          "tex": "V = \\frac{m}{\\rho^2}",
+          "correct": false,
+          "whyWrong": "Squares density \\rho in the denominator."
         }
       ],
       "explanation": "V = m / \\rho isolates volume."
@@ -1218,14 +1303,19 @@
           "correct": true
         },
         {
-          "tex": "F_{\\perp} = P A",
+          "tex": "P = \\frac{A}{F_{\\perp}}",
           "correct": false,
-          "whyWrong": "This isolates force."
+          "whyWrong": "Inverts force and area—putting area A in the numerator."
         },
         {
-          "tex": "A = \\frac{F_{\\perp}}{P}",
+          "tex": "P = F_{\\perp} A",
           "correct": false,
-          "whyWrong": "This isolates area A."
+          "whyWrong": "Multiplies force by area instead of dividing by area."
+        },
+        {
+          "tex": "P = \\frac{F_{\\perp}}{A^2}",
+          "correct": false,
+          "whyWrong": "Squares area A in the denominator."
         }
       ],
       "explanation": "P = F_{\\perp} / A calculates pressure."
@@ -1283,14 +1373,19 @@
           "correct": true
         },
         {
-          "tex": "P = \\frac{F_{\\perp}}{A}",
+          "tex": "F_{\\perp} = \\frac{P}{A}",
           "correct": false,
-          "whyWrong": "Force is not isolated."
+          "whyWrong": "Divides pressure by area instead of multiplying P by A."
         },
         {
-          "tex": "A = \\frac{F_{\\perp}}{P}",
+          "tex": "F_{\\perp} = \\frac{A}{P}",
           "correct": false,
-          "whyWrong": "This isolates area A."
+          "whyWrong": "Divides area by pressure instead of multiplying."
+        },
+        {
+          "tex": "F_{\\text{net}} = P A",
+          "correct": false,
+          "whyWrong": "Uses F_{\\text{net}} instead of perpendicular force F_{\\perp}."
         }
       ],
       "explanation": "F_{\\perp} = P · A isolates perpendicular force."
@@ -1348,14 +1443,19 @@
           "correct": true
         },
         {
-          "tex": "P = \\frac{F_{\\perp}}{A}",
+          "tex": "A = P F_{\\perp}",
           "correct": false,
-          "whyWrong": "Area A is not isolated."
+          "whyWrong": "Multiplies pressure by force instead of dividing F_{\\perp} by P."
         },
         {
-          "tex": "F_{\\perp} = P A",
+          "tex": "A = \\frac{P}{F_{\\perp}}",
           "correct": false,
-          "whyWrong": "This isolates force."
+          "whyWrong": "Inverts the fraction—dividing pressure by force instead of force by pressure."
+        },
+        {
+          "tex": "A = \\sqrt{\\frac{F_{\\perp}}{P}}",
+          "correct": false,
+          "whyWrong": "Takes a square root when area is linear in F_{\\perp}/P."
         }
       ],
       "explanation": "A = F_{\\perp} / P isolates area."
@@ -1413,14 +1513,19 @@
           "correct": true
         },
         {
-          "tex": "n = M V",
+          "tex": "M = \\frac{V}{n}",
           "correct": false,
-          "whyWrong": "This isolates moles n."
+          "whyWrong": "Inverts moles and volume—giving liters per mole instead of molarity (mol/L)."
         },
         {
-          "tex": "V = \\frac{n}{M}",
+          "tex": "M = n V",
           "correct": false,
-          "whyWrong": "This isolates volume V."
+          "whyWrong": "Multiplies moles by liters instead of dividing n by V."
+        },
+        {
+          "tex": "M = \\frac{n}{m_{\\text{solv}}}",
+          "correct": false,
+          "whyWrong": "Divides moles by solvent mass—which is molality, not molarity."
         }
       ],
       "explanation": "M = n / V directly solves for molarity."
@@ -1478,14 +1583,19 @@
           "correct": true
         },
         {
-          "tex": "M = \\frac{n}{V}",
+          "tex": "n = \\frac{M}{V}",
           "correct": false,
-          "whyWrong": "Moles n is not isolated."
+          "whyWrong": "Divides molarity by volume instead of multiplying M by V."
         },
         {
-          "tex": "V = \\frac{n}{M}",
+          "tex": "n = \\frac{V}{M}",
           "correct": false,
-          "whyWrong": "This isolates volume V."
+          "whyWrong": "Divides volume by molarity instead of multiplying."
+        },
+        {
+          "tex": "n = M + V",
+          "correct": false,
+          "whyWrong": "Adds molarity and volume together instead of multiplying."
         }
       ],
       "explanation": "n = M · V isolates moles."
@@ -1543,14 +1653,19 @@
           "correct": true
         },
         {
-          "tex": "M = \\frac{n}{V}",
+          "tex": "V = M n",
           "correct": false,
-          "whyWrong": "Volume V is not isolated."
+          "whyWrong": "Multiplies molarity by moles instead of dividing n by M."
         },
         {
-          "tex": "n = M V",
+          "tex": "V = \\frac{M}{n}",
           "correct": false,
-          "whyWrong": "This isolates moles n."
+          "whyWrong": "Inverts the fraction—dividing molarity by moles instead of moles by molarity."
+        },
+        {
+          "tex": "V = \\frac{n}{M^2}",
+          "correct": false,
+          "whyWrong": "Squares molarity M in the denominator."
         }
       ],
       "explanation": "V = n / M isolates volume."
@@ -1618,14 +1733,19 @@
           "correct": true
         },
         {
-          "tex": "V = \\frac{nRT}{P}",
+          "tex": "P = \\frac{nR}{VT}",
           "correct": false,
-          "whyWrong": "This isolates volume V."
+          "whyWrong": "Puts temperature T in the denominator instead of multiplying nRT in the numerator."
         },
         {
-          "tex": "T = \\frac{PV}{nR}",
+          "tex": "P = \\frac{VT}{nR}",
           "correct": false,
-          "whyWrong": "This isolates temperature T."
+          "whyWrong": "Inverts the Ideal Gas Law expression."
+        },
+        {
+          "tex": "P = \\frac{nT}{VR}",
+          "correct": false,
+          "whyWrong": "Moves gas constant R into the denominator."
         }
       ],
       "explanation": "P = nRT / V isolates pressure."
@@ -1693,14 +1813,19 @@
           "correct": true
         },
         {
-          "tex": "P = \\frac{nRT}{V}",
+          "tex": "V = \\frac{PV}{nT}",
           "correct": false,
-          "whyWrong": "This isolates pressure P."
+          "whyWrong": "Leaves V on the right side and omits R."
         },
         {
-          "tex": "n = \\frac{PV}{RT}",
+          "tex": "V = \\frac{P}{nRT}",
           "correct": false,
-          "whyWrong": "This isolates moles n."
+          "whyWrong": "Inverts the fraction—putting pressure P in the numerator."
+        },
+        {
+          "tex": "V = \\frac{nRT}{P^2}",
+          "correct": false,
+          "whyWrong": "Squares pressure P in the denominator."
         }
       ],
       "explanation": "V = nRT / P isolates volume."
@@ -1768,14 +1893,19 @@
           "correct": true
         },
         {
-          "tex": "P = \\frac{nRT}{V}",
+          "tex": "n = \\frac{nRT}{PV}",
           "correct": false,
-          "whyWrong": "This isolates pressure P."
+          "whyWrong": "Leaves n on the right side instead of isolating it."
         },
         {
-          "tex": "T = \\frac{PV}{nR}",
+          "tex": "n = \\frac{RT}{PV}",
           "correct": false,
-          "whyWrong": "This isolates temperature T."
+          "whyWrong": "Inverts the fraction—putting RT in the numerator and PV in the denominator."
+        },
+        {
+          "tex": "n = \\frac{PVR}{T}",
+          "correct": false,
+          "whyWrong": "Multiplies by R in the numerator and divides only by T."
         }
       ],
       "explanation": "n = PV / (RT) isolates moles."
@@ -1843,14 +1973,19 @@
           "correct": true
         },
         {
-          "tex": "P = \\frac{nRT}{V}",
+          "tex": "T = \\frac{nR}{PV}",
           "correct": false,
-          "whyWrong": "This isolates pressure P."
+          "whyWrong": "Inverts the fraction—putting nR in the numerator instead of PV."
         },
         {
-          "tex": "V = \\frac{nRT}{P}",
+          "tex": "T = \\frac{PV}{n}",
           "correct": false,
-          "whyWrong": "This isolates volume V."
+          "whyWrong": "Omits the ideal gas constant R in the denominator."
+        },
+        {
+          "tex": "T = \\frac{PR}{nV}",
+          "correct": false,
+          "whyWrong": "Places gas constant R in the numerator instead of the denominator."
         }
       ],
       "explanation": "T = PV / (nR) isolates temperature."
@@ -1918,14 +2053,19 @@
           "correct": true
         },
         {
-          "tex": "m = \\frac{q}{c_p \\Delta T}",
+          "tex": "q = \\frac{m c_p}{\\Delta T}",
           "correct": false,
-          "whyWrong": "This isolates mass m."
+          "whyWrong": "Divides by \\Delta T instead of multiplying by \\Delta T."
         },
         {
-          "tex": "\\Delta T = \\frac{q}{m c_p}",
+          "tex": "q = m \\Delta T",
           "correct": false,
-          "whyWrong": "This isolates \\Delta T."
+          "whyWrong": "Omits specific heat c_p from the calorimetry equation."
+        },
+        {
+          "tex": "q = \\frac{\\Delta T}{m c_p}",
+          "correct": false,
+          "whyWrong": "Inverts the product—putting \\Delta T in the numerator and m c_p in the denominator."
         }
       ],
       "explanation": "q = m c_p \\Delta T directly calculates heat."
@@ -1993,14 +2133,19 @@
           "correct": true
         },
         {
-          "tex": "q = m c_p \\Delta T",
+          "tex": "m = \\frac{q \\Delta T}{c_p}",
           "correct": false,
-          "whyWrong": "Mass m is not isolated."
+          "whyWrong": "Multiplies by \\Delta T in the numerator instead of dividing by c_p \\Delta T."
         },
         {
-          "tex": "c_p = \\frac{q}{m \\Delta T}",
+          "tex": "m = \\frac{c_p \\Delta T}{q}",
           "correct": false,
-          "whyWrong": "This isolates c_p."
+          "whyWrong": "Inverts the fraction—putting c_p \\Delta T in the numerator instead of q."
+        },
+        {
+          "tex": "m = \\frac{q}{c_p}",
+          "correct": false,
+          "whyWrong": "Omits temperature change \\Delta T from the denominator."
         }
       ],
       "explanation": "m = q / (c_p \\Delta T) isolates mass."
@@ -2068,14 +2213,19 @@
           "correct": true
         },
         {
-          "tex": "q = m c_p \\Delta T",
+          "tex": "c_p = \\frac{q m}{\\Delta T}",
           "correct": false,
-          "whyWrong": "Specific heat c_p is not isolated."
+          "whyWrong": "Multiplies by mass m in the numerator instead of dividing by m."
         },
         {
-          "tex": "m = \\frac{q}{c_p \\Delta T}",
+          "tex": "c_p = \\frac{m \\Delta T}{q}",
           "correct": false,
-          "whyWrong": "This isolates mass m."
+          "whyWrong": "Inverts the fraction—putting m \\Delta T in the numerator instead of q."
+        },
+        {
+          "tex": "c_p = \\frac{q}{m}",
+          "correct": false,
+          "whyWrong": "Omits temperature change \\Delta T from the denominator."
         }
       ],
       "explanation": "c_p = q / (m \\Delta T) isolates specific heat."
@@ -2143,14 +2293,19 @@
           "correct": true
         },
         {
-          "tex": "q = m c_p \\Delta T",
+          "tex": "\\Delta T = \\frac{m c_p}{q}",
           "correct": false,
-          "whyWrong": "\\Delta T is not isolated."
+          "whyWrong": "Inverts the fraction—putting m c_p in the numerator instead of q."
         },
         {
-          "tex": "m = \\frac{q}{c_p \\Delta T}",
+          "tex": "\\Delta T = \\frac{q c_p}{m}",
           "correct": false,
-          "whyWrong": "This isolates mass m."
+          "whyWrong": "Multiplies by c_p in the numerator instead of dividing by c_p."
+        },
+        {
+          "tex": "\\Delta T = \\frac{q}{m}",
+          "correct": false,
+          "whyWrong": "Omits specific heat c_p from the denominator."
         }
       ],
       "explanation": "\\Delta T = q / (m c_p) isolates temperature change."
@@ -2219,14 +2374,19 @@
           "correct": true
         },
         {
-          "tex": "v_x = \\sqrt{v_{x0}^2 + 2a_x t}",
+          "tex": "v_x = v_{x0} - a_x t",
           "correct": false,
-          "whyWrong": "This formula is not valid with time t in place of displacement."
+          "whyWrong": "Uses a minus sign instead of adding a_x t."
         },
         {
-          "tex": "v_x = a_x / t",
+          "tex": "v_x = v_{x0} + a_x t^2",
           "correct": false,
-          "whyWrong": "Dividing acceleration by time does not give velocity."
+          "whyWrong": "Squares time t on the velocity term."
+        },
+        {
+          "tex": "v_{x0} = v_x - a_x t",
+          "correct": false,
+          "whyWrong": "Isolates initial velocity v_{x0} instead of final velocity v_x."
         }
       ],
       "explanation": "\"From rest\" means v_{x0} = 0 m/s, so v_x = 0 + (2.4)(3.5) = 8.4 m/s."
@@ -2295,14 +2455,19 @@
           "correct": true
         },
         {
-          "tex": "t = \\frac{v_x - v_{x0}}{a_x}",
+          "tex": "a_x = \\frac{v_x + v_{x0}}{t}",
           "correct": false,
-          "whyWrong": "This isolates time t rather than acceleration a_x."
+          "whyWrong": "Adds velocities instead of taking v_x - v_{x0}."
         },
         {
-          "tex": "a_x = \\frac{v_{x0}}{t^2}",
+          "tex": "a_x = t(v_x - v_{x0})",
           "correct": false,
-          "whyWrong": "Acceleration has units of m/s², not m/s³."
+          "whyWrong": "Multiplies by time t instead of dividing by t."
+        },
+        {
+          "tex": "a_x = \\frac{v_{x0}}{t}",
+          "correct": false,
+          "whyWrong": "Omits final velocity v_x from the numerator (v_x - v_{x0})."
         }
       ],
       "explanation": "Stopping sets v_x = 0 m/s, giving a_x = (0 - 12.0)/3.0 = -4.0 m/s²."
@@ -2371,14 +2536,19 @@
           "correct": true
         },
         {
-          "tex": "q = m c_p \\Delta T",
+          "tex": "\\Delta T = \\frac{m c_p}{q}",
           "correct": false,
-          "whyWrong": "Heat q is not isolated on the left side."
+          "whyWrong": "Inverts the fraction—putting m c_p in the numerator instead of q."
         },
         {
-          "tex": "c_p = \\frac{q}{m \\Delta T}",
+          "tex": "\\Delta T = \\frac{q c_p}{m}",
           "correct": false,
-          "whyWrong": "This isolates specific heat c_p instead of \\Delta T."
+          "whyWrong": "Multiplies by c_p in the numerator instead of dividing by c_p."
+        },
+        {
+          "tex": "\\Delta T = \\frac{q}{m}",
+          "correct": false,
+          "whyWrong": "Omits copper's specific heat c_p from the denominator."
         }
       ],
       "explanation": "Copper has implicit specific heat c_p ≈ 0.385 J/(g·°C), so \\Delta T = 1925 / (250 × 0.385) = 20.0 °C."
@@ -2447,14 +2617,19 @@
           "correct": true
         },
         {
-          "tex": "\\Delta T = \\frac{q}{m c_p}",
+          "tex": "q = \\frac{m c_p}{\\Delta T}",
           "correct": false,
-          "whyWrong": "This isolates temperature change \\Delta T, not heat q."
+          "whyWrong": "Divides by \\Delta T instead of multiplying by \\Delta T."
         },
         {
-          "tex": "m = \\frac{q}{c_p \\Delta T}",
+          "tex": "q = m \\Delta T",
           "correct": false,
-          "whyWrong": "This isolates mass m, not heat q."
+          "whyWrong": "Omits liquid water's specific heat c_p."
+        },
+        {
+          "tex": "q = \\frac{\\Delta T}{m c_p}",
+          "correct": false,
+          "whyWrong": "Inverts the calorimetry formula."
         }
       ],
       "explanation": "Liquid water provides implicit c_p = 4.184 J/(g·°C), giving q = 120 × 4.184 × 15.0 = 7531.2 J."
