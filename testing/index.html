@@ -413,13 +413,17 @@
       box-shadow: 0 0 12px rgba(74, 222, 128, 0.7);
       cursor: pointer;
     }
-    @keyframes slotReelSpin {
-      0% { transform: translateY(-28%); opacity: 0.45; }
-      50% { transform: translateY(0%); opacity: 1; }
-      100% { transform: translateY(28%); opacity: 0.45; }
+    @keyframes slotHorizontalScroll {
+      0% { transform: translateX(42%); opacity: 0.55; }
+      50% { transform: translateX(0%); opacity: 1; }
+      100% { transform: translateX(-42%); opacity: 0.55; }
     }
-    .slot-reel-spinning {
-      animation: slotReelSpin 0.14s linear infinite;
+    .slot-reel-scrolling {
+      animation: slotHorizontalScroll 0.22s linear infinite;
+    }
+    .new-unlock-card {
+      border-color: #34d399 !important;
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45), 0 0 18px rgba(16, 185, 129, 0.22);
     }
     .wrong-flash {
       border-color: #ef4444 !important;
@@ -732,7 +736,7 @@
         <button onclick="closeCodeModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">✕</button>
       </div>
       <div class="space-y-2.5">
-        <input id="redeem-code-input" type="text" placeholder="Enter code (e.g., debugcannon67)..."
+        <input id="redeem-code-input" type="text" placeholder="Enter code..."
           class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono-tech text-sm" />
         <div id="code-feedback-msg" class="hidden text-xs font-bold"></div>
         <button type="button" onclick="submitAccessCode()"
@@ -814,11 +818,18 @@
 
       <div id="slot-machine-stage" class="hidden bg-slate-950 border border-amber-400/40 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div id="slot-stage-title" class="text-sm font-extrabold text-amber-300">Slot Reel Opening...</div>
+          <div id="slot-stage-title" class="text-sm font-extrabold text-amber-300">Horizontal Slot Opening...</div>
           <div id="slot-stage-progress" class="text-xs font-mono-tech text-slate-300 font-bold"></div>
         </div>
         <div id="slot-reels-stack" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2"></div>
         <div id="slot-batch-summary" class="hidden pt-2 border-t border-slate-800 text-xs text-emerald-300 font-semibold"></div>
+        <div id="crate-prize-menu-wrap" class="hidden pt-3 border-t border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-200">Pulled Prizes Menu (Rarest First)</h4>
+            <span id="crate-prize-menu-count" class="text-[11px] font-mono-tech text-slate-400"></span>
+          </div>
+          <div id="crate-prize-menu" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
       </div>
 
       <div id="crate-reveal-box" class="hidden bg-slate-950 border border-rose-400/50 rounded-2xl p-4 text-center space-y-2">
@@ -1084,83 +1095,299 @@
        1. MODULAR QUESTION LOADER
        ========================================================================= */
     const FALLBACK_QUESTIONS_MODULE = {
-      bank: [
-        {
-          id: "mech_kin1_vx",
-          subject: "mechanics",
-          questionType: "Kinematics • Solve for v_x",
-          segments: [
-            { t: "A glider has initial velocity" },
-            { t: "3.0 m/s", v: "vx0", sym: "v_{x0}", desc: "Initial Velocity", esDesc: "Velocidad inicial" },
-            { t: "and accelerates at" },
-            { t: "2.0 m/s²", v: "ax", sym: "a_x", desc: "Acceleration", esDesc: "Aceleración" },
-            { t: "for" },
-            { t: "5.0 s.", v: "t", sym: "t", desc: "Time", esDesc: "Tiempo" },
-            { t: "Find its final velocity (v_x)." }
-          ],
-          hint: "Use $v_x = v_{x0} + a_x t$.",
-          unknownOptions: [
-            { en: "Final Velocity (v_x)", es: "Velocidad final (v_x)", correct: true },
-            { en: "Initial Velocity (v_{x0})", es: "Velocidad inicial (v_{x0})", correct: false },
-            { en: "Acceleration (a_x)", es: "Aceleración (a_x)", correct: false }
-          ],
-          equations: [
-            { tex: "v_x = v_{x0} + a_x t", correct: true },
-            { tex: "v_{x0} = v_x - a_x t", correct: false, whyWrong: "This isolates initial velocity (v_{x0})." },
-            { tex: "a_x = \\frac{v_x - v_{x0}}{t}", correct: false, whyWrong: "This isolates acceleration (a_x)." }
-          ],
-          explanation: "$v_x = v_{x0} + a_x t$ directly solves for final velocity."
-        },
-        {
-          id: "em_rho_rho",
-          subject: "em",
-          questionType: "Density • Solve for rho",
-          segments: [
-            { t: "A" },
-            { t: "24.0 kg", v: "m", sym: "m", desc: "Mass", esDesc: "Masa" },
-            { t: "sample occupies" },
-            { t: "3.0 m³.", v: "V", sym: "V", desc: "Volume", esDesc: "Volumen" },
-            { t: "Find density (\\rho)." }
-          ],
-          hint: "Divide mass by volume: $\\rho = \\frac{m}{V}$.",
-          unknownOptions: [
-            { en: "Density (\\rho)", es: "Densidad (\\rho)", correct: true },
-            { en: "Mass (m)", es: "Masa (m)", correct: false },
-            { en: "Volume (V)", es: "Volumen (V)", correct: false }
-          ],
-          equations: [
-            { tex: "\\rho = \\frac{m}{V}", correct: true },
-            { tex: "m = \\rho V", correct: false, whyWrong: "This isolates mass m." },
-            { tex: "V = \\frac{m}{\\rho}", correct: false, whyWrong: "This isolates volume V." }
-          ],
-          explanation: "$\\rho = \\frac{m}{V}$ directly calculates density."
-        },
-        {
-          id: "chem_mol_M",
-          subject: "chem",
-          questionType: "Molarity • Solve for M",
-          segments: [
-            { t: "Dissolve" },
-            { t: "1.50 mol", v: "n", sym: "n", desc: "Moles of Solute", esDesc: "Moles de soluto" },
-            { t: "of solute in" },
-            { t: "3.00 L", v: "V", sym: "V", desc: "Solution Volume", esDesc: "Volumen de solución" },
-            { t: "of solution. Find molarity (M)." }
-          ],
-          hint: "Divide moles by liters of solution: $M = \\frac{n}{V}$.",
-          unknownOptions: [
-            { en: "Molarity (M)", es: "Molaridad (M)", correct: true },
-            { en: "Moles (n)", es: "Moles (n)", correct: false },
-            { en: "Volume (V)", es: "Volumen (V)", correct: false }
-          ],
-          equations: [
-            { tex: "M = \\frac{n}{V}", correct: true },
-            { tex: "n = M V", correct: false, whyWrong: "This isolates moles n." },
-            { tex: "V = \\frac{n}{M}", correct: false, whyWrong: "This isolates volume V." }
-          ],
-          explanation: "$M = \\frac{n}{V}$ directly solves for molarity."
-        }
-      ]
-    };
+        "bank": [
+                {
+                        "id": "mech_kin1_vx",
+                        "subject": "mechanics",
+                        "questionType": "Kinematics • Solve for v_x",
+                        "segments": [
+                                {
+                                        "t": "A glider has initial velocity"
+                                },
+                                {
+                                        "t": "3.0 m/s",
+                                        "v": "vx0",
+                                        "sym": "v_{x0}",
+                                        "desc": "Initial Velocity",
+                                        "esDesc": "Velocidad inicial"
+                                },
+                                {
+                                        "t": "and accelerates at"
+                                },
+                                {
+                                        "t": "2.0 m/s²",
+                                        "v": "ax",
+                                        "sym": "a_x",
+                                        "desc": "Acceleration",
+                                        "esDesc": "Aceleración"
+                                },
+                                {
+                                        "t": "for"
+                                },
+                                {
+                                        "t": "5.0 s.",
+                                        "v": "t",
+                                        "sym": "t",
+                                        "desc": "Time",
+                                        "esDesc": "Tiempo"
+                                },
+                                {
+                                        "t": "Find its final velocity v_x."
+                                }
+                        ],
+                        "hint": "Use v_x = v_{x0} + a_x t.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Final Velocity (v_x)",
+                                        "es": "Velocidad final (v_x)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Initial Velocity (v_{x0})",
+                                        "es": "Velocidad inicial (v_{x0})",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Acceleration (a_x)",
+                                        "es": "Aceleración (a_x)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "v_x = v_{x0} + a_x t",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "v_x = \sqrt{v_{x0}^2 + 2 a_x t}",
+                                        "correct": false,
+                                        "whyWrong": "Real kinematics uses v_x^2 = v_{x0}^2 + 2a_x\Delta x (with displacement, not time t alone)."
+                                },
+                                {
+                                        "tex": "v_x = v_{x0} + \tfrac{1}{2} a_x t^2",
+                                        "correct": false,
+                                        "whyWrong": "This non-existent hybrid mixes velocity and position-displacement terms."
+                                },
+                                {
+                                        "tex": "v_x = \frac{v_{x0} + a_x}{t}",
+                                        "correct": false,
+                                        "whyWrong": "This non-existent ratio divides velocity plus acceleration by time."
+                                }
+                        ],
+                        "explanation": "v_x = v_{x0} + a_x t directly solves for final velocity."
+                },
+                {
+                        "id": "mech_n2_Fnet",
+                        "subject": "mechanics",
+                        "questionType": "Newton Second Law • Solve for F_net",
+                        "segments": [
+                                {
+                                        "t": "A"
+                                },
+                                {
+                                        "t": "12.0 kg",
+                                        "v": "m",
+                                        "sym": "m",
+                                        "desc": "Mass",
+                                        "esDesc": "Masa"
+                                },
+                                {
+                                        "t": "block accelerates at"
+                                },
+                                {
+                                        "t": "3.5 m/s².",
+                                        "v": "a",
+                                        "sym": "a",
+                                        "desc": "Acceleration",
+                                        "esDesc": "Aceleración"
+                                },
+                                {
+                                        "t": "Find net force F_net."
+                                }
+                        ],
+                        "hint": "Multiply mass by acceleration.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Net Force (F_net)",
+                                        "es": "Fuerza neta (F_net)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Mass (m)",
+                                        "es": "Masa (m)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Acceleration (a)",
+                                        "es": "Aceleración (a)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "F_{\text{net}} = m a",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "F_{\text{net}} = \frac{m v^2}{r}",
+                                        "correct": false,
+                                        "whyWrong": "F_c = \frac{mv^2}{r} is a real centripetal force formula, not general F_{\text{net}} = ma here."
+                                },
+                                {
+                                        "tex": "F_{\text{net}} = \frac{m a^2}{r}",
+                                        "correct": false,
+                                        "whyWrong": "This non-existent formula mixes acceleration squared with a radius r."
+                                },
+                                {
+                                        "tex": "F_{\text{net}} = m v a",
+                                        "correct": false,
+                                        "whyWrong": "This non-existent product includes an extra velocity factor v."
+                                }
+                        ],
+                        "explanation": "F_net = m · a solves for net force."
+                },
+                {
+                        "id": "em_rho_rho",
+                        "subject": "em",
+                        "questionType": "Density • Solve for rho",
+                        "segments": [
+                                {
+                                        "t": "A"
+                                },
+                                {
+                                        "t": "24.0 kg",
+                                        "v": "m",
+                                        "sym": "m",
+                                        "desc": "Mass",
+                                        "esDesc": "Masa"
+                                },
+                                {
+                                        "t": "sample occupies"
+                                },
+                                {
+                                        "t": "3.0 m³.",
+                                        "v": "V",
+                                        "sym": "V",
+                                        "desc": "Volume",
+                                        "esDesc": "Volumen"
+                                },
+                                {
+                                        "t": "Find density rho."
+                                }
+                        ],
+                        "hint": "Divide mass by volume.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Density (rho)",
+                                        "es": "Densidad (rho)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Mass (m)",
+                                        "es": "Masa (m)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Volume (V)",
+                                        "es": "Volumen (V)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "\rho = \frac{m}{V}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "\rho = \frac{P}{g h}",
+                                        "correct": false,
+                                        "whyWrong": "\frac{P}{gh} is a real hydrostatic fluid density relation, not from mass m and volume V."
+                                },
+                                {
+                                        "tex": "\rho = \frac{m V}{2}",
+                                        "correct": false,
+                                        "whyWrong": "This non-existent formula multiplies mass by volume instead of dividing."
+                                },
+                                {
+                                        "tex": "\rho = \frac{V}{m}",
+                                        "correct": false,
+                                        "whyWrong": "This inverted ratio gives specific volume (m^3/kg), not density."
+                                }
+                        ],
+                        "explanation": "\rho = m / V directly calculates density."
+                },
+                {
+                        "id": "chem_mol_M",
+                        "subject": "chem",
+                        "questionType": "Molarity • Solve for M",
+                        "segments": [
+                                {
+                                        "t": "Dissolve"
+                                },
+                                {
+                                        "t": "1.50 mol",
+                                        "v": "n",
+                                        "sym": "n",
+                                        "desc": "Moles of Solute",
+                                        "esDesc": "Moles de soluto"
+                                },
+                                {
+                                        "t": "of solute in"
+                                },
+                                {
+                                        "t": "3.00 L",
+                                        "v": "V",
+                                        "sym": "V",
+                                        "desc": "Solution Volume",
+                                        "esDesc": "Volumen de solución"
+                                },
+                                {
+                                        "t": "of solution. Find molarity M."
+                                }
+                        ],
+                        "hint": "Divide moles by liters of solution.",
+                        "unknownOptions": [
+                                {
+                                        "en": "Molarity (M)",
+                                        "es": "Molaridad (M)",
+                                        "correct": true
+                                },
+                                {
+                                        "en": "Moles (n)",
+                                        "es": "Moles (n)",
+                                        "correct": false
+                                },
+                                {
+                                        "en": "Volume (V)",
+                                        "es": "Volumen (V)",
+                                        "correct": false
+                                }
+                        ],
+                        "equations": [
+                                {
+                                        "tex": "M = \frac{n}{V}",
+                                        "correct": true
+                                },
+                                {
+                                        "tex": "M = \frac{P}{R T}",
+                                        "correct": false,
+                                        "whyWrong": "\frac{P}{RT} is a real molar concentration relation for an ideal gas, not from moles n and solution volume V."
+                                },
+                                {
+                                        "tex": "M = n V",
+                                        "correct": false,
+                                        "whyWrong": "This non-existent product multiplies moles by liters instead of dividing."
+                                },
+                                {
+                                        "tex": "M = \frac{V}{n}",
+                                        "correct": false,
+                                        "whyWrong": "This inverted ratio gives liters per mole rather than molarity (mol/L)."
+                                }
+                        ],
+                        "explanation": "M = n / V directly solves for molarity."
+                }
+        ]
+};
 
     let QUESTION_BANK = [...FALLBACK_QUESTIONS_MODULE.bank];
 
@@ -2609,15 +2836,74 @@
       });
     }
 
-    function renderSlotReelRow(index, item, spinning) {
+    const RARITY_RANK = { mythic: 5, legendary: 4, epic: 3, rare: 2, common: 1 };
+    let recentNewUnlockIds = new Set();
+
+    function renderHorizontalSlotWindow(index, item, scrolling, stripItems = []) {
       const rStyle = RARITY_STYLES[item.rarity] || RARITY_STYLES.common;
+      const trackList = scrolling && stripItems.length > 0 ? stripItems : [item];
       return `
-        <div class="p-2.5 rounded-xl bg-slate-900 border ${spinning ? "border-amber-400/70" : "border-slate-700"} flex flex-col items-center text-center gap-1 min-h-[96px] justify-center">
-          <div class="${spinning ? "slot-reel-spinning" : ""} text-2xl leading-none">${item.icon}</div>
-          <div class="${spinning ? "slot-reel-spinning" : ""} text-[11px] font-extrabold text-white line-clamp-1">${item.name}</div>
-          <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${rStyle.badge}">${rStyle.label}</span>
+        <div class="p-2.5 rounded-xl bg-slate-900 border ${scrolling ? "border-amber-400/75" : "border-slate-700"} overflow-hidden min-h-[96px] flex flex-col justify-center">
+          <div class="text-[9px] font-mono-tech uppercase text-slate-500 mb-1 flex items-center justify-between">
+            <span>Reel #${index + 1}</span>
+            <span>${scrolling ? "◄◄ ►►" : rStyle.label}</span>
+          </div>
+          <div class="${scrolling ? "slot-reel-scrolling flex items-center gap-2 whitespace-nowrap" : "flex items-center gap-2"}">
+            ${trackList.map(entry => {
+              const eStyle = RARITY_STYLES[entry.rarity] || RARITY_STYLES.common;
+              return `
+                <div class="shrink-0 flex items-center gap-2 pr-2">
+                  <span class="text-2xl leading-none">${entry.icon}</span>
+                  <div class="min-w-0">
+                    <div class="text-[11px] font-extrabold text-white truncate max-w-[125px]">${entry.name}</div>
+                    <span class="inline-block px-1.5 py-0.2 rounded text-[9px] font-extrabold ${eStyle.badge}">${eStyle.label}</span>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
         </div>
       `;
+    }
+
+    function renderSortedPrizeMenu(allResults, newUnlockSet) {
+      const wrap = document.getElementById("crate-prize-menu-wrap");
+      const menu = document.getElementById("crate-prize-menu");
+      const countLbl = document.getElementById("crate-prize-menu-count");
+      if (!wrap || !menu || !countLbl) return;
+
+      const sorted = [...allResults].sort((a, b) => {
+        const rDiff = (RARITY_RANK[b.rarity] || 0) - (RARITY_RANK[a.rarity] || 0);
+        if (rDiff !== 0) return rDiff;
+        const aNew = newUnlockSet.has(a.id) ? 1 : 0;
+        const bNew = newUnlockSet.has(b.id) ? 1 : 0;
+        if (bNew !== aNew) return bNew - aNew;
+        return a.name.localeCompare(b.name);
+      });
+
+      countLbl.textContent = `${sorted.length} Pulled • ${newUnlockSet.size} New`;
+      menu.innerHTML = sorted.map((item, idx) => {
+        const rStyle = RARITY_STYLES[item.rarity] || RARITY_STYLES.common;
+        const isNew = newUnlockSet.has(item.id);
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/95 border ${isNew ? "border-emerald-400 bg-emerald-950/25" : "border-slate-800"}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="font-mono-tech text-[11px] font-bold text-slate-500 w-5">#${idx + 1}</span>
+              <span class="text-xl leading-none">${item.icon}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-extrabold text-white truncate">${item.name}</span>
+                  ${isNew ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400 text-emerald-200 text-[9px] font-black uppercase">★ NEW UNLOCK</span>` : ""}
+                </div>
+                <div class="text-[10px] text-slate-400 truncate">${item.desc}</div>
+              </div>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded text-[9px] font-extrabold ${rStyle.badge}">${rStyle.label}</span>
+          </div>
+        `;
+      }).join("");
+
+      wrap.classList.remove("hidden");
     }
 
     function sleepMs(ms) {
@@ -2638,7 +2924,7 @@
       saveGameState();
 
       const allResults = [];
-      let newUnlocksCount = 0;
+      const batchNewUnlocks = new Set();
       const rarityCounts = { mythic: 0, legendary: 0, epic: 0, rare: 0, common: 0 };
 
       for (let i = 0; i < actualCount; i++) {
@@ -2647,19 +2933,23 @@
         rarityCounts[prize.rarity] = (rarityCounts[prize.rarity] || 0) + 1;
         if (!state.unlockedCosmetics.has(prize.id)) {
           state.unlockedCosmetics.add(prize.id);
-          newUnlocksCount += 1;
+          batchNewUnlocks.add(prize.id);
         }
         state.equippedCosmetics[prize.slot] = prize.id;
       }
+
+      recentNewUnlockIds = new Set(batchNewUnlocks);
 
       const stage = document.getElementById("slot-machine-stage");
       const stackEl = document.getElementById("slot-reels-stack");
       const titleEl = document.getElementById("slot-stage-title");
       const progEl = document.getElementById("slot-stage-progress");
       const sumEl = document.getElementById("slot-batch-summary");
+      const prizeMenuWrap = document.getElementById("crate-prize-menu-wrap");
 
       stage.classList.remove("hidden");
       sumEl.classList.add("hidden");
+      if (prizeMenuWrap) prizeMenuWrap.classList.add("hidden");
 
       const animRounds = (mode === "1") ? 1 : (mode === "10") ? 1 : 10;
       const slotsPerRound = (mode === "1") ? 1 : 10;
@@ -2672,37 +2962,45 @@
         }
 
         titleEl.textContent = mode === "MAX"
-          ? `${tier.name} — MAX (${actualCount}) Slot Animation`
-          : `${tier.name} — Open ${mode} Slot Reels`;
+          ? `${tier.name} — MAX (${actualCount}) Horizontal Slot Reels`
+          : `${tier.name} — Open ${mode} Horizontal Slot Reels`;
         progEl.textContent = `Wave ${r + 1} / ${animRounds}`;
 
         for (let tick = 0; tick < 3; tick++) {
-          const spinItems = Array.from({ length: slotsPerRound }, () => rollSingleCratePrize(tier));
-          stackEl.innerHTML = spinItems.map((it, idx) => renderSlotReelRow(idx, it, true)).join("");
+          stackEl.innerHTML = roundSlice.map((it, idx) => {
+            const strip = [
+              rollSingleCratePrize(tier),
+              it,
+              rollSingleCratePrize(tier)
+            ];
+            return renderHorizontalSlotWindow(idx, it, true, strip);
+          }).join("");
           playCoinStackTick((r * 3 + tick) / (animRounds * 3));
-          await sleepMs(65);
+          await sleepMs(75);
         }
 
-        stackEl.innerHTML = roundSlice.map((it, idx) => renderSlotReelRow(idx, it, false)).join("");
+        stackEl.innerHTML = roundSlice.map((it, idx) => renderHorizontalSlotWindow(idx, it, false)).join("");
         playRewardSound(4 + r);
         if (animRounds > 1) await sleepMs(90);
       }
 
-      const lastPrize = allResults[allResults.length - 1];
+      const topPrize = [...allResults].sort((a, b) => (RARITY_RANK[b.rarity] || 0) - (RARITY_RANK[a.rarity] || 0))[0];
       const revealBox = document.getElementById("crate-reveal-box");
       revealBox.classList.remove("hidden");
-      document.getElementById("crate-reward-icon").textContent = lastPrize.icon;
-      const rStyle = RARITY_STYLES[lastPrize.rarity] || RARITY_STYLES.common;
+      document.getElementById("crate-reward-icon").textContent = topPrize.icon;
+      const rStyle = RARITY_STYLES[topPrize.rarity] || RARITY_STYLES.common;
       const rBadge = document.getElementById("crate-reward-rarity");
-      rBadge.textContent = rStyle.label;
+      rBadge.textContent = `${rStyle.label} TOP PULL`;
       rBadge.className = `inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${rStyle.badge}`;
-      document.getElementById("crate-reward-name").textContent = lastPrize.name;
-      document.getElementById("crate-reward-desc").textContent = lastPrize.desc;
+      document.getElementById("crate-reward-name").textContent = topPrize.name;
+      document.getElementById("crate-reward-desc").textContent = topPrize.desc;
 
       sumEl.classList.remove("hidden");
       sumEl.textContent =
-        `Opened ${actualCount} crate(s) • ${newUnlocksCount} new cosmetic(s) unlocked • ` +
+        `Opened ${actualCount} crate(s) • ${batchNewUnlocks.size} NEW UNLOCK(S) highlighted • ` +
         `Mythic: ${rarityCounts.mythic}, Legendary: ${rarityCounts.legendary}, Epic: ${rarityCounts.epic}, Rare: ${rarityCounts.rare}, Common: ${rarityCounts.common}`;
+
+      renderSortedPrizeMenu(allResults, batchNewUnlocks);
 
       saveGameState();
       updateHUD();
@@ -2719,18 +3017,22 @@
       COSMETICS_CATALOG.forEach(item => {
         const unlocked = state.unlockedCosmetics.has(item.id);
         const equipped = state.equippedCosmetics[item.slot] === item.id;
+        const isNew = recentNewUnlockIds.has(item.id);
         const rStyle = RARITY_STYLES[item.rarity] || RARITY_STYLES.common;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.disabled = !unlocked;
         btn.className = `p-2.5 rounded-xl border text-left flex items-center justify-between gap-2 ${
-          equipped ? "bg-rose-500/20 border-rose-400" : unlocked ? "bg-slate-950 border-slate-700 hover:border-rose-400/60" : "bg-slate-950/40 border-slate-800 opacity-50"
+          isNew ? "new-unlock-card bg-emerald-950/30" : equipped ? "bg-rose-500/20 border-rose-400" : unlocked ? "bg-slate-950 border-slate-700 hover:border-rose-400/60" : "bg-slate-950/40 border-slate-800 opacity-50"
         }`;
         btn.innerHTML = `
           <div class="flex items-center gap-2 min-w-0">
             <span class="text-xl">${unlocked ? item.icon : "🔒"}</span>
             <div class="min-w-0">
-              <div class="text-xs font-extrabold text-white truncate">${item.name}</div>
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="text-xs font-extrabold text-white truncate">${item.name}</span>
+                ${isNew ? `<span class="px-1.5 py-0.2 rounded bg-emerald-500/25 border border-emerald-400 text-emerald-200 text-[8px] font-black uppercase">NEW</span>` : ""}
+              </div>
               <span class="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold ${rStyle.badge}">${rStyle.label}</span>
             </div>
           </div>
