@@ -1,0 +1,3117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 4 Lesson 5: Seismic Waves &amp; Reflection Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <!-- KaTeX for Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" onload="if(window.renderMathSafe) renderMathSafe()"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="if(window.renderMathSafe) renderMathSafe()"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Handwritten Notebook Paper Styling */
+    .notebook-card {
+      background-color: #fffef7;
+      background-image: linear-gradient(to bottom, transparent 27px, #e2e8f0 28px);
+      background-size: 100% 28px;
+      border-left: 4px solid #f43f5e;
+      box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Reward Animations for Correct Answers */
+    @keyframes correctCardPop {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+      40% { transform: scale(1.015); box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+      100% { transform: scale(1); box-shadow: 0 4px 14px -2px rgba(16, 185, 129, 0.25); }
+    }
+    .reward-pulse {
+      animation: correctCardPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* "What's Next?" Spotlight Ring Animation */
+    @keyframes nextStepSpotlight {
+      0% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.85), 0 0 0 4px rgba(245, 158, 11, 0.85); }
+      50% { box-shadow: 0 0 0 14px rgba(20, 184, 166, 0), 0 0 0 5px rgba(245, 158, 11, 1); }
+      100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0), 0 0 0 4px rgba(245, 158, 11, 0.5); }
+    }
+    .next-step-highlight {
+      animation: nextStepSpotlight 1.25s ease-out 2;
+      border-radius: 1rem;
+      position: relative;
+      z-index: 15;
+    }
+
+    @keyframes floatBadgeUp {
+      0% { opacity: 0; transform: translateY(8px) scale(0.85); }
+      25% { opacity: 1; transform: translateY(-6px) scale(1.08); }
+      80% { opacity: 1; transform: translateY(-18px) scale(1); }
+      100% { opacity: 0; transform: translateY(-28px) scale(0.95); }
+    }
+    .floating-reward-badge {
+      position: fixed;
+      z-index: 9998;
+      pointer-events: none;
+      animation: floatBadgeUp 1.15s ease-out forwards;
+    }
+
+    /* Hoverable / Tappable Vocabulary Terms */
+    .vocab-term {
+      border-bottom: 2px dashed #0d9488;
+      background-color: rgba(20, 184, 166, 0.08);
+      color: #0f766e;
+      font-weight: 600;
+      padding: 0 3px;
+      border-radius: 4px;
+      cursor: help;
+      transition: all 0.15s ease;
+      display: inline-block;
+    }
+    .vocab-term:hover, .vocab-term:focus {
+      background-color: #0d9488;
+      color: #ffffff;
+      outline: none;
+    }
+
+    /* Chunk Panel Transitions */
+    .chunk-panel {
+      display: none;
+      animation: fadeSlideIn 0.28s ease-out;
+    }
+    .chunk-panel.active {
+      display: block;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom Sliders */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      background: #0d9488;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+      margin-top: -6px;
+      cursor: pointer;
+    }
+
+    /* Collapsible Top Header Transitions */
+    #main-header {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    #main-header.header-minimized {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+    }
+    #minimized-header-pill {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    /* Print Handout Preview vs Actual Browser Print */
+    #print-studio-container {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0;
+        padding: 0;
+      }
+      #interactive-app, #vocab-tooltip, #print-modal-controls, #checkin-modal, #confetti-canvas, #minimized-header-pill, #whats-next-dock {
+        display: none !important;
+      }
+      #print-studio-container {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .print-page-break {
+        page-break-before: always;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24">
+
+  <!-- Confetti Overlay Canvas -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[9990]"></canvas>
+
+  <!-- ===================================================================== -->
+  <!-- STUDENT SIGN-IN MODAL (Persists in localStorage)                      -->
+  <!-- ===================================================================== -->
+  <div id="checkin-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-indigo-600 flex items-center justify-center text-white text-2xl shadow-md">
+          🌋
+        </div>
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Unit 4 • Lesson 5 Studio</span>
+          <h2 class="text-xl font-extrabold text-slate-900">Student Check-In</h2>
+        </div>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        Enter your name and class period to save your progress and log your Exit Ticket score for your teacher. Have your <strong>science notebook and pencil</strong> ready!
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label for="checkin-name" class="block text-xs font-bold text-slate-800 mb-1">First &amp; Last Name *</label>
+          <input type="text" id="checkin-name" onkeydown="if(event.key==='Enter') completeStudentCheckIn()" placeholder="e.g., Jordan Rivera" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+        </div>
+        <div>
+          <label for="checkin-period" class="block text-xs font-bold text-slate-800 mb-1">Class Period *</label>
+          <select id="checkin-period" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+            <option value="">Select your class period...</option>
+            <option value="Period 1">Period 1</option>
+            <option value="Period 2">Period 2</option>
+            <option value="Period 3">Period 3</option>
+            <option value="Period 4">Period 4</option>
+            <option value="Period 5">Period 5</option>
+            <option value="Period 6">Period 6</option>
+            <option value="Period 7">Period 7</option>
+            <option value="Period 8">Period 8</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="checkin-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+        Please enter both your full name and class period to start.
+      </div>
+
+      <button onclick="completeStudentCheckIn()" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-md transition">
+        Start Lesson 5 Studio →
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING VOCABULARY DEFINITION TOOLTIP                                -->
+  <!-- ===================================================================== -->
+  <div id="vocab-tooltip" role="tooltip" class="hidden fixed z-50 max-w-xs bg-slate-900 text-white text-xs rounded-xl shadow-2xl border border-teal-500/40 p-3.5 pointer-events-none transition-opacity duration-150">
+    <div class="flex items-center justify-between gap-2 mb-1">
+      <span id="vocab-title" class="font-bold text-teal-300 text-sm">Term</span>
+      <span id="vocab-symbol" class="font-mono text-[11px] bg-slate-800 px-1.5 py-0.5 rounded text-amber-300">Symbol</span>
+    </div>
+    <p id="vocab-def" class="text-slate-200 leading-relaxed"></p>
+    <div id="vocab-unit" class="mt-1.5 text-[11px] text-slate-400 font-mono"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING "WHAT'S NEXT?" SMART STUDENT GUIDE DOCK                      -->
+  <!-- ===================================================================== -->
+  <div id="whats-next-dock" class="fixed bottom-4 right-4 z-40 max-w-sm flex flex-col items-end gap-2">
+    <!-- Toast Banner showing exact next action -->
+    <div id="whats-next-toast" class="hidden bg-slate-900/95 backdrop-blur-md text-white text-xs rounded-2xl p-3.5 shadow-2xl border border-amber-400/60 max-w-xs space-y-1">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-extrabold text-amber-300 uppercase tracking-wider text-[10px]" id="wn-toast-badge">Step 1 of 10</span>
+        <button onclick="document.getElementById('whats-next-toast').classList.add('hidden')" class="text-slate-400 hover:text-white text-xs">✕</button>
+      </div>
+      <div id="wn-toast-text" class="text-slate-100 leading-snug font-medium"></div>
+    </div>
+
+    <!-- Primary Floating Action Pill -->
+    <div class="flex items-center gap-2 bg-slate-900/95 backdrop-blur-md p-1.5 pl-3.5 rounded-full shadow-2xl border border-slate-700">
+      <div class="text-left">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-teal-300" id="wn-progress-label">0/10 Steps Done</div>
+        <div class="text-[11px] font-semibold text-slate-300 truncate max-w-[140px] sm:max-w-[180px]" id="wn-next-short">1. Do Now Prediction</div>
+      </div>
+      <button onclick="triggerWhatsNext()" id="whats-next-btn" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-teal-400 hover:from-amber-300 hover:to-teal-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md transition flex items-center gap-1.5 shrink-0">
+        <span>What's Next?</span>
+        <span>👉</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING MINIMIZED TOP BAR RESTORE PILL                               -->
+  <!-- ===================================================================== -->
+  <div id="minimized-header-pill" class="hidden fixed top-2.5 right-3 z-40 flex items-center gap-1.5 bg-slate-900/95 backdrop-blur-md text-white px-3 py-1.5 rounded-full shadow-xl border border-slate-700/90">
+    <span id="mini-pill-step" class="text-[11px] font-bold text-teal-300 pl-1">Step 1/5</span>
+    <span class="text-slate-600">•</span>
+    <button onclick="toggleFormulaDrawer(true)" class="px-2 py-1 rounded-full hover:bg-slate-800 text-xs font-semibold text-slate-200 transition" title="Show Bar & Formula Card">
+      📐
+    </button>
+    <button onclick="toggleHeaderMinimize(false)" class="px-2.5 py-1 rounded-full bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold transition flex items-center gap-1 shadow-sm" title="Expand Top Navigation Bar">
+      <span>Show Bar</span>
+      <span>▾</span>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN INTERACTIVE STUDENT LESSON SHELL                                 -->
+  <!-- ===================================================================== -->
+  <div id="interactive-app" class="flex-1 flex flex-col">
+
+    <!-- Top Navigation & Utility Bar -->
+    <header id="main-header" class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow-md">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Lesson Identity -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-indigo-500 flex items-center justify-center font-extrabold text-slate-950 text-lg shadow-inner">
+            P/S
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider font-bold text-teal-300">Unit 4: Pendulums, Waves &amp; Sound • Lesson 5</div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Waves That Shake &amp; Bounce: Seismic Waves &amp; Reflection</h1>
+          </div>
+        </div>
+
+        <!-- Student Badge, Sound Toggle, Formula Card & Print Notes -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openCheckInModal()" title="Click to update your name or period" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="header-student-badge">Guest Student</span>
+            <span class="text-slate-400 text-[10px]">✎</span>
+          </button>
+
+          <button id="sound-toggle-btn" onclick="toggleSoundFX()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-700 transition flex items-center gap-1" title="Toggle sound effects">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-label" class="hidden sm:inline">Sound On</span>
+          </button>
+
+          <button onclick="toggleFormulaDrawer()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition flex items-center gap-1.5">
+            <span>📐</span>
+            <span class="hidden md:inline">Rules &amp; Formula Card</span>
+          </button>
+
+          <button onclick="openPrintStudio('all')" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+            <span>🖨️</span>
+            <span class="hidden sm:inline">Print Notes &amp; Organizers</span>
+            <span class="sm:hidden">PDF</span>
+          </button>
+
+          <button onclick="toggleHeaderMinimize(true)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold border border-slate-700 transition flex items-center gap-1" title="Slide top bar up for extra workspace room">
+            <span>▴</span>
+            <span class="hidden lg:inline">Hide Bar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Formula & Rule Reference Drawer -->
+      <div id="formula-drawer" class="hidden bg-slate-800/95 border-t border-slate-700 px-4 py-3">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700">
+            <div class="text-teal-300 font-bold mb-1">Seismic P Waves (Primary)</div>
+            <div class="text-sm font-bold text-white">Arrives FIRST • Push-Pull Motion</div>
+            <div class="text-slate-300 mt-1">Travels through <strong>solids AND liquids</strong>. Memory trick: <em>P = Primary = First = Past</em>.</div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700">
+            <div class="text-indigo-300 font-bold mb-1">Seismic S Waves (Secondary)</div>
+            <div class="text-sm font-bold text-white">Arrives SECOND • Side-to-Side</div>
+            <div class="text-slate-300 mt-1">Travels through <strong>SOLIDS ONLY</strong> (blocked by Earth's liquid outer core).</div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700">
+            <div class="text-amber-300 font-bold mb-1">Law of Reflection &amp; Normal Line</div>
+            <div class="text-base font-mono text-white">$\theta_{\text{reflection}} = \theta_{\text{incidence}}$</div>
+            <div class="text-teal-300 mt-1">Both measured from the <strong>Normal ($90^\circ$ to mirror)</strong>. Surface angle trap: $\theta_{\text{normal}} = 90^\circ - \theta_{\text{surface}}$.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chunked Stepper Navigation -->
+      <nav aria-label="Lesson Steps" class="bg-slate-950/60 border-t border-slate-800/80 overflow-x-auto">
+        <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-1.5 min-w-max">
+          <button onclick="goToChunk(1)" id="tab-1" class="step-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition">
+            1. Anchor &amp; Do Now
+          </button>
+          <button onclick="goToChunk(2)" id="tab-2" class="step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
+            2. Seismic Waves &amp; Reflection Lab
+          </button>
+          <button onclick="goToChunk(3)" id="tab-3" class="step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
+            3. Strategy &amp; Common Traps
+          </button>
+          <button onclick="goToChunk(4)" id="tab-4" class="step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
+            4. Design &amp; Practice Studio
+          </button>
+          <button onclick="goToChunk(5)" id="tab-5" class="step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
+            5. Exit Ticket
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Chunked Content Area -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+      <!-- Learning Targets & Vocab Banner -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Today's Learning Targets</div>
+          <ul class="text-xs sm:text-sm text-slate-700 space-y-0.5">
+            <li>🎯 <strong>Target 1:</strong> Name the <span class="vocab-term" tabindex="0" data-vocab="seismic">seismic wave</span> that arrives first (<span class="vocab-term" tabindex="0" data-vocab="pwave">P wave</span>) and compare how P waves and <span class="vocab-term" tabindex="0" data-vocab="swave">S waves</span> move and travel through solids vs. liquids.</li>
+            <li>🎯 <strong>Target 2:</strong> Find the <span class="vocab-term" tabindex="0" data-vocab="reflection">angle of reflection</span> measured from the <span class="vocab-term" tabindex="0" data-vocab="normal">normal line</span> ($90^\circ$ to the mirror surface).</li>
+          </ul>
+        </div>
+        <div class="shrink-0 bg-teal-50 border border-teal-200 rounded-xl px-3.5 py-2.5 text-xs text-teal-900 space-y-1">
+          <div><span class="font-bold">💡 Stuck?</span> Click <button onclick="triggerWhatsNext()" class="underline font-extrabold text-teal-800">What's Next? 👉</button> anytime!</div>
+          <div>Hover/tap any <span class="vocab-term" tabindex="0" data-vocab="normal">dashed term</span> or print <button onclick="openPrintStudio('cornell')" class="underline font-bold text-teal-700 hover:text-teal-900">Cornell Notes</button>.</div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- CHUNK 1: ANCHOR PHENOMENON & INITIAL MODEL (DO NOW)                 -->
+      <!-- =================================================================== -->
+      <section id="chunk-1" class="chunk-panel active space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Chunk 1 of 5 • Anchor Phenomenon</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Why Does One Earthquake Shake the Ground Twice?</h2>
+            </div>
+            <span class="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">⏱️ ~10 min</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Live Seismogram & Two-Wave Arrival Animation -->
+            <div class="lg:col-span-5 bg-slate-950 rounded-2xl p-4 text-white border border-slate-800 shadow-inner">
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="font-bold text-teal-300">Live <span class="vocab-term" tabindex="0" data-vocab="seismogram">Seismogram</span> Recording</span>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="resetAnchorQuake()" class="px-2 py-1 rounded-lg bg-teal-700 hover:bg-teal-600 text-xs font-bold">
+                    🔄 Replay Quake
+                  </button>
+                  <button onclick="toggleAnchorPlay()" id="anchor-play-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">
+                    ⏸ Pause
+                  </button>
+                </div>
+              </div>
+              <canvas id="anchorCanvas" class="w-full h-56 rounded-xl bg-slate-900 block"></canvas>
+              <div class="grid grid-cols-2 gap-2 mt-3 text-center text-xs">
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-sky-500/30">
+                  <div class="font-bold text-sky-400">1st Jolt: P Wave (Primary)</div>
+                  <div class="font-mono text-slate-300 mt-0.5">Fast push-pull • Arrives 1st</div>
+                </div>
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-amber-500/30">
+                  <div class="font-bold text-amber-300">2nd Shake: S Wave (Secondary)</div>
+                  <div class="font-mono text-slate-300 mt-0.5">Stronger side-to-side • 2nd</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Do Now + Handwritten Notebook Checkpoint -->
+            <div class="lg:col-span-7 space-y-4">
+              <div id="step-target-1" class="space-y-4 p-1">
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-1">Step 1A • Quick Prediction (Click One)</div>
+                  <p class="text-sm font-semibold text-slate-900">
+                    Look at the seismogram on the left: first a flat line, then a <strong>small fast jolt</strong>, and seconds later a <strong>bigger side-to-side shake</strong>. Why did a single earthquake shake the station twice?
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="donow-options">
+                  <button onclick="selectDoNow('twoquakes')" data-choice="twoquakes" class="donow-btn p-3.5 rounded-xl border-2 border-slate-200 hover:border-teal-500 text-left transition bg-white">
+                    <div class="font-bold text-slate-900 text-sm">🌋 Two Separate Quakes</div>
+                    <div class="text-xs text-slate-500 mt-0.5">The fault must have slipped twice, making two identical waves.</div>
+                  </button>
+                  <button onclick="selectDoNow('twowaves')" data-choice="twowaves" class="donow-btn p-3.5 rounded-xl border-2 border-slate-200 hover:border-teal-500 text-left transition bg-white">
+                    <div class="font-bold text-slate-900 text-sm">⚡ Two Wave Types (Fast &amp; Slow)</div>
+                    <div class="text-xs text-slate-500 mt-0.5">One quake sends a fast P wave first and a slower, stronger S wave second.</div>
+                  </button>
+                  <button onclick="selectDoNow('echo')" data-choice="echo" class="donow-btn p-3.5 rounded-xl border-2 border-slate-200 hover:border-teal-500 text-left transition bg-white">
+                    <div class="font-bold text-slate-900 text-sm">🏔️ Mountain Echo Only</div>
+                    <div class="text-xs text-slate-500 mt-0.5">The first wave bounced off a nearby cloud and came back.</div>
+                  </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                  <button onclick="checkDoNow()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-sm transition">
+                    Lock In Prediction &amp; See Why
+                  </button>
+                  <span class="text-xs text-slate-500">No penalty—scientists test initial models!</span>
+                </div>
+
+                <div id="donow-feedback" class="hidden rounded-xl p-4 text-sm border"></div>
+              </div>
+
+              <!-- Notebook Checkpoint #1 -->
+              <div id="step-target-2" class="notebook-card rounded-2xl border border-amber-300 p-4 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">
+                      ✏️ Notebook Checkpoint #1 (3 min)
+                    </span>
+                    <h3 class="text-sm font-extrabold text-slate-900 mt-1">Sketch Your Initial Models in Your Notebook</h3>
+                  </div>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                  In your paper notebook: <strong>(1)</strong> Sketch a simple seismogram showing a flat line, a small <strong>P wave</strong> jolt first, and a larger <strong>S wave</strong> shake second. <strong>(2)</strong> Draw a ball bouncing off a wall seen from above—mark the wall, incoming path, and outgoing path!
+                </p>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <button onclick="toggleNotebookCheck(1)" id="nb-btn-1" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5">
+                    <span>⬜</span>
+                    <span>I sketched both models in my notebook</span>
+                  </button>
+                  <button onclick="toggleNbExample(1)" class="text-xs font-bold text-teal-700 hover:underline">
+                    Compare with Class Example ▾
+                  </button>
+                </div>
+                <div id="nb-ex-1" class="hidden bg-white/95 border border-slate-300 rounded-xl p-3 text-xs text-slate-700">
+                  <strong>Example Notebook Entry:</strong> <em>"1. Seismogram: flat line → small P-wave wiggle (arrives first) → gap → big S-wave wiggle (arrives second). 2. Bounce from above: ball hits the wall at an angle and bounces away symmetrically on the other side of a 90° dotted line."</em>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button onclick="goToChunk(2)" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">
+            Next: Seismic Waves &amp; Mirror Reflection Lab →
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- CHUNK 2: SEISMIC P & S SIMULATOR + LASER MIRROR REFLECTION LAB      -->
+      <!-- =================================================================== -->
+      <section id="chunk-2" class="chunk-panel space-y-6">
+        <!-- Investigation 2A: Seismic Waves (P and S) Simulator -->
+        <div id="step-target-3" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Chunk 2A • Seismic Waves Investigation</span>
+              <h2 class="text-xl font-extrabold text-slate-900">P Waves vs. S Waves &amp; Earth's Liquid Outer Core</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">
+                🧠 Memory Trick: P = Primary = First = Past (Pasado)
+              </span>
+            </div>
+          </div>
+
+          <!-- Controls Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="triggerQuakePulse()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm transition">
+                🌋 Trigger Earthquake Pulse
+              </button>
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-800 bg-white px-3 py-2 rounded-xl border border-slate-300 cursor-pointer">
+                <input type="checkbox" id="toggle-liquid-core" checked onchange="triggerQuakePulse()" class="rounded text-teal-600 focus:ring-teal-500">
+                <span>Include Liquid Outer Core Zone</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-white px-3 py-2 rounded-xl border border-slate-300 cursor-pointer">
+                <input type="checkbox" id="toggle-slowmo" class="rounded text-teal-600 focus:ring-teal-500">
+                <span>0.4× Slow-Motion</span>
+              </label>
+            </div>
+            <div class="text-xs text-slate-600 font-medium">
+              Watch the particles: <strong>P waves</strong> push-pull forward; <strong>S waves</strong> shake side-to-side and <span class="text-rose-600 font-bold">stop in liquids!</span>
+            </div>
+          </div>
+
+          <!-- Live Particle & Layer Canvas -->
+          <div class="bg-slate-950 rounded-2xl p-4 border border-slate-800">
+            <canvas id="seismicCanvas" class="w-full h-64 rounded-xl bg-slate-900 block"></canvas>
+          </div>
+
+          <!-- Interactive P vs. S Comparison Table Verification -->
+          <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-teal-950">📋 Build the Class P vs. S Wave Comparison Chart</h3>
+              <button onclick="checkSeismicTable()" class="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+                Verify Comparison Chart
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left bg-white rounded-xl overflow-hidden border border-teal-200">
+                <thead class="bg-teal-900 text-white">
+                  <tr>
+                    <th class="p-2.5">Property</th>
+                    <th class="p-2.5">P Wave</th>
+                    <th class="p-2.5">S Wave</th>
+                    <th class="p-2.5">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr>
+                    <td class="p-2.5 font-bold">Full Name</td>
+                    <td class="p-2.5">
+                      <select id="seis-p-name" class="border rounded px-2 py-1 bg-white font-semibold">
+                        <option value="">Choose...</option>
+                        <option value="Primary">Primary</option>
+                        <option value="Secondary">Secondary</option>
+                      </select>
+                    </td>
+                    <td class="p-2.5">
+                      <select id="seis-s-name" class="border rounded px-2 py-1 bg-white font-semibold">
+                        <option value="">Choose...</option>
+                        <option value="Primary">Primary</option>
+                        <option value="Secondary">Secondary</option>
+                      </select>
+                    </td>
+                    <td id="seis-st-name" class="p-2.5 font-semibold text-slate-400">Waiting...</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold">Arrival Order</td>
+                    <td class="p-2.5">
+                      <select id="seis-p-arr" class="border rounded px-2 py-1 bg-white font-semibold">
+                        <option value="">Choose...</option>
+                        <option value="First">First (Fastest)</option>
+                        <option value="Second">Second</option>
+                      </select>
+                    </td>
+                    <td class="p-2.5">
+                      <select id="seis-s-arr" class="border rounded px-2 py-1 bg-white font-semibold">
+                        <option value="">Choose...</option>
+                        <option value="First">First (Fastest)</option>
+                        <option value="Second">Second</option>
+                      </select>
+                    </td>
+                    <td id="seis-st-arr" class="p-2.5 font-semibold text-slate-400">Waiting...</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold">Particle Motion</td>
+                    <td class="p-2.5">
+                      <select id="seis-p-mot" class="border rounded px-2 py-1 bg-white font-semibold">
+                        <option value="">Choose...</option>
+                        <option value="pushpull">Push-pull (compress &amp; stretch)</option>
+                        <option value="sidetoside">Side-to-side shake</option>
+                      </select>
+                    </td>
+                    <td class="p-2.5">
+                      <select id="seis-s-mot" class="border rounded px-2 py-1 bg-white font-semibold">
+                        <option value="">Choose...</option>
+                        <option value="pushpull">Push-pull (compress &amp; stretch)</option>
+                        <option value="sidetoside">Side-to-side shake</option>
+                      </select>
+                    </td>
+                    <td id="seis-st-mot" class="p-2.5 font-semibold text-slate-400">Waiting...</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold">Travels Through</td>
+                    <td class="p-2.5">
+                      <select id="seis-p-med" class="border rounded px-2 py-1 bg-white font-semibold">
+                        <option value="">Choose...</option>
+                        <option value="both">Solids AND liquids</option>
+                        <option value="solids">Solids ONLY</option>
+                      </select>
+                    </td>
+                    <td class="p-2.5">
+                      <select id="seis-s-med" class="border rounded px-2 py-1 bg-white font-semibold">
+                        <option value="">Choose...</option>
+                        <option value="both">Solids AND liquids</option>
+                        <option value="solids">Solids ONLY</option>
+                      </select>
+                    </td>
+                    <td id="seis-st-med" class="p-2.5 font-semibold text-slate-400">Waiting...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="seis-evidence-banner" class="hidden bg-white border border-teal-300 rounded-xl p-3 text-xs text-slate-800">
+              <strong class="text-teal-800">Earth's Core Discovery:</strong> Because S waves cannot travel through liquids, seismographs on the far side of Earth record P waves from a big earthquake but <strong>NO S waves</strong>—proving Earth has a liquid outer core! Waves also bounce off layer boundaries, which brings us to <strong>Reflection</strong> below.
+            </div>
+          </div>
+        </div>
+
+        <!-- Investigation 2B: Interactive Laser & Mirror Protractor + Desmos Parametric Ray Lab -->
+        <div id="step-target-4" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Chunk 2B • Reflection Investigation &amp; Desmos Parametric Rays</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Mirror Reflection &amp; The $90^\circ$ Normal Protractor Lab</h2>
+            </div>
+            <a href="https://www.desmos.com/calculator" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition">
+              Open Desmos Calculator ↗
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <!-- Interactive Mirror + Protractor Canvas -->
+            <div class="lg:col-span-7 bg-slate-950 rounded-2xl p-3 border border-slate-800">
+              <canvas id="reflectionCanvas" class="w-full h-80 rounded-xl bg-slate-900 block"></canvas>
+            </div>
+
+            <!-- Controls, Surface Angle Trap Toggle & Desmos Code -->
+            <div class="lg:col-span-5 space-y-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs font-bold">
+                  <span class="text-rose-600"><span class="vocab-term" tabindex="0" data-vocab="incidence">Angle of Incidence ($\theta_i$)</span> from Normal</span>
+                  <span id="ref-angle-val" class="font-mono text-sm font-extrabold text-rose-700 bg-white px-2 py-0.5 rounded border">35°</span>
+                </div>
+                <input type="range" id="ref-angle-slider" min="0" max="80" step="1" value="35" oninput="updateReflectionLab(this.value)" class="w-full">
+                <div class="flex justify-between text-[11px] text-slate-500 font-mono">
+                  <button onclick="setReflectionPreset(25)" class="underline text-teal-700 font-bold">25°</button>
+                  <button onclick="setReflectionPreset(40)" class="underline text-teal-700 font-bold">40°</button>
+                  <button onclick="setReflectionPreset(60)" class="underline text-teal-700 font-bold">60° (30° surface trap)</button>
+                </div>
+              </div>
+
+              <!-- Live Angle Comparison Box -->
+              <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                <div class="bg-white p-2.5 rounded-xl border border-rose-200">
+                  <div class="text-[10px] font-bold text-slate-500">Incidence ($\theta_i$)</div>
+                  <div id="readout-inc" class="text-base font-mono font-extrabold text-rose-600">35°</div>
+                  <div class="text-[10px] text-slate-400">from Normal</div>
+                </div>
+                <div class="bg-white p-2.5 rounded-xl border border-teal-200">
+                  <div class="text-[10px] font-bold text-slate-500">Reflection ($\theta_r$)</div>
+                  <div id="readout-ref" class="text-base font-mono font-extrabold text-teal-600">35°</div>
+                  <div class="text-[10px] text-slate-400">from Normal</div>
+                </div>
+                <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-300">
+                  <div class="text-[10px] font-bold text-amber-800">Surface Angle</div>
+                  <div id="readout-surf" class="text-base font-mono font-extrabold text-amber-700">55°</div>
+                  <div class="text-[10px] text-amber-700">$90^\circ - \theta_i$</div>
+                </div>
+              </div>
+
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                <input type="checkbox" id="toggle-surface-trap" checked onchange="drawReflectionScene()" class="rounded text-teal-600 focus:ring-teal-500">
+                <span>Highlight the $90^\circ - \theta_{\text{surface}}$ Trap Angle</span>
+              </label>
+
+              <!-- Desmos Parametric Ray Expressions -->
+              <div class="bg-slate-900 text-slate-200 rounded-xl p-3 text-[11px] font-mono space-y-1">
+                <div class="text-teal-300 font-sans font-bold text-xs mb-1">Desmos Parametric Ray Setup:</div>
+                <div>$\theta = <span id="desmos-theta-num">35</span>$ (slider $0$ to $80$)</div>
+                <div>Incoming: $(-3t\sin(\theta\pi/180),\, 3t\cos(\theta\pi/180))$</div>
+                <div>Reflected: $(3t\sin(\theta\pi/180),\, 3t\cos(\theta\pi/180))$</div>
+                <div>Mirror: $y = 0$ &nbsp;|&nbsp; Normal: $x = 0$</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Trial Reflection Table Check -->
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-indigo-950">📏 Complete Your 3 Reflection Protractor Trials</h3>
+              <button onclick="checkReflectionTable()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                Verify Reflection Trials
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left bg-white rounded-xl overflow-hidden border border-indigo-200">
+                <thead class="bg-indigo-900 text-white">
+                  <tr>
+                    <th class="p-2.5">Trial</th>
+                    <th class="p-2.5">Angle with Mirror Surface</th>
+                    <th class="p-2.5">Angle of Incidence (from Normal)</th>
+                    <th class="p-2.5">Angle of Reflection (from Normal)</th>
+                    <th class="p-2.5">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr>
+                    <td class="p-2.5 font-bold">Trial 1</td>
+                    <td class="p-2.5 font-mono">$65^\circ$</td>
+                    <td class="p-2.5 font-mono">$25^\circ$</td>
+                    <td class="p-2.5"><input type="number" id="ref-t1" placeholder="deg" class="w-20 px-2 py-1 border rounded font-mono"> °</td>
+                    <td id="ref-st-1" class="p-2.5 font-semibold text-slate-400">Waiting...</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold">Trial 2</td>
+                    <td class="p-2.5 font-mono">$50^\circ$</td>
+                    <td class="p-2.5 font-mono">$40^\circ$</td>
+                    <td class="p-2.5"><input type="number" id="ref-t2" placeholder="deg" class="w-20 px-2 py-1 border rounded font-mono"> °</td>
+                    <td id="ref-st-2" class="p-2.5 font-semibold text-slate-400">Waiting...</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold">Trial 3 (Surface Trap!)</td>
+                    <td class="p-2.5 font-mono font-bold text-amber-700">$30^\circ$ with surface</td>
+                    <td class="p-2.5"><input type="number" id="ref-t3-inc" placeholder="90-30" class="w-20 px-2 py-1 border rounded font-mono"> °</td>
+                    <td class="p-2.5"><input type="number" id="ref-t3-ref" placeholder="deg" class="w-20 px-2 py-1 border rounded font-mono"> °</td>
+                    <td id="ref-st-3" class="p-2.5 font-semibold text-slate-400">Waiting...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="ref-consensus-banner" class="hidden bg-white border border-indigo-300 rounded-xl p-3 text-xs text-slate-800">
+              <strong class="text-indigo-800">Class Consensus Claim:</strong> The angle of reflection equals the angle of incidence ($\theta_r = \theta_i$), and <strong>both are measured from the normal</strong> ($90^\circ$ to the mirror).
+            </div>
+          </div>
+
+          <!-- Notebook Checkpoint #2 -->
+          <div id="step-target-5" class="notebook-card rounded-2xl border border-amber-300 p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">
+                ✏️ Notebook Checkpoint #2
+              </span>
+              <button onclick="toggleNotebookCheck(2)" id="nb-btn-2" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5">
+                <span>⬜</span>
+                <span>I copied both consensus rules in my notebook</span>
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-800">
+              In your notebook, copy the <strong>P vs. S Wave Chart</strong> and sketch a mirror with a dotted $90^\circ$ <strong>Normal line</strong>. Write the Law of Reflection rule: <em>"Angle of reflection = angle of incidence, and BOTH are measured from the normal."</em>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex justify-between">
+          <button onclick="goToChunk(1)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
+            ← Back
+          </button>
+          <button onclick="goToChunk(3)" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">
+            Next: Strategy &amp; Common Traps →
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- CHUNK 3: STRATEGY & THREE WAYS TO BE WRONG                          -->
+      <!-- =================================================================== -->
+      <section id="chunk-3" class="chunk-panel space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Chunk 3 of 5 • Strategy &amp; Error Prevention</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Golden Rules &amp; Three Ways to Be Wrong</h2>
+            </div>
+            <span class="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">⏱️ ~10 min</span>
+          </div>
+
+          <!-- Golden Rule Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-gradient-to-br from-teal-50 to-emerald-50 border border-teal-200 rounded-2xl p-5 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-teal-800">⭐ Seismic Memory Anchor</div>
+              <div class="text-lg font-extrabold text-slate-900">P = Primary = First = Past (Solids &amp; Liquids)</div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <strong>P waves</strong> compress and stretch rock forward-and-back, so they travel fastest and pass through both solids and liquids. <strong>S waves</strong> (Secondary = Second) shake side-to-side and travel through <strong>solids only</strong>.
+              </p>
+            </div>
+
+            <div class="bg-gradient-to-br from-indigo-50 to-sky-50 border border-indigo-200 rounded-2xl p-5 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-800">📐 Reflection $90^\circ$ Check</div>
+              <div class="text-lg font-extrabold text-slate-900">Always measure from the Normal ($90^\circ$ dotted line)!</div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Before answering a mirror question, ask: <em>"Did the problem give me the angle from the <strong>normal</strong>, or from the <strong>mirror surface</strong>?"</em> If from the surface, subtract from $90^\circ$ first!
+              </p>
+            </div>
+          </div>
+
+          <!-- Interactive "Spot the Mistake" Cards -->
+          <div id="step-target-6" class="space-y-3 p-1">
+            <h3 class="text-base font-extrabold text-slate-900">🚨 Three Ways to Be Wrong (Click Each Student Work Sample to Diagnose)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Trap 1 -->
+              <div class="border border-rose-200 bg-rose-50/40 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                <div class="space-y-2">
+                  <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">Trap #1: Surface Angle Trap</span>
+                  <p class="text-xs text-slate-700 font-semibold">Problem: A ray hits a mirror and makes a $30^\circ$ angle with the <strong>mirror surface</strong>. Find the angle of reflection.</p>
+                  <div class="bg-white p-2.5 rounded-xl border border-rose-200 font-mono text-xs text-rose-900">
+                    $\theta_{\text{reflection}} = \mathbf{30^\circ}$ ❌
+                  </div>
+                </div>
+                <button onclick="revealTrap(1)" id="trap-btn-1" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+                  Diagnose Mistake #1
+                </button>
+                <div id="trap-ans-1" class="hidden mt-2 p-2.5 rounded-xl bg-white border border-rose-300 text-xs text-slate-800">
+                  <strong>Measured from the mirror instead of the normal!</strong> Subtract from $90^\circ$ first: $\theta_i = 90^\circ - 30^\circ = 60^\circ$. Therefore $\theta_r = \mathbf{60^\circ}$!
+                </div>
+              </div>
+
+              <!-- Trap 2 -->
+              <div class="border border-amber-200 bg-amber-50/40 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                <div class="space-y-2">
+                  <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">Trap #2: S Wave = Liquid?</span>
+                  <p class="text-xs text-slate-700 font-semibold">Problem: Which seismic wave travels through Earth's liquid outer core?</p>
+                  <div class="bg-white p-2.5 rounded-xl border border-amber-200 font-mono text-xs text-amber-900">
+                    Answer: <strong>S wave (for "Swim")</strong> ❌
+                  </div>
+                </div>
+                <button onclick="revealTrap(2)" id="trap-btn-2" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
+                  Diagnose Mistake #2
+                </button>
+                <div id="trap-ans-2" class="hidden mt-2 p-2.5 rounded-xl bg-white border border-amber-300 text-xs text-slate-800">
+                  <strong>S stands for Secondary (Solids ONLY)!</strong> Side-to-side shaking cannot pass through liquid. Only <strong>P waves</strong> travel through both solids and liquids.
+                </div>
+              </div>
+
+              <!-- Trap 3 -->
+              <div class="border border-indigo-200 bg-indigo-50/40 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                <div class="space-y-2">
+                  <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-full">Trap #3: Doubling the Angle</span>
+                  <p class="text-xs text-slate-700 font-semibold">Problem: A ray strikes a mirror with an angle of incidence of $40^\circ$. Find the angle of reflection.</p>
+                  <div class="bg-white p-2.5 rounded-xl border border-indigo-200 font-mono text-xs text-indigo-900">
+                    $\theta_{\text{reflection}} = 40^\circ + 40^\circ = \mathbf{80^\circ}$ ❌
+                  </div>
+                </div>
+                <button onclick="revealTrap(3)" id="trap-btn-3" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                  Diagnose Mistake #3
+                </button>
+                <div id="trap-ans-3" class="hidden mt-2 p-2.5 rounded-xl bg-white border border-indigo-300 text-xs text-slate-800">
+                  <strong>Do not add the two angles together!</strong> The angle of reflection equals the angle of incidence: $\theta_r = \mathbf{40^\circ}$ (each measured separately from the normal).
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notebook Checkpoint #3 -->
+          <div id="step-target-7" class="notebook-card rounded-2xl border border-amber-300 p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">
+                ✏️ Notebook Checkpoint #3
+              </span>
+              <button onclick="toggleNotebookCheck(3)" id="nb-btn-3" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5">
+                <span>⬜</span>
+                <span>I wrote the 3 Traps &amp; starred my #1 watch-out</span>
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-800">
+              In your notebook, list the <strong>Three Ways to Be Wrong</strong>: (1) forgetting $90^\circ - \theta_{\text{surface}}$ when given the surface angle, (2) thinking S waves go through liquids, and (3) doubling the incidence angle. Draw a star next to the trap you watch out for most!
+            </p>
+          </div>
+        </div>
+
+        <div class="flex justify-between">
+          <button onclick="goToChunk(2)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
+            ← Back
+          </button>
+          <button onclick="goToChunk(4)" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">
+            Next: Design Challenge &amp; Practice Studio →
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- CHUNK 4: DESIGN CHALLENGE & GUIDED PRACTICE WITH PROGRESSIVE HINTS  -->
+      <!-- =================================================================== -->
+      <section id="chunk-4" class="chunk-panel space-y-6">
+        <!-- Engineering Design Challenge -->
+        <div id="step-target-8" class="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-5 sm:p-6 shadow-md space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-teal-300">Chunk 4A • Engineering Design Challenge</span>
+              <h2 class="text-xl font-extrabold">Align a Laser Security Mirror &amp; Analyze a Seismograph Station</h2>
+            </div>
+            <span class="text-xs bg-slate-700 px-3 py-1 rounded-full font-semibold">🔦 Optics &amp; Geophysics Lab</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Challenge 1 -->
+            <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-3">
+              <div class="text-sm font-bold text-white">1. Laser Mirror Alignment: Beam hits at $28^\circ$ to the mirror surface</div>
+              <p class="text-xs text-slate-300">A security laser hits a mirror making a $28^\circ$ angle with the <strong>mirror surface</strong>. At what angle from the <strong>normal</strong> must you place the sensor to catch the reflected beam?</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="number" step="1" id="dc-mirror-input" placeholder="Angle in deg" class="w-32 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-white font-mono text-sm">
+                <button onclick="checkDesignChallenge('mirror')" class="px-3.5 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs transition">
+                  Check &amp; Test in Protractor
+                </button>
+              </div>
+              <div id="dc-mirror-fb" class="text-xs hidden"></div>
+            </div>
+
+            <!-- Challenge 2 -->
+            <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-3">
+              <div class="text-sm font-bold text-white">2. Seismic Station Log: P wave at 10:02:10, S wave at 10:02:28</div>
+              <p class="text-xs text-slate-300">How many seconds after the P wave did the S wave arrive? (Bonus check: since both P and S arrived, the path was 100% solid rock!)</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="number" step="1" id="dc-quake-input" placeholder="Seconds apart" class="w-32 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-white font-mono text-sm">
+                <button onclick="checkDesignChallenge('quake')" class="px-3.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs transition">
+                  Check Time Gap
+                </button>
+              </div>
+              <div id="dc-quake-fb" class="text-xs hidden"></div>
+            </div>
+          </div>
+
+          <!-- Notebook Checkpoint #4 -->
+          <div id="step-target-9" class="bg-slate-800/90 border border-teal-500/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs text-slate-200">
+              <span class="font-extrabold text-amber-300 uppercase tracking-wider">✏️ Notebook Checkpoint #4:</span> Sketch the $28^\circ$-surface laser mirror setup in your notebook showing the $90^\circ$ normal line, $\theta_i = 62^\circ$, and $\theta_r = 62^\circ$!
+            </div>
+            <button onclick="toggleNotebookCheck(4)" id="nb-btn-4" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition shrink-0 flex items-center gap-1.5">
+              <span>⬜</span>
+              <span>Logged in Notebook</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Guided Practice Problem Set with 3-Tier Progressive Hints -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Chunk 4B • Put Ideas to Work</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Guided Practice Studio with Progressive Hints</h2>
+            </div>
+            <button onclick="openPrintStudio('specific')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+              🖨️ Print Practice Organizer
+            </button>
+          </div>
+
+          <div id="practice-problems-container" class="space-y-4"></div>
+        </div>
+
+        <div class="flex justify-between">
+          <button onclick="goToChunk(3)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
+            ← Back
+          </button>
+          <button onclick="goToChunk(5)" class="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow transition">
+            Next: Lesson 5 Exit Ticket →
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- CHUNK 5: SELF-CHECK EXIT TICKET & GOOGLE SHEET SCORE LOGGER         -->
+      <!-- =================================================================== -->
+      <section id="chunk-5" class="chunk-panel space-y-6">
+        <div id="step-target-10" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Chunk 5 of 5 • Mastery Check</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Lesson 5 Exit Ticket: Seismic Waves and Reflection</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Think about earthquakes and mirrors. Angles are measured from the normal unless the question says otherwise.</p>
+            </div>
+            <div id="exit-score-badge" class="hidden px-4 py-2 rounded-xl bg-teal-900 text-white font-extrabold text-sm">
+              Score: <span id="exit-score-text">0 / 6</span>
+            </div>
+          </div>
+
+          <div id="exit-questions-container" class="space-y-5"></div>
+
+          <!-- Confidence Rating & Trap Check -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
+            <div>
+              <div class="text-sm font-bold text-slate-900 mb-2">6. How well can you explain P and S waves and find a reflection angle?</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="confidence-buttons">
+                <button type="button" onclick="setConfidence(1)" data-conf="1" class="conf-btn p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold hover:border-teal-500">1 = Lost</button>
+                <button type="button" onclick="setConfidence(2)" data-conf="2" class="conf-btn p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold hover:border-teal-500">2 = Need Help</button>
+                <button type="button" onclick="setConfidence(3)" data-conf="3" class="conf-btn p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold hover:border-teal-500">3 = On My Own</button>
+                <button type="button" onclick="setConfidence(4)" data-conf="4" class="conf-btn p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold hover:border-teal-500">4 = Could Teach It</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="exit-reflection" class="block text-sm font-bold text-slate-900 mb-1">7. Which mistake do you need to watch out for most on the unit test?</label>
+              <select id="exit-reflection" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm bg-white font-medium">
+                <option value="Surface angle trap (forgetting 90 - angle with mirror)">Trap #1: Surface angle trap (forgetting 90° − angle with mirror)</option>
+                <option value="Confusing P waves (first, solids+liquids) and S waves (second, solids only)">Trap #2: Mixing up P waves (first, solids+liquids) and S waves (second, solids only)</option>
+                <option value="Doubling the incidence angle instead of keeping θ_r = θ_i">Trap #3: Doubling the incidence angle instead of keeping θ_r = θ_i</option>
+              </select>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <button onclick="gradeExitTicket()" class="px-6 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-md transition flex items-center gap-2">
+                <span>🚀 Submit Exit Ticket &amp; Record Score</span>
+              </button>
+              <button onclick="openPrintStudio('all')" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                🖨️ Print Notes &amp; Organizers (PDF)
+              </button>
+            </div>
+
+            <!-- Google Sheet Status & Tamper-Evident Completion Ticket -->
+            <div id="exit-summary-msg" class="hidden space-y-3"></div>
+          </div>
+        </div>
+
+        <div class="flex justify-start">
+          <button onclick="goToChunk(4)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
+            ← Back to Practice Studio
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PRINTABLE PDF NOTES & GRAPHIC ORGANIZERS STUDIO (LATEX / KATEX)       -->
+  <!-- ===================================================================== -->
+  <div id="print-modal-controls" class="hidden fixed inset-0 z-50 bg-slate-900/85 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-300">
+      <!-- Top Control Strip (Hidden during window.print()) -->
+      <div class="bg-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-300">LaTeX Printable Handout Studio</span>
+          <h3 class="text-base font-extrabold">Lesson 5 Guided Notes &amp; Graphic Organizers</h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="print-packet-select" onchange="filterPrintSections(this.value)" class="bg-slate-800 text-white text-xs font-semibold rounded-lg px-3 py-2 border border-slate-700">
+            <option value="all">Full Packet (3 Pages: Notes + Both Organizers)</option>
+            <option value="cornell">Page 1 Only: LaTeX Cornell Notes</option>
+            <option value="specific">Page 2 Only: Seismic P/S &amp; Reflection Organizer</option>
+            <option value="generic">Page 3 Only: Generic Variable &amp; CER Organizer</option>
+          </select>
+          <button onclick="printHandoutSafe()" class="px-4 py-2 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-xs shadow transition">
+            🖨️ Save as PDF / Print
+          </button>
+          <button onclick="downloadHandoutHTML()" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow transition" title="Download printable handout file if school Chromebook blocks popups">
+            ⬇️ Download Handout
+          </button>
+          <button onclick="closePrintStudio()" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">
+            ✕ Close
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Preview of Printable Pages -->
+      <div id="print-preview-wrapper" class="p-6 sm:p-8 bg-slate-100 max-h-[80vh] overflow-y-auto">
+        <div id="print-sheet-root" class="bg-white p-8 shadow-sm border border-slate-300 mx-auto max-w-[8.5in] text-slate-900 text-[11pt] leading-snug">
+          <!-- Populated dynamically & synced with #print-studio-container -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Top-Level Container Used by @media print -->
+  <div id="print-studio-container"></div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE: GOOGLE SHEETS, SOUND FX, SIMULATIONS, GUIDE & PDF  -->
+  <!-- ===================================================================== -->
+  <script>
+    // =======================================================================
+    // TEACHER CONFIGURATION: GOOGLE APPS SCRIPT WEB APP URL
+    // =======================================================================
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw5tGi3NhG09dxTwU-yhj3tbBevCjRpu3I-Omt0D7X9kxxgBpyJA14kJCODqkyDIG0/exec";
+    const LESSON_TITLE = "Unit 4 Lesson 5: Seismic Waves & Reflection Studio";
+    const STORAGE_KEY = "unit4_lesson5_student_state_v1";
+
+    // -----------------------------------------------------------------------
+    // 1. WEB AUDIO SOUND EFFECTS SYNTHESIZER (ZERO EXTERNAL AUDIO FILES)
+    // -----------------------------------------------------------------------
+    const SoundFX = {
+      ctx: null,
+      muted: (() => { try { return localStorage.getItem('lesson5_sound_muted') === 'true'; } catch(e) { return false; } })(),
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        } catch (e) {
+          this.ctx = null;
+        }
+      },
+
+      playTone(freq, type, startTime, duration, volume = 0.14) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, startTime);
+
+          gain.gain.setValueAtTime(0.001, startTime);
+          gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.02);
+        } catch (e) {}
+      },
+
+      playClick() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.playTone(520, 'sine', now, 0.06, 0.07);
+      },
+
+      playNotebookCheck() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.playTone(587.33, 'triangle', now, 0.12, 0.13);
+        this.playTone(880.00, 'triangle', now + 0.07, 0.18, 0.14);
+      },
+
+      playCorrect() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.playTone(523.25, 'sine', now, 0.18, 0.14);
+        this.playTone(659.25, 'sine', now + 0.07, 0.18, 0.14);
+        this.playTone(783.99, 'sine', now + 0.14, 0.22, 0.15);
+        this.playTone(1046.50, 'triangle', now + 0.21, 0.38, 0.16);
+      },
+
+      playNudge() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.playTone(261.63, 'sine', now, 0.12, 0.10);
+        this.playTone(220.00, 'sine', now + 0.09, 0.16, 0.10);
+      },
+
+      playVictoryFanfare() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 'triangle', now + idx * 0.08, 0.35, 0.15);
+        });
+      }
+    };
+
+    function updateSoundButtonUI() {
+      const icon = document.getElementById('sound-icon');
+      const label = document.getElementById('sound-label');
+      const btn = document.getElementById('sound-toggle-btn');
+      if (SoundFX.muted) {
+        icon.textContent = '🔇';
+        label.textContent = 'Muted';
+        btn.classList.replace('text-amber-300', 'text-slate-400');
+      } else {
+        icon.textContent = '🔊';
+        label.textContent = 'Sound On';
+        btn.classList.replace('text-slate-400', 'text-amber-300');
+      }
+    }
+
+    function toggleSoundFX() {
+      SoundFX.muted = !SoundFX.muted;
+      try { localStorage.setItem('lesson5_sound_muted', SoundFX.muted); } catch(e) {}
+      updateSoundButtonUI();
+      if (!SoundFX.muted) SoundFX.playNotebookCheck();
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. CELEBRATORY CONFETTI & FLOATING REWARD BADGE ENGINE
+    // -----------------------------------------------------------------------
+    let confettiParticles = [];
+    let confettiAnimating = false;
+
+    function launchConfetti(originEl = null, count = 36) {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      let startX = window.innerWidth * 0.5;
+      let startY = window.innerHeight * 0.45;
+      if (originEl) {
+        const rect = originEl.getBoundingClientRect();
+        startX = rect.left + rect.width / 2;
+        startY = rect.top + rect.height / 2;
+      }
+
+      const colors = ['#10b981', '#14b8a6', '#f59e0b', '#6366f1', '#ec4899', '#38bdf8'];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 6.5;
+        confettiParticles.push({
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3.5,
+          size: 5 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 12,
+          life: 1.0
+        });
+      }
+
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        requestAnimationFrame(stepConfetti);
+      }
+    }
+
+    function stepConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22;
+        p.vx *= 0.98;
+        p.rotation += p.rotSpeed;
+        p.life -= 0.018;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter(p => p.life > 0);
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(stepConfetti);
+      } else {
+        confettiAnimating = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function triggerRewardPop(targetEl, labelText = '✨ Nailed it!') {
+      if (!targetEl) return;
+      targetEl.classList.remove('reward-pulse');
+      void targetEl.offsetWidth;
+      targetEl.classList.add('reward-pulse');
+
+      const rect = targetEl.getBoundingClientRect();
+      const badge = document.createElement('div');
+      badge.className = 'floating-reward-badge px-3 py-1 rounded-full bg-emerald-600 text-white font-extrabold text-xs shadow-lg border border-emerald-300';
+      badge.textContent = labelText;
+      badge.style.left = `${Math.min(window.innerWidth - 140, Math.max(12, rect.left + rect.width / 2 - 48))}px`;
+      badge.style.top = `${Math.max(16, rect.top - 8)}px`;
+      document.body.appendChild(badge);
+      setTimeout(() => badge.remove(), 1200);
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. STUDENT PROFILE, PROGRESS STATE & "WHAT'S NEXT?" SMART GUIDE ENGINE
+    // -----------------------------------------------------------------------
+    let studentState = {
+      name: '',
+      period: '',
+      doNowLocked: false,
+      seismicTableDone: false,
+      reflectionTableDone: false,
+      trapsDiagnosed: { 1: false, 2: false, 3: false },
+      notebookChecks: { 1: false, 2: false, 3: false, 4: false },
+      practiceSolved: {},
+      exitSubmitted: false
+    };
+
+    const GUIDED_STEPS = [
+      {
+        id: 'step-1',
+        chunk: 1,
+        targetId: 'step-target-1',
+        shortTitle: '1. Do Now Prediction',
+        instruction: 'Pick one hypothesis for why the seismograph shook twice, then click "Lock In Prediction & See Why".',
+        isDone: () => studentState.doNowLocked
+      },
+      {
+        id: 'step-2',
+        chunk: 1,
+        targetId: 'step-target-2',
+        shortTitle: '2. Notebook Sketch #1',
+        instruction: 'Sketch the 2-arrival seismogram and ball bounce in your notebook, then click the green checkbox button.',
+        isDone: () => studentState.notebookChecks[1]
+      },
+      {
+        id: 'step-3',
+        chunk: 2,
+        targetId: 'step-target-3',
+        shortTitle: '3. P vs. S Wave Chart',
+        instruction: 'Watch P and S waves hit the liquid outer core, fill out the 4 rows of the P vs. S table, and click "Verify Comparison Chart".',
+        isDone: () => studentState.seismicTableDone
+      },
+      {
+        id: 'step-4',
+        chunk: 2,
+        targetId: 'step-target-4',
+        shortTitle: '4. Mirror Protractor Trials',
+        instruction: 'Slide the laser angle to test reflection from the Normal, fill in the 3 trials, and click "Verify Reflection Trials".',
+        isDone: () => studentState.reflectionTableDone
+      },
+      {
+        id: 'step-5',
+        chunk: 2,
+        targetId: 'step-target-5',
+        shortTitle: '5. Notebook Rules #2',
+        instruction: 'Copy the P vs. S Wave Chart and Law of Reflection rule into your notebook, then check off Notebook Checkpoint #2.',
+        isDone: () => studentState.notebookChecks[2]
+      },
+      {
+        id: 'step-6',
+        chunk: 3,
+        targetId: 'step-target-6',
+        shortTitle: '6. Diagnose 3 Traps',
+        instruction: 'Click all 3 "Diagnose Mistake" buttons to uncover the surface-angle trap, S-wave liquid trap, and doubling trap.',
+        isDone: () => studentState.trapsDiagnosed[1] && studentState.trapsDiagnosed[2] && studentState.trapsDiagnosed[3]
+      },
+      {
+        id: 'step-7',
+        chunk: 3,
+        targetId: 'step-target-7',
+        shortTitle: '7. Notebook Traps #3',
+        instruction: 'List the Three Ways to Be Wrong in your notebook and star your #1 watch-out, then click Notebook Checkpoint #3.',
+        isDone: () => studentState.notebookChecks[3]
+      },
+      {
+        id: 'step-8',
+        chunk: 4,
+        targetId: 'step-target-8',
+        shortTitle: '8. Practice Studio (4 Qs)',
+        instruction: 'Complete the Design Challenge and solve the 4 Guided Practice problems (use Hint 1–3 if you get stuck!).',
+        isDone: () => Object.keys(studentState.practiceSolved).length >= 4
+      },
+      {
+        id: 'step-9',
+        chunk: 4,
+        targetId: 'step-target-9',
+        shortTitle: '9. Notebook Sketch #4',
+        instruction: 'Sketch the 28°-surface laser mirror setup with the 90° Normal line in your notebook, then check off Checkpoint #4.',
+        isDone: () => studentState.notebookChecks[4]
+      },
+      {
+        id: 'step-10',
+        chunk: 5,
+        targetId: 'step-target-10',
+        shortTitle: '10. Submit Exit Ticket',
+        instruction: 'Answer Questions 1–5, rate your confidence (1–4), and click "Submit Exit Ticket & Record Score"!',
+        isDone: () => studentState.exitSubmitted
+      }
+    ];
+
+    function updateWhatsNextUI() {
+      const doneCount = GUIDED_STEPS.filter(s => s.isDone()).length;
+      const nextStep = GUIDED_STEPS.find(s => !s.isDone()) || GUIDED_STEPS[GUIDED_STEPS.length - 1];
+
+      const progLabel = document.getElementById('wn-progress-label');
+      const nextShort = document.getElementById('wn-next-short');
+      const btn = document.getElementById('whats-next-btn');
+
+      if (progLabel) {
+        progLabel.textContent = `${doneCount}/${GUIDED_STEPS.length} Steps Done`;
+      }
+      if (nextShort) {
+        nextShort.textContent = doneCount === GUIDED_STEPS.length ? '🎉 All Steps Complete!' : nextStep.shortTitle;
+      }
+      if (btn && doneCount === GUIDED_STEPS.length) {
+        btn.innerHTML = `<span>All Done!</span><span>🏆</span>`;
+      }
+    }
+
+    function triggerWhatsNext() {
+      SoundFX.playNotebookCheck();
+      const nextIndex = GUIDED_STEPS.findIndex(s => !s.isDone());
+      const step = nextIndex >= 0 ? GUIDED_STEPS[nextIndex] : GUIDED_STEPS[GUIDED_STEPS.length - 1];
+      const stepNumber = nextIndex >= 0 ? nextIndex + 1 : GUIDED_STEPS.length;
+
+      // Switch to the target chunk if needed
+      if (currentChunk !== step.chunk) {
+        goToChunk(step.chunk);
+      }
+
+      // Show instructional toast
+      const toast = document.getElementById('whats-next-toast');
+      document.getElementById('wn-toast-badge').textContent = nextIndex >= 0 ? `Next Up • Step ${stepNumber} of ${GUIDED_STEPS.length}` : 'Lesson 5 Complete!';
+      document.getElementById('wn-toast-text').textContent = step.instruction;
+      toast.classList.remove('hidden');
+
+      // Smoothly scroll to the exact target element and pulse a spotlight ring
+      setTimeout(() => {
+        const el = document.getElementById(step.targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.remove('next-step-highlight');
+          void el.offsetWidth;
+          el.classList.add('next-step-highlight');
+        }
+      }, 120);
+    }
+
+    function loadStudentState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          studentState = { ...studentState, ...parsed };
+        }
+      } catch (e) {}
+
+      if (studentState.name && studentState.period) {
+        document.getElementById('checkin-modal').classList.add('hidden');
+        document.getElementById('header-student-badge').textContent = `${studentState.name} (${studentState.period})`;
+      }
+
+      [1, 2, 3, 4].forEach(num => {
+        if (studentState.notebookChecks[num]) {
+          renderNotebookCheckedUI(num, true);
+        }
+      });
+      updateWhatsNextUI();
+    }
+
+    function saveStudentState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(studentState));
+      } catch (e) {}
+      updateWhatsNextUI();
+    }
+
+    function openCheckInModal() {
+      document.getElementById('checkin-name').value = studentState.name || '';
+      document.getElementById('checkin-period').value = studentState.period || '';
+      document.getElementById('checkin-modal').classList.remove('hidden');
+    }
+
+    function completeStudentCheckIn() {
+      const nameVal = document.getElementById('checkin-name').value.trim();
+      const periodVal = document.getElementById('checkin-period').value;
+      const errEl = document.getElementById('checkin-error');
+
+      if (!nameVal || !periodVal) {
+        errEl.classList.remove('hidden');
+        try { SoundFX.playNudge(); } catch (e) {}
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      studentState.name = nameVal;
+      studentState.period = periodVal;
+      saveStudentState();
+
+      document.getElementById('header-student-badge').textContent = `${nameVal} (${periodVal})`;
+      document.getElementById('checkin-modal').classList.add('hidden');
+      try { SoundFX.playCorrect(); } catch (e) {}
+      if (window.renderMathSafe) renderMathSafe();
+    }
+
+    function toggleNotebookCheck(num) {
+      const nextVal = !studentState.notebookChecks[num];
+      studentState.notebookChecks[num] = nextVal;
+      saveStudentState();
+      renderNotebookCheckedUI(num, nextVal);
+
+      if (nextVal) {
+        SoundFX.playNotebookCheck();
+        const btn = document.getElementById(`nb-btn-${num}`);
+        triggerRewardPop(btn, '✏️ Notebook Logged!');
+      } else {
+        SoundFX.playClick();
+      }
+    }
+
+    function renderNotebookCheckedUI(num, checked) {
+      const btn = document.getElementById(`nb-btn-${num}`);
+      if (!btn) return;
+      if (checked) {
+        btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
+        btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+        btn.innerHTML = `<span>✅</span><span>Completed in Notebook!</span>`;
+      } else {
+        btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
+        btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+        btn.innerHTML = `<span>⬜</span><span>I wrote this in my notebook</span>`;
+      }
+    }
+
+    function toggleNbExample(num) {
+      const el = document.getElementById(`nb-ex-${num}`);
+      if (el) {
+        el.classList.toggle('hidden');
+        renderMathSafe();
+        SoundFX.playClick();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. MATH RENDERER (KATEX + CLEAN HTML FALLBACK)
+    // -----------------------------------------------------------------------
+    function formatMathExprToHTML(expr) {
+      return expr
+        .replace(/\\text\{([^}]*)\}/g, '$1')
+        .replace(/\\mathbf\{([^}]*)\}/g, '<strong>$1</strong>')
+        .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '<span class="inline-flex flex-col items-center align-middle mx-1 text-[0.9em] leading-tight"><span class="border-b border-current px-1">$1</span><span class="px-1">$2</span></span>')
+        .replace(/\\theta/g, 'θ')
+        .replace(/\\sin/g, 'sin')
+        .replace(/\\cos/g, 'cos')
+        .replace(/\\pi/g, 'π')
+        .replace(/\\approx/g, '≈')
+        .replace(/\\times/g, '×')
+        .replace(/\\cdot/g, '·')
+        .replace(/\\rightarrow/g, '→')
+        .replace(/\\circ/g, '°')
+        .replace(/_\{([^}]*)\}/g, '<sub>$1</sub>')
+        .replace(/_([a-zA-Z0-9])/g, '<sub>$1</sub>')
+        .replace(/\^2/g, '²')
+        .replace(/\{|\}/g, '');
+    }
+
+    function formatInlineMathFallback(rootEl) {
+      const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null, false);
+      const textNodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.parentElement && ['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE'].includes(node.parentElement.tagName)) continue;
+        if (node.nodeValue && node.nodeValue.includes('$')) {
+          textNodes.push(node);
+        }
+      }
+
+      textNodes.forEach(tNode => {
+        const raw = tNode.nodeValue;
+        let replaced = raw.replace(/\$\$([^$]+)\$\$/g, (_, expr) => {
+          return `<div class="my-1.5 font-mono font-bold text-center text-[1.05em]">${formatMathExprToHTML(expr)}</div>`;
+        });
+        replaced = replaced.replace(/\$([^$]+)\$/g, (_, expr) => {
+          return `<span class="font-mono font-semibold">${formatMathExprToHTML(expr)}</span>`;
+        });
+        if (replaced !== raw) {
+          const span = document.createElement('span');
+          span.innerHTML = replaced;
+          tNode.parentNode.replaceChild(span, tNode);
+        }
+      });
+    }
+
+    window.renderMathSafe = function(targetEl = document.body) {
+      if (!targetEl) return;
+      if (typeof renderMathInElement === 'function' && typeof katex !== 'undefined') {
+        try {
+          renderMathInElement(targetEl, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {}
+      }
+      formatInlineMathFallback(targetEl);
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.renderMathSafe) window.renderMathSafe();
+    });
+
+    // -----------------------------------------------------------------------
+    // 5. HOVERABLE / TAPPABLE VOCABULARY DICTIONARY
+    // -----------------------------------------------------------------------
+    const VOCAB_BANK = {
+      seismic: {
+        title: 'Seismic Wave',
+        symbol: 'P & S Waves',
+        def: 'Waves of energy caused by the sudden breaking of rock inside Earth during an earthquake. They travel through Earth’s interior and are recorded by seismographs.',
+        unit: 'Main types: Primary (P) and Secondary (S)'
+      },
+      pwave: {
+        title: 'P Wave (Primary Wave)',
+        symbol: '1st Arrival',
+        def: 'The fastest seismic wave. Moves rock particles in a push-pull (compress and stretch) motion along the wave direction. Travels through BOTH solids and liquids.',
+        unit: 'Memory Trick: P = Primary = First = Past'
+      },
+      swave: {
+        title: 'S Wave (Secondary Wave)',
+        symbol: '2nd Arrival',
+        def: 'Slower, larger-shaking seismic wave that moves rock side-to-side. Travels through SOLIDS ONLY and is blocked by Earth’s liquid outer core.',
+        unit: 'Arrives second; stronger shaking'
+      },
+      seismogram: {
+        title: 'Seismogram',
+        symbol: 'Quake Graph',
+        def: 'The wiggle trace recorded by a seismograph station showing ground motion over time: a flat line, then the small P wave arrival, followed by the larger S wave arrival.',
+        unit: 'Time gap tells distance to earthquake'
+      },
+      normal: {
+        title: 'Normal Line',
+        symbol: '90° Dotted Line',
+        def: 'An imaginary reference line drawn perpendicular (at exactly 90°) to the mirror surface where the light ray hits. ALL reflection angles are measured from this line!',
+        unit: '90° to mirror surface'
+      },
+      incidence: {
+        title: 'Angle of Incidence',
+        symbol: 'θ_i',
+        def: 'The angle between the incoming light ray and the 90° Normal line. If a problem gives the angle from the mirror surface, calculate θ_i = 90° − surface angle.',
+        unit: 'Measured in degrees (°) from Normal'
+      },
+      reflection: {
+        title: 'Angle of Reflection',
+        symbol: 'θ_r = θ_i',
+        def: 'The angle between the reflected (outgoing) light ray and the 90° Normal line. By the Law of Reflection, θ_reflection always equals θ_incidence.',
+        unit: 'Measured in degrees (°) from Normal'
+      }
+    };
+
+    const tooltipEl = document.getElementById('vocab-tooltip');
+    function showVocabTooltip(target) {
+      const key = target.getAttribute('data-vocab');
+      const item = VOCAB_BANK[key];
+      if (!item) return;
+      document.getElementById('vocab-title').textContent = item.title;
+      document.getElementById('vocab-symbol').textContent = item.symbol;
+      document.getElementById('vocab-def').textContent = item.def;
+      document.getElementById('vocab-unit').textContent = item.unit;
+
+      tooltipEl.classList.remove('hidden');
+      const rect = target.getBoundingClientRect();
+      const top = Math.min(window.innerHeight - 140, rect.bottom + 8);
+      const left = Math.min(window.innerWidth - 330, Math.max(12, rect.left));
+      tooltipEl.style.top = `${top}px`;
+      tooltipEl.style.left = `${left}px`;
+    }
+    function hideVocabTooltip() {
+      tooltipEl.classList.add('hidden');
+    }
+
+    document.addEventListener('mouseover', (e) => {
+      const term = e.target.closest('.vocab-term');
+      if (term) showVocabTooltip(term);
+    });
+    document.addEventListener('mouseout', (e) => {
+      if (e.target.closest('.vocab-term')) hideVocabTooltip();
+    });
+    document.addEventListener('focusin', (e) => {
+      const term = e.target.closest('.vocab-term');
+      if (term) showVocabTooltip(term);
+    });
+    document.addEventListener('focusout', (e) => {
+      if (e.target.closest('.vocab-term')) hideVocabTooltip();
+    });
+
+    // -----------------------------------------------------------------------
+    // 6. CHUNK NAVIGATION & FORMULA DRAWER
+    // -----------------------------------------------------------------------
+    let currentChunk = 1;
+    let headerMinimized = false;
+
+    function toggleHeaderMinimize(minimize) {
+      SoundFX.playClick();
+      headerMinimized = (typeof minimize === 'boolean') ? minimize : !headerMinimized;
+      const header = document.getElementById('main-header');
+      const pill = document.getElementById('minimized-header-pill');
+      if (headerMinimized) {
+        header.classList.add('header-minimized');
+        pill.classList.remove('hidden');
+      } else {
+        header.classList.remove('header-minimized');
+        pill.classList.add('hidden');
+      }
+      try { localStorage.setItem('lesson5_header_minimized', headerMinimized); } catch(e) {}
+    }
+
+    function goToChunk(num) {
+      SoundFX.playClick();
+      currentChunk = num;
+      document.querySelectorAll('.chunk-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`chunk-${num}`).classList.add('active');
+
+      const pillStep = document.getElementById('mini-pill-step');
+      if (pillStep) pillStep.textContent = `Step ${num}/5`;
+
+      document.querySelectorAll('.step-tab').forEach((btn, idx) => {
+        if (idx + 1 === num) {
+          btn.className = 'step-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition';
+        } else {
+          btn.className = 'step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition';
+        }
+      });
+
+      resizeCanvases();
+      renderMathSafe();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleFormulaDrawer(forceOpen = false) {
+      SoundFX.playClick();
+      if (headerMinimized) {
+        toggleHeaderMinimize(false);
+      }
+      const drawer = document.getElementById('formula-drawer');
+      if (forceOpen) {
+        drawer.classList.remove('hidden');
+      } else {
+        drawer.classList.toggle('hidden');
+      }
+      renderMathSafe();
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. CHUNK 1: DO NOW INTERACTION
+    // -----------------------------------------------------------------------
+    let selectedDoNowChoice = null;
+    function selectDoNow(choice) {
+      SoundFX.playClick();
+      selectedDoNowChoice = choice;
+      document.querySelectorAll('.donow-btn').forEach(btn => {
+        if (btn.getAttribute('data-choice') === choice) {
+          btn.classList.add('border-teal-600', 'bg-teal-50/70', 'ring-2', 'ring-teal-500/30');
+          btn.classList.remove('border-slate-200', 'bg-white');
+        } else {
+          btn.classList.remove('border-teal-600', 'bg-teal-50/70', 'ring-2', 'ring-teal-500/30');
+          btn.classList.add('border-slate-200', 'bg-white');
+        }
+      });
+    }
+
+    function checkDoNow() {
+      const fb = document.getElementById('donow-feedback');
+      if (!selectedDoNowChoice) {
+        SoundFX.playNudge();
+        fb.className = 'rounded-xl p-4 text-sm border bg-amber-50 border-amber-300 text-amber-900';
+        fb.innerHTML = '<strong>Pick one option above first!</strong> Choose a hypothesis before locking in your initial model.';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      studentState.doNowLocked = true;
+      saveStudentState();
+      fb.classList.remove('hidden');
+
+      if (selectedDoNowChoice === 'twowaves') {
+        SoundFX.playCorrect();
+        launchConfetti(fb, 25);
+        triggerRewardPop(fb, '🌟 Spot On!');
+        fb.className = 'rounded-xl p-4 text-sm border bg-emerald-50 border-emerald-300 text-emerald-950';
+        fb.innerHTML = `
+          <div class="font-extrabold text-emerald-800 mb-1">✅ Exact Match! One quake launches two wave types at different speeds.</div>
+          <p>The fast push-pull <strong>P wave (Primary)</strong> races ahead and causes the first jolt, while the slower side-to-side <strong>S wave (Secondary)</strong> arrives second and causes the stronger shaking!</p>
+        `;
+      } else {
+        SoundFX.playNudge();
+        fb.className = 'rounded-xl p-4 text-sm border bg-indigo-50 border-indigo-300 text-indigo-950';
+        fb.innerHTML = `
+          <div class="font-extrabold text-indigo-800 mb-1">💡 Great initial hypothesis—watch the seismogram trace on the left!</div>
+          <p>A single earthquake actually sends out <strong>two different wave types</strong> at the exact same time: a fast push-pull <strong>P wave</strong> (arrives first) and a slower side-to-side <strong>S wave</strong> (arrives second with stronger shaking)!</p>
+        `;
+      }
+      renderMathSafe();
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. HTML5 SIMULATIONS: SEISMOGRAM, P/S PARTICLE LAB & LASER PROTRACTOR
+    // -----------------------------------------------------------------------
+    let anchorPlaying = true;
+    let anchorQuakeTime = 0;
+    let seismicPulseTime = 0;
+    let incAngleDeg = 35;
+
+    function toggleAnchorPlay() {
+      SoundFX.playClick();
+      anchorPlaying = !anchorPlaying;
+      document.getElementById('anchor-play-btn').textContent = anchorPlaying ? '⏸ Pause' : '▶ Play';
+    }
+
+    function resetAnchorQuake() {
+      SoundFX.playClick();
+      anchorQuakeTime = 0;
+    }
+
+    function triggerQuakePulse() {
+      SoundFX.playClick();
+      seismicPulseTime = 0;
+    }
+
+    function updateReflectionLab(val) {
+      incAngleDeg = parseInt(val, 10);
+      document.getElementById('ref-angle-val').textContent = `${incAngleDeg}°`;
+      document.getElementById('readout-inc').textContent = `${incAngleDeg}°`;
+      document.getElementById('readout-ref').textContent = `${incAngleDeg}°`;
+      document.getElementById('readout-surf').textContent = `${90 - incAngleDeg}°`;
+      document.getElementById('desmos-theta-num').textContent = `${incAngleDeg}`;
+      drawReflectionScene();
+    }
+
+    function setReflectionPreset(deg) {
+      SoundFX.playClick();
+      document.getElementById('ref-angle-slider').value = deg;
+      updateReflectionLab(deg);
+      goToChunk(2);
+    }
+
+    function resizeCanvases() {
+      ['anchorCanvas', 'seismicCanvas', 'reflectionCanvas'].forEach(id => {
+        const c = document.getElementById(id);
+        if (!c) return;
+        const rect = c.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          c.width = rect.width * window.devicePixelRatio;
+          c.height = rect.height * window.devicePixelRatio;
+        }
+      });
+      drawReflectionScene();
+    }
+
+    // Chunk 1: Seismogram & P vs S Race Canvas
+    function drawAnchorSeismogram(ctx, W, H, t) {
+      const cycleT = t % 9.5; // 9.5-second loop
+      ctx.clearRect(0, 0, W, H);
+
+      // Top lane: Crust cross-section from Epicenter -> Station
+      const pad = 22;
+      const trackW = W - pad * 2;
+      const crustY = 44;
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pad, crustY);
+      ctx.lineTo(pad + trackW, crustY);
+      ctx.stroke();
+
+      // Epicenter icon
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.arc(pad, crustY, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fda4af';
+      ctx.font = 'bold 10px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('💥 Epicenter', pad - 6, crustY - 14);
+
+      // Station icon
+      ctx.fillStyle = '#2dd4bf';
+      ctx.beginPath();
+      ctx.arc(pad + trackW, crustY, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#5eead4';
+      ctx.textAlign = 'right';
+      ctx.fillText('📡 Seismograph', pad + trackW + 6, crustY - 14);
+
+      // P Wave packet (travels across in 2.2s)
+      const pFrac = Math.min(1.0, cycleT / 2.2);
+      if (pFrac < 1.0) {
+        const px = pad + pFrac * trackW;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(px, crustY, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = 'bold 10px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('P', px, crustY + 18);
+      }
+
+      // S Wave packet (travels across in 4.6s)
+      const sFrac = Math.min(1.0, cycleT / 4.6);
+      if (sFrac < 1.0) {
+        const sx = pad + sFrac * trackW;
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(sx, crustY, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = 'bold 10px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('S', sx, crustY + 18);
+      }
+
+      // Bottom Section: Live Seismogram Trace
+      const traceY = H * 0.68;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad, traceY);
+      ctx.lineTo(pad + trackW, traceY);
+      ctx.stroke();
+
+      const drawProgress = Math.min(1.0, cycleT / 8.2);
+      const maxTraceX = pad + drawProgress * trackW;
+
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let x = pad; x <= maxTraceX; x += 2) {
+        const frac = (x - pad) / trackW;
+        const timeAtX = frac * 8.2;
+        let amp = 0;
+
+        // P wave arrival at t = 2.2s (small fast jolt)
+        if (timeAtX >= 2.2 && timeAtX <= 3.3) {
+          const env = Math.sin(((timeAtX - 2.2) / 1.1) * Math.PI);
+          amp = 13 * env * Math.sin(timeAtX * 26);
+        }
+        // S wave arrival at t = 4.6s (bigger side-to-side shake)
+        if (timeAtX >= 4.6 && timeAtX <= 6.8) {
+          const env = Math.sin(((timeAtX - 4.6) / 2.2) * Math.PI);
+          amp = 32 * env * Math.sin(timeAtX * 16);
+        }
+
+        const y = traceY + amp;
+        if (x === pad) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Arrival Annotations
+      if (cycleT >= 2.2) {
+        const pMarkerX = pad + (2.2 / 8.2) * trackW;
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('P arrives (1st)', pMarkerX, traceY - 22);
+      }
+      if (cycleT >= 4.6) {
+        const sMarkerX = pad + (4.6 / 8.2) * trackW;
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('S arrives (2nd)', sMarkerX, traceY - 38);
+      }
+    }
+
+    // Chunk 2A: Seismic Particle & Liquid Core Simulator
+    function drawSeismicParticleLab(ctx, W, H, t) {
+      ctx.clearRect(0, 0, W, H);
+      const hasLiquid = document.getElementById('toggle-liquid-core')?.checked;
+      const padL = 26, padR = 26;
+      const spanW = W - padL - padR;
+      const liquidStartX = padL + spanW * 0.56;
+
+      // Background zones (Solid Mantle vs Liquid Outer Core)
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.75)';
+      ctx.fillRect(padL, 16, spanW, H - 32);
+
+      if (hasLiquid) {
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.16)';
+        ctx.fillRect(liquidStartX, 16, padL + spanW - liquidStartX, H - 32);
+        ctx.strokeStyle = '#fb7185';
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(liquidStartX, 16);
+        ctx.lineTo(liquidStartX, H - 16);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#fda4af';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('🌊 Liquid Outer Core Zone', liquidStartX + 10, 32);
+      }
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('🪨 Solid Mantle Rock', padL + 10, 32);
+
+      // Wavefront positions (loop every 6.0s)
+      const cycle = t % 6.0;
+      const pFrontX = padL + Math.min(1.05, cycle / 2.6) * spanW;
+      const rawSFrontX = padL + Math.min(1.05, cycle / 4.4) * spanW;
+      const sFrontX = hasLiquid ? Math.min(liquidStartX - 4, rawSFrontX) : rawSFrontX;
+
+      const numDots = 28;
+      const pRowY = H * 0.36;
+      const sRowY = H * 0.74;
+
+      // Lane titles
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillText('P Wave (Primary): Push-Pull Compression → Passes through Solids AND Liquids', padL + 10, pRowY - 22);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(
+        hasLiquid
+          ? 'S Wave (Secondary): Side-to-Side Shake → STOPPED at Liquid Core!'
+          : 'S Wave (Secondary): Side-to-Side Shake → Travels Through Solid Rock',
+        padL + 10,
+        sRowY - 26
+      );
+
+      // Draw P-wave particles (horizontal push-pull compression)
+      for (let i = 0; i < numDots; i++) {
+        const baseX = padL + 14 + (i / (numDots - 1)) * (spanW - 28);
+        const distFromFront = pFrontX - baseX;
+        let dx = 0;
+        if (distFromFront > 0 && distFromFront < 95) {
+          dx = 9 * Math.sin((distFromFront / 95) * Math.PI * 2);
+        }
+        ctx.fillStyle = (distFromFront > 0 && distFromFront < 95) ? '#38bdf8' : '#64748b';
+        ctx.beginPath();
+        ctx.arc(baseX + dx, pRowY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Draw S-wave particles (vertical/transverse side-to-side shake, zero inside liquid)
+      for (let i = 0; i < numDots; i++) {
+        const baseX = padL + 14 + (i / (numDots - 1)) * (spanW - 28);
+        const inLiquid = hasLiquid && baseX >= liquidStartX;
+        const distFromFront = sFrontX - baseX;
+        let dy = 0;
+        if (!inLiquid && distFromFront > 0 && distFromFront < 95) {
+          dy = 13 * Math.sin((distFromFront / 95) * Math.PI * 2);
+        }
+        ctx.fillStyle = (!inLiquid && distFromFront > 0 && distFromFront < 95) ? '#fbbf24' : (inLiquid ? '#475569' : '#64748b');
+        ctx.beginPath();
+        ctx.arc(baseX, sRowY + dy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Blocked badge at liquid boundary
+      if (hasLiquid && rawSFrontX >= liquidStartX) {
+        ctx.fillStyle = '#f43f5e';
+        ctx.font = 'extrabold 11px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('⛔ S-Wave Blocked by Liquid!', liquidStartX + 10, sRowY + 4);
+      }
+    }
+
+    // Chunk 2B: Interactive Mirror & Protractor Reflection Scene
+    function drawReflectionScene() {
+      const rc = document.getElementById('reflectionCanvas');
+      if (!rc || rc.width === 0) return;
+      const ctx = rc.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const W = rc.width / dpr;
+      const H = rc.height / dpr;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const cx = W * 0.5;
+      const mirrorY = H * 0.80;
+      const rayLen = Math.min(W * 0.42, H * 0.66);
+      const showTrap = document.getElementById('toggle-surface-trap')?.checked;
+
+      // Mirror Surface (y = 0)
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(28, mirrorY);
+      ctx.lineTo(W - 28, mirrorY);
+      ctx.stroke();
+
+      // Mirror hash marks underneath
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 1.5;
+      for (let x = 34; x < W - 30; x += 14) {
+        ctx.beginPath();
+        ctx.moveTo(x, mirrorY);
+        ctx.lineTo(x - 8, mirrorY + 10);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('MIRROR SURFACE (y = 0)', 34, mirrorY + 24);
+
+      // Virtual Protractor Semicircle & 10° Tick Marks
+      const protR = rayLen * 0.56;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, mirrorY, protR, Math.PI, 0, false);
+      ctx.stroke();
+
+      for (let deg = -80; deg <= 80; deg += 10) {
+        const rad = (deg * Math.PI) / 180;
+        const innerR = deg % 30 === 0 ? protR - 10 : protR - 5;
+        ctx.beginPath();
+        ctx.moveTo(cx + innerR * Math.sin(rad), mirrorY - innerR * Math.cos(rad));
+        ctx.lineTo(cx + protR * Math.sin(rad), mirrorY - protR * Math.cos(rad));
+        ctx.stroke();
+      }
+
+      // Dotted Normal Line (x = 0, perpendicular at 90°)
+      ctx.save();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(cx, mirrorY);
+      ctx.lineTo(cx, mirrorY - rayLen - 16);
+      ctx.stroke();
+      ctx.restore();
+
+      // 90° Right-Angle Square Box at Normal
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(cx, mirrorY - 14, 14, 14);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('NORMAL (90°)', cx, mirrorY - rayLen - 22);
+
+      const thetaRad = (incAngleDeg * Math.PI) / 180;
+
+      // Incoming Ray (left of normal)
+      const inX = cx - rayLen * Math.sin(thetaRad);
+      const inY = mirrorY - rayLen * Math.cos(thetaRad);
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(inX, inY);
+      ctx.lineTo(cx, mirrorY);
+      ctx.stroke();
+
+      // Arrowhead on Incoming Ray
+      const midInX = (inX + cx) / 2;
+      const midInY = (inY + mirrorY) / 2;
+      drawArrowhead(ctx, midInX, midInY, Math.atan2(mirrorY - inY, cx - inX), '#f43f5e');
+
+      // Reflected Ray (right of normal)
+      const outX = cx + rayLen * Math.sin(thetaRad);
+      const outY = mirrorY - rayLen * Math.cos(thetaRad);
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(cx, mirrorY);
+      ctx.lineTo(outX, outY);
+      ctx.stroke();
+
+      // Arrowhead on Reflected Ray
+      const midOutX = (cx + outX) / 2;
+      const midOutY = (mirrorY + outY) / 2;
+      drawArrowhead(ctx, midOutX, midOutY, Math.atan2(outY - mirrorY, outX - cx), '#2dd4bf');
+
+      // Incidence & Reflection Angle Arcs (from Normal)
+      const arcR = protR * 0.72;
+      // Left arc (Incidence)
+      ctx.strokeStyle = '#fda4af';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(cx, mirrorY, arcR, -Math.PI / 2 - thetaRad, -Math.PI / 2, false);
+      ctx.stroke();
+
+      // Right arc (Reflection)
+      ctx.strokeStyle = '#5eead4';
+      ctx.beginPath();
+      ctx.arc(cx, mirrorY, arcR, -Math.PI / 2, -Math.PI / 2 + thetaRad, false);
+      ctx.stroke();
+
+      // Angle Labels near Normal
+      if (incAngleDeg >= 10) {
+        ctx.fillStyle = '#fda4af';
+        ctx.font = 'bold 11px JetBrains Mono, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`θi=${incAngleDeg}°`, cx - 10, mirrorY - arcR - 6);
+
+        ctx.fillStyle = '#5eead4';
+        ctx.textAlign = 'left';
+        ctx.fillText(`θr=${incAngleDeg}°`, cx + 10, mirrorY - arcR - 6);
+      }
+
+      // Surface Angle Trap Arc (between incoming ray and mirror surface)
+      if (showTrap && incAngleDeg <= 78) {
+        const surfAngle = 90 - incAngleDeg;
+        const trapR = protR * 0.45;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, mirrorY, trapR, Math.PI, -Math.PI / 2 - thetaRad, false);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 10px JetBrains Mono, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`Surface=${surfAngle}°`, cx - trapR - 8, mirrorY - 8);
+      }
+
+      ctx.restore();
+    }
+
+    function drawArrowhead(ctx, x, y, angleRad, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angleRad);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(6, 0);
+      ctx.lineTo(-5, -5);
+      ctx.lineTo(-5, 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    let lastTimestamp = null;
+    function animationLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const rawDt = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
+
+      const slowMo = document.getElementById('toggle-slowmo')?.checked;
+      const dt = Math.min(0.05, rawDt) * (slowMo ? 0.4 : 1.0);
+
+      if (anchorPlaying) {
+        anchorQuakeTime += dt;
+        seismicPulseTime += dt;
+      }
+
+      // Chunk 1 Seismogram
+      const ac = document.getElementById('anchorCanvas');
+      if (ac && ac.width > 0 && currentChunk === 1) {
+        const ctx = ac.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        drawAnchorSeismogram(ctx, ac.width / dpr, ac.height / dpr, anchorQuakeTime);
+        ctx.restore();
+      }
+
+      // Chunk 2A Seismic Particle Lab
+      const sc = document.getElementById('seismicCanvas');
+      if (sc && sc.width > 0 && currentChunk === 2) {
+        const ctx = sc.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        drawSeismicParticleLab(ctx, sc.width / dpr, sc.height / dpr, seismicPulseTime);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. CHUNK 2 TABLE CHECKERS & CHUNK 3 TRAP REVEALS
+    // -----------------------------------------------------------------------
+    function checkSeismicTable() {
+      const checks = [
+        { pId: 'seis-p-name', sId: 'seis-s-name', pExp: 'Primary', sExp: 'Secondary', stId: 'seis-st-name' },
+        { pId: 'seis-p-arr', sId: 'seis-s-arr', pExp: 'First', sExp: 'Second', stId: 'seis-st-arr' },
+        { pId: 'seis-p-mot', sId: 'seis-s-mot', pExp: 'pushpull', sExp: 'sidetoside', stId: 'seis-st-mot' },
+        { pId: 'seis-p-med', sId: 'seis-s-med', pExp: 'both', sExp: 'solids', stId: 'seis-st-med' }
+      ];
+
+      let allOk = true;
+      checks.forEach(row => {
+        const pVal = document.getElementById(row.pId).value;
+        const sVal = document.getElementById(row.sId).value;
+        const st = document.getElementById(row.stId);
+        if (pVal === row.pExp && sVal === row.sExp) {
+          st.textContent = '✅ Verified';
+          st.className = 'p-2.5 font-bold text-emerald-700';
+        } else {
+          allOk = false;
+          st.textContent = '⚠️ Check dropdowns';
+          st.className = 'p-2.5 font-bold text-amber-700';
+        }
+      });
+
+      if (allOk) {
+        studentState.seismicTableDone = true;
+        saveStudentState();
+        const banner = document.getElementById('seis-evidence-banner');
+        banner.classList.remove('hidden');
+        SoundFX.playCorrect();
+        launchConfetti(banner, 35);
+        triggerRewardPop(banner, '🎉 Seismic Chart Complete!');
+      } else {
+        SoundFX.playNudge();
+      }
+    }
+
+    function checkReflectionTable() {
+      const t1 = parseFloat(document.getElementById('ref-t1').value);
+      const t2 = parseFloat(document.getElementById('ref-t2').value);
+      const t3Inc = parseFloat(document.getElementById('ref-t3-inc').value);
+      const t3Ref = parseFloat(document.getElementById('ref-t3-ref').value);
+
+      let allOk = true;
+
+      const st1 = document.getElementById('ref-st-1');
+      if (t1 === 25) {
+        st1.textContent = '✅ 25°';
+        st1.className = 'p-2.5 font-bold text-emerald-700';
+      } else {
+        allOk = false;
+        st1.textContent = '⚠️ Must equal θi';
+        st1.className = 'p-2.5 font-bold text-amber-700';
+      }
+
+      const st2 = document.getElementById('ref-st-2');
+      if (t2 === 40) {
+        st2.textContent = '✅ 40°';
+        st2.className = 'p-2.5 font-bold text-emerald-700';
+      } else {
+        allOk = false;
+        st2.textContent = '⚠️ Must equal θi';
+        st2.className = 'p-2.5 font-bold text-amber-700';
+      }
+
+      const st3 = document.getElementById('ref-st-3');
+      if (t3Inc === 60 && t3Ref === 60) {
+        st3.textContent = '✅ 60° & 60°!';
+        st3.className = 'p-2.5 font-bold text-emerald-700';
+      } else {
+        allOk = false;
+        st3.textContent = '⚠️ 90° − 30° = 60°';
+        st3.className = 'p-2.5 font-bold text-rose-700';
+      }
+
+      if (allOk) {
+        studentState.reflectionTableDone = true;
+        saveStudentState();
+        const banner = document.getElementById('ref-consensus-banner');
+        banner.classList.remove('hidden');
+        SoundFX.playCorrect();
+        launchConfetti(banner, 35);
+        triggerRewardPop(banner, '📐 Law of Reflection Mastered!');
+        renderMathSafe(banner);
+      } else {
+        SoundFX.playNudge();
+      }
+    }
+
+    function revealTrap(num) {
+      SoundFX.playNotebookCheck();
+      studentState.trapsDiagnosed[num] = true;
+      saveStudentState();
+      document.getElementById(`trap-ans-${num}`).classList.remove('hidden');
+      const btn = document.getElementById(`trap-btn-${num}`);
+      btn.textContent = '✓ Mistake Diagnosed';
+      btn.classList.add('opacity-75');
+      renderMathSafe(document.getElementById(`trap-ans-${num}`));
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. DESIGN CHALLENGE & PRACTICE STUDIO WITH 3-TIER PROGRESSIVE HINTS
+    // -----------------------------------------------------------------------
+    function checkDesignChallenge(mode) {
+      if (mode === 'mirror') {
+        const val = parseFloat(document.getElementById('dc-mirror-input').value);
+        const fb = document.getElementById('dc-mirror-fb');
+        fb.classList.remove('hidden');
+        if (val === 62) {
+          SoundFX.playCorrect();
+          launchConfetti(fb, 30);
+          triggerRewardPop(fb, '🔦 Sensor Aligned!');
+          fb.className = 'text-xs text-emerald-300 bg-emerald-950/80 border border-emerald-500/40 p-2.5 rounded-lg';
+          fb.innerHTML = `✅ <strong>Exact alignment ($62^\\circ$)!</strong> $90^\\circ - 28^\\circ = 62^\\circ$ from the Normal. <button onclick="setReflectionPreset(62)" class="underline font-bold text-teal-300 ml-1">Launch 62° in Protractor Lab →</button>`;
+        } else if (val === 28) {
+          SoundFX.playNudge();
+          fb.className = 'text-xs text-rose-200 bg-rose-950/80 border border-rose-500/40 p-2.5 rounded-lg';
+          fb.innerHTML = `⚠️ <strong>Surface Angle Trap!</strong> $28^\\circ$ is measured from the <em>mirror surface</em>. Subtract from $90^\\circ$ to measure from the Normal!`;
+        } else {
+          SoundFX.playNudge();
+          fb.className = 'text-xs text-amber-200 bg-amber-950/80 border border-amber-500/40 p-2.5 rounded-lg';
+          fb.innerHTML = `Not quite! Calculate $\\theta_{\\text{normal}} = 90^\\circ - 28^\\circ$.`;
+        }
+      } else {
+        const val = parseFloat(document.getElementById('dc-quake-input').value);
+        const fb = document.getElementById('dc-quake-fb');
+        fb.classList.remove('hidden');
+        if (val === 18) {
+          SoundFX.playCorrect();
+          launchConfetti(fb, 30);
+          triggerRewardPop(fb, '📡 Quake Logged!');
+          fb.className = 'text-xs text-emerald-300 bg-emerald-950/80 border border-emerald-500/40 p-2.5 rounded-lg';
+          fb.innerHTML = `✅ <strong>Spot on ($18\\text{ s}$ apart)!</strong> The P wave arrived first at 10:02:10, and the S wave arrived 18 seconds later at 10:02:28.`;
+        } else {
+          SoundFX.playNudge();
+          fb.className = 'text-xs text-amber-200 bg-amber-950/80 border border-amber-500/40 p-2.5 rounded-lg';
+          fb.innerHTML = `Hint: Subtract the P-wave arrival time (10:02:10) from the S-wave arrival time (10:02:28).`;
+        }
+      }
+      renderMathSafe();
+    }
+
+    const PRACTICE_PROBLEMS = [
+      {
+        id: 'p1',
+        badge: 'Direct Law of Reflection',
+        prompt: 'A light ray strikes a flat mirror with an angle of incidence of $42^\\circ$ (measured from the normal). What is the angle of reflection?',
+        unit: '°',
+        answer: 42,
+        tolerance: 0,
+        doubleTrapAnswer: 84,
+        hints: [
+          '<strong>Hint 1 (Check Reference Line):</strong> The problem says $42^\\circ$ is already measured from the <strong>normal</strong>.',
+          '<strong>Hint 2 (Law of Reflection):</strong> Angle of reflection = angle of incidence ($\\theta_r = \\theta_i$).',
+          '<strong>Hint 3 (Final Answer):</strong> $\\theta_r = \\mathbf{42^\\circ}$. (Do not double it!)'
+        ]
+      },
+      {
+        id: 'p2',
+        badge: 'Surface Angle Trap Check',
+        prompt: 'A laser beam hits a mirror and makes a $25^\\circ$ angle with the <strong>surface of the mirror</strong>. What is the angle of reflection?',
+        unit: '°',
+        answer: 65,
+        tolerance: 0,
+        surfaceTrapAnswer: 25,
+        hints: [
+          '<strong>Hint 1 (Spot the Trap):</strong> $25^\\circ$ is between the ray and the <strong>mirror surface</strong>, NOT the $90^\\circ$ normal line!',
+          '<strong>Hint 2 (Find Angle from Normal):</strong> Subtract from $90^\\circ$: $\\theta_i = 90^\\circ - 25^\\circ = 65^\\circ$.',
+          '<strong>Hint 3 (Final Answer):</strong> Since $\\theta_r = \\theta_i$, the angle of reflection is $\\mathbf{65^\\circ}$.'
+        ]
+      },
+      {
+        id: 'p3',
+        badge: 'Complementary Normal Angle',
+        prompt: 'A ray hits a shiny metal tray making a $38^\\circ$ angle with the tray surface. What is the angle of incidence measured from the normal?',
+        unit: '°',
+        answer: 52,
+        tolerance: 0,
+        surfaceTrapAnswer: 38,
+        hints: [
+          '<strong>Hint 1 (Draw the Normal):</strong> The normal line makes a $90^\\circ$ right angle with the tray surface.',
+          '<strong>Hint 2 (Subtract):</strong> $\\theta_i = 90^\\circ - 38^\\circ$.',
+          '<strong>Hint 3 (Final Answer):</strong> $\\theta_i = \\mathbf{52^\\circ}$.'
+        ]
+      },
+      {
+        id: 'p4',
+        badge: 'Seismic Shadow Zone Deduction',
+        prompt: 'An earthquake occurs on the far side of Earth, and a seismic station records a P wave arrival but <strong>NO S wave arrival</strong>. Enter <strong>1</strong> if the wave passed through a <strong>Solid</strong> layer, or <strong>2</strong> if it passed through a <strong>Liquid</strong> layer.',
+        unit: '(1 = Solid, 2 = Liquid)',
+        answer: 2,
+        tolerance: 0,
+        hints: [
+          '<strong>Hint 1 (Recall P vs. S Rules):</strong> P waves travel through solids AND liquids. S waves travel through <strong>solids only</strong>.',
+          '<strong>Hint 2 (Analyze the Missing S Wave):</strong> Because the S wave was blocked while the P wave made it through, the layer must stop side-to-side shear waves.',
+          '<strong>Hint 3 (Final Answer):</strong> Enter <strong>2</strong> (<strong>Liquid</strong> — Earth’s liquid outer core blocks S waves!).'
+        ]
+      }
+    ];
+
+    function buildPracticeProblems() {
+      const container = document.getElementById('practice-problems-container');
+      container.innerHTML = PRACTICE_PROBLEMS.map((p, i) => `
+        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/60 space-y-3" id="card-${p.id}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full">
+              Problem ${i + 1} • ${p.badge}
+            </span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="showPracticeHint('${p.id}', 0)" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">💡 Hint 1</button>
+              <button onclick="showPracticeHint('${p.id}', 1)" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">💡 Hint 2</button>
+              <button onclick="showPracticeHint('${p.id}', 2)" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">💡 Full Walkthrough</button>
+            </div>
+          </div>
+
+          <p class="text-sm font-semibold text-slate-900">${p.prompt}</p>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="number" step="any" id="ans-${p.id}" placeholder="Enter value..." class="w-36 px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-sm">
+            <span class="text-sm font-bold text-slate-600">${p.unit}</span>
+            <button onclick="checkPracticeProblem('${p.id}')" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+              Check Answer
+            </button>
+          </div>
+
+          <div id="hint-box-${p.id}" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-slate-800 space-y-1.5"></div>
+          <div id="fb-${p.id}" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
+        </div>
+      `).join('');
+      renderMathSafe(container);
+    }
+
+    function showPracticeHint(probId, hintIdx) {
+      SoundFX.playClick();
+      const prob = PRACTICE_PROBLEMS.find(p => p.id === probId);
+      const box = document.getElementById(`hint-box-${probId}`);
+      box.classList.remove('hidden');
+      box.innerHTML = prob.hints.slice(0, hintIdx + 1).map(h => `<div>${h}</div>`).join('');
+      renderMathSafe(box);
+    }
+
+    function checkPracticeProblem(probId) {
+      const prob = PRACTICE_PROBLEMS.find(p => p.id === probId);
+      const val = parseFloat(document.getElementById(`ans-${probId}`).value);
+      const fb = document.getElementById(`fb-${probId}`);
+      fb.classList.remove('hidden');
+
+      if (isNaN(val)) {
+        SoundFX.playNudge();
+        fb.className = 'p-3 rounded-xl text-xs font-medium border bg-slate-100 border-slate-300 text-slate-700';
+        fb.textContent = 'Enter a number first, or click Hint 1 if you need help starting!';
+        return;
+      }
+
+      if (Math.abs(val - prob.answer) <= prob.tolerance) {
+        SoundFX.playCorrect();
+        launchConfetti(fb, 28);
+        triggerRewardPop(fb, '✅ +1 Practice Mastery!');
+        studentState.practiceSolved[probId] = true;
+        saveStudentState();
+        fb.className = 'p-3 rounded-xl text-xs font-medium border bg-emerald-50 border-emerald-300 text-emerald-950';
+        fb.innerHTML = `✅ <strong>Correct! (${prob.answer}${prob.unit === '°' ? '°' : ''})</strong> Great work measuring from the Normal!`;
+      } else if (prob.surfaceTrapAnswer && val === prob.surfaceTrapAnswer) {
+        SoundFX.playNudge();
+        fb.className = 'p-3 rounded-xl text-xs font-medium border bg-rose-50 border-rose-300 text-rose-950';
+        fb.innerHTML = `⚠️ <strong>Trap #1 Spotted!</strong> That angle was measured from the <em>mirror surface</em>, not the Normal! Subtract from $90^\\circ$ first ($90^\\circ - ${prob.surfaceTrapAnswer}^\\circ$).`;
+      } else if (prob.doubleTrapAnswer && val === prob.doubleTrapAnswer) {
+        SoundFX.playNudge();
+        fb.className = 'p-3 rounded-xl text-xs font-medium border bg-indigo-50 border-indigo-300 text-indigo-950';
+        fb.innerHTML = `⚠️ <strong>Trap #3 Spotted!</strong> Do not double the angle! Angle of reflection equals angle of incidence ($\\theta_r = \\theta_i$).`;
+      } else {
+        SoundFX.playNudge();
+        fb.className = 'p-3 rounded-xl text-xs font-medium border bg-rose-50 border-rose-300 text-rose-950';
+        fb.innerHTML = `❌ Not quite. Click <strong>Hint 1–3</strong> above for a step-by-step walkthrough.`;
+      }
+      renderMathSafe(fb);
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. CHUNK 5: EXIT TICKET GRADER & GOOGLE SHEETS LOGGER (EXACT PLAN QS)
+    // -----------------------------------------------------------------------
+    const EXIT_QUESTIONS = [
+      {
+        q: '1. Which type of seismic wave arrives first at a seismograph?',
+        pts: 1,
+        options: ['P wave', 'S wave', 'Both at the same time', 'Neither'],
+        correct: 0,
+        feedback: 'P = Primary = first. P waves are faster, so they arrive before S waves.'
+      },
+      {
+        q: '2. Which seismic wave can travel only through solids?',
+        pts: 1,
+        options: ['S wave', 'P wave', 'Both', 'Neither'],
+        correct: 0,
+        feedback: 'S waves shake side to side and cannot travel through liquids. P waves can travel through solids and liquids.'
+      },
+      {
+        q: '3. Which line is the "normal" in the law of reflection?',
+        pts: 1,
+        options: ['A line at 90° to the surface', 'The surface of the mirror', 'The incoming ray', 'The reflected ray'],
+        correct: 0,
+        feedback: 'The normal is the line perpendicular (at 90°) to the surface. Angles of incidence and reflection are measured from it.'
+      },
+      {
+        q: '4. A ray hits a mirror with an angle of incidence of $40^\\circ$. What is the angle of reflection?',
+        pts: 1,
+        options: ['40°', '50°', '80°', '140°'],
+        correct: 0,
+        feedback: 'Angle of reflection = angle of incidence, both measured from the normal.'
+      },
+      {
+        q: '5. A ray hits a mirror and makes a $30^\\circ$ angle with the surface of the mirror. What is the angle of reflection?',
+        pts: 2,
+        options: ['60°', '30°', '90°', '120°'],
+        correct: 0,
+        feedback: 'The angle from the surface is $30^\\circ$, so the angle from the normal is $90^\\circ - 30^\\circ = 60^\\circ$. The reflection angle equals the angle from the normal, so $60^\\circ$.'
+      }
+    ];
+
+    let exitSelections = {};
+    let confidenceLevel = null;
+
+    function buildExitTicket() {
+      const container = document.getElementById('exit-questions-container');
+      container.innerHTML = EXIT_QUESTIONS.map((item, qIdx) => `
+        <div class="border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-sm font-bold text-slate-900">${item.q}</div>
+            <span class="text-[11px] font-bold text-slate-500 shrink-0">${item.pts} pt${item.pts > 1 ? 's' : ''}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${item.options.map((opt, oIdx) => `
+              <button type="button" onclick="selectExitOpt(${qIdx}, ${oIdx})" id="exit-opt-${qIdx}-${oIdx}" class="exit-opt-${qIdx} p-3 rounded-xl border border-slate-200 hover:border-teal-500 text-left text-xs font-semibold text-slate-800 bg-white transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="exit-fb-${qIdx}" class="hidden p-3 rounded-xl text-xs border"></div>
+        </div>
+      `).join('');
+      renderMathSafe(container);
+    }
+
+    function selectExitOpt(qIdx, oIdx) {
+      SoundFX.playClick();
+      exitSelections[qIdx] = oIdx;
+      document.querySelectorAll(`.exit-opt-${qIdx}`).forEach((btn, idx) => {
+        if (idx === oIdx) {
+          btn.classList.add('border-teal-600', 'bg-teal-50', 'ring-2', 'ring-teal-500/30');
+          btn.classList.remove('border-slate-200', 'bg-white');
+        } else {
+          btn.classList.remove('border-teal-600', 'bg-teal-50', 'ring-2', 'ring-teal-500/30');
+          btn.classList.add('border-slate-200', 'bg-white');
+        }
+      });
+    }
+
+    function setConfidence(level) {
+      SoundFX.playClick();
+      confidenceLevel = level;
+      document.querySelectorAll('.conf-btn').forEach(btn => {
+        if (parseInt(btn.getAttribute('data-conf')) === level) {
+          btn.classList.add('bg-teal-600', 'text-white', 'border-teal-600');
+          btn.classList.remove('bg-white', 'text-slate-900');
+        } else {
+          btn.classList.remove('bg-teal-600', 'text-white', 'border-teal-600');
+          btn.classList.add('bg-white', 'text-slate-900');
+        }
+      });
+    }
+
+    async function gradeExitTicket() {
+      let earned = 0;
+      let total = 0;
+
+      EXIT_QUESTIONS.forEach((item, qIdx) => {
+        total += item.pts;
+        const chosen = exitSelections[qIdx];
+        const fb = document.getElementById(`exit-fb-${qIdx}`);
+        fb.classList.remove('hidden');
+
+        if (chosen === item.correct) {
+          earned += item.pts;
+          fb.className = 'p-3 rounded-xl text-xs border bg-emerald-50 border-emerald-300 text-emerald-950';
+          fb.innerHTML = `✅ <strong>Correct (+${item.pts} pt${item.pts > 1 ? 's' : ''})!</strong> ${item.feedback}`;
+        } else {
+          fb.className = 'p-3 rounded-xl text-xs border bg-rose-50 border-rose-300 text-rose-950';
+          fb.innerHTML = `❌ <strong>Not quite.</strong> ${item.feedback}`;
+        }
+      });
+
+      studentState.exitSubmitted = true;
+      saveStudentState();
+
+      const badge = document.getElementById('exit-score-badge');
+      badge.classList.remove('hidden');
+      document.getElementById('exit-score-text').textContent = `${earned} / ${total} pts`;
+
+      if (earned >= 5) {
+        SoundFX.playVictoryFanfare();
+        launchConfetti(badge, 65);
+      } else {
+        SoundFX.playNotebookCheck();
+      }
+
+      const sName = studentState.name || 'Student (Name Not Entered)';
+      const sPeriod = studentState.period || 'Unassigned';
+      const nbCount = Object.values(studentState.notebookChecks).filter(Boolean).length;
+      const pracCount = Object.keys(studentState.practiceSolved).length;
+      const watchOut = document.getElementById('exit-reflection')?.value || 'Not selected';
+      const timestamp = new Date().toLocaleString();
+      const verifyCode = `L5-${sPeriod.replace(/\s+/g, '')}-${earned}of${total}-${nbCount}NB-${Date.now().toString().slice(-4)}`;
+
+      const payload = {
+        timestamp,
+        lesson: LESSON_TITLE,
+        period: sPeriod,
+        studentName: sName,
+        exitScore: earned,
+        exitMax: total,
+        practiceSolved: `${pracCount}/4`,
+        notebookChecks: `${nbCount}/4`,
+        confidence: confidenceLevel || 'Not rated',
+        watchOutTrap: watchOut,
+        verifyCode
+      };
+
+      let sheetStatusHtml = '';
+      if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith('http')) {
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          sheetStatusHtml = `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold">☁️ Automatically Recorded to Teacher's Google Sheet!</div>`;
+        } catch (err) {
+          sheetStatusHtml = `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-600 text-white text-xs font-bold">⚠️ Offline/Blocked—Copy Verification Ticket below</div>`;
+        }
+      } else {
+        sheetStatusHtml = `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-bold">📋 Completion Ticket Ready (Click Copy Report to submit)</div>`;
+      }
+
+      const reportText = `PHYSICS SCORE REPORT | ${LESSON_TITLE} | Student: ${sName} (${sPeriod}) | Exit Ticket: ${earned}/${total} pts | Practice: ${pracCount}/4 | Notebook Checks: ${nbCount}/4 | Confidence: ${confidenceLevel || '-'}/4 | Watch-Out: ${watchOut} | Code: ${verifyCode} | Time: ${timestamp}`;
+
+      const summary = document.getElementById('exit-summary-msg');
+      summary.classList.remove('hidden');
+      summary.innerHTML = `
+        <div class="rounded-2xl border-2 border-teal-500 bg-white p-5 shadow-md space-y-3 text-slate-900">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Official Lesson 5 Completion Ticket</div>
+              <div class="text-lg font-extrabold text-slate-900">${sName} <span class="text-sm font-semibold text-slate-500">(${sPeriod})</span></div>
+            </div>
+            ${sheetStatusHtml}
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-xs">
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div class="text-slate-500 font-semibold">Exit Ticket</div>
+              <div class="text-base font-extrabold text-teal-700">${earned} / ${total} pts</div>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div class="text-slate-500 font-semibold">Practice Studio</div>
+              <div class="text-base font-extrabold text-indigo-700">${pracCount} / 4</div>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div class="text-slate-500 font-semibold">Notebook Checks</div>
+              <div class="text-base font-extrabold text-amber-700">${nbCount} / 4</div>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div class="text-slate-500 font-semibold">Verify Code</div>
+              <div class="text-xs font-mono font-bold text-slate-800 mt-1">${verifyCode}</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] text-slate-500 font-mono">Completed: ${timestamp}</span>
+            <button data-report="${reportText.replace(/"/g, '&quot;')}" onclick="copyScoreReport(this.dataset.report)" id="copy-report-btn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+              📋 Copy Score Report
+            </button>
+          </div>
+        </div>
+      `;
+      renderMathSafe(document.getElementById('chunk-5'));
+    }
+
+    function copyScoreReport(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+
+      const btn = document.getElementById('copy-report-btn');
+      if (btn) {
+        btn.textContent = '✅ Copied to Clipboard!';
+        btn.classList.replace('bg-slate-900', 'bg-emerald-600');
+      }
+      SoundFX.playNotebookCheck();
+    }
+
+    // -----------------------------------------------------------------------
+    // 12. PRINTABLE LATEX NOTES & GRAPHIC ORGANIZERS ENGINE (PDF EXPORT)
+    // -----------------------------------------------------------------------
+    function getPrintablePacketHTML() {
+      return `
+        <!-- PAGE 1: GUIDED CORNELL NOTES (LATEX FORMATTED) -->
+        <div id="print-sec-cornell" class="space-y-4">
+          <div class="border-b-2 border-slate-900 pb-2 flex justify-between items-end">
+            <div>
+              <div class="text-[9pt] font-bold uppercase tracking-wider text-slate-600">Physics • Unit 4: Pendulums, Waves &amp; Sound • Lesson 5</div>
+              <h1 class="text-[16pt] font-extrabold">Guided Cornell Notes: Seismic Waves &amp; Law of Reflection</h1>
+            </div>
+            <div class="text-[9.5pt] text-right">
+              <div>Name: ______________________</div>
+              <div>Date: ____________ Period: ____</div>
+            </div>
+          </div>
+
+          <div class="bg-slate-100 border border-slate-300 p-2.5 rounded text-[9.5pt]">
+            <strong>Essential Question:</strong> How do P and S seismic waves reveal Earth's interior layers, and how do we measure angles when waves reflect off a surface?
+          </div>
+
+          <table class="w-full border-collapse border border-slate-800 text-[10pt]">
+            <thead>
+              <tr class="bg-slate-200">
+                <th class="border border-slate-800 p-2 w-1/3 text-left">Cues, Vocabulary &amp; Formulas</th>
+                <th class="border border-slate-800 p-2 w-2/3 text-left">Guided Notes, Benchmarks &amp; Examples</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="border border-slate-800 p-2.5 align-top">
+                  <strong>P Wave (Primary)</strong><br>
+                  <span class="text-[9pt] text-slate-600">Memory: P = Primary = First = Past</span><br><br>
+                  <strong>S Wave (Secondary)</strong><br>
+                  <span class="text-[9pt] text-slate-600">Arrives 2nd</span><br><br>
+                  <strong>Shadow Zone Evidence</strong>
+                </td>
+                <td class="border border-slate-800 p-2.5 align-top space-y-2">
+                  <div>• <strong>P Wave:</strong> Arrives ________________ at a seismograph. Moves rock in a ________________ motion and travels through <strong>solids AND ________________</strong>.</div>
+                  <div>• <strong>S Wave:</strong> Arrives ________________. Shakes rock ________________ and travels through <strong>________________ ONLY</strong>.</div>
+                  <div>• <strong>Earth's Core:</strong> S waves disappear on the far side of Earth, proving Earth has a ________________ outer core.</div>
+                </td>
+              </tr>
+              <tr>
+                <td class="border border-slate-800 p-2.5 align-top">
+                  <strong>Normal Line</strong><br><br>
+                  <strong>Law of Reflection:</strong><br>
+                  $$\\theta_{\\text{reflection}} = \\theta_{\\text{incidence}}$$<br>
+                  <strong>Surface Trap Formula:</strong><br>
+                  $$\\theta_{\\text{normal}} = 90^\\circ - \\theta_{\\text{surface}}$$
+                </td>
+                <td class="border border-slate-800 p-2.5 align-top space-y-2">
+                  <div>• <strong>Normal Line:</strong> A dotted line drawn at ________________ ($90^\\circ$) to the mirror surface.</div>
+                  <div>• <strong>Consensus Rule:</strong> The angle of reflection ________________ the angle of incidence, and BOTH are measured from the ________________.</div>
+                  <div>• <strong>Worked Example:</strong> If a ray makes $30^\\circ$ with the mirror surface, $\\theta_{\\text{incidence}} = 90^\\circ - 30^\\circ =$ ________$^\\circ$, so $\\theta_{\\text{reflection}} =$ ________$^\\circ$.</div>
+                </td>
+              </tr>
+              <tr>
+                <td class="border border-slate-800 p-2.5 align-top">
+                  <strong>Three Ways to Be Wrong</strong><br>
+                  <span class="text-[9pt] text-slate-600">(Self-Check Trap List)</span>
+                </td>
+                <td class="border border-slate-800 p-2.5 align-top space-y-1.5">
+                  <div>1. Using the angle from the mirror ________________ instead of subtracting from $90^\\circ$.</div>
+                  <div>2. Thinking S waves travel through ________________ (S = Secondary = Solids only).</div>
+                  <div>3. Doubling the incidence angle instead of keeping $\\theta_r = \\theta_i$.</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="border border-slate-800 p-3 rounded">
+            <div class="font-bold text-[10pt] mb-1">Lesson Summary (2–3 sentences summarizing P vs. S waves and how to avoid the mirror surface angle trap):</div>
+            <div class="border-b border-slate-400 h-6"></div>
+            <div class="border-b border-slate-400 h-6"></div>
+          </div>
+        </div>
+
+        <!-- PAGE 2: SPECIFIC GRAPHIC ORGANIZER (P/S MATRIX + REFLECTION PROTRACTOR) -->
+        <div id="print-sec-specific" class="print-page-break space-y-4 pt-2">
+          <div class="border-b-2 border-slate-900 pb-2 flex justify-between items-end">
+            <div>
+              <div class="text-[9pt] font-bold uppercase tracking-wider text-slate-600">Lesson 5 Specific Graphic Organizer</div>
+              <h1 class="text-[15pt] font-extrabold">Seismic Wave Comparison Matrix &amp; Reflection Angle Lab</h1>
+            </div>
+            <div class="text-[9.5pt]">Name: ______________________</div>
+          </div>
+
+          <div>
+            <h2 class="text-[11pt] font-bold mb-1.5">Part A: Seismic P Wave vs. S Wave Comparison Chart</h2>
+            <table class="w-full border-collapse border border-slate-800 text-[9.5pt] text-center">
+              <thead>
+                <tr class="bg-slate-200">
+                  <th class="border border-slate-800 p-1.5 w-1/4">Feature</th>
+                  <th class="border border-slate-800 p-1.5 w-3/8">P Wave</th>
+                  <th class="border border-slate-800 p-1.5 w-3/8">S Wave</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="border border-slate-800 p-2 font-bold">Full Name</td><td class="border border-slate-800 p-2"></td><td class="border border-slate-800 p-2"></td></tr>
+                <tr><td class="border border-slate-800 p-2 font-bold">Arrives</td><td class="border border-slate-800 p-2"></td><td class="border border-slate-800 p-2"></td></tr>
+                <tr><td class="border border-slate-800 p-2 font-bold">Particle Motion</td><td class="border border-slate-800 p-2"></td><td class="border border-slate-800 p-2"></td></tr>
+                <tr><td class="border border-slate-800 p-2 font-bold">Travels Through</td><td class="border border-slate-800 p-2"></td><td class="border border-slate-800 p-2"></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <h2 class="text-[11pt] font-bold mb-1.5">Part B: Reflection Protractor &amp; Surface-Trap Practice Grid</h2>
+            <table class="w-full border-collapse border border-slate-800 text-[9.5pt] text-center">
+              <thead>
+                <tr class="bg-slate-200">
+                  <th class="border border-slate-800 p-1.5">Trial / Problem</th>
+                  <th class="border border-slate-800 p-1.5">Angle with Mirror Surface</th>
+                  <th class="border border-slate-800 p-1.5">Show $90^\\circ$ Step (if needed)</th>
+                  <th class="border border-slate-800 p-1.5">Incidence $\\theta_i$ (from Normal)</th>
+                  <th class="border border-slate-800 p-1.5">Reflection $\\theta_r$ (from Normal)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="h-12"><td class="border border-slate-800 p-1.5 font-bold">1. Direct Normal</td><td class="border border-slate-800 p-1.5">$50^\\circ$</td><td class="border border-slate-800 p-1.5">Already given $\\rightarrow$</td><td class="border border-slate-800 p-1.5">$40^\\circ$</td><td class="border border-slate-800 p-1.5"></td></tr>
+                <tr class="h-12"><td class="border border-slate-800 p-1.5 font-bold">2. Surface Trap A</td><td class="border border-slate-800 p-1.5">$30^\\circ$</td><td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td></tr>
+                <tr class="h-12"><td class="border border-slate-800 p-1.5 font-bold">3. Surface Trap B</td><td class="border border-slate-800 p-1.5">$25^\\circ$</td><td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td></tr>
+                <tr class="h-12"><td class="border border-slate-800 p-1.5 font-bold">4. Design Mirror</td><td class="border border-slate-800 p-1.5">$28^\\circ$</td><td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td><td class="border border-slate-800 p-1.5"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PAGE 3: GENERIC SCIENCE GRAPHIC ORGANIZER (VARIABLE MAP + CER) -->
+        <div id="print-sec-generic" class="print-page-break space-y-4 pt-2">
+          <div class="border-b-2 border-slate-900 pb-2 flex justify-between items-end">
+            <div>
+              <div class="text-[9pt] font-bold uppercase tracking-wider text-slate-600">Generic Physics Investigation Graphic Organizer</div>
+              <h1 class="text-[15pt] font-extrabold">Variable Relationship Map &amp; Claim-Evidence-Reasoning (CER)</h1>
+            </div>
+            <div class="text-[9.5pt]">Name: ______________________</div>
+          </div>
+
+          <div class="border border-slate-800 p-3 rounded space-y-2">
+            <div class="font-bold text-[10.5pt]">1. Phenomenon / Investigation Question:</div>
+            <div class="border-b border-slate-400 h-6"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 text-[9.5pt]">
+            <div class="border border-slate-800 p-2.5 rounded h-32">
+              <div class="font-bold border-b border-slate-300 pb-1 mb-1">Independent Variable (Changed)</div>
+              <div class="text-[8.5pt] text-slate-600">What we deliberately changed:</div>
+            </div>
+            <div class="border border-slate-800 p-2.5 rounded h-32">
+              <div class="font-bold border-b border-slate-300 pb-1 mb-1">Dependent Variable (Measured)</div>
+              <div class="text-[8.5pt] text-slate-600">What responded / what we measured:</div>
+            </div>
+            <div class="border border-slate-800 p-2.5 rounded h-32">
+              <div class="font-bold border-b border-slate-300 pb-1 mb-1">Controlled Variables (Kept Same)</div>
+              <div class="text-[8.5pt] text-slate-600">What we held constant for a fair test:</div>
+            </div>
+          </div>
+
+          <div class="border border-slate-800 p-3 rounded space-y-2 text-[9.5pt]">
+            <div class="font-bold text-[10.5pt]">2. Mathematical &amp; Graphical Pattern:</div>
+            <div>When ________________________ changes, ________________________ (increases / decreases / stays equal).</div>
+            <div>Equation or rule connecting these variables: ________________________________________________</div>
+          </div>
+
+          <div class="border border-slate-800 p-3 rounded space-y-3 text-[9.5pt]">
+            <div class="font-bold text-[10.5pt]">3. Scientific Argument (Claim – Evidence – Reasoning):</div>
+            <div>
+              <strong>CLAIM (One-sentence answer to the question):</strong>
+              <div class="border-b border-slate-400 h-6"></div>
+              <div class="border-b border-slate-400 h-6"></div>
+            </div>
+            <div>
+              <strong>EVIDENCE (Specific numbers/observations from our lab or graph):</strong>
+              <div class="border-b border-slate-400 h-6"></div>
+              <div class="border-b border-slate-400 h-6"></div>
+            </div>
+            <div>
+              <strong>REASONING (Physics principle or equation explaining WHY the evidence supports the claim):</strong>
+              <div class="border-b border-slate-400 h-6"></div>
+              <div class="border-b border-slate-400 h-6"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openPrintStudio(section = 'all') {
+      SoundFX.playClick();
+      const html = getPrintablePacketHTML();
+      document.getElementById('print-sheet-root').innerHTML = html;
+      document.getElementById('print-studio-container').innerHTML = html;
+
+      document.getElementById('print-packet-select').value = section;
+      filterPrintSections(section);
+
+      document.getElementById('print-modal-controls').classList.remove('hidden');
+      renderMathSafe(document.getElementById('print-sheet-root'));
+      renderMathSafe(document.getElementById('print-studio-container'));
+    }
+
+    function closePrintStudio() {
+      SoundFX.playClick();
+      document.getElementById('print-modal-controls').classList.add('hidden');
+    }
+
+    function filterPrintSections(mode) {
+      ['print-sheet-root', 'print-studio-container'].forEach(rootId => {
+        const root = document.getElementById(rootId);
+        if (!root) return;
+        const cornell = root.querySelector('#print-sec-cornell');
+        const specific = root.querySelector('#print-sec-specific');
+        const generic = root.querySelector('#print-sec-generic');
+        if (!cornell || !specific || !generic) return;
+
+        cornell.style.display = (mode === 'all' || mode === 'cornell') ? 'block' : 'none';
+        specific.style.display = (mode === 'all' || mode === 'specific') ? 'block' : 'none';
+        generic.style.display = (mode === 'all' || mode === 'generic') ? 'block' : 'none';
+
+        specific.classList.toggle('print-page-break', mode === 'all');
+        generic.classList.toggle('print-page-break', mode === 'all');
+      });
+    }
+
+    function buildStandalonePrintDocument() {
+      const sheetHTML = document.getElementById('print-sheet-root').innerHTML;
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Unit 4 Lesson 5 - Guided Notes & Graphic Organizers</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"><\/script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"><\/script>
+  <style>
+    body { font-family: Inter, system-ui, sans-serif; color: #0f172a; background: #fff; margin: 0.45in; font-size: 10.5pt; line-height: 1.35; }
+    .print-page-break { page-break-before: always; padding-top: 0.2in; }
+    @media print {
+      body { margin: 0.35in; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+    <span><strong>Ready to Print or Save as PDF</strong> (Use Destination: <em>Save as PDF</em>)</span>
+    <button onclick="window.print()" style="background:#14b8a6;color:#042f2e;font-weight:800;border:none;padding:7px 14px;border-radius:8px;cursor:pointer;">🖨️ Print / Save PDF</button>
+  </div>
+  ${sheetHTML}
+  <script>
+    window.onload = function() {
+      setTimeout(function() { window.print(); }, 450);
+    };
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function printHandoutSafe() {
+      SoundFX.playClick();
+      if (window.self === window.top) {
+        window.print();
+        return;
+      }
+      const docHTML = buildStandalonePrintDocument();
+      try {
+        const printWin = window.open('', '_blank', 'width=900,height=750');
+        if (printWin && !printWin.closed) {
+          printWin.document.open();
+          printWin.document.write(docHTML);
+          printWin.document.close();
+          return;
+        }
+      } catch (e) {}
+      try {
+        window.print();
+      } catch (e) {
+        downloadHandoutHTML();
+      }
+    }
+
+    function downloadHandoutHTML() {
+      SoundFX.playNotebookCheck();
+      const docHTML = buildStandalonePrintDocument();
+      const blob = new Blob([docHTML], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Lesson-5-Seismic-Waves-and-Reflection-Notes.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    // -----------------------------------------------------------------------
+    // 13. INITIALIZATION ON WINDOW LOAD
+    // -----------------------------------------------------------------------
+    window.onload = function () {
+      updateSoundButtonUI();
+      loadStudentState();
+      try {
+        if (localStorage.getItem('lesson5_header_minimized') === 'true') {
+          headerMinimized = true;
+          document.getElementById('main-header').classList.add('header-minimized');
+          document.getElementById('minimized-header-pill').classList.remove('hidden');
+        }
+      } catch (e) {}
+      buildPracticeProblems();
+      buildExitTicket();
+      resizeCanvases();
+      updateReflectionLab(35);
+      renderMathSafe();
+      setTimeout(() => renderMathSafe(), 400);
+      setTimeout(() => renderMathSafe(), 1500);
+      requestAnimationFrame(animationLoop);
+    };
+
+    window.addEventListener('resize', () => {
+      resizeCanvases();
+    });
+  </script>
+</body>
+</html>
