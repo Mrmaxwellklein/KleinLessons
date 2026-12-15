@@ -2236,9 +2236,16 @@ function markBossDefeated(unitNum) {
         ? Math.max(Math.round(46 * scale * 0.25), lethalBossDmg)
         : Math.round((22 + idx * 4) * scale);
 
+      const visualType = isBoss ? (r.bossType || 'golem') : (r.enemyTypes ? r.enemyTypes[idx] : 'knight');
+      let enemyName = isBoss ? r.boss : r.minions[idx];
+      if (visualType === 'witch' && typeof WITCH_VARIANTS !== 'undefined') {
+        const wIdx = Math.abs((realmUnit * 7 + idx * 13 + (state.runCorrect || 0) + (state.runTotal || 0))) % WITCH_VARIANTS.length;
+        enemyName = WITCH_VARIANTS[wIdx].name;
+      }
+
       return {
-        name: isBoss ? r.boss : r.minions[idx],
-        visualType: isBoss ? (r.bossType || 'golem') : (r.enemyTypes ? r.enemyTypes[idx] : 'knight'),
+        name: enemyName,
+        visualType,
         maxHp: baseHp,
         dmg: enemyDmg,
         reward: Math.round((isBoss ? 120 : 25 + idx * 8) * scale),
