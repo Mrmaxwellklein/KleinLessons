@@ -212,8 +212,8 @@ var soundtrackEngine = window.soundtrackEngine = {
         this.syncTrack(false);
       }
     };
-    window.addEventListener('pointerdown', unlock, { once: false });
-    window.addEventListener('keydown', unlock, { once: false });
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
     this.updateUI();
   },
 
