@@ -186,9 +186,30 @@ var soundtrackEngine = window.soundtrackEngine = {
         titleCardState.dismissed = true;
       }
       if (!this.enabled) return;
+
+      const targetId = this.resolveTargetTrackId();
+      const alreadySameTrack = this.activeTrackId === targetId;
+      const hasActiveSynth = Boolean(this.synthTimer) && !this.pendingAutoplay;
+      const hasPlayingAudio = Boolean(this.htmlAudio && !this.htmlAudio.paused && !this.htmlAudio.ended) && !this.pendingAutoplay;
+
+      if (alreadySameTrack && (hasActiveSynth || hasPlayingAudio)) {
+        return;
+      }
+
+      if (this.pendingAutoplay && this.htmlAudio && this.htmlAudio.paused) {
+        this.htmlAudio.play().then(() => {
+          this.usingFile = true;
+          this.pendingAutoplay = false;
+          this.updateUI();
+        }).catch(() => {
+          this.syncTrack(false);
+        });
+        return;
+      }
+
       if (this.pendingAutoplay || (!this.synthTimer && (!this.htmlAudio || this.htmlAudio.paused))) {
         this.pendingAutoplay = false;
-        this.syncTrack(true);
+        this.syncTrack(false);
       }
     };
     window.addEventListener('pointerdown', unlock, { once: false });
@@ -354,7 +375,7 @@ var soundtrackEngine = window.soundtrackEngine = {
     const muted = typeof audio !== 'undefined' && audio.muted;
     const targetId = this.resolveTargetTrackId();
 
-    if (!forceRestart && this.activeTrackId === targetId) {
+    if (!forceRestart && this.activeTrackId === targetId && (this.htmlAudio || this.synthTimer)) {
       this.setMutedState(muted);
       return;
     }
