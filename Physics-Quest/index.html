@@ -1738,6 +1738,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
         swampPoisonStacks: 0,
       critCycleCount: 0,
       nextAttackCrit: false,
+      newInventoryKeys: [],
       coins: 0, chests: 1, level: 1, xp: 0, activeRealm: 1, lastingBossEffects: false, autoEquipChests: false, autoPlayPetRoomMusic: true,
       unlockedTracks: ['auto', 'realm1'],
       strawberries: 2,
@@ -1813,6 +1814,31 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
         xpMult: 1,
         cls, arm
       };
+    }
+    function makeInventoryKey(slot, id) {
+      return `${slot}:${String(id)}`;
+    }
+
+    function isNewInventoryItem(slot, id) {
+      return Array.isArray(state.newInventoryKeys) && state.newInventoryKeys.includes(makeInventoryKey(slot, id));
+    }
+
+    function markInventoryItemNew(slot, id) {
+      if (!Array.isArray(state.newInventoryKeys)) state.newInventoryKeys = [];
+      const key = makeInventoryKey(slot, id);
+      if (!state.newInventoryKeys.includes(key)) {
+        state.newInventoryKeys.push(key);
+      }
+    }
+
+    function clearNewInventoryBadge(slot, id) {
+      ${isNew ? `<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono-tech font-extrabold text-[9px] animate-pulse">!</span>` : ''}
+      if (!Array.isArray(state.newInventoryKeys)) return;
+      const key = makeInventoryKey(slot, id);
+      if (state.newInventoryKeys.includes(key)) {
+        state.newInventoryKeys = state.newInventoryKeys.filter(k => k !== key);
+        saveQuest();
+      }
     }
     function hasLowAccuracyDebuff() {
       return (state.runTotal || 0) >= 10 && ((state.runCorrect || 0) / state.runTotal) < 0.70;
@@ -2819,6 +2845,9 @@ function markBossDefeated(unitNum) {
     function grantUnifiedChestItem(item) {
       const w = state.wardrobe;
       const autoEquip = Boolean(state.autoEquipChests);
+      if (isNew) {
+        markInventoryItemNew(item.slot, item.id);
+      }
       if (!Array.isArray(w.unlockedOutfits)) w.unlockedOutfits = ['custom'];
       if (!Array.isArray(w.unlockedTops)) w.unlockedTops = TOP_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
       if (!Array.isArray(w.unlockedBottoms)) w.unlockedBottoms = BOTTOM_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
@@ -3037,6 +3066,7 @@ function markBossDefeated(unitNum) {
     }
 
     function renderQuickViewCatalog() {
+      const isNew = isUnlocked && isNewInventoryItem(sec.slot, it.id);
       const w = state.wardrobe;
       const sections = [
         { title: 'Outfits', slot: 'outfit', items: COMPLETE_OUTFITS, unlockedList: w.unlockedOutfits || ['custom'] },
@@ -4877,6 +4907,7 @@ function markBossDefeated(unitNum) {
 
     function equipUnifiedCosmetic(slot, id, allowPreview = false) {
       const w = state.wardrobe;
+      clearNewInventoryBadge(slot, id);
       if (slot === 'outfit') {
         if (!allowPreview && !(w.unlockedOutfits || ['custom']).includes(id)) return;
         w.outfitId = id;
@@ -4984,18 +5015,23 @@ function markBossDefeated(unitNum) {
     }
 
     function buildDropdownWithMiniPreviewHtml(label, slotName, items, unlockedList, activeId) {
+      const hasAnyNew = items.some(it => isNewInventoryItem(slotName, it.id));
       return `
         <div class="space-y-1">
-          <label class="text-[11px] font-bold text-indigo-300 block">${label}</label>
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-bold text-indigo-300 block">${label}</label>
+            ${hasAnyNew ? `<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono-tech font-extrabold text-[10px] animate-pulse">! NEW</span>` : ''}
+          </div>
           <div class="flex items-center gap-2">
             <canvas id="armory-item-mini-canvas" width="46" height="44" class="rounded-lg bg-slate-900 border border-slate-700 shrink-0"></canvas>
             <select onchange="equipUnifiedCosmetic('${slotName}', this.value)"
-              class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-white">
+              class="flex-1 min-w-0 bg-slate-900 border ${hasAnyNew ? 'border-amber-400 ring-1 ring-amber-400/60' : 'border-slate-700'} rounded-lg px-2.5 py-2 text-xs font-bold text-white">
               ${items.map(it => {
                 const owned = unlockedList.includes(it.id) || state.debugMode;
+                const isNew = owned && isNewInventoryItem(slotName, it.id);
                 const sel = String(activeId) === String(it.id) ? 'selected' : '';
                 return `<option value="${it.id}" ${!owned ? 'disabled' : ''} ${sel}>
-                  ${owned ? '✓ ' : '🔒 '}${it.name} [${it.rarity || 'Common'}]
+                  ${isNew ? '❗ ' : owned ? '✓ ' : '🔒 '}${it.name}${isNew ? ' (!)' : ''} [${it.rarity || 'Common'}]
                 </option>`;
               }).join('')}
             </select>
