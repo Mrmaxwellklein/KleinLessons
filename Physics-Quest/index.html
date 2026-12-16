@@ -145,6 +145,8 @@
             level: s.level || 0,
             coins: s.coins || 0,
             score,
+            dailyScore: computePeriodScore('day', score),
+            weeklyScore: computePeriodScore('week', score),
             selectedClass: s.selectedClass || 'mage',
             activeRealm: s.activeRealm || 1,
             loginStreak: s.loginStreak || 0,
@@ -2039,6 +2041,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     chestInventory: ensureChestInventory(),
     level: state.level,
     xp: state.xp,
+    scoreHistory: state.scoreHistory || [],
     activeRealm: state.activeRealm,
     lastingBossEffects: Boolean(state.lastingBossEffects),
     autoEquipChests: Boolean(state.autoEquipChests),
@@ -2095,6 +2098,7 @@ function markBossDefeated(unitNum) {
           state.chestInventory = Object.assign({ unified: Math.max(0, Math.floor(Number(p.chests) || 0)) }, p.chestInventory || {});
           setChestCount(state.chestInventory.unified);
           state.level = Math.min(MAX_PLAYER_LEVEL, Math.max(0, state.level || 1));
+          state.scoreHistory = Array.isArray(p.scoreHistory) ? p.scoreHistory : [];
           state.lastingBossEffects = Boolean(p.lastingBossEffects);
           state.autoEquipChests = Boolean(p.autoEquipChests);
           state.autoPlayPetRoomMusic = (p.autoPlayPetRoomMusic !== undefined) ? Boolean(p.autoPlayPetRoomMusic) : true;
@@ -3084,7 +3088,24 @@ function markBossDefeated(unitNum) {
           highestStreak: b.highestStreak || 0
         };
       }
+      function recordScoreGain(pts) {
+      const cleanPts = Math.max(0, Math.round(Number(pts) || 0));
+      if (!cleanPts) return;
+      const now = Date.now();
+      if (!Array.isArray(state.scoreHistory)) state.scoreHistory = [];
+      state.scoreHistory = state.scoreHistory.filter(e => e && (now - e.t) <= WEEK_MS);
+      state.scoreHistory.push({ t: now, pts: cleanPts });
+    }
 
+    function computePeriodScore(timeframe = 'all', fallbackAllTimeScore = 0) {
+      if (timeframe === 'all') return Number(fallbackAllTimeScore) || 0;
+      const now = Date.now();
+      const cutoff = now - (timeframe === 'day' ? DAY_MS : WEEK_MS);
+      const hist = (state && Array.isArray(state.scoreHistory)) ? state.scoreHistory : [];
+      return hist
+        .filter(e => e && e.t >= cutoff)
+        .reduce((acc, e) => acc + (Number(e.pts) || 0), 0);
+    }
       const cutoff = now - (timeframe === 'day' ? DAY_MS : WEEK_MS);
       const events = (state.answerHistory || []).filter(ev =>
         ev && ev.t >= cutoff && (regionKey === 'all' || String(ev.r) === String(regionKey))
@@ -3276,8 +3297,18 @@ function markBossDefeated(unitNum) {
           const bucket = sum
             ? (regionKey === 'all' ? sum.overall?.[tf] : sum.realms?.[regionKey]?.[tf])
             : null;
+          const myDaily = computePeriodScore('day', row.score || 0);
+          const myWeekly = computePeriodScore('week', row.score || 0);
+          const periodScore = isMe
+            ? (tf === 'day' ? myDaily : tf === 'week' ? myWeekly : (row.score || 0))
+            : (tf === 'day'
+                ? (typeof row.dailyScore === 'number' ? row.dailyScore : (Number(row.updatedAt || 0) >= Date.now() - DAY_MS ? (row.score || 0) : 0))
+                : tf === 'week'
+                  ? (typeof row.weeklyScore === 'number' ? row.weeklyScore : (Number(row.updatedAt || 0) >= Date.now() - WEEK_MS ? (row.score || 0) : 0))
+                  : (row.score || 0));
+
           const val = metric === 'score'
-            ? (row.score || 0)
+            ? periodScore
             : metric === 'accuracy'
               ? (bucket?.accuracy || 0)
               : metric === 'answered'
