@@ -1783,11 +1783,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     function isRealmUnlocked(unitNum) {
       if (unitNum <= 1) return true;
       if (state.level >= getRealmUnlockLevel(unitNum)) return true;
-      const prevUnit = unitNum - 1;
-      if (Array.isArray(state.defeatedBossUnits) && state.defeatedBossUnits.includes(prevUnit)) return true;
-      if (Array.isArray(state.flawlessRealms) && state.flawlessRealms.includes(prevUnit)) return true;
-      if (typeof defeatedBossRealms !== 'undefined' && defeatedBossRealms.has(prevUnit)) return true;
-      return false;
+      return hasBeatenRealm(unitNum - 1);
     }
 
     function getRealmXpCap(unitNum = state.activeRealm) {
@@ -1799,7 +1795,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     }
 
     function getXpNeeded(lvl) { return Math.max(1, lvl) * 125; }
-    function getXpMultiplier() { return 1 + (state.upgrades.xpLvl || 0) * 0.10; }
+    function getXpMultiplier() { return 2 + (state.upgrades.xpLvl || 0) * 0.10; }
 
     function getStats() {
       const cls = CLASSES[state.selectedClass], arm = ARMORS[state.equippedArmor];
@@ -2197,9 +2193,17 @@ function markBossDefeated(unitNum) {
     const defeatedBossRealms = new Set(JSON.parse(localStorage.getItem('physics_quest_defeated_bosses') || '[]'));
 
 
+    function hasBeatenRealm(unitNum) {
+      if (unitNum < 1) return false;
+      if (Array.isArray(state.defeatedBossUnits) && state.defeatedBossUnits.includes(unitNum)) return true;
+      if (Array.isArray(state.flawlessRealms) && state.flawlessRealms.includes(unitNum)) return true;
+      if (typeof defeatedBossRealms !== 'undefined' && defeatedBossRealms.has(unitNum)) return true;
+      return false;
+    }
+
     function canAdvanceToRealm(targetUnit) {
       if (targetUnit <= 1) return true;
-      return defeatedBossRealms.has(targetUnit - 1);
+      return isRealmUnlocked(targetUnit) || hasBeatenRealm(targetUnit - 1);
     }
 
     function getEnemyForWave(realmUnit, idx) {
@@ -2808,6 +2812,10 @@ function markBossDefeated(unitNum) {
     }
 
     function showEndModal(win) {
+      if (win) {
+        markBossDefeated(state.activeRealm);
+        saveQuest();
+      }
       const r = REALMS[state.activeRealm - 1];
       const nextUnit = Math.min(REALMS.length, state.activeRealm + 1);
       const canAdvance = nextUnit > state.activeRealm && canAdvanceToRealm(nextUnit);
