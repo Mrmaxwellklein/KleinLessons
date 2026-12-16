@@ -1832,7 +1832,6 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     }
 
     function clearNewInventoryBadge(slot, id) {
-      ${isNew ? `<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono-tech font-extrabold text-[9px] animate-pulse">!</span>` : ''}
       if (!Array.isArray(state.newInventoryKeys)) return;
       const key = makeInventoryKey(slot, id);
       if (state.newInventoryKeys.includes(key)) {
@@ -2122,6 +2121,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     flawlessRealms: state.flawlessRealms || [],
     flawlessGauntletCurrent: state.flawlessGauntletCurrent || 0,
     flawlessGauntletBest: state.flawlessGauntletBest || 0,
+    newInventoryKeys: state.newInventoryKeys || [],
     wardrobe: state.wardrobe,
     cosmetics: state.cosmetics
   }));
@@ -2845,9 +2845,6 @@ function markBossDefeated(unitNum) {
     function grantUnifiedChestItem(item) {
       const w = state.wardrobe;
       const autoEquip = Boolean(state.autoEquipChests);
-      if (isNew) {
-        markInventoryItemNew(item.slot, item.id);
-      }
       if (!Array.isArray(w.unlockedOutfits)) w.unlockedOutfits = ['custom'];
       if (!Array.isArray(w.unlockedTops)) w.unlockedTops = TOP_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
       if (!Array.isArray(w.unlockedBottoms)) w.unlockedBottoms = BOTTOM_CATALOG.filter(x => x.defaultUnlocked).map(x => x.id);
@@ -2900,7 +2897,9 @@ function markBossDefeated(unitNum) {
         if (isNew) state.cosmetics.unlockedPets.push(item.id);
         if (autoEquip) state.cosmetics.pet = item.id;
       }
-
+      if (isNew) {
+        markInventoryItemNew(item.slot, item.id);
+      }
       if (autoEquip) {
         return isNew
           ? `[${item.rarity.toUpperCase()}] Unlocked & Equipped: ${item.name}!`
@@ -3066,7 +3065,6 @@ function markBossDefeated(unitNum) {
     }
 
     function renderQuickViewCatalog() {
-      const isNew = isUnlocked && isNewInventoryItem(sec.slot, it.id);
       const w = state.wardrobe;
       const sections = [
         { title: 'Outfits', slot: 'outfit', items: COMPLETE_OUTFITS, unlockedList: w.unlockedOutfits || ['custom'] },
@@ -3090,12 +3088,16 @@ function markBossDefeated(unitNum) {
               const st = RARITY_STYLES[r];
               const isSelected = quickViewState.slot === sec.slot && String(quickViewState.itemId) === String(it.id);
               const isUnlocked = sec.unlockedList.includes(it.id);
+              const isNew = isUnlocked && isNewInventoryItem(sec.slot, it.id);
               return `
                 <button onclick="selectQuickViewItem('${sec.slot}', '${it.id}')"
                   class="p-2 rounded-xl border-2 text-left transition flex flex-col items-center ${isSelected ? 'ring-2 ring-pink-400 bg-slate-900 ' + st.border : 'bg-slate-950/90 hover:bg-slate-900 ' + st.border}">
-                  <div class="flex items-center justify-between w-full mb-1">
+                  <div class="flex items-center justify-between w-full mb-1 gap-1">
                     <span class="text-[8px] font-mono-tech font-extrabold px-1 py-0.5 rounded border ${st.badge}">${r}</span>
-                    <span class="text-[9px] font-bold ${isUnlocked ? 'text-emerald-400' : 'text-slate-500'}">${isUnlocked ? '✓' : '🔒'}</span>
+                    <div class="flex items-center gap-1">
+                      ${isNew ? `<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono-tech font-extrabold text-[9px] animate-pulse">!</span>` : ''}
+                      <span class="text-[9px] font-bold ${isUnlocked ? 'text-emerald-400' : 'text-slate-500'}">${isUnlocked ? '✓' : '🔒'}</span>
+                    </div>
                   </div>
                   ${sec.slot === 'material'
                     ? `<div class="w-9 h-9 rounded-lg border border-white/30 my-0.5" style="background:${it.primary === 'RAINBOW' ? 'linear-gradient(135deg,#f43f5e,#facc15,#38bdf8,#a855f7)' : it.primary}"></div>`
