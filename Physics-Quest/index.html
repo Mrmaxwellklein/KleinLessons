@@ -147,6 +147,7 @@
             score,
             selectedClass: s.selectedClass || 'mage',
             activeRealm: s.activeRealm || 1,
+            loginStreak: s.loginStreak || 0,
             pet: (s.cosmetics && s.cosmetics.pet) || 'none',
             petVariant: (s.cosmetics && s.cosmetics.petVariant) || 'classic',
             petPattern: (s.cosmetics && s.cosmetics.petPattern) || 'solid',
@@ -2059,6 +2060,8 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     unlockedArmors: state.unlockedArmors,
     upgrades: state.upgrades,
     defeatedBossUnits: state.defeatedBossUnits,
+    loginStreak: state.loginStreak || 0,
+    lastLoginDayKey: state.lastLoginDayKey || null,
     unlockedAchievements: state.unlockedAchievements || [],
     flawlessRealms: state.flawlessRealms || [],
     flawlessGauntletCurrent: state.flawlessGauntletCurrent || 0,
@@ -2098,6 +2101,8 @@ function markBossDefeated(unitNum) {
           if (!isRealmUnlocked(state.activeRealm)) state.activeRealm = 1;
           state.upgrades = Object.assign({ atkLvl: 0, hpLvl: 0, coinLvl: 0, xpLvl: 0 }, p.upgrades || {});
           state.defeatedBossUnits = Array.isArray(p.defeatedBossUnits) ? p.defeatedBossUnits : [];
+          state.loginStreak = Math.max(0, Number(p.loginStreak) || 0);
+          state.lastLoginDayKey = p.lastLoginDayKey || null;
           const defW = defaultWardrobeConfig();
           state.wardrobe = Object.assign(defW, p.wardrobe || {});
           state.wardrobe.unlocked = Object.assign(defW.unlocked, (p.wardrobe && p.wardrobe.unlocked) || {});
@@ -3299,6 +3304,10 @@ function markBossDefeated(unitNum) {
           const isMe = myUid && row.uid === myUid;
           const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
           const safeName = String(row.displayName || 'Player').replace(/[<>&"']/g, '');
+          const rowLoginStreak = Math.max(0, Number(row.loginStreak) || 0);
+          const streakBadgeHtml = rowLoginStreak > 0
+            ? `<span class="ml-1 inline-flex items-center px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 font-mono-tech text-[10px]">🔥 ${rowLoginStreak}d</span>`
+            : '';
           const formattedVal = metric === 'score'
             ? `${row._metricVal.toLocaleString()} PTS`
             : metric === 'accuracy'
@@ -3316,7 +3325,7 @@ function markBossDefeated(unitNum) {
                 <span class="font-mono-tech font-extrabold text-sm w-7 text-amber-300 shrink-0">${medal}</span>
                 <canvas width="56" height="44" data-lb-idx="${idx}" class="rounded-lg bg-slate-900 border border-slate-700/80 shrink-0"></canvas>
                 <div class="truncate">
-                  <div class="font-extrabold text-white truncate">${safeName} ${isMe ? `<span class="text-[10px] text-emerald-300">(You)</span>` : ''}</div>
+                  <div class="font-extrabold text-white truncate">${safeName}${streakBadgeHtml} ${isMe ? `<span class="text-[10px] text-emerald-300">(You)</span>` : ''}</div>
                   <div class="text-[10px] text-slate-400">${subDetail}</div>
                 </div>
               </div>
@@ -5121,6 +5130,85 @@ state.petFlip = state.petFlip || { progress: 0, active: false };
         });
       }
     })();
+    function getLocalDayKey(offsetDays = 0) {
+      const d = new Date(Date.now() + offsetDays * 86400000);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getRarestUnlockedChestKey() {
+      const w = state.wardrobe || {};
+      const c = state.cosmetics || {};
+      const allUnlocked = [
+        ...(w.unlockedOutfits || []).map(id => COMPLETE_OUTFITS.find(x => x.id === id)),
+        ...(w.unlockedTops || []).map(id => TOP_CATALOG.find(x => x.id === id)),
+        ...(w.unlockedBottoms || []).map(id => BOTTOM_CATALOG.find(x => x.id === id)),
+        ...(w.unlockedHelmets || []).map(id => HELMET_CATALOG.find(x => x.id === id)),
+        ...(w.unlockedWeapons || []).map(id => WEAPON_CATALOG.find(x => x.id === id)),
+        ...(w.unlockedMaterials || []).map(id => MATERIAL_LIST.find(x => x.id === id)),
+        ...(w.unlockedHairs || []).map(id => HAIR_CATALOG.find(x => x.id === id)),
+        ...(w.unlockedFaces || []).map(id => FACES_CATALOG.find(x => x.id === id)),
+        ...(w.unlockedAccessories || []).map(id => ACCESSORIES_CATALOG.find(x => x.id === id)),
+        ...(c.unlockedPets || []).map(id => (COSMETIC_CATALOG.pets || []).find(x => x.id === id))
+      ].filter(Boolean);
+
+      const rankOrder = { Common: 1, Rare: 2, Epic: 3, Legendary: 4, Mythic: 5 };
+      let bestRarity = 'Common';
+      for (const item of allUnlocked) {
+        const r = item.rarity || 'Common';
+        if ((rankOrder[r] || 1) > (rankOrder[bestRarity] || 1)) {
+          bestRarity = r;
+        }
+      }
+
+      const chestCatalog = getChestTypeCatalog();
+      const matchByRarity = (tierSlug) => {
+        const found = chestCatalog.find(ch => ch.key === `relic_${tierSlug}` || ch.key === `pet_${tierSlug}`);
+        return found ? found.key : 'unified';
+      };
+
+      if (bestRarity === 'Mythic' && typeof SEASONAL_CHEST_DEF !== 'undefined') return 'seasonal_christmas';
+      if (bestRarity === 'Legendary') return matchByRarity('legendary');
+      if (bestRarity === 'Epic') return matchByRarity('epic');
+      if (bestRarity === 'Rare') return matchByRarity('rare');
+      return matchByRarity('basic');
+    }
+
+    function processDailyLoginStreak() {
+      const todayKey = getLocalDayKey(0);
+      if (state.lastLoginDayKey === todayKey) return;
+
+      const yesterdayKey = getLocalDayKey(-1);
+      if (state.lastLoginDayKey === yesterdayKey) {
+        state.loginStreak = (state.loginStreak || 0) + 1;
+      } else {
+        state.loginStreak = 1;
+      }
+      state.lastLoginDayKey = todayKey;
+
+      const goldReward = 100 * state.loginStreak;
+      const chestKey = getRarestUnlockedChestKey();
+      const chestMeta = getChestTypeCatalog().find(ch => ch.key === chestKey) || { key: 'unified', name: 'Relic Armory Chest' };
+
+      state.coins = (state.coins || 0) + goldReward;
+      setStoredChestCountByKey(chestKey, getStoredChestCountByKey(chestKey) + 1);
+      window._selectedLootChestKey = chestKey;
+
+      audio.playChestOpen();
+      saveQuest();
+      refreshUI();
+
+      setTimeout(() => {
+        toast(
+          `🔥 Day ${state.loginStreak} Login Streak! +${goldReward} 🪙 & 1× ${chestMeta.name}`,
+          window.innerWidth * 0.5,
+          105,
+          '#fde047'
+        );
+      }, 350);
+    }
     function refreshUI() {
       const st = getStats(), r = REALMS[state.activeRealm - 1], en = getEnemyForWave(state.activeRealm, state.encounterIdx), cap = getRealmMaxLevel();
       const xpReq = getXpNeeded(state.level);
@@ -5182,9 +5270,6 @@ state.petFlip = state.petFlip || { progress: 0, active: false };
     const titleCardState = { alpha: 1.0, dismissed: false };
     document.getElementById('stage-container').addEventListener('pointerdown', () => {
       titleCardState.dismissed = true;
-      if (typeof soundtrackEngine !== 'undefined' && soundtrackEngine.enabled) {
-        soundtrackEngine.syncTrack(true);
-      }
     });
   </script>
   <script>
@@ -5205,6 +5290,7 @@ state.petFlip = state.petFlip || { progress: 0, active: false };
   <script>
     // Boot Game
     loadQuest();
+    processDailyLoginStreak();
     if (localStorage.getItem('pq_hud_collapsed') === '1') toggleTopHud(true);
     if (typeof soundtrackEngine !== 'undefined') soundtrackEngine.init();
     resizeCanvas();
