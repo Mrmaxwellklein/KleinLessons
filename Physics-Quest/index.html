@@ -1735,7 +1735,9 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     const SAVE_KEY = 'physics_quest_modular_v3';
     const state = {
         enemyBleedStacks: 0,
-        swampPoisonStacks: 0,
+      swampPoisonStacks: 0,
+      fireBurnStacks: 0,
+      graveDecayStacks: 0,
       critCycleCount: 0,
       nextAttackCrit: false,
       newInventoryKeys: [],
@@ -1849,12 +1851,38 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
       return mult;
     }
 
-    function clearSwampPoison(reason = 'Healed') {
-      if ((state.swampPoisonStacks || 0) > 0) {
-        state.swampPoisonStacks = 0;
-        if (typeof toast === 'function') {
-          toast(`🧪 Poison cleansed (${reason})!`, window.innerWidth * 0.5, 110, '#4ade80');
-        }
+    function clearStatusEffectsOnHeal(reason = 'Healed') {
+      const hadPoison = (state.swampPoisonStacks || 0) > 0;
+      const hadBurn = (state.fireBurnStacks || 0) > 0;
+      const hadDecay = (state.graveDecayStacks || 0) > 0;
+      state.swampPoisonStacks = 0;
+      state.fireBurnStacks = 0;
+      state.graveDecayStacks = 0;
+      if ((hadPoison || hadBurn || hadDecay) && typeof toast === 'function') {
+        toast(`✨ Statuses cleansed (${reason})!`, window.innerWidth * 0.5, 110, '#4ade80');
+      }
+    }
+
+    function getDecayDamageMultiplier() {
+      const stacks = Math.min(4, Math.max(0, state.graveDecayStacks || 0));
+      return Math.max(0.1, 1 - stacks * 0.10);
+    }
+
+    function addWrongAnswerRealmDebuff(realmNum) {
+      if (realmNum === 2 || realmNum === 11) {
+        const cur = state.swampPoisonStacks || 0;
+        const added = Math.min(2, 4 - cur);
+        state.swampPoisonStacks = Math.min(4, cur + Math.max(1, added));
+      }
+      if (realmNum === 7) {
+        const cur = state.fireBurnStacks || 0;
+        const added = Math.min(2, 4 - cur);
+        state.fireBurnStacks = Math.min(4, cur + Math.max(1, added));
+      }
+      if (realmNum === 10) {
+        const cur = state.graveDecayStacks || 0;
+        const added = Math.min(2, 4 - cur);
+        state.graveDecayStacks = Math.min(4, cur + Math.max(1, added));
       }
     }
 
@@ -2356,7 +2384,10 @@ function markBossDefeated(unitNum) {
       const st = getStats();
       state.encounterIdx = 0; state.heroMaxHp = st.maxHp; state.heroHp = st.maxHp;
       state.streak = state.persistentStreak || 0; state.runCorrect = 0; state.runTotal = 0; state.runFlawless = true;
-      state.swampPoisonStacks = 0; state.critCycleCount = 0;
+      state.swampPoisonStacks = 0;
+      state.fireBurnStacks = 0;
+      state.graveDecayStacks = 0;
+      state.critCycleCount = 0;
       loadEncounter(0);
     }
 
@@ -2554,7 +2585,8 @@ function markBossDefeated(unitNum) {
         } else {
           const crit = Boolean(state.critPrimed || isEveryThirdRight);
           const critMult = crit ? 2.0 : 1.0;
-          let dmg = Math.round(st.atk * (1 + Math.min(state.streak - 1, 4) * 0.12) * critMult);
+          const decayMult = getDecayDamageMultiplier();
+       let dmg = Math.round(st.atk * (1 + Math.min(state.streak - 1, 4) * 0.12) * critMult * decayMult);
           if (enemy.isBoss) {
             const bossMaxHitCap = Math.max(1, Math.floor(state.enemyMaxHp * 0.40));
             dmg = Math.min(dmg, bossMaxHitCap);
@@ -2649,7 +2681,7 @@ function markBossDefeated(unitNum) {
               const healAmt = Math.max(1, Math.round(threeAttacksDmg * healRatio));
               const actualHealed = Math.min(state.heroMaxHp - state.heroHp, healAmt);
               state.heroHp += actualHealed;
-              clearSwampPoison('Kill Heal');
+              clearStatusEffectsOnHeal('Kill Heal');
               audio.playHeal();
               setTimeout(() => toast(`+${healAmt} ${'HP Healed'}`, heroScreenX, rect.top + H * 0.40, '#4ade80'), 180);
               healNote = ` • Healed +${healAmt} HP`;
@@ -2666,11 +2698,7 @@ function markBossDefeated(unitNum) {
         state.runFlawless = false;
         state.flawlessGauntletCurrent = 0;
 
-        if (state.activeRealm === 2) {
-          const curPoison = state.swampPoisonStacks || 0;
-          const addedStacks = Math.min(2, 4 - curPoison);
-          state.swampPoisonStacks = Math.min(4, curPoison + Math.max(1, addedStacks));
-        }
+        addWrongAnswerRealmDebuff(state.activeRealm);
 
         const wrongMult = getIncomingDamageMultiplier(true);
         const taken = Math.max(5, Math.round(enemy.dmg * (1 - st.def / 100) * wrongMult));
@@ -2701,13 +2729,27 @@ function markBossDefeated(unitNum) {
         document.getElementById('explanation-title').textContent += extraHazardNote;
       }
 
-      // Realm 2 (Swamp): 2.5% max HP poison tick per stack per turn once hit by a wrong answer
-      if (state.activeRealm === 2 && (state.swampPoisonStacks || 0) > 0 && state.heroHp > 0) {
-        const poisonTick = Math.max(1, Math.round(state.heroMaxHp * 0.025 * state.swampPoisonStacks * (hasLowAccuracyDebuff() ? 1.5 : 1)));
-        state.heroHp = Math.max(0, state.heroHp - poisonTick);
-        setTimeout(() => toast(`🧪 -${poisonTick} Poison (${state.swampPoisonStacks}x)`, heroScreenX, rect.top + H * 0.34, '#a3e635'), 320);
-        document.getElementById('explanation-title').textContent += ` • 🧪 Swamp Poison (${state.swampPoisonStacks}x): -${poisonTick} HP`;
-      }
+      // Realm 2 (Swamp) & Realm 11 (Jungle): 2.5% max HP poison tick per stack per turn once hit by a wrong answer
+   if ((state.activeRealm === 2 || state.activeRealm === 11) && (state.swampPoisonStacks || 0) > 0 && state.heroHp > 0) {
+     const poisonTick = Math.max(1, Math.round(state.heroMaxHp * 0.025 * state.swampPoisonStacks * (hasLowAccuracyDebuff() ? 1.5 : 1)));
+     state.heroHp = Math.max(0, state.heroHp - poisonTick);
+     setTimeout(() => toast(`🧪 -${poisonTick} Poison (${state.swampPoisonStacks}x)`, heroScreenX, rect.top + H * 0.34, '#a3e635'), 320);
+     document.getElementById('explanation-title').textContent += ` • 🧪 Poison (${state.swampPoisonStacks}x): -${poisonTick} HP`;
+   }
+
+   // Realm 7 (Fire Realm): 2.5% max HP burn tick per stack per turn once hit by a wrong answer
+   if (state.activeRealm === 7 && (state.fireBurnStacks || 0) > 0 && state.heroHp > 0) {
+     const burnTick = Math.max(1, Math.round(state.heroMaxHp * 0.025 * state.fireBurnStacks * (hasLowAccuracyDebuff() ? 1.5 : 1)));
+     state.heroHp = Math.max(0, state.heroHp - burnTick);
+     setTimeout(() => toast(`🔥 -${burnTick} Burn (${state.fireBurnStacks}x)`, heroScreenX, rect.top + H * 0.34, '#fb923c'), 320);
+     document.getElementById('explanation-title').textContent += ` • 🔥 Burn (${state.fireBurnStacks}x): -${burnTick} HP`;
+   }
+
+   // Realm 10 (Graveyard): Decay reduces player damage by 10% per stack (up to 4 stacks)
+   if (state.activeRealm === 10 && (state.graveDecayStacks || 0) > 0) {
+     const decPct = Math.min(40, state.graveDecayStacks * 10);
+     document.getElementById('explanation-title').textContent += ` • 🪦 Decay (${state.graveDecayStacks}x): -${decPct}% ATK`;
+   }
 
       renderMathText(document.getElementById('explanation-text'), state.currentQuestion.explain);
       if (expBox && expBox.scrollIntoView) expBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -5497,11 +5539,12 @@ state.petFlip = state.petFlip || { progress: 0, active: false, lastTs: 0 };
 
       const healBtn = document.getElementById('mode-defend-btn');
       const hpRatio = state.heroMaxHp > 0 ? (state.heroHp / state.heroMaxHp) : 1;
-      const urgentHeal = (state.swampPoisonStacks || 0) >= 2 || hpRatio < 0.15;
+      const totalStacks = (state.swampPoisonStacks || 0) + (state.fireBurnStacks || 0) + (state.graveDecayStacks || 0);
+      const urgentHeal = (state.swampPoisonStacks || 0) >= 2 || (state.fireBurnStacks || 0) >= 2 || (state.graveDecayStacks || 0) >= 2 || hpRatio < 0.15;
       if (healBtn) {
         healBtn.title = urgentHeal
-          ? '⚠️ RECOMMENDED: Use Heal now! (2+ Poison stacks or <15% HP)'
-          : 'Heal +25% HP and cleanse swamp poison';
+          ? `⚠️ RECOMMENDED: Use Heal now! (${totalStacks} active debuff stacks or <15% HP)`
+          : 'Heal +25% HP and cleanse Poison / Burn / Decay';
         healBtn.classList.toggle('ring-2', urgentHeal);
         healBtn.classList.toggle('ring-amber-300', urgentHeal);
         healBtn.classList.toggle('animate-pulse', urgentHeal);
