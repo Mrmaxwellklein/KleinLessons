@@ -2891,7 +2891,13 @@ function renderHeroEntity(targetCtx, x, y, scale = 1, customOpts = null) {
 
   if (opts.pet && opts.pet !== 'none') {
     const petOffsetX = targetCtx === ctx ? -Math.min(36, Math.max(24, x - 28)) : -36;
-    drawPetCompanion(targetCtx, petOffsetX, 20, opts.pet, opts.petVariant || 'classic', opts.petPattern || 'solid', tick);
+    targetCtx.save();
+    targetCtx.translate(petOffsetX, 20);
+    if (targetCtx === ctx && typeof window.stepAndApplyPetFlip === 'function') {
+      window.stepAndApplyPetFlip(targetCtx);
+    }
+    drawPetCompanion(targetCtx, 0, 0, opts.pet, opts.petVariant || 'classic', opts.petPattern || 'solid', tick);
+    targetCtx.restore();
     const pStat = (state.petStats && state.petStats[opts.pet]) || { happiness: 0 };
     if (targetCtx === ctx && pStat.happiness >= 70 && (pStat.heartsRemainingRealms || 0) > 0) {
       drawCompanionRealmHearts(targetCtx, petOffsetX, 2, tick);
@@ -9411,10 +9417,15 @@ function renderPetRoomLoop(now) {
       rctx.stroke();
     }
 
+    rctx.save();
+    rctx.translate(actor.x, actor.y);
+    if (actor.id === selectedRoomPetId && typeof window.stepAndApplyPetFlip === 'function') {
+      window.stepAndApplyPetFlip(rctx);
+    }
     drawPetCompanion(
       rctx,
-      actor.x,
-      actor.y,
+      0,
+      0,
       actor.id,
       actor.id === state.cosmetics.pet ? state.cosmetics.petVariant : 'classic',
       actor.id === state.cosmetics.pet ? (state.cosmetics.petPattern || 'solid') : 'solid',
