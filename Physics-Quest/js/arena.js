@@ -9417,20 +9417,32 @@ function renderPetRoomLoop(now) {
       rctx.stroke();
     }
 
-    rctx.save();
-    rctx.translate(actor.x, actor.y);
-    if (actor.id === selectedRoomPetId && typeof window.stepAndApplyPetFlip === 'function') {
+    const flipActive = actor.id === selectedRoomPetId && state.petFlip && state.petFlip.active;
+    if (flipActive && typeof window.stepAndApplyPetFlip === 'function') {
+      rctx.save();
+      rctx.translate(actor.x, actor.y);
       window.stepAndApplyPetFlip(rctx);
+      drawPetCompanion(
+        rctx,
+        0,
+        0,
+        actor.id,
+        actor.id === state.cosmetics.pet ? state.cosmetics.petVariant : 'classic',
+        actor.id === state.cosmetics.pet ? (state.cosmetics.petPattern || 'solid') : 'solid',
+        tick + actor.phase * 12
+      );
+      rctx.restore();
+    } else {
+      drawPetCompanion(
+        rctx,
+        actor.x,
+        actor.y,
+        actor.id,
+        actor.id === state.cosmetics.pet ? state.cosmetics.petVariant : 'classic',
+        actor.id === state.cosmetics.pet ? (state.cosmetics.petPattern || 'solid') : 'solid',
+        tick + actor.phase * 12
+      );
     }
-    drawPetCompanion(
-      rctx,
-      0,
-      0,
-      actor.id,
-      actor.id === state.cosmetics.pet ? state.cosmetics.petVariant : 'classic',
-      actor.id === state.cosmetics.pet ? (state.cosmetics.petPattern || 'solid') : 'solid',
-      tick + actor.phase * 12
-    );
 
     const ps = getPetState(actor.id);
     if (ps.happiness >= 70 && (ps.heartsRemainingRealms || 0) > 0) {
