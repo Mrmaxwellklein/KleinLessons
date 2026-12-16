@@ -375,7 +375,7 @@ var soundtrackEngine = window.soundtrackEngine = {
     const muted = typeof audio !== 'undefined' && audio.muted;
     const targetId = this.resolveTargetTrackId();
 
-    if (!forceRestart && this.activeTrackId === targetId && (this.htmlAudio || this.synthTimer)) {
+    if (!forceRestart && this.activeTrackId === targetId) {
       this.setMutedState(muted);
       return;
     }
