@@ -5081,11 +5081,12 @@ function markBossDefeated(unitNum) {
       d.className = 'float-toast text-base'; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.color = col; d.textContent = txt;
       document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
     }
-state.petFlip = state.petFlip || { progress: 0, active: false };
+state.petFlip = state.petFlip || { progress: 0, active: false, lastTs: 0 };
 
     function triggerPetBackflip(x, y) {
       state.petFlip.active = true;
       state.petFlip.progress = 0;
+      state.petFlip.lastTs = performance.now();
       audio.tone(660, 'sine', 0.09, 0, 0.12);
       audio.tone(880, 'triangle', 0.11, 0.06, 0.12);
       if (typeof toast === 'function' && typeof x === 'number' && typeof y === 'number') {
@@ -5093,20 +5094,25 @@ state.petFlip = state.petFlip || { progress: 0, active: false };
       }
     }
 
-    function stepAndApplyPetFlip(ctx, dt = 0.04) {
+    function stepAndApplyPetFlip(ctx) {
       if (!state.petFlip || !state.petFlip.active) return;
-      state.petFlip.progress += dt;
+      const now = performance.now();
+      const dtSec = Math.min(0.05, Math.max(0.001, (now - (state.petFlip.lastTs || now)) / 1000));
+      state.petFlip.lastTs = now;
+      state.petFlip.progress += dtSec * 1.45;
       if (state.petFlip.progress >= 1) {
         state.petFlip.progress = 0;
         state.petFlip.active = false;
         return;
       }
       const p = state.petFlip.progress;
-      const hopY = -Math.sin(p * Math.PI) * 22;
-      const angle = -p * Math.PI * 2;
-      ctx.translate(0, hopY);
-      ctx.rotate(angle);
+      const jumpHeight = -Math.sin(p * Math.PI) * 54;
+      const ccwAngle = -(p * Math.PI * 2);
+      ctx.translate(0, jumpHeight);
+      ctx.rotate(ccwAngle);
     }
+    window.stepAndApplyPetFlip = stepAndApplyPetFlip;
+    window.triggerPetBackflip = triggerPetBackflip;
 
     (() => {
       const petRoomCv = document.getElementById('pet-room-canvas');
@@ -5122,9 +5128,11 @@ state.petFlip = state.petFlip || { progress: 0, active: false };
           const rect = arenaCv.getBoundingClientRect();
           const clickX = e.clientX - rect.left;
           const clickY = e.clientY - rect.top;
-          const petX = Math.max(55, rect.width * 0.14);
-          const petY = rect.height - 65;
-          if (Math.hypot(clickX - petX, clickY - petY) <= 55) {
+          const heroX = Math.max(90, rect.width * 0.22) + (state.heroDash || 0);
+          const petOffsetX = -Math.min(36, Math.max(24, heroX - 28));
+          const petX = heroX + petOffsetX;
+          const petY = rect.height - 38 - 10;
+          if (Math.hypot(clickX - petX, clickY - petY) <= 85) {
             triggerPetBackflip(e.clientX, e.clientY);
           }
         });
