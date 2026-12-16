@@ -2330,6 +2330,7 @@ function markBossDefeated(unitNum) {
       const st = getStats();
       state.encounterIdx = 0; state.heroMaxHp = st.maxHp; state.heroHp = st.maxHp;
       state.streak = state.persistentStreak || 0; state.runCorrect = 0; state.runTotal = 0; state.runFlawless = true;
+      state.swampPoisonStacks = 0; state.critCycleCount = 0;
       loadEncounter(0);
     }
 
@@ -5445,7 +5446,28 @@ state.petFlip = state.petFlip || { progress: 0, active: false, lastTs: 0 };
       document.getElementById('skill-charges').textContent = `${state.skillCharges}/1`;
       document.getElementById('dungeon-path-label').textContent = `UNIT ${r.unit}: ${r.zone.toUpperCase()}`;
       const acc = state.runTotal ? Math.round((state.runCorrect / state.runTotal) * 100) : 100;
-      document.getElementById('run-accuracy-label').textContent = `Accuracy: ${acc}% (${state.runCorrect}/${state.runTotal})`;
+      const lowAccDebuff = hasLowAccuracyDebuff();
+      const accEl = document.getElementById('run-accuracy-label');
+      if (accEl) {
+        accEl.textContent = lowAccDebuff
+          ? `Accuracy: ${acc}% (${state.runCorrect}/${state.runTotal}) • ⚠️ +50% DMG Taken`
+          : `Accuracy: ${acc}% (${state.runCorrect}/${state.runTotal})`;
+        accEl.className = lowAccDebuff
+          ? 'font-mono-tech text-rose-400 font-extrabold'
+          : 'font-mono-tech text-cyan-300';
+      }
+
+      const healBtn = document.getElementById('mode-defend-btn');
+      const hpRatio = state.heroMaxHp > 0 ? (state.heroHp / state.heroMaxHp) : 1;
+      const urgentHeal = (state.swampPoisonStacks || 0) >= 2 || hpRatio < 0.15;
+      if (healBtn) {
+        healBtn.title = urgentHeal
+          ? '⚠️ RECOMMENDED: Use Heal now! (2+ Poison stacks or <15% HP)'
+          : 'Heal +25% HP and cleanse swamp poison';
+        healBtn.classList.toggle('ring-2', urgentHeal);
+        healBtn.classList.toggle('ring-amber-300', urgentHeal);
+        healBtn.classList.toggle('animate-pulse', urgentHeal);
+      }
       document.getElementById('dungeon-nodes').innerHTML = [0,1,2,3,4].map(i => `
         <div class="py-1.5 rounded-lg border ${i<state.encounterIdx?'bg-emerald-950 border-emerald-500 text-emerald-300':i===state.encounterIdx?'bg-amber-500/20 border-amber-400 text-amber-200':'bg-slate-900 border-slate-800 text-slate-500'}">
           ${i===4 ? '👑 BOSS' : 'Wave ' + (i+1)}
