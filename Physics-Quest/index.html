@@ -584,8 +584,7 @@
             <button id="mode-strike-btn" onclick="setCombatStance('strike')" class="rpg-btn px-2.5 py-2.5 rounded-2xl bg-amber-400 border-amber-700 text-slate-950 font-extrabold text-xs">
               ⚔️ Strike
             </button>
-            <button id="mode-defend-btn" onclick="setCombatStance('defend')" class="rpg-btn px-2.5 py-2.5 rounded-2xl bg-slate-800 border-slate-950 text-emerald-300 font-extrabold text-xs">
-              🛡️ Defend (+25%)
+        <button id="mode-defend-btn" title="Heal +25% HP and cleanse" onclick="setCombatStance('defend')" class="rpg-btn px-2.5 py-2.5 rounded-2xl bg-slate-800 border-slate-950 text-emerald-300 font-extrabold text-xs">              💚 Heal (+25%)
             </button>
           </div>
           <div id="combat-log" class="sm:col-span-4 bg-slate-950/85 border border-slate-800 rounded-2xl px-3 py-2.5 text-xs text-slate-200 font-semibold truncate">
@@ -1736,6 +1735,9 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     const SAVE_KEY = 'physics_quest_modular_v3';
     const state = {
         enemyBleedStacks: 0,
+        swampPoisonStacks: 0,
+      critCycleCount: 0,
+      nextAttackCrit: false,
       coins: 0, chests: 1, level: 1, xp: 0, activeRealm: 1, lastingBossEffects: false, autoEquipChests: false, autoPlayPetRoomMusic: true,
       unlockedTracks: ['auto', 'realm1'],
       strawberries: 2,
@@ -1812,7 +1814,32 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
         cls, arm
       };
     }
+    function hasLowAccuracyDebuff() {
+      return (state.runTotal || 0) >= 10 && ((state.runCorrect || 0) / state.runTotal) < 0.70;
+    }
 
+    function getIncomingDamageMultiplier(isWrongAnswer = false) {
+      let mult = isWrongAnswer ? 1.25 : 1.0;
+      if (hasLowAccuracyDebuff()) mult *= 1.5;
+      return mult;
+    }
+
+    function clearSwampPoison(reason = 'Healed') {
+      if ((state.swampPoisonStacks || 0) > 0) {
+        state.swampPoisonStacks = 0;
+        if (typeof toast === 'function') {
+          toast(`🧪 Poison cleansed (${reason})!`, window.innerWidth * 0.5, 110, '#4ade80');
+        }
+      }
+    }
+
+    function playTf2CritSound() {
+      if (audio.muted) return;
+      // Crisp TF2-inspired high-energy crit chime + punchy transient
+      audio.tone(1318.51, 'square', 0.06, 0, 0.14);
+      audio.tone(1760.00, 'triangle', 0.11, 0.045, 0.18);
+      audio.tone(2637.02, 'sine', 0.18, 0.09, 0.16);
+    }
     function applyDebugHighlight() {
       document.querySelectorAll('#answer-options button').forEach(b => {
         if (b.dataset.ok === '1') {
@@ -2414,6 +2441,9 @@ function markBossDefeated(unitNum) {
     state.combatStance = state.combatStance || 'strike';
     function setCombatStance(stance) {
       state.combatStance = stance;
+      if (stance === 'defend') {
+        clearSwampPoison('Heal stance');
+      }
       const strikeBtn = document.getElementById('mode-strike-btn');
       const defendBtn = document.getElementById('mode-defend-btn');
       if (strikeBtn) {
@@ -2427,6 +2457,7 @@ function markBossDefeated(unitNum) {
           : 'rpg-btn px-2.5 py-2.5 rounded-2xl bg-slate-800 border-slate-950 text-emerald-300 font-extrabold text-xs';
       }
       audio.tone(stance === 'strike' ? 560 : 420, 'triangle', 0.08);
+      if (typeof refreshUI === 'function') refreshUI();
     }
 
 
@@ -2438,10 +2469,11 @@ function markBossDefeated(unitNum) {
           .filter(b => b.dataset.ok === '0').slice(0, 2)
           .forEach(b => { b.disabled = true; b.classList.add('opacity-25', 'line-through'); });
       } else if (state.selectedClass === 'knight') {
-        state.heroHp = Math.min(state.heroMaxHp, state.heroHp + 45);
+        state.heroHp = state.heroMaxHp;
+        clearSwampPoison('Heal to Full');
         audio.playHeal();
         const rect = canvas.getBoundingClientRect();
-        toast('+45 HP', rect.left + Math.max(95, W * 0.22), rect.top + H * 0.5, '#4ade80');
+        toast('💚 HEAL TO FULL!', rect.left + Math.max(95, W * 0.22), rect.top + H * 0.5, '#4ade80');
       } else {
         state.critPrimed = true;
       }
@@ -2475,18 +2507,27 @@ function markBossDefeated(unitNum) {
       if (isCorrect) {
         state.runCorrect++;
         state.streak = state.persistentStreak || (state.streak + 1);
+        state.critCycleCount = (state.critCycleCount || 0) + 1;
+        const isEveryThirdRight = state.critCycleCount >= 3;
+        if (isEveryThirdRight) {
+          state.critCycleCount = 0;
+          state.critPrimed = true;
+        }
+
         state.correctXpStacks = Math.min(3, (state.correctXpStacks || 0) + 1);
-        const xpBonusMult = 1 + state.correctXpStacks * 0.05; // up to 1.15x after 3 correct
+        const xpBonusMult = 1 + state.correctXpStacks * 0.05;
 
         if (state.combatStance === 'defend') {
           const defHeal = Math.max(1, Math.round(state.heroMaxHp * 0.25));
           state.heroHp = Math.min(state.heroMaxHp, state.heroHp + defHeal);
+          clearSwampPoison('Heal');
           audio.playHeal();
-          toast(`🛡️ +${defHeal} ${'HP'}`, heroScreenX, rect.top + H * 0.42, '#4ade80');
-          document.getElementById('explanation-title').textContent = `🛡️ Defended! Took 0 DMG, dealt 0 DMG & healed +${defHeal} HP (+${state.correctXpStacks * 5}% defeat XP bonus).`;
+          toast(`💚 +${defHeal} ${'HP'}`, heroScreenX, rect.top + H * 0.42, '#4ade80');
+          document.getElementById('explanation-title').textContent = `💚 Healed +${defHeal} HP! Took 0 DMG, dealt 0 DMG (+${state.correctXpStacks * 5}% defeat XP bonus).`;
         } else {
-          const crit = state.critPrimed || state.streak >= 3;
-          let dmg = Math.round(st.atk * (1 + Math.min(state.streak - 1, 4) * 0.12) * (state.critPrimed ? 2.5 : 1));
+          const crit = Boolean(state.critPrimed || isEveryThirdRight);
+          const critMult = crit ? 2.0 : 1.0;
+          let dmg = Math.round(st.atk * (1 + Math.min(state.streak - 1, 4) * 0.12) * critMult);
           if (enemy.isBoss) {
             const bossMaxHitCap = Math.max(1, Math.floor(state.enemyMaxHp * 0.40));
             dmg = Math.min(dmg, bossMaxHitCap);
@@ -2500,16 +2541,35 @@ function markBossDefeated(unitNum) {
           }
           state.heroDash = state.selectedClass === 'mage' ? 26 : Math.min(160, W * 0.26);
           state.effects.push({ fromHero: true, p: 0, crit, cls: state.selectedClass });
-          audio.tone(crit ? 880 : 440, 'square', 0.15);
-          toast(`-${dmg} ${'HP'}`, enemyScreenX, rect.top + H * 0.45, crit ? '#fde047' : '#34d399');
+
+          if (crit) {
+            playTf2CritSound();
+            for (let i = 0; i < 24; i++) {
+              const ang = (Math.PI * 2 * i) / 24;
+              state.particles.push({
+                x: Math.min(W - 95, W * 0.78),
+                y: H - 78,
+                vx: Math.cos(ang) * (2.5 + Math.random() * 3.5),
+                vy: Math.sin(ang) * (2.5 + Math.random() * 3.5) - 1.5,
+                life: 1.0,
+                size: 4 + Math.random() * 3,
+                color: i % 2 === 0 ? '#fde047' : '#fb923c'
+              });
+            }
+          } else {
+            audio.tone(440, 'square', 0.15);
+          }
+
+          toast(`${crit ? '💥 CRIT ' : ''}-${dmg} ${'HP'}`, enemyScreenX, rect.top + H * 0.45, crit ? '#fde047' : '#34d399');
 
           if (state.enemyHp > 0) {
-            const chipDmg = Math.max(2, Math.round(enemy.dmg * 0.18 * (1 - st.def / 100)));
+            const counterMult = getIncomingDamageMultiplier(false);
+            const chipDmg = Math.max(2, Math.round(enemy.dmg * 0.18 * (1 - st.def / 100) * counterMult));
             state.heroHp = Math.max(0, state.heroHp - chipDmg);
             state.enemyAttackStart = performance.now(); state.effects.push({ fromHero: false, p: -0.35, small: true });
             audio.tone(185, 'triangle', 0.11, 0.22, 0.09);
             setTimeout(() => toast(`-${chipDmg} ${'HP (Counter)'}`, heroScreenX, rect.top + H * 0.52, '#fda4af'), 220);
-            document.getElementById('explanation-title').textContent = `✅ Hit for ${dmg} DMG! (Took ${chipDmg} counter DMG • Defeat XP Bonus +${state.correctXpStacks * 5}%)`;
+            document.getElementById('explanation-title').textContent = `${crit ? '💥 CRIT ' : '✅ '}Hit for ${dmg} DMG! (Took ${chipDmg} counter DMG • Defeat XP Bonus +${state.correctXpStacks * 5}%)`;
           } else {
             state.enemyDeathStart = performance.now();
             state.enemyBleedStacks = 0;
@@ -2562,6 +2622,7 @@ function markBossDefeated(unitNum) {
               const healAmt = Math.max(1, Math.round(threeAttacksDmg * healRatio));
               const actualHealed = Math.min(state.heroMaxHp - state.heroHp, healAmt);
               state.heroHp += actualHealed;
+              clearSwampPoison('Kill Heal');
               audio.playHeal();
               setTimeout(() => toast(`+${healAmt} ${'HP Healed'}`, heroScreenX, rect.top + H * 0.40, '#4ade80'), 180);
               healNote = ` • Healed +${healAmt} HP`;
@@ -2572,41 +2633,53 @@ function markBossDefeated(unitNum) {
           }
         }
       } else {
-        // Answering wrong ALWAYS deals full damage with sound & animation regardless of stance
         state.streak = 0;
+        state.critCycleCount = 0;
+        state.critPrimed = false;
         state.runFlawless = false;
         state.flawlessGauntletCurrent = 0;
-        state.critPrimed = false;
-        const taken = Math.max(4, Math.round(enemy.dmg * (1 - st.def / 100)));
+
+        if (state.activeRealm === 2) {
+          const curPoison = state.swampPoisonStacks || 0;
+          const addedStacks = Math.min(2, 4 - curPoison);
+          state.swampPoisonStacks = Math.min(4, curPoison + Math.max(1, addedStacks));
+        }
+
+        const wrongMult = getIncomingDamageMultiplier(true);
+        const taken = Math.max(5, Math.round(enemy.dmg * (1 - st.def / 100) * wrongMult));
         state.heroHp = Math.max(0, state.heroHp - taken);
         state.heroShake = 14;
         state.enemyAttackStart = performance.now(); state.effects.push({ fromHero: false, p: 0, small: false });
         audio.tone(140, 'sawtooth', 0.22, 0, 0.18);
         toast(`-${taken} ${'HP'}`, heroScreenX, rect.top + H * 0.48, '#fb7185');
-        document.getElementById('explanation-title').textContent = `❌ Took ${taken} DMG!`;
+        document.getElementById('explanation-title').textContent = `❌ Took ${taken} DMG!${hasLowAccuracyDebuff() ? ' (Includes +50% Low-Accuracy Debuff)' : ''}`;
       }
 
       const defendedSuccessfully = isCorrect && state.combatStance === 'defend';
 
       if (!defendedSuccessfully && state.activeRealm === 3 && enemy.visualType === 'wyvern' && state.heroHp > 0 && state.enemyHp > 0) {
-        const burnDmg = Math.max(2, Math.round(enemy.dmg * 0.08));
+        const burnDmg = Math.max(2, Math.round(enemy.dmg * 0.08 * getIncomingDamageMultiplier(false)));
         state.heroHp = Math.max(1, state.heroHp - burnDmg);
         setTimeout(() => toast(`🔥 -${burnDmg} ${'Burn'}`, heroScreenX, rect.top + H * 0.36, '#fb923c'), 260);
         extraHazardNote = ` • 🔥 Wyvern fire breath: -${burnDmg} burn DMG`;
         document.getElementById('explanation-title').textContent += extraHazardNote;
       }
 
+      // Realm 4: Enemies are immune to environmental hazards; only hero takes chill if not healed
       if (!defendedSuccessfully && state.activeRealm === 4 && state.heroHp > 0 && state.enemyHp > 0) {
-        const heroChill = Math.max(2, Math.round(state.heroMaxHp * 0.03));
-        const enemyChill = Math.max(2, Math.round(state.enemyMaxHp * 0.03));
+        const heroChill = Math.max(2, Math.round(state.heroMaxHp * 0.03 * getIncomingDamageMultiplier(false)));
         state.heroHp = Math.max(1, state.heroHp - heroChill);
-        state.enemyHp = Math.max(0, state.enemyHp - enemyChill);
-        setTimeout(() => {
-          toast(`❄️ -${heroChill}`, heroScreenX, rect.top + H * 0.32, '#7dd3fc');
-          toast(`❄️ -${enemyChill}`, enemyScreenX, rect.top + H * 0.32, '#7dd3fc');
-        }, 300);
-        extraHazardNote = ` • ❄️ Icy wind chill: -${heroChill} HP to you & -${enemyChill} HP to foe`;
+        setTimeout(() => toast(`❄️ -${heroChill}`, heroScreenX, rect.top + H * 0.32, '#7dd3fc'), 300);
+        extraHazardNote = ` • ❄️ Icy wind chill: -${heroChill} HP (Foes immune to hazards)`;
         document.getElementById('explanation-title').textContent += extraHazardNote;
+      }
+
+      // Realm 2 (Swamp): 2.5% max HP poison tick per stack per turn once hit by a wrong answer
+      if (state.activeRealm === 2 && (state.swampPoisonStacks || 0) > 0 && state.heroHp > 0) {
+        const poisonTick = Math.max(1, Math.round(state.heroMaxHp * 0.025 * state.swampPoisonStacks * (hasLowAccuracyDebuff() ? 1.5 : 1)));
+        state.heroHp = Math.max(0, state.heroHp - poisonTick);
+        setTimeout(() => toast(`🧪 -${poisonTick} Poison (${state.swampPoisonStacks}x)`, heroScreenX, rect.top + H * 0.34, '#a3e635'), 320);
+        document.getElementById('explanation-title').textContent += ` • 🧪 Swamp Poison (${state.swampPoisonStacks}x): -${poisonTick} HP`;
       }
 
       renderMathText(document.getElementById('explanation-text'), state.currentQuestion.explain);
