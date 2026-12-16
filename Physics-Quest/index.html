@@ -5072,7 +5072,55 @@ function markBossDefeated(unitNum) {
       d.className = 'float-toast text-base'; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.color = col; d.textContent = txt;
       document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
     }
+state.petFlip = state.petFlip || { progress: 0, active: false };
 
+    function triggerPetBackflip(x, y) {
+      state.petFlip.active = true;
+      state.petFlip.progress = 0;
+      audio.tone(660, 'sine', 0.09, 0, 0.12);
+      audio.tone(880, 'triangle', 0.11, 0.06, 0.12);
+      if (typeof toast === 'function' && typeof x === 'number' && typeof y === 'number') {
+        toast('翻! Backflip!', x, y - 16, '#f472b6');
+      }
+    }
+
+    function stepAndApplyPetFlip(ctx, dt = 0.04) {
+      if (!state.petFlip || !state.petFlip.active) return;
+      state.petFlip.progress += dt;
+      if (state.petFlip.progress >= 1) {
+        state.petFlip.progress = 0;
+        state.petFlip.active = false;
+        return;
+      }
+      const p = state.petFlip.progress;
+      const hopY = -Math.sin(p * Math.PI) * 22;
+      const angle = -p * Math.PI * 2;
+      ctx.translate(0, hopY);
+      ctx.rotate(angle);
+    }
+
+    (() => {
+      const petRoomCv = document.getElementById('pet-room-canvas');
+      if (petRoomCv) {
+        petRoomCv.addEventListener('click', (e) => {
+          triggerPetBackflip(e.clientX, e.clientY);
+        });
+      }
+
+      const arenaCv = document.getElementById('dungeonCanvas');
+      if (arenaCv) {
+        arenaCv.addEventListener('click', (e) => {
+          const rect = arenaCv.getBoundingClientRect();
+          const clickX = e.clientX - rect.left;
+          const clickY = e.clientY - rect.top;
+          const petX = Math.max(55, rect.width * 0.14);
+          const petY = rect.height - 65;
+          if (Math.hypot(clickX - petX, clickY - petY) <= 55) {
+            triggerPetBackflip(e.clientX, e.clientY);
+          }
+        });
+      }
+    })();
     function refreshUI() {
       const st = getStats(), r = REALMS[state.activeRealm - 1], en = getEnemyForWave(state.activeRealm, state.encounterIdx), cap = getRealmMaxLevel();
       const xpReq = getXpNeeded(state.level);
