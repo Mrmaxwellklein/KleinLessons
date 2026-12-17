@@ -4398,66 +4398,80 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, patternId, t) {
     const isTW = petId === 'the_world';
     const ora = Math.sin(t * 0.5) * 4;
     targetCtx.translate(0, Math.sin(t * 0.12) * 3 - 6);
-    targetCtx.fillStyle = isTW ? '#facc15' : '#9333ea'; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.3;
-    targetCtx.fillRect(-5.5, 3, 4.5, 7); targetCtx.strokeRect(-5.5, 3, 4.5, 7); targetCtx.fillRect(1, 3, 4.5, 7); targetCtx.strokeRect(1, 3, 4.5, 7);
-    targetCtx.beginPath(); targetCtx.roundRect(-8.5, -8, 17, 12, 3); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = isTW ? '#facc15' : '#9333ea';
+    targetCtx.strokeStyle = '#090d16';
+    targetCtx.lineWidth = 1.3;
+    targetCtx.fillRect(-5.5, 3, 4.5, 7);
+    targetCtx.strokeRect(-5.5, 3, 4.5, 7);
+    targetCtx.fillRect(1, 3, 4.5, 7);
+    targetCtx.strokeRect(1, 3, 4.5, 7);
+    targetCtx.beginPath();
+    targetCtx.roundRect(-8.5, -8, 17, 12, 3);
+    targetCtx.fill();
+    targetCtx.stroke();
+
     targetCtx.fillStyle = isTW ? '#fef08a' : '#c084fc';
-    targetCtx.beginPath(); targetCtx.arc(10.5 + ora, -2.5, 3.4, 0, Math.PI * 2); targetCtx.arc(8.5 - ora, 2.2, 3.0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath();
+    targetCtx.arc(10.5 + ora, -2.5, 3.4, 0, Math.PI * 2);
+    targetCtx.arc(8.5 - ora, 2.2, 3.0, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.stroke();
+
     targetCtx.fillStyle = isTW ? '#fde047' : '#a855f7';
-    targetCtx.beginPath(); targetCtx.arc(0, -13.5, 5.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.fillStyle = '#090d16'; targetCtx.fillRect(-3.2, -14.5, 2, 1.6); targetCtx.fillRect(1.2, -14.5, 2, 1.6);
+    targetCtx.beginPath();
+    targetCtx.arc(0, -13.5, 5.8, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.stroke();
+
+    targetCtx.fillStyle = '#090d16';
+    targetCtx.fillRect(-3.2, -14.5, 2, 1.6);
+    targetCtx.fillRect(1.2, -14.5, 2, 1.6);
+
   } else {
-    try {
-      const speciesDefaults = {
-        bunny: ['#f8fafc', '#fbcfe8'],
-        koala: ['#94a3b8', '#f8fafc']
-      };
-      const def = speciesDefaults[petId] || ['#38bdf8', '#f8fafc'];
-      const pal = resolvePetPalette(variantId, def[0], def[1], '#0f172a', t);
-      const hop = Math.abs(Math.sin(t * 0.16)) * -6;
-      targetCtx.translate(0, hop);
+    const speciesDefaults = {
+      bunny: ['#f8fafc', '#fbcfe8'],
+      koala: ['#94a3b8', '#f8fafc']
+    };
+    const def = speciesDefaults[petId] || ['#38bdf8', '#f8fafc'];
+    const pal = resolvePetPalette(variantId, def[0], def[1], '#0f172a', t);
+    const hop = Math.abs(Math.sin(t * 0.16)) * -6;
+    targetCtx.translate(0, hop);
 
-      targetCtx.fillStyle = pal.p;
-      targetCtx.strokeStyle = '#0f172a';
-      targetCtx.lineWidth = 1.3;
+    targetCtx.fillStyle = pal.p;
+    targetCtx.strokeStyle = '#0f172a';
+    targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath();
+    targetCtx.ellipse(-9, 2, 3.5, 4.5, -0.4, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.stroke();
+
+    targetCtx.beginPath();
+    targetCtx.roundRect(-8, -2, 16, 11, 5);
+    targetCtx.fill();
+    targetCtx.stroke();
+
+    targetCtx.beginPath();
+    targetCtx.arc(4, -6, 6.8, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.stroke();
+
+    if (petId === 'bunny') {
       targetCtx.beginPath();
-      targetCtx.ellipse(-9, 2, 3.5, 4.5, -0.4, 0, Math.PI * 2);
+      targetCtx.ellipse(1, -15, 2, 5.5, -0.2, 0, Math.PI * 2);
+      targetCtx.ellipse(6, -15, 2, 5.5, 0.2, 0, Math.PI * 2);
       targetCtx.fill();
       targetCtx.stroke();
-
+    } else if (petId === 'koala') {
       targetCtx.beginPath();
-      targetCtx.roundRect(-8, -2, 16, 11, 5);
+      targetCtx.arc(-2, -10, 3.2, 0, Math.PI * 2);
+      targetCtx.arc(9, -10, 3.2, 0, Math.PI * 2);
       targetCtx.fill();
-      targetCtx.stroke();
-
-      targetCtx.beginPath();
-      targetCtx.arc(4, -6, 6.8, 0, Math.PI * 2);
-      targetCtx.fill();
-      targetCtx.stroke();
-
-      if (petId === 'bunny') {
-        targetCtx.beginPath();
-        targetCtx.ellipse(1, -15, 2, 5.5, -0.2, 0, Math.PI * 2);
-        targetCtx.ellipse(6, -15, 2, 5.5, 0.2, 0, Math.PI * 2);
-        targetCtx.fill();
-        targetCtx.stroke();
-      } else if (petId === 'koala') {
-        targetCtx.beginPath();
-        targetCtx.arc(-2, -10, 3.2, 0, Math.PI * 2);
-        targetCtx.arc(9, -10, 3.2, 0, Math.PI * 2);
-        targetCtx.fill();
-      }
-
-      targetCtx.fillStyle = pal.e;
-      targetCtx.beginPath();
-      targetCtx.arc(6.5, -6.5, 1.6, 0, Math.PI * 2);
-      targetCtx.fill();
-    } catch (err) {
-      console.warn('Pet fallback draw error:', err);
     }
-  }
+
     targetCtx.fillStyle = pal.e;
-    targetCtx.beginPath(); targetCtx.arc(6.5, -6.5, 1.6, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.beginPath();
+    targetCtx.arc(6.5, -6.5, 1.6, 0, Math.PI * 2);
+    targetCtx.fill();
   }
   targetCtx.restore();
 }
