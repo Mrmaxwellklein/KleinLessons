@@ -166,6 +166,15 @@ const BOTTOM_CATALOG = [
 /* ==================== UNIQUE WEAPONS ONLY ==================== */
 const WEAPON_CATALOG = [
   { id: 'cutlass',      shape: 'cutlass',      name: 'Corsair Cutlass',     rarity: 'Common',    defaultUnlocked: true },
+  { id: 'fortnite_pick',   shape: 'fortnite_pick',   name: 'Fortnite Pick',          rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'llama_pick',      shape: 'llama_pick',      name: 'Llama Pick',             rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'zengetsu',        shape: 'zengetsu',        name: 'The Zengetsu',           rarity: 'Mythic',    defaultUnlocked: false },
+  { id: 'z_sword',         shape: 'z_sword',         name: 'The Z Sword',            rarity: 'Legendary', defaultUnlocked: false },
+  { id: 'six_sages_sword', shape: 'six_sages_sword', name: 'Sword of the Six Sages', rarity: 'Mythic',    defaultUnlocked: false },
+  { id: 'demon_slayer',    shape: 'demon_slayer',    name: 'The Demon Slayer',       rarity: 'Mythic',    defaultUnlocked: false },
+  { id: 'gum_gum_fruit',   shape: 'gum_gum_fruit',   name: 'Gum Gum Fruit',          rarity: 'Legendary', defaultUnlocked: false },
+  { id: 'fish_fish_fruit', shape: 'fish_fish_fruit', name: 'Fish Fish Fruit',        rarity: 'Legendary', defaultUnlocked: false },
+  { id: 'boxing_gloves_w', shape: 'boxing_gloves_w', name: 'Boxing Gloves',          rarity: 'Rare',      defaultUnlocked: false },
   { id: 'greatsword',   shape: 'greatsword',   name: 'Greatsword',          rarity: 'Common',    defaultUnlocked: false },
   { id: 'claymore',     shape: 'claymore',     name: 'Templar Claymore',    rarity: 'Rare',      defaultUnlocked: false },
   { id: 'katana',       shape: 'katana',       name: 'Forged Katana',       rarity: 'Rare',      defaultUnlocked: false },
@@ -193,6 +202,11 @@ const WEAPON_CATALOG = [
 /* ==================== DISTINCT COMPLETE OUTFITS ==================== */
 const COMPLETE_OUTFITS = [
   { id: 'custom',               name: 'Custom Mix & Match',       rarity: 'Common',    defaultUnlocked: true },
+  { id: 'outfit_fishstick',     name: 'Fishstick',              rarity: 'Epic',      topId: 'top_tunic', botId: 'bot_trousers', topColor: 14, trimColor: 9,  botColor: 10, accId: 1, accColor: 9 },
+  { id: 'outfit_cuddle_leader', name: 'Cuddle Team Leader',     rarity: 'Epic',      topId: 'top_tunic', botId: 'bot_trousers', topColor: 12, trimColor: 6,  botColor: 12, accId: 1, accColor: 6 },
+  { id: 'outfit_peely',         name: 'Peely',                  rarity: 'Epic',      topId: 'top_tunic', botId: 'bot_trousers', topColor: 16, trimColor: 9,  botColor: 16, accId: 1, accColor: 9 },
+  { id: 'outfit_renegade',      name: 'Renegade Raider',        rarity: 'Legendary', topId: 'top_tunic', botId: 'bot_trousers', topColor: 10, trimColor: 9,  botColor: 11, accId: 1, accColor: 9 },
+  { id: 'outfit_galaxy',        name: 'Galaxy Skin',            rarity: 'Mythic',    topId: 'top_tunic', botId: 'bot_trousers', topColor: 7,  trimColor: 8,  botColor: 7,  accId: 6, accColor: 8 },
   { id: 'outfit_paladin',       name: 'Lionheart Royal Paladin',  rarity: 'Legendary', topId: 'top_cuirass', botId: 'bot_greaves',  topColor: 2,  trimColor: 4,  botColor: 11, accId: 5,  accColor: 4 },
   { id: 'outfit_crusader',      name: 'Templar Crusader',         rarity: 'Epic',      topId: 'top_tabard',  botId: 'bot_trousers', topColor: 6,  trimColor: 1,  botColor: 5,  accId: 2,  accColor: 1 },
   { id: 'outfit_shinobi_viper', name: 'Phantom Viper Shinobi',    rarity: 'Legendary', topId: 'top_shinobi', botId: 'bot_hakama',   topColor: 5,  trimColor: 7,  botColor: 5,  accId: 7,  accColor: 7 },
@@ -242,7 +256,15 @@ const ACCESSORIES_CATALOG = [
   { id: 15, name: 'Triple-Skull Chain Censer', rarity: 'Legendary', defaultUnlocked: false },
   { id: 16, name: 'Cathedral Bell-Censer',     rarity: 'Epic',      defaultUnlocked: false },
   { id: 17, name: 'Crimson Necro Cloak',       rarity: 'Mythic',    defaultUnlocked: false },
-  { id: 18, name: 'Holly Sprig',               rarity: 'Rare',      seasonal: 'christmas', defaultUnlocked: false }
+  { id: 18, name: 'Holly Sprig',               rarity: 'Rare',      seasonal: 'christmas', defaultUnlocked: false },
+  { id: 19, name: 'Pink Spiky Coat',    rarity: 'Epic',      defaultUnlocked: false },
+  { id: 20, name: 'Black Spiky Coat',   rarity: 'Epic',      defaultUnlocked: false },
+  { id: 21, name: 'Boxing Gloves',      rarity: 'Rare',      defaultUnlocked: false },
+  { id: 22, name: 'Bandana',            rarity: 'Common',    defaultUnlocked: false },
+  { id: 23, name: 'Shades',             rarity: 'Rare',      defaultUnlocked: false },
+  { id: 24, name: 'Kung Fu Panda',      rarity: 'Legendary', defaultUnlocked: false },
+  { id: 25, name: 'SKULL TROOPER',      rarity: 'Mythic',    defaultUnlocked: false },
+  
 ];
 
 const WARDROBE_PARTS = {
@@ -734,6 +756,36 @@ function drawMetalWeapon(ctx, shape, mCol, t) {
       ctx.rotate(Math.PI / 2);
       ctx.beginPath(); ctx.moveTo(0, -3); ctx.lineTo(13, 0); ctx.lineTo(0, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
+    } else if (shape === 'fortnite_pick') {
+    ctx.fillStyle = '#334155'; ctx.fillRect(-2.2, -14, 3.2, 26); ctx.strokeRect(-2.2, -14, 3.2, 26);
+    ctx.fillStyle = '#eab308'; ctx.fillRect(-2.8, -14, 4.4, 2.2);
+    ctx.fillStyle = mCol.primary; ctx.beginPath(); ctx.arc(-0.6, -15, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = mCol.highlight;
+    ctx.beginPath(); ctx.moveTo(2, -16); ctx.quadraticCurveTo(15, -14, 18, -2); ctx.quadraticCurveTo(9, -8, 2, -13); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-3, -16); ctx.quadraticCurveTo(-13, -19, -18, -23); ctx.quadraticCurveTo(-8, -16, -3, -13); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (shape === 'llama_pick') {
+    ctx.fillStyle = '#ec4899'; ctx.fillRect(-2.2, -12, 3.2, 26); ctx.strokeRect(-2.2, -12, 3.2, 26);
+    ctx.fillStyle = '#ec4899'; ctx.beginPath(); ctx.arc(0, -19, 8.5, -0.4 * Math.PI, 0.55 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(-9, -13); ctx.lineTo(-11, -21); ctx.lineTo(-3, -23); ctx.lineTo(2, -18); ctx.lineTo(2, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#facc15'; ctx.fillRect(-3.5, -18, 2, 5); ctx.fillStyle = '#ec4899'; ctx.fillRect(-1.5, -18, 2, 5);
+    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(-9, -19); ctx.lineTo(-16, -24); ctx.lineTo(-7, -21); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (shape === 'zengetsu') {
+    ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(-2.5, 11); ctx.lineTo(-9.5, -24); ctx.lineTo(-2, -28); ctx.lineTo(2, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#090d16'; ctx.fillRect(-3.2, -21, 3.4, 29);
+  } else if (shape === 'z_sword') {
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(-3.8, -23, 6.5, 32); ctx.strokeRect(-3.8, -23, 6.5, 32);
+    ctx.fillStyle = '#facc15'; ctx.fillRect(-7.5, 8, 14, 3.5); ctx.strokeRect(-7.5, 8, 14, 3.5);
+  } else if (shape === 'six_sages_sword') {
+    ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.moveTo(-3.5, 10); ctx.lineTo(-5.5, -20); ctx.lineTo(-0.5, -28); ctx.lineTo(4.5, -20); ctx.lineTo(2.5, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(-0.5, -7, 2.8, 0, Math.PI * 2); ctx.fill();
+  } else if (shape === 'demon_slayer') {
+    ctx.fillStyle = '#18181b'; ctx.beginPath(); ctx.moveTo(-5.5, 10); ctx.lineTo(-7.5, -23); ctx.lineTo(-0.5, -31); ctx.lineTo(6.5, -23); ctx.lineTo(4.5, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (shape === 'gum_gum_fruit') {
+    ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.arc(-0.5, -3, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (shape === 'fish_fish_fruit') {
+    ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.arc(-0.5, -3, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (shape === 'boxing_gloves_w') {
+    ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(-0.5, -1, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = mCol.highlight; ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   } else if (shape === 'star_wand') {
@@ -1378,6 +1430,36 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
     ctx.arc(0, -1.2, 1.7, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
+  }
+  if (activeAccId === 25) {
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(-8.5, 5, 7, 11); ctx.strokeRect(-8.5, 5, 7, 11);
+    ctx.fillRect(1.5, 5, 7, 11);  ctx.strokeRect(1.5, 5, 7, 11);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(-6.5, 6.5, 2.2, 6); ctx.fillRect(3.5, 6.5, 2.2, 6);
+    ctx.beginPath(); ctx.moveTo(-12.5, -13); ctx.lineTo(12.5, -13); ctx.lineTo(10, 6); ctx.lineTo(-10, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(-10, -12, 20, 17);
+    ctx.fillStyle = '#f1f5f9';
+    [-9.5, -6.5, -3.5, -0.5].forEach(ry => { ctx.fillRect(-8, ry, 6.2, 1.8); ctx.fillRect(1.8, ry, 6.2, 1.8); });
+    ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(0, -21.5, 8.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.arc(-3.6, -22, 2.5, 0, Math.PI * 2); ctx.arc(3.6, -22, 2.5, 0, Math.PI * 2); ctx.fill();
+  } else if (activeAccId === 24) {
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(-8.5, 5, 7, 9); ctx.strokeRect(-8.5, 5, 7, 9); ctx.fillRect(1.5, 5, 7, 9); ctx.strokeRect(1.5, 5, 7, 9);
+    ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.ellipse(-5, 16, 4.5, 2.5, 0, 0, Math.PI * 2); ctx.ellipse(5, 16, 4.5, 2.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(-12.5, -13); ctx.lineTo(12.5, -13); ctx.lineTo(10, 6); ctx.lineTo(-10, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#090d16'; ctx.fillRect(-12.5, -13, 25, 4.5); ctx.fillRect(-16, -11, 4.5, 11); ctx.fillRect(11.5, -11, 4.5, 11);
+    ctx.fillStyle = '#b45309'; ctx.fillRect(-10, 2.5, 20, 3.2); ctx.strokeRect(-10, 2.5, 20, 3.2);
+    ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(0, -21, 8.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.arc(-7.2, -28.5, 3.3, 0, Math.PI * 2); ctx.arc(7.2, -28.5, 3.3, 0, Math.PI * 2); ctx.ellipse(-3.8, -21.5, 2.7, 2.1, -0.2, 0, Math.PI * 2); ctx.ellipse(3.8, -21.5, 2.7, 2.1, 0.2, 0, Math.PI * 2); ctx.fill();
+  } else if (activeAccId === 19 || activeAccId === 20) {
+    ctx.fillStyle = activeAccId === 19 ? '#ec4899' : '#090d16';
+    ctx.beginPath(); ctx.moveTo(-13, -12); ctx.lineTo(-21, -20); ctx.lineTo(-10, -14); ctx.lineTo(10, -14); ctx.lineTo(21, -20); ctx.lineTo(13, -12); ctx.lineTo(10.5, 4); ctx.lineTo(7, 4); ctx.lineTo(8, -10); ctx.lineTo(-8, -10); ctx.lineTo(-7, 4); ctx.lineTo(-10.5, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (activeAccId === 21) {
+    ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(-13.5, 1.5, 5.2, 0, Math.PI * 2); ctx.arc(13.5, 1.5, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (activeAccId === 22) {
+    ctx.fillStyle = accCol; ctx.fillRect(-9.2, -26.5, 18.4, 3.6); ctx.strokeRect(-9.2, -26.5, 18.4, 3.6);
+  } else if (activeAccId === 23) {
+    ctx.fillStyle = '#090d16'; ctx.fillRect(-7.8, -23.5, 6.4, 3.6); ctx.fillRect(1.4, -23.5, 6.4, 3.6); ctx.fillRect(-1.4, -22.5, 2.8, 1.4);
   }
   if (activeAccId === 6) {
     ctx.strokeStyle = accCol; ctx.lineWidth = 2.2;
