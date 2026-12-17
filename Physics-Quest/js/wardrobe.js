@@ -1072,7 +1072,6 @@ function drawMetalWeapon(ctx, shape, mCol, t) {
       ctx.restore();
     }
   }
-  }
 
   ctx.restore();
 }
