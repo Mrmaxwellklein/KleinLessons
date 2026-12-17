@@ -5321,7 +5321,7 @@ state.petFlip = state.petFlip || { progress: 0, active: false, lastTs: 0 };
       state.petFlip.lastTs = performance.now();
       audio.tone(660, 'sine', 0.09, 0, 0.12);
       audio.tone(880, 'triangle', 0.11, 0.06, 0.12);
-      iif (typeof toast === 'function' && typeof x === 'number' && typeof y === 'number') {
+      if (typeof toast === 'function' && typeof x === 'number' && typeof y === 'number') {
         toast('Uts!', x, y - 16, '#f472b6');
       }
 
