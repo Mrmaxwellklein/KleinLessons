@@ -4394,7 +4394,7 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, patternId, t) {
     targetCtx.fillStyle = '#090d16';
     targetCtx.beginPath(); targetCtx.moveTo(-5.5, -11); targetCtx.lineTo(-12.5, -13.5); targetCtx.lineTo(-6, -14.5); targetCtx.lineTo(-10, -20); targetCtx.lineTo(-2.5, -16); targetCtx.lineTo(0, -22); targetCtx.lineTo(2.5, -16); targetCtx.lineTo(10, -20); targetCtx.lineTo(6, -14.5); targetCtx.lineTo(12.5, -13.5); targetCtx.lineTo(5.5, -11); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
 
-  } else if (petId === 'star_platinum' || petid === 'the_world') {
+  } else if (petId === 'star_platinum' || petId === 'the_world') {
     const isTW = petId === 'the_world';
     const ora = Math.sin(t * 0.5) * 4;
     targetCtx.translate(0, Math.sin(t * 0.12) * 3 - 6);
@@ -4406,29 +4406,56 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, patternId, t) {
     targetCtx.fillStyle = isTW ? '#fde047' : '#a855f7';
     targetCtx.beginPath(); targetCtx.arc(0, -13.5, 5.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
     targetCtx.fillStyle = '#090d16'; targetCtx.fillRect(-3.2, -14.5, 2, 1.6); targetCtx.fillRect(1.2, -14.5, 2, 1.6);
-
   } else {
-    // Remaining standard adopt-style critters (bunny, koala)
-    const speciesDefaults = {
-      bunny: ['#f8fafc', '#fbcfe8'],
-      koala: ['#94a3b8', '#f8fafc']
-    };
-    const def = speciesDefaults[petId] || ['#38bdf8', '#f8fafc'];
-    const pal = resolvePetPalette(variantId, def[0], def[1], '#0f172a', t);
-    const hop = Math.abs(Math.sin(t * 0.16)) * -6;
-    targetCtx.translate(0, hop);
+    try {
+      const speciesDefaults = {
+        bunny: ['#f8fafc', '#fbcfe8'],
+        koala: ['#94a3b8', '#f8fafc']
+      };
+      const def = speciesDefaults[petId] || ['#38bdf8', '#f8fafc'];
+      const pal = resolvePetPalette(variantId, def[0], def[1], '#0f172a', t);
+      const hop = Math.abs(Math.sin(t * 0.16)) * -6;
+      targetCtx.translate(0, hop);
 
-    targetCtx.fillStyle = pal.p; targetCtx.strokeStyle = '#0f172a'; targetCtx.lineWidth = 1.3;
-    targetCtx.beginPath(); targetCtx.ellipse(-9, 2, 3.5, 4.5, -0.4, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.roundRect(-8, -2, 16, 11, 5); targetCtx.fill(); targetCtx.stroke();
-    targetCtx.beginPath(); targetCtx.arc(4, -6, 6.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+      targetCtx.fillStyle = pal.p;
+      targetCtx.strokeStyle = '#0f172a';
+      targetCtx.lineWidth = 1.3;
+      targetCtx.beginPath();
+      targetCtx.ellipse(-9, 2, 3.5, 4.5, -0.4, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.stroke();
 
-    if (petId === 'bunny') {
-      targetCtx.beginPath(); targetCtx.ellipse(1, -15, 2, 5.5, -0.2, 0, Math.PI * 2); targetCtx.ellipse(6, -15, 2, 5.5, 0.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-    } else if (petId === 'koala') {
-      targetCtx.beginPath(); targetCtx.arc(-2, -10, 3.2, 0, Math.PI * 2); targetCtx.arc(9, -10, 3.2, 0, Math.PI * 2); targetCtx.fill();
+      targetCtx.beginPath();
+      targetCtx.roundRect(-8, -2, 16, 11, 5);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      targetCtx.beginPath();
+      targetCtx.arc(4, -6, 6.8, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      if (petId === 'bunny') {
+        targetCtx.beginPath();
+        targetCtx.ellipse(1, -15, 2, 5.5, -0.2, 0, Math.PI * 2);
+        targetCtx.ellipse(6, -15, 2, 5.5, 0.2, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (petId === 'koala') {
+        targetCtx.beginPath();
+        targetCtx.arc(-2, -10, 3.2, 0, Math.PI * 2);
+        targetCtx.arc(9, -10, 3.2, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      targetCtx.fillStyle = pal.e;
+      targetCtx.beginPath();
+      targetCtx.arc(6.5, -6.5, 1.6, 0, Math.PI * 2);
+      targetCtx.fill();
+    } catch (err) {
+      console.warn('Pet fallback draw error:', err);
     }
-
+  }
     targetCtx.fillStyle = pal.e;
     targetCtx.beginPath(); targetCtx.arc(6.5, -6.5, 1.6, 0, Math.PI * 2); targetCtx.fill();
   }
