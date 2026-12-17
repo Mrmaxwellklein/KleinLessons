@@ -598,7 +598,8 @@
             <button id="mode-strike-btn" onclick="setCombatStance('strike')" class="rpg-btn px-2.5 py-2.5 rounded-2xl bg-amber-400 border-amber-700 text-slate-950 font-extrabold text-xs">
               ⚔️ Strike
             </button>
-        <button id="mode-defend-btn" title="Heal +25% HP and cleanse" onclick="setCombatStance('defend')" class="rpg-btn px-2.5 py-2.5 rounded-2xl bg-slate-800 border-slate-950 text-emerald-300 font-extrabold text-xs">              💚 Heal (+25%)
+        <button id="mode-defend-btn" title="Heal +25% HP and cleanse" onclick="setCombatStance('defend')" class="rpg-btn px-2.5 py-2.5 rounded-2xl bg-slate-800 border-slate-950 text-emerald-300 font-extrabold text-xs">
+              💚 Heal (+25%)
             </button>
           </div>
           <div id="combat-log" class="sm:col-span-4 bg-slate-950/85 border border-slate-800 rounded-2xl px-3 py-2.5 text-xs text-slate-200 font-semibold truncate">
@@ -966,24 +967,6 @@
     </div>
   </div>
 
-        <div class="text-xs font-bold"><span id="loot-avail-label">Chests Available:</span> <span id="modal-chest-num" class="text-amber-300 text-sm">1</span></div>
-        <div id="chest-reward-banner" class="hidden w-full px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold text-xs text-left max-h-40 overflow-y-auto"></div>
-      </div>
-      <div class="flex flex-wrap gap-2 justify-center">
-        <button id="open-chest-btn" onclick="openTreasureChest()" class="rpg-btn px-4 py-2 rounded-xl bg-purple-500 border-purple-800 text-white font-extrabold text-xs">🎰 Open 1</button>
-        <button id="open-10-chest-btn" onclick="openTenStackedChests()" class="rpg-btn px-4 py-2 rounded-xl bg-indigo-500 border-indigo-800 text-white font-extrabold text-xs">🎰 Open 10 (Stacked)</button>
-        <button id="open-100-chest-btn" onclick="openHundredChests()" class="rpg-btn px-4 py-2 rounded-xl bg-amber-400 border-amber-700 text-slate-950 font-extrabold text-xs">⚡ Open 100</button>
-        <button onclick="closeModal('loot-modal'); openModal('armory-modal');" class="rpg-btn px-3.5 py-2 rounded-xl bg-pink-600 border-pink-900 text-white font-extrabold text-xs">🎒 Inventory</button>
-      </div>
-      <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80 text-[11px] text-slate-300">
-        <label class="flex items-center gap-1.5 cursor-pointer select-none">
-          <input id="loot-auto-equip-toggle" type="checkbox" onchange="toggleAutoEquipChests(this.checked)" class="w-3.5 h-3.5 accent-emerald-400 rounded" />
-          <span>Auto-equip loot</span>
-        </label>
-        <span>Buy more chests in the <strong>🏪 Shop</strong></span>
-      </div>
-    </div>
-  </div>
 
   <!-- COMPACT SUBMENU DROPDOWN CHARACTER CUSTOMIZER -->
   <div id="armory-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3">
@@ -2192,7 +2175,7 @@ function markBossDefeated(unitNum) {
         if (p) {
           Object.assign(state, p);
           state.chestInventory = Object.assign({ unified: Math.max(0, Math.floor(Number(p.chests) || 0)) }, p.chestInventory || {});
-          setChestCount(state.chestInventory.unified);
+          setChestCount(state.chestInventory.unified ?? state.chests ?? 0);
           state.level = Math.min(MAX_PLAYER_LEVEL, Math.max(0, state.level || 1));
           state.scoreHistory = Array.isArray(p.scoreHistory) ? p.scoreHistory : [];
           state.lastingBossEffects = Boolean(p.lastingBossEffects);
@@ -2515,7 +2498,7 @@ function markBossDefeated(unitNum) {
     function setCombatStance(stance) {
       state.combatStance = stance;
       if (stance === 'defend') {
-        clearSwampPoison('Heal stance');
+        clearStatusEffectsOnHeal('Heal stance');
       }
       const strikeBtn = document.getElementById('mode-strike-btn');
       const defendBtn = document.getElementById('mode-defend-btn');
@@ -2543,7 +2526,7 @@ function markBossDefeated(unitNum) {
           .forEach(b => { b.disabled = true; b.classList.add('opacity-25', 'line-through'); });
       } else if (state.selectedClass === 'knight') {
         state.heroHp = state.heroMaxHp;
-        clearSwampPoison('Heal to Full');
+        clearStatusEffectsOnHeal('Heal to Full');
         audio.playHeal();
         const rect = canvas.getBoundingClientRect();
         toast('💚 HEAL TO FULL!', rect.left + Math.max(95, W * 0.22), rect.top + H * 0.5, '#4ade80');
@@ -2593,7 +2576,7 @@ function markBossDefeated(unitNum) {
         if (state.combatStance === 'defend') {
           const defHeal = Math.max(1, Math.round(state.heroMaxHp * 0.25));
           state.heroHp = Math.min(state.heroMaxHp, state.heroHp + defHeal);
-          clearSwampPoison('Heal');
+          clearStatusEffectsOnHeal('Heal');
           audio.playHeal();
           toast(`💚 +${defHeal} ${'HP'}`, heroScreenX, rect.top + H * 0.42, '#4ade80');
           document.getElementById('explanation-title').textContent = `💚 Healed +${defHeal} HP! Took 0 DMG, dealt 0 DMG (+${state.correctXpStacks * 5}% defeat XP bonus).`;
@@ -5338,10 +5321,9 @@ state.petFlip = state.petFlip || { progress: 0, active: false, lastTs: 0 };
       state.petFlip.lastTs = performance.now();
       audio.tone(660, 'sine', 0.09, 0, 0.12);
       audio.tone(880, 'triangle', 0.11, 0.06, 0.12);
-      if (typeof toast === 'function' && typeof x === 'number' && typeof y === 'number') {
-        toast('uts!', x, y - 16, '#f472b6');
+      iif (typeof toast === 'function' && typeof x === 'number' && typeof y === 'number') {
+        toast('Uts!', x, y - 16, '#f472b6');
       }
-    }
 
     function stepAndApplyPetFlip(ctx) {
       if (!state.petFlip || !state.petFlip.active) return;
