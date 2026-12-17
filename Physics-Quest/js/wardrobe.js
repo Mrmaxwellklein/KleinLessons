@@ -756,7 +756,9 @@ function drawMetalWeapon(ctx, shape, mCol, t) {
       ctx.rotate(Math.PI / 2);
       ctx.beginPath(); ctx.moveTo(0, -3); ctx.lineTo(13, 0); ctx.lineTo(0, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
-    } else if (shape === 'fortnite_pick') {
+    ctx.fillStyle = mCol.highlight; ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  } else if (shape === 'fortnite_pick') {
     ctx.fillStyle = '#334155'; ctx.fillRect(-2.2, -14, 3.2, 26); ctx.strokeRect(-2.2, -14, 3.2, 26);
     ctx.fillStyle = '#eab308'; ctx.fillRect(-2.8, -14, 4.4, 2.2);
     ctx.fillStyle = mCol.primary; ctx.beginPath(); ctx.arc(-0.6, -15, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -786,8 +788,7 @@ function drawMetalWeapon(ctx, shape, mCol, t) {
     ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.arc(-0.5, -3, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   } else if (shape === 'boxing_gloves_w') {
     ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(-0.5, -1, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = mCol.highlight; ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(-4.5, 4, 8, 3.2); ctx.strokeRect(-4.5, 4, 8, 3.2);
   } else if (shape === 'star_wand') {
     // #104 Starlight Wand: Sleek wand topped with a crisp 5-pointed star!
     ctx.fillStyle = '#78350f';
@@ -939,6 +940,72 @@ function drawWardrobeHero(ctx, x, y, t, cfg, isAttacking = false) {
   const topW = body.topW;
   const waistW = body.waistW;
   const hipW = body.hipW;
+
+  // Custom full-body Fortnite skins (Fishstick, Cuddle Team Leader, Peely, Renegade Raider, Galaxy)
+  if (['outfit_fishstick', 'outfit_cuddle_leader', 'outfit_peely', 'outfit_renegade', 'outfit_galaxy'].includes(outfitObj.id)) {
+    const sid = outfitObj.id;
+    if (sid === 'outfit_fishstick') {
+      ctx.fillStyle = '#ea580c'; ctx.fillRect(-8, 5, 6.5, 11); ctx.strokeRect(-8, 5, 6.5, 11); ctx.fillRect(1.5, 5, 6.5, 11); ctx.strokeRect(1.5, 5, 6.5, 11);
+      ctx.fillStyle = '#0d9488'; ctx.beginPath(); ctx.moveTo(-12, -12); ctx.lineTo(12, -12); ctx.lineTo(10, 7); ctx.lineTo(-10, 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#78350f'; ctx.fillRect(-10, 1, 20, 3.5); ctx.strokeRect(-10, 1, 20, 3.5);
+      ctx.fillStyle = '#f97316'; ctx.fillRect(-15.5, -11, 4, 12); ctx.strokeRect(-15.5, -11, 4, 12); ctx.fillRect(11.5, -11, 4, 12); ctx.strokeRect(11.5, -11, 4, 12);
+      ctx.beginPath(); ctx.arc(0, -20, 8.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.arc(0, -23, 8.8, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-4.5, -20.5, 2.4, 0, Math.PI * 2); ctx.arc(4.5, -20.5, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.arc(-4.5, -20.5, 1.0, 0, Math.PI * 2); ctx.arc(4.5, -20.5, 1.0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.ellipse(0, -16.5, 4.2, 2.0, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (sid === 'outfit_cuddle_leader') {
+      ctx.fillStyle = '#ec4899';
+      ctx.fillRect(-8, 5, 6.5, 11); ctx.strokeRect(-8, 5, 6.5, 11); ctx.fillRect(1.5, 5, 6.5, 11); ctx.strokeRect(1.5, 5, 6.5, 11);
+      ctx.beginPath(); ctx.moveTo(-12, -13); ctx.lineTo(12, -13); ctx.lineTo(9.5, 6); ctx.lineTo(-9.5, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f1f5f9'; ctx.beginPath(); ctx.ellipse(0, -2, 5.5, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1e1b4b'; ctx.beginPath(); ctx.arc(-1.8, -3.5, 2.2, 0, Math.PI * 2); ctx.arc(1.8, -3.5, 2.2, 0, Math.PI * 2); ctx.lineTo(0, 1.5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#7e22ce'; ctx.fillRect(-15.5, -5, 4.5, 7); ctx.strokeRect(-15.5, -5, 4.5, 7); ctx.fillRect(11, -5, 4.5, 7); ctx.strokeRect(11, -5, 4.5, 7);
+      ctx.fillStyle = '#ec4899'; ctx.beginPath(); ctx.arc(0, -21, 8.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-7.5, -28.5, 3.2, 0, Math.PI * 2); ctx.arc(7.5, -28.5, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f1f5f9'; ctx.beginPath(); ctx.ellipse(0, -18.5, 3.5, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.arc(-3.6, -22, 1.8, 0, Math.PI * 2); ctx.arc(3.6, -22, 1.8, 0, Math.PI * 2); ctx.fill();
+    } else if (sid === 'outfit_peely') {
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.moveTo(-6, 16); ctx.quadraticCurveTo(-13, -2, -5, -24); ctx.lineTo(5, -24); ctx.quadraticCurveTo(13, -2, 6, 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.moveTo(-6, -21); ctx.quadraticCurveTo(-15, -18, -12, -10); ctx.lineTo(-7, -14); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(6, -21); ctx.quadraticCurveTo(15, -18, 12, -10); ctx.lineTo(7, -14); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#78350f'; ctx.fillRect(-2.5, -27, 5, 3.5); ctx.strokeRect(-2.5, -27, 5, 3.5);
+      ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.arc(-3.5, -11, 2.2, 0, Math.PI * 2); ctx.arc(3.5, -11, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(0, -7, 2.2, 0, Math.PI); ctx.closePath(); ctx.fill();
+    } else if (sid === 'outfit_renegade') {
+      ctx.fillStyle = '#57534e'; ctx.fillRect(-8, 5, 6.5, 11); ctx.strokeRect(-8, 5, 6.5, 11); ctx.fillRect(1.5, 5, 6.5, 11); ctx.strokeRect(1.5, 5, 6.5, 11);
+      ctx.fillStyle = '#451a03'; ctx.fillRect(-8.5, 13.5, 7.5, 4); ctx.fillRect(1, 13.5, 7.5, 4);
+      ctx.fillStyle = '#64748b'; ctx.fillRect(1.2, 10.5, 7, 3.5); ctx.strokeRect(1.2, 10.5, 7, 3.5);
+      ctx.fillStyle = '#7c2d12'; ctx.beginPath(); ctx.moveTo(-12, -13); ctx.lineTo(12, -13); ctx.lineTo(9.5, 6); ctx.lineTo(-9.5, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e8b4a2'; ctx.beginPath(); ctx.arc(0, -21, 8.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#090d16'; ctx.fillRect(-3.8, -21.5, 1.8, 1.8); ctx.fillRect(2.2, -21.5, 1.8, 1.8);
+      ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.arc(0, -23.5, 9.2, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#334155'; ctx.fillRect(-7.5, -28.5, 6.2, 3.4); ctx.strokeRect(-7.5, -28.5, 6.2, 3.4); ctx.fillRect(1.3, -28.5, 6.2, 3.4); ctx.strokeRect(1.3, -28.5, 6.2, 3.4);
+    } else if (sid === 'outfit_galaxy') {
+      const gGrad = ctx.createLinearGradient(-14, -30, 14, 18);
+      gGrad.addColorStop(0, '#3b0764'); gGrad.addColorStop(0.45, '#2563eb'); gGrad.addColorStop(0.75, '#ec4899'); gGrad.addColorStop(1, '#1e1b4b');
+      ctx.fillStyle = gGrad;
+      ctx.fillRect(-8, 5, 6.5, 11); ctx.strokeRect(-8, 5, 6.5, 11); ctx.fillRect(1.5, 5, 6.5, 11); ctx.strokeRect(1.5, 5, 6.5, 11);
+      ctx.beginPath(); ctx.moveTo(-12, -13); ctx.lineTo(12, -13); ctx.lineTo(9.5, 6); ctx.lineTo(-9.5, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -21, 8.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(0, -24.5, 8.8, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(-4.2, -22, 2.2, 2.0); ctx.fillRect(2.0, -22, 2.2, 2.0);
+      ctx.fillStyle = '#f8fafc';
+      for (let s = 0; s < 7; s++) {
+        ctx.beginPath(); ctx.arc(Math.sin(s * 2.1 + t * 0.05) * 9, -18 + ((s * 6) % 24), 1.0, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    // Equipped weapon on front arm
+    ctx.save();
+    ctx.translate(-topW + 1, -11);
+    ctx.rotate(slash);
+    drawMetalWeapon(ctx, wepObj.shape, wepCol, t);
+    ctx.restore();
+    ctx.restore();
+    return;
+  }
 
   // Back Phoenix Wings (#26 / `top_dragon` / `outfit_solar_phoenix`)
   if (activeTopId === 'top_dragon' || outfitObj.id === 'outfit_solar_phoenix') {
