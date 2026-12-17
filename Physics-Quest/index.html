@@ -5322,8 +5322,11 @@ state.petFlip = state.petFlip || { progress: 0, active: false, lastTs: 0 };
       audio.tone(660, 'sine', 0.09, 0, 0.12);
       audio.tone(880, 'triangle', 0.11, 0.06, 0.12);
       if (typeof toast === 'function' && typeof x === 'number' && typeof y === 'number') {
-        toast('Uts!', x, y - 16, '#f472b6');
+        toast('🌀 Backflip!', x, y - 16, '#f472b6');
       }
+    }
+
+    function stepAndApplyPetFlip(ctx) {
 
     function stepAndApplyPetFlip(ctx) {
       if (!state.petFlip || !state.petFlip.active) return;
