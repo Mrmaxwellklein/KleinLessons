@@ -264,7 +264,17 @@ const REALMS = [
         { id: 'snowman_pet',        name: 'Frosty Snowman',       rarity: 'Rare',      icon: '⛄', seasonal: 'christmas', desc: 'Jolly three-tier snowman with a carrot nose & top hat.' },
         { id: 'present_pet',        name: 'Holiday Present Box',  rarity: 'Epic',      icon: '🎁', seasonal: 'christmas', desc: 'Bouncing wrapped gift box tied with a golden ribbon.' },
         { id: 'max_grinch_dog',     name: 'Max (Antler Pup)',     rarity: 'Legendary', icon: '🦌', seasonal: 'christmas', desc: 'Loyal brown pup wearing a single tied-on reindeer antler.' },
-        { id: 'christmas_balerion', name: 'Christmas Balerion',   rarity: 'Mythic',    icon: '🎅', seasonal: 'christmas', desc: 'Balerion the black kitty wearing a festive Santa hat.' }
+        { id: 'christmas_balerion', name: 'Christmas Balerion',   rarity: 'Mythic',    icon: '🎅', seasonal: 'christmas', desc: 'Balerion the black kitty wearing a festive Santa hat.' },
+        { id: 'amogus',             name: 'Amogus',               rarity: 'Mythic',    icon: 'ඞ',  desc: 'Stretched-leg light-blue meme bean with visor sheen.' },
+        { id: 'amongus',            name: 'Amongus (Crewmate)',   rarity: 'Legendary', icon: '📮', desc: 'Crimson crewmate with shaded backpack and visor.' },
+        { id: 'verity',             name: 'Verity',               rarity: 'Legendary', icon: '🙂', desc: 'Classic yellow smiley face bouncing into battle.' },
+        { id: 'rav4_2027',          name: '2027 Toyota RAV4',     rarity: 'Rare',      icon: '🚙', desc: 'Slate-blue 2027 SUV with black cladding and alloy wheels.' },
+        { id: 'kei_truck',          name: 'Baby Blue Kei Truck',  rarity: 'Rare',      icon: '🛻', desc: 'Compact baby-blue mini pickup with flatbed and stakes.' },
+        { id: 'mei_mei',            name: 'Mei Mei',              rarity: 'Epic',      icon: '🐱', desc: 'Golden-brown tabby loaf with tucked paws and airplane ears.' },
+        { id: 'minecraft_steve',    name: 'Minecraft Steve',      rarity: 'Rare',      icon: '🧱', desc: 'Blocky builder in teal shirt and indigo trousers.' },
+        { id: 'goku',               name: 'Goku',                 rarity: 'Legendary', icon: '🟠', desc: 'Spiky-haired Saiyan warrior in an orange gi.' },
+        { id: 'star_platinum',      name: 'Star Platinum',        rarity: 'Mythic',    icon: '⭐', desc: 'Violet powerhouse Stand throwing rapid punches.' },
+        { id: 'the_world',          name: 'The World',            rarity: 'Mythic',    icon: '⏱️', desc: 'Golden time-stopping Stand with rapid strikes.' }
       ]
     };
 
