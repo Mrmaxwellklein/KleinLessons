@@ -150,6 +150,7 @@
             selectedClass: s.selectedClass || 'mage',
             activeRealm: s.activeRealm || 1,
             loginStreak: s.loginStreak || 0,
+            emote: (typeof isBlockedEmote === 'function' && isBlockedEmote(s.leaderboardEmote)) ? '' : (s.leaderboardEmote || ''),
             pet: (s.cosmetics && s.cosmetics.pet) || 'none',
             petVariant: (s.cosmetics && s.cosmetics.petVariant) || 'classic',
             petPattern: (s.cosmetics && s.cosmetics.petPattern) || 'solid',
@@ -435,6 +436,19 @@
               <option value="streak">🔥 Highest Correct Streak</option>
             </select>
           </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+          <div class="flex items-center gap-1.5">
+            <label class="text-[10px] font-bold text-pink-300">Leaderboard Emote:</label>
+            <input id="lb-emote-input" type="text" maxlength="4" placeholder="Emoji..."
+              onkeydown="if(event.key==='Enter') saveLeaderboardEmote()"
+              class="w-14 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-center text-sm" />
+            <button type="button" onclick="saveLeaderboardEmote()"
+              class="rpg-btn px-2.5 py-1 rounded-lg bg-pink-600 border-pink-900 text-white font-extrabold text-[10px]">
+              Save Emote
+            </button>
+          </div>
+          <span id="lb-emote-msg" class="text-[10px] text-slate-400"></span>
         </div>
       </div>
 
@@ -2151,6 +2165,7 @@ Closed-Loop Motion | Miguel runs a {=laps*400}-meter race on a $400\\text{ m}$ o
     flawlessGauntletBest: state.flawlessGauntletBest || 0,
     newInventoryKeys: state.newInventoryKeys || [],
     wardrobe: state.wardrobe,
+    leaderboardEmote: state.leaderboardEmote || '',
     cosmetics: state.cosmetics
   }));
   if (window.__questCloud?.isSignedIn()) window.__questCloud.syncCloudQuest(state);
@@ -3382,6 +3397,46 @@ function markBossDefeated(unitNum) {
       }
     }
 
+    const BLOCKED_EMOTES = new Set(['🍆', '🍑', '💦', '🍌', '🌭', '🍒', '👅', '👄', '👉', '👌', '🖕', '🔞', '🥵', '🤤', '😩', '😫']);
+
+    function isBlockedEmote(str) {
+      const s = String(str || '').trim();
+      for (const b of BLOCKED_EMOTES) {
+        if (s.includes(b)) return true;
+      }
+      return false;
+    }
+
+    function saveLeaderboardEmote() {
+      const inp = document.getElementById('lb-emote-input');
+      const msg = document.getElementById('lb-emote-msg');
+      const val = (inp ? inp.value : '').trim();
+      if (!val) {
+        state.leaderboardEmote = '';
+        saveQuest();
+        if (msg) {
+          msg.textContent = 'Emote cleared.';
+          msg.className = 'text-[10px] text-slate-400';
+        }
+        loadLeaderboard();
+        return;
+      }
+      if (isBlockedEmote(val)) {
+        if (msg) {
+          msg.textContent = 'That emoji is not allowed on the leaderboard.';
+          msg.className = 'text-[10px] text-rose-400 font-bold';
+        }
+        return;
+      }
+      state.leaderboardEmote = val.slice(0, 4);
+      saveQuest();
+      if (msg) {
+        msg.textContent = `Saved ${state.leaderboardEmote}`;
+        msg.className = 'text-[10px] text-emerald-300 font-bold';
+      }
+      if (typeof postScoreNow === 'function') postScoreNow();
+    }
+
     function getQuestScore() {
       return Math.min(50000000, Math.max(0, (state.level || 0) * 1000 + (state.coins || 0) + (state.runCorrect || 0) * 25));
     }
@@ -3486,6 +3541,12 @@ function markBossDefeated(unitNum) {
           const isMe = myUid && row.uid === myUid;
           const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
           const safeName = String(row.displayName || 'Player').replace(/[<>&"']/g, '');
+          const cleanEmote = (row.emote && !isBlockedEmote(row.emote))
+            ? String(row.emote).replace(/[<>&"']/g, '')
+            : '';
+          const emoteBadgeHtml = cleanEmote
+            ? `<span class="ml-1 text-sm" title="Emote">${cleanEmote}</span>`
+            : '';
           const rowLoginStreak = Math.max(0, Number(row.loginStreak) || 0);
           const streakBadgeHtml = rowLoginStreak > 0
             ? `<span class="ml-1 inline-flex items-center px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 font-mono-tech text-[10px]">🔥 ${rowLoginStreak}d</span>`
@@ -3507,7 +3568,7 @@ function markBossDefeated(unitNum) {
                 <span class="font-mono-tech font-extrabold text-sm w-7 text-amber-300 shrink-0">${medal}</span>
                 <canvas width="56" height="44" data-lb-idx="${idx}" class="rounded-lg bg-slate-900 border border-slate-700/80 shrink-0"></canvas>
                 <div class="truncate">
-                  <div class="font-extrabold text-white truncate">${safeName}${streakBadgeHtml} ${isMe ? `<span class="text-[10px] text-emerald-300">(You)</span>` : ''}</div>
+                  <div class="font-extrabold text-white truncate">${safeName}${emoteBadgeHtml}${streakBadgeHtml} ${isMe ? `<span class="text-[10px] text-emerald-300">(You)</span>` : ''}</div>
                   <div class="text-[10px] text-slate-400">${subDetail}</div>
                 </div>
               </div>
