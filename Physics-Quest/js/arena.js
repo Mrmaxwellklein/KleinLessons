@@ -4333,7 +4333,7 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, patternId, t) {
     const bounce = Math.abs(Math.sin(t * 0.14)) * -3.5;
     targetCtx.translate(0, bounce);
     targetCtx.fillStyle = '#facc15'; targetCtx.strokeStyle = '#a16207'; targetCtx.lineWidth = 1.5;
-    targetCtx.beginPath(); ctx.arc(0, -1, 11.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.arc(0, -1, 11.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
     targetCtx.fillStyle = '#090d16';
     targetCtx.beginPath(); targetCtx.ellipse(-3.8, -3.2, 1.6, 2.7, 0, 0, Math.PI * 2); targetCtx.ellipse(3.8, -3.2, 1.6, 2.7, 0, 0, Math.PI * 2); targetCtx.fill();
     targetCtx.lineWidth = 1.8; targetCtx.lineCap = 'round';
@@ -4394,7 +4394,7 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, patternId, t) {
     targetCtx.fillStyle = '#090d16';
     targetCtx.beginPath(); targetCtx.moveTo(-5.5, -11); targetCtx.lineTo(-12.5, -13.5); targetCtx.lineTo(-6, -14.5); targetCtx.lineTo(-10, -20); targetCtx.lineTo(-2.5, -16); targetCtx.lineTo(0, -22); targetCtx.lineTo(2.5, -16); targetCtx.lineTo(10, -20); targetCtx.lineTo(6, -14.5); targetCtx.lineTo(12.5, -13.5); targetCtx.lineTo(5.5, -11); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
 
-  } else if (petId === 'star_platinum' || id === 'the_world') {
+  } else if (petId === 'star_platinum' || petid === 'the_world') {
     const isTW = petId === 'the_world';
     const ora = Math.sin(t * 0.5) * 4;
     targetCtx.translate(0, Math.sin(t * 0.12) * 3 - 6);
