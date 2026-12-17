@@ -197,7 +197,6 @@ const WEAPON_CATALOG = [
   { id: 'tesla_coil',   shape: 'tesla_coil',   name: 'Tesla Plasma Spire',  rarity: 'Legendary', defaultUnlocked: false },
   { id: 'necro_scroll', shape: 'necro_scroll', name: 'Eldritch Scroll',     rarity: 'Mythic',    defaultUnlocked: false },
   { id: 'snowball',          shape: 'snowball',          name: 'Frosty Snowball',          rarity: 'Rare',      seasonal: 'christmas', defaultUnlocked: false },
-  { id: 'zengetsu_long',     shape: 'zengetsu_long',     name: 'The Zengetsu (Long Chain)', rarity: 'Mythic',    defaultUnlocked: false },
   { id: 'wado_ichimonji',    shape: 'wado_ichimonji',    name: 'Wado Ichimonji',            rarity: 'Legendary', defaultUnlocked: false },
   { id: 'sandai_kitetsu',    shape: 'sandai_kitetsu',    name: 'Sandai Kitetsu',            rarity: 'Epic',      defaultUnlocked: false },
   { id: 'yubashiri',         shape: 'yubashiri',         name: 'Yubashiri',                 rarity: 'Rare',      defaultUnlocked: false },
