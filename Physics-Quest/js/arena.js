@@ -4278,6 +4278,135 @@ function drawPetCompanion(targetCtx, px, py, petId, variantId, patternId, t) {
     targetCtx.fillStyle = pal.e;
     targetCtx.beginPath(); targetCtx.arc(-2.5, -1.5, 1.4, 0, Math.PI * 2); targetCtx.arc(2.5, -1.5, 1.4, 0, Math.PI * 2); targetCtx.fill();
 
+  } else if (petId === 'amogus') {
+    const hop = Math.abs(Math.sin(t * 0.22)) * -4.5;
+    targetCtx.translate(0, hop);
+    targetCtx.save();
+    targetCtx.fillStyle = '#dcebfa'; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 2.4;
+    targetCtx.lineJoin = 'round'; targetCtx.lineCap = 'round';
+    targetCtx.beginPath();
+    targetCtx.moveTo(-15, 14); targetCtx.quadraticCurveTo(-18, 11, -13.5, 8.5); targetCtx.lineTo(-9, 8.5);
+    targetCtx.lineTo(-7.5, -12); targetCtx.quadraticCurveTo(-4.5, -20, 4.5, -19.5); targetCtx.quadraticCurveTo(13, -18.5, 13, -6.5);
+    targetCtx.lineTo(12, 9.5); targetCtx.quadraticCurveTo(15.5, 11.5, 14, 15); targetCtx.quadraticCurveTo(10.5, 17.5, 4.5, 16);
+    targetCtx.lineTo(3.5, 7.5); targetCtx.quadraticCurveTo(0, 6, -3.5, 7.5); targetCtx.lineTo(-4.5, 15);
+    targetCtx.quadraticCurveTo(-10.5, 16.5, -15, 14);
+    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#bae6fd'; targetCtx.beginPath(); targetCtx.ellipse(-2.2, -1.5, 2.8, 7.2, 0, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#6e7b85'; targetCtx.lineWidth = 2.0;
+    targetCtx.beginPath(); targetCtx.ellipse(2.2, -9.5, 7.2, 4.4, -0.05, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#9dd2f5'; targetCtx.beginPath(); targetCtx.ellipse(2.6, -10.2, 5.9, 2.9, -0.05, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#f8fafc'; targetCtx.beginPath(); targetCtx.ellipse(4.2, -11.1, 2.8, 1.1, -0.1, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.restore();
+
+  } else if (petId === 'amongus') {
+    const bob = Math.sin(t * 0.14) * 2;
+    targetCtx.translate(0, bob);
+    targetCtx.save();
+    targetCtx.lineJoin = 'round'; targetCtx.lineCap = 'round';
+    targetCtx.fillStyle = '#d40000'; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 2.4;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-10, -9); targetCtx.quadraticCurveTo(-16, -7.5, -16, 2.5); targetCtx.lineTo(-16, 10);
+    targetCtx.quadraticCurveTo(-16, 13.5, -10.5, 13.5); targetCtx.lineTo(-9, 13.5);
+    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#960000';
+    targetCtx.beginPath(); targetCtx.moveTo(-14.8, 5); targetCtx.lineTo(-14.8, 10); targetCtx.quadraticCurveTo(-14.8, 12.2, -9.8, 12.2); targetCtx.lineTo(-9.5, 5); targetCtx.closePath(); targetCtx.fill();
+    targetCtx.fillStyle = '#e80000'; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 2.4;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-10, 12.5); targetCtx.lineTo(-10, -6); targetCtx.quadraticCurveTo(-10, -19.5, 1.8, -19.5);
+    targetCtx.quadraticCurveTo(13, -19.5, 13, -5); targetCtx.lineTo(13, 17.5); targetCtx.lineTo(4.5, 17.5);
+    targetCtx.lineTo(4.5, 10.5); targetCtx.quadraticCurveTo(0, 9, -2.5, 10.5); targetCtx.lineTo(-2.5, 17.5); targetCtx.lineTo(-10, 17.5);
+    targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#9e0000';
+    targetCtx.beginPath();
+    targetCtx.moveTo(-8.6, 5); targetCtx.quadraticCurveTo(3.5, 8.5, 11.8, 3.5); targetCtx.lineTo(11.8, 16.2);
+    targetCtx.lineTo(5.8, 16.2); targetCtx.lineTo(5.8, 9.5); targetCtx.quadraticCurveTo(0, 7.8, -3.8, 9.5);
+    targetCtx.lineTo(-3.8, 16.2); targetCtx.lineTo(-8.6, 16.2);
+    targetCtx.closePath(); targetCtx.fill();
+    targetCtx.fillStyle = '#182228'; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 2.0;
+    targetCtx.beginPath(); targetCtx.ellipse(4.8, -8, 9.0, 5.6, -0.05, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#5a7382'; targetCtx.beginPath(); targetCtx.ellipse(5.4, -7.4, 7.4, 4.2, -0.05, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#a4d6f5'; targetCtx.beginPath(); targetCtx.ellipse(5.6, -8.8, 7.2, 3.0, -0.05, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#ffffff'; targetCtx.beginPath(); targetCtx.ellipse(7.6, -9.8, 3.4, 1.3, -0.1, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.restore();
+
+  } else if (petId === 'verity') {
+    const bounce = Math.abs(Math.sin(t * 0.14)) * -3.5;
+    targetCtx.translate(0, bounce);
+    targetCtx.fillStyle = '#facc15'; targetCtx.strokeStyle = '#a16207'; targetCtx.lineWidth = 1.5;
+    targetCtx.beginPath(); ctx.arc(0, -1, 11.5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#090d16';
+    targetCtx.beginPath(); targetCtx.ellipse(-3.8, -3.2, 1.6, 2.7, 0, 0, Math.PI * 2); targetCtx.ellipse(3.8, -3.2, 1.6, 2.7, 0, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.lineWidth = 1.8; targetCtx.lineCap = 'round';
+    targetCtx.beginPath(); targetCtx.arc(0, -1.4, 7.2, 0.2 * Math.PI, 0.8 * Math.PI); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.moveTo(-6.8, 2.4); targetCtx.lineTo(-8.6, 1.2); targetCtx.moveTo(6.8, 2.4); targetCtx.lineTo(8.6, 1.2); targetCtx.stroke();
+
+  } else if (petId === 'rav4_2027') {
+    targetCtx.translate(0, Math.sin(t * 0.45) * 0.6);
+    targetCtx.fillStyle = '#4a6278'; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath(); targetCtx.moveTo(-17, 7); targetCtx.lineTo(-16, -2.5); targetCtx.lineTo(-9, -8.5); targetCtx.lineTo(7, -8.5); targetCtx.lineTo(13.5, -2.5); targetCtx.lineTo(17, 1); targetCtx.lineTo(17, 7); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#18181b'; targetCtx.fillRect(-17, 5.2, 34, 2.5);
+    targetCtx.fillStyle = '#64748b'; targetCtx.beginPath(); targetCtx.moveTo(-10.5, -3); targetCtx.lineTo(-7.5, -7.2); targetCtx.lineTo(5.8, -7.2); targetCtx.lineTo(10, -3); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+    [-10, 10].forEach(wx => {
+      targetCtx.fillStyle = '#090d16'; targetCtx.beginPath(); targetCtx.arc(wx, 7.5, 4.5, 0, Math.PI * 2); targetCtx.fill();
+      targetCtx.fillStyle = '#cbd5e1'; targetCtx.beginPath(); targetCtx.arc(wx, 7.5, 2.5, 0, Math.PI * 2); targetCtx.fill();
+    });
+    targetCtx.fillStyle = '#f97316'; targetCtx.fillRect(11, -1.2, 2.2, 1.6);
+
+  } else if (petId === 'kei_truck') {
+    targetCtx.translate(0, Math.sin(t * 0.5) * 0.7);
+    targetCtx.fillStyle = '#93c5fd'; targetCtx.strokeStyle = '#1e3a8a'; targetCtx.lineWidth = 1.3;
+    targetCtx.fillRect(-16, -1.5, 19, 8); targetCtx.strokeRect(-16, -1.5, 19, 8);
+    targetCtx.beginPath(); targetCtx.moveTo(3, 6.5); targetCtx.lineTo(3, -10.5); targetCtx.lineTo(11.5, -10.5); targetCtx.lineTo(15, -3.5); targetCtx.lineTo(15, 6.5); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#e0f2fe'; targetCtx.beginPath(); targetCtx.moveTo(6.5, -8.8); targetCtx.lineTo(10.5, -8.8); targetCtx.lineTo(12.8, -4); targetCtx.lineTo(6.5, -4); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+    [-10, 9.5].forEach(wx => {
+      targetCtx.fillStyle = '#090d16'; targetCtx.beginPath(); targetCtx.arc(wx, 7.5, 3.8, 0, Math.PI * 2); targetCtx.fill();
+      targetCtx.fillStyle = '#e2e8f0'; targetCtx.beginPath(); targetCtx.arc(wx, 7.5, 1.9, 0, Math.PI * 2); targetCtx.fill();
+    });
+
+  } else if (petId === 'mei_mei') {
+    targetCtx.fillStyle = '#c29b61'; targetCtx.strokeStyle = '#451a03'; targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath(); targetCtx.ellipse(0, 3.5, 9.5, 7.5, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#fef3c7'; targetCtx.beginPath(); targetCtx.ellipse(-2.8, 7.5, 3.4, 2.2, 0, 0, Math.PI * 2); targetCtx.ellipse(2.8, 7.5, 3.4, 2.2, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#c29b61'; targetCtx.beginPath(); targetCtx.ellipse(0, -6, 8.2, 6.8, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.moveTo(-6, -10); targetCtx.lineTo(-14, -12.5); targetCtx.lineTo(-7.8, -6); targetCtx.moveTo(6, -10); targetCtx.lineTo(14, -12.5); targetCtx.lineTo(7.8, -6); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#fef3c7'; targetCtx.beginPath(); targetCtx.ellipse(0, -3.5, 4.4, 2.2, 0, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#090d16'; targetCtx.beginPath(); targetCtx.arc(-3.2, -6.5, 1.9, 0, Math.PI * 2); targetCtx.arc(3.2, -6.5, 1.9, 0, Math.PI * 2); targetCtx.fill();
+    targetCtx.fillStyle = '#7c2d12'; targetCtx.beginPath(); targetCtx.arc(0, -4.4, 1.2, 0, Math.PI * 2); targetCtx.fill();
+
+  } else if (petId === 'minecraft_steve') {
+    const sw = Math.sin(t * 0.22) * 0.35;
+    targetCtx.save(); targetCtx.translate(-2.2, 2); targetCtx.rotate(sw); targetCtx.fillStyle = '#3730a3'; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.2; targetCtx.fillRect(-2, 0, 4, 8.5); targetCtx.strokeRect(-2, 0, 4, 8.5); targetCtx.restore();
+    targetCtx.save(); targetCtx.translate(2.2, 2); targetCtx.rotate(-sw); targetCtx.fillStyle = '#312e81'; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.2; targetCtx.fillRect(-2, 0, 4, 8.5); targetCtx.strokeRect(-2, 0, 4, 8.5); targetCtx.restore();
+    targetCtx.fillStyle = '#06b6d4'; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.2; targetCtx.fillRect(-4.5, -7, 9, 9); targetCtx.strokeRect(-4.5, -7, 9, 9);
+    targetCtx.fillStyle = '#c68642'; targetCtx.fillRect(-4.8, -16.5, 9.6, 9.5); targetCtx.strokeRect(-4.8, -16.5, 9.6, 9.5);
+    targetCtx.fillStyle = '#451a03'; targetCtx.fillRect(-4.8, -16.5, 9.6, 2.8);
+    targetCtx.fillStyle = '#ffffff'; targetCtx.fillRect(-3.2, -11.5, 2, 1.4); targetCtx.fillRect(1.2, -11.5, 2, 1.4);
+    targetCtx.fillStyle = '#4f46e5'; targetCtx.fillRect(-2.2, -11.5, 1, 1.4); targetCtx.fillRect(1.2, -11.5, 1, 1.4);
+
+  } else if (petId === 'goku') {
+    targetCtx.translate(0, Math.sin(t * 0.15) * 2.5 - 3);
+    targetCtx.fillStyle = '#f97316'; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.2;
+    targetCtx.fillRect(-5, 3, 4, 5.5); targetCtx.strokeRect(-5, 3, 4, 5.5); targetCtx.fillRect(1, 3, 4, 5.5); targetCtx.strokeRect(1, 3, 4, 5.5);
+    targetCtx.fillStyle = '#1d4ed8'; targetCtx.fillRect(-5.5, 7, 5, 2); targetCtx.fillRect(0.5, 7, 5, 2);
+    targetCtx.fillStyle = '#f97316'; targetCtx.beginPath(); targetCtx.roundRect(-6, -5, 12, 8.5, 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#1d4ed8'; targetCtx.fillRect(-6, 0.5, 12, 2.2);
+    targetCtx.fillStyle = '#fed7aa'; targetCtx.beginPath(); targetCtx.arc(0, -9.5, 5, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#090d16';
+    targetCtx.beginPath(); targetCtx.moveTo(-5.5, -11); targetCtx.lineTo(-12.5, -13.5); targetCtx.lineTo(-6, -14.5); targetCtx.lineTo(-10, -20); targetCtx.lineTo(-2.5, -16); targetCtx.lineTo(0, -22); targetCtx.lineTo(2.5, -16); targetCtx.lineTo(10, -20); targetCtx.lineTo(6, -14.5); targetCtx.lineTo(12.5, -13.5); targetCtx.lineTo(5.5, -11); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+
+  } else if (petId === 'star_platinum' || id === 'the_world') {
+    const isTW = petId === 'the_world';
+    const ora = Math.sin(t * 0.5) * 4;
+    targetCtx.translate(0, Math.sin(t * 0.12) * 3 - 6);
+    targetCtx.fillStyle = isTW ? '#facc15' : '#9333ea'; targetCtx.strokeStyle = '#090d16'; targetCtx.lineWidth = 1.3;
+    targetCtx.fillRect(-5.5, 3, 4.5, 7); targetCtx.strokeRect(-5.5, 3, 4.5, 7); targetCtx.fillRect(1, 3, 4.5, 7); targetCtx.strokeRect(1, 3, 4.5, 7);
+    targetCtx.beginPath(); targetCtx.roundRect(-8.5, -8, 17, 12, 3); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = isTW ? '#fef08a' : '#c084fc';
+    targetCtx.beginPath(); targetCtx.arc(10.5 + ora, -2.5, 3.4, 0, Math.PI * 2); targetCtx.arc(8.5 - ora, 2.2, 3.0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = isTW ? '#fde047' : '#a855f7';
+    targetCtx.beginPath(); targetCtx.arc(0, -13.5, 5.8, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+    targetCtx.fillStyle = '#090d16'; targetCtx.fillRect(-3.2, -14.5, 2, 1.6); targetCtx.fillRect(1.2, -14.5, 2, 1.6);
+
   } else {
     // Remaining standard adopt-style critters (bunny, koala)
     const speciesDefaults = {
