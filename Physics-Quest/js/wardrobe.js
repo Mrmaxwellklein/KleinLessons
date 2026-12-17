@@ -196,7 +196,28 @@ const WEAPON_CATALOG = [
   { id: 'orb_staff',    shape: 'orb_staff',    name: 'Vector Orb Staff',    rarity: 'Epic',      defaultUnlocked: false },
   { id: 'tesla_coil',   shape: 'tesla_coil',   name: 'Tesla Plasma Spire',  rarity: 'Legendary', defaultUnlocked: false },
   { id: 'necro_scroll', shape: 'necro_scroll', name: 'Eldritch Scroll',     rarity: 'Mythic',    defaultUnlocked: false },
-  { id: 'snowball',     shape: 'snowball',     name: 'Frosty Snowball',     rarity: 'Rare',      seasonal: 'christmas', defaultUnlocked: false }
+  { id: 'snowball',          shape: 'snowball',          name: 'Frosty Snowball',          rarity: 'Rare',      seasonal: 'christmas', defaultUnlocked: false },
+  { id: 'zengetsu_long',     shape: 'zengetsu_long',     name: 'The Zengetsu (Long Chain)', rarity: 'Mythic',    defaultUnlocked: false },
+  { id: 'wado_ichimonji',    shape: 'wado_ichimonji',    name: 'Wado Ichimonji',            rarity: 'Legendary', defaultUnlocked: false },
+  { id: 'sandai_kitetsu',    shape: 'sandai_kitetsu',    name: 'Sandai Kitetsu',            rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'yubashiri',         shape: 'yubashiri',         name: 'Yubashiri',                 rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'shusui',            shape: 'shusui',            name: 'Shusui (Black Blade)',      rarity: 'Legendary', defaultUnlocked: false },
+  { id: 'enma_zoro',         shape: 'enma_zoro',         name: 'Enma (Haki Drain)',         rarity: 'Mythic',    defaultUnlocked: false },
+  { id: 'saber_jedi',        shape: 'saber_jedi',        name: 'Guardian Lightsaber',       rarity: 'Rare',      defaultUnlocked: false },
+  { id: 'saber_sith',        shape: 'saber_sith',        name: 'Sith Crossguard Saber',     rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'saber_curved',      shape: 'saber_curved',      name: 'Curved Duelist Saber',      rarity: 'Legendary', defaultUnlocked: false },
+  { id: 'saber_double',      shape: 'saber_double',      name: 'Double-Bladed Saberstaff',  rarity: 'Legendary', defaultUnlocked: false },
+  { id: 'saber_assassin',    shape: 'saber_assassin',    name: 'Shadow Assassin Saber',     rarity: 'Mythic',    defaultUnlocked: false },
+  { id: 'wrist_assassin',    shape: 'wrist_assassin',    name: 'Hidden Assassin Blade',     rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'wrist_twin_claw',   shape: 'wrist_twin_claw',   name: 'Dual Razor Gauntlet',       rarity: 'Legendary', defaultUnlocked: false },
+  { id: 'wrist_plasma',      shape: 'wrist_plasma',      name: 'Arcane Wrist-Blade',        rarity: 'Mythic',    defaultUnlocked: false },
+  { id: 'staff_elder_v2',    shape: 'staff_elder_v2',    name: 'Elder Wand (Upgraded)',     rarity: 'Mythic',    defaultUnlocked: false },
+  { id: 'staff_astral_v2',   shape: 'staff_astral_v2',   name: 'Astral Staff (Upgraded)',   rarity: 'Mythic',    defaultUnlocked: false },
+  { id: 'staff_pyre_v2',     shape: 'staff_pyre_v2',     name: 'Pyre Staff (Upgraded)',     rarity: 'Legendary', defaultUnlocked: false },
+  { id: 'staff_frost_v2',    shape: 'staff_frost_v2',    name: 'Glacial Rod (Upgraded)',    rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'wand_phoenix',      shape: 'wand_phoenix',      name: 'Phoenix Feather Wand',      rarity: 'Legendary', defaultUnlocked: false },
+  { id: 'wand_starfall',     shape: 'wand_starfall',     name: 'Starfall Crystal Wand',     rarity: 'Epic',      defaultUnlocked: false },
+  { id: 'rod_archmage_void', shape: 'rod_archmage_void', name: 'Void Archmage Rod',         rarity: 'Mythic',    defaultUnlocked: false }
 ];
 
 /* ==================== DISTINCT COMPLETE OUTFITS ==================== */
@@ -887,6 +908,112 @@ function drawMetalWeapon(ctx, shape, mCol, t) {
     ctx.arc(-3.2, -6 + bob, 2.2, 0, Math.PI * 2);
     ctx.arc(2.5, -2 + bob, 1.5, 0, Math.PI * 2);
     ctx.fill();
+
+  } else if (shape === 'zengetsu_long') {
+    const w1 = Math.sin(t * 0.14) * 5;
+    const w2 = Math.cos(t * 0.12 + 1.2) * 7;
+    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-1, 13);
+    ctx.bezierCurveTo(4 + w1, 19, -6 + w2, 26, 3 - w1, 34);
+    ctx.stroke();
+    ctx.fillStyle = '#f1f5f9'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.4;
+    ctx.fillRect(-3.5, 2, 5, 11); ctx.strokeRect(-3.5, 2, 5, 11);
+    ctx.fillStyle = '#090d16';
+    ctx.beginPath();
+    ctx.moveTo(-2.5, 2); ctx.lineTo(2.5, 2); ctx.lineTo(2, -26); ctx.lineTo(-2.5, -30); ctx.lineTo(-9, -12); ctx.lineTo(-6, 1);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.moveTo(-2.5, -30); ctx.lineTo(-9, -12); ctx.lineTo(-6, 1); ctx.lineTo(-4, 0); ctx.lineTo(-6.5, -11); ctx.lineTo(-1.2, -27);
+    ctx.closePath(); ctx.fill();
+
+  } else if (shape === 'wado_ichimonji') {
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.moveTo(-2.2, 10); ctx.quadraticCurveTo(-4, -12, 0.5, -28); ctx.lineTo(2.5, -25); ctx.quadraticCurveTo(-0.5, -12, 1.5, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#facc15'; ctx.fillRect(-5.5, 9, 10, 2.5); ctx.strokeRect(-5.5, 9, 10, 2.5);
+
+  } else if (shape === 'sandai_kitetsu') {
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.moveTo(-2.2, 10); ctx.quadraticCurveTo(-4.2, -12, 0.5, -28); ctx.lineTo(2.5, -25); ctx.quadraticCurveTo(-0.5, -12, 1.5, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-1.8, 8); ctx.lineTo(-2.5, -8); ctx.lineTo(-1.2, -24); ctx.stroke();
+    ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#090d16';
+    ctx.fillRect(-5, 9, 9, 2.5); ctx.strokeRect(-5, 9, 9, 2.5);
+
+  } else if (shape === 'yubashiri') {
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.moveTo(-2.0, 10); ctx.quadraticCurveTo(-3.8, -12, 0.5, -27); ctx.lineTo(2.4, -24); ctx.quadraticCurveTo(-0.4, -12, 1.4, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.fillRect(-5.5, 9, 10, 2.2); ctx.strokeRect(-5.5, 9, 10, 2.2);
+
+  } else if (shape === 'shusui') {
+    ctx.fillStyle = '#090d16'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-2.4, 10); ctx.quadraticCurveTo(-4.4, -12, 0.5, -28); ctx.lineTo(2.8, -25); ctx.quadraticCurveTo(-0.5, -12, 1.8, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#b91c1c'; ctx.strokeStyle = '#facc15';
+    ctx.beginPath(); ctx.arc(-1, 10, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  } else if (shape === 'enma_zoro') {
+    ctx.fillStyle = '#f1f5f9'; ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-2.4, 10); ctx.quadraticCurveTo(-4.4, -12, 0.5, -28); ctx.lineTo(2.8, -25); ctx.quadraticCurveTo(-0.5, -12, 1.8, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#7e22ce'; ctx.strokeStyle = '#facc15';
+    ctx.fillRect(-5.5, 9, 10, 2.5); ctx.strokeRect(-5.5, 9, 10, 2.5);
+
+  } else if (shape === 'saber_jedi' || shape === 'saber_sith' || shape === 'saber_curved' || shape === 'saber_double' || shape === 'saber_assassin') {
+    const isSith = shape === 'saber_sith';
+    const isCurved = shape === 'saber_curved';
+    const isDouble = shape === 'saber_double';
+    const isAssassin = shape === 'saber_assassin';
+    const coreCol = isSith ? '#ef4444' : isDouble ? '#22c55e' : isAssassin ? '#c084fc' : '#38bdf8';
+
+    ctx.save();
+    ctx.shadowColor = coreCol; ctx.shadowBlur = 8;
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-1, -4); ctx.lineTo(-1, -28); ctx.stroke();
+    ctx.strokeStyle = coreCol; ctx.lineWidth = 4.4; ctx.globalAlpha = 0.55;
+    ctx.beginPath(); ctx.moveTo(-1, -4); ctx.lineTo(-1, -28); ctx.stroke();
+    ctx.globalAlpha = 1;
+    if (isSith) {
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-7, -2); ctx.lineTo(5, -2); ctx.stroke();
+    }
+    if (isDouble) {
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(-1, 14); ctx.lineTo(-1, 30); ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.fillStyle = isAssassin ? '#18181b' : '#94a3b8';
+    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.4;
+    if (isCurved) {
+      ctx.beginPath(); ctx.moveTo(-3, -4); ctx.quadraticCurveTo(3, 4, -2, 13); ctx.lineTo(2, 13); ctx.quadraticCurveTo(6, 4, 1, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillRect(-3.2, -4, 4.5, 17); ctx.strokeRect(-3.2, -4, 4.5, 17);
+    }
+
+  } else if (shape === 'wrist_assassin' || shape === 'wrist_twin_claw' || shape === 'wrist_plasma') {
+    ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(-7, 2, 11, 8, 2); ctx.fill(); ctx.stroke();
+    if (shape === 'wrist_twin_claw') {
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.moveTo(4, 2); ctx.lineTo(18, -2); ctx.lineTo(4, 5); ctx.moveTo(4, 6); ctx.lineTo(18, 8); ctx.lineTo(4, 9); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillStyle = shape === 'wrist_plasma' ? '#38bdf8' : '#e2e8f0';
+      ctx.beginPath(); ctx.moveTo(4, 3); ctx.lineTo(20, 6); ctx.lineTo(4, 9); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+  } else if (shape === 'staff_elder_v2' || shape === 'wand_phoenix' || shape === 'wand_starfall') {
+    const col = shape === 'wand_phoenix' ? '#991b1b' : shape === 'wand_starfall' ? '#3b0764' : '#451a03';
+    const tip = shape === 'wand_phoenix' ? '#f97316' : shape === 'wand_starfall' ? '#fde047' : '#fef08a';
+    ctx.fillStyle = col; ctx.fillRect(-2.2, -16, 2.8, 34); ctx.strokeRect(-2.2, -16, 2.8, 34);
+    ctx.fillStyle = tip; ctx.beginPath(); ctx.arc(-0.8, -19, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  } else if (shape === 'staff_astral_v2' || shape === 'staff_pyre_v2' || shape === 'staff_frost_v2' || shape === 'rod_archmage_void') {
+    const shaftCol = shape === 'staff_pyre_v2' ? '#78350f' : shape === 'staff_frost_v2' ? '#cbd5e1' : '#312e81';
+    const orbCol = shape === 'staff_pyre_v2' ? '#f97316' : shape === 'staff_frost_v2' ? '#38bdf8' : '#c084fc';
+    ctx.fillStyle = shaftCol; ctx.fillRect(-2.2, -16, 3.0, 36); ctx.strokeRect(-2.2, -16, 3.0, 36);
+    ctx.fillStyle = orbCol; ctx.beginPath(); ctx.arc(-0.7, -21, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(-0.7, -21, 9, 2.8, -0.35, 0, Math.PI * 2); ctx.stroke();
   }
 
   ctx.restore();
