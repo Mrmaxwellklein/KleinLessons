@@ -4,13 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Unit 4 Lesson 6: Doppler Effect &amp; Unit Review Studio</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <!-- KaTeX for Math Rendering -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" onload="if(window.renderMathSafe) renderMathSafe()"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="if(window.renderMathSafe) renderMathSafe()"></script>
@@ -22,8 +19,6 @@
       color: #0f172a;
       overflow-x: hidden;
     }
-
-    /* Handwritten Notebook Paper Styling */
     .notebook-card {
       background-color: #fffef7;
       background-image: linear-gradient(to bottom, transparent 27px, #e2e8f0 28px);
@@ -31,72 +26,43 @@
       border-left: 4px solid #f43f5e;
       box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.06);
     }
-
-    /* Reward Animations for Correct Answers */
     @keyframes correctCardPop {
       0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
       40% { transform: scale(1.015); box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
       100% { transform: scale(1); box-shadow: 0 4px 14px -2px rgba(16, 185, 129, 0.25); }
     }
-    .reward-pulse {
-      animation: correctCardPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* "What's Next?" Spotlight Ring Animation */
+    .reward-pulse { animation: correctCardPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     @keyframes nextStepSpotlight {
       0% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.85), 0 0 0 4px rgba(245, 158, 11, 0.85); }
       50% { box-shadow: 0 0 0 14px rgba(20, 184, 166, 0), 0 0 0 5px rgba(245, 158, 11, 1); }
       100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0), 0 0 0 4px rgba(245, 158, 11, 0.5); }
     }
-    .next-step-highlight {
-      animation: nextStepSpotlight 1.25s ease-out 2;
-      border-radius: 1rem;
-      position: relative;
-      z-index: 15;
-    }
-
+    .next-step-highlight { animation: nextStepSpotlight 1.25s ease-out 2; border-radius: 1rem; position: relative; z-index: 15; }
     @keyframes floatBadgeUp {
       0% { opacity: 0; transform: translateY(8px) scale(0.85); }
       25% { opacity: 1; transform: translateY(-6px) scale(1.08); }
       80% { opacity: 1; transform: translateY(-18px) scale(1); }
       100% { opacity: 0; transform: translateY(-28px) scale(0.95); }
     }
-    .floating-reward-badge {
-      position: fixed;
-      z-index: 9998;
-      pointer-events: none;
-      animation: floatBadgeUp 1.15s ease-out forwards;
-    }
-
-    /* Balerion Kitty Animations */
+    .floating-reward-badge { position: fixed; z-index: 9998; pointer-events: none; animation: floatBadgeUp 1.15s ease-out forwards; }
     @keyframes kittyBounce {
       0%, 100% { transform: translateY(0) scale(1); }
       35% { transform: translateY(-14px) scale(1.05); }
       65% { transform: translateY(-5px) scale(1.02); }
     }
-    .kitty-happy-bounce {
-      animation: kittyBounce 0.6s ease-in-out 2;
-    }
-
+    .kitty-happy-bounce { animation: kittyBounce 0.6s ease-in-out 2; }
     @keyframes kittySadDroop {
       0%, 100% { transform: translateY(0) rotate(0deg); }
       25% { transform: translateY(4px) rotate(-3deg); }
       75% { transform: translateY(4px) rotate(3deg); }
     }
-    .kitty-sad-shake {
-      animation: kittySadDroop 0.5s ease-in-out 2;
-    }
-
+    .kitty-sad-shake { animation: kittySadDroop 0.5s ease-in-out 2; }
     @keyframes kibbleDrop {
       0% { opacity: 0; transform: translateY(-38px) scale(0.6); }
       60% { opacity: 1; transform: translateY(4px) scale(1.05); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .kibble-pebble-drop {
-      animation: kibbleDrop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* Hoverable / Tappable Vocabulary Terms */
+    .kibble-pebble-drop { animation: kibbleDrop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .vocab-term {
       border-bottom: 2px dashed #0d9488;
       background-color: rgba(20, 184, 166, 0.08);
@@ -108,154 +74,72 @@
       transition: all 0.15s ease;
       display: inline-block;
     }
-    .vocab-term:hover, .vocab-term:focus {
-      background-color: #0d9488;
-      color: #ffffff;
-      outline: none;
-    }
-
-    /* Chunk Panel Transitions */
-    .chunk-panel {
-      display: none;
-      animation: fadeSlideIn 0.28s ease-out;
-    }
-    .chunk-panel.active {
-      display: block;
-    }
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Custom Sliders */
-    input[type=range] {
-      -webkit-appearance: none;
-      background: transparent;
-    }
-    input[type=range]::-webkit-slider-runnable-track {
-      height: 8px;
-      border-radius: 999px;
-      background: #cbd5e1;
-    }
+    .vocab-term:hover, .vocab-term:focus { background-color: #0d9488; color: #ffffff; outline: none; }
+    .chunk-panel { display: none; animation: fadeSlideIn 0.28s ease-out; }
+    .chunk-panel.active { display: block; }
+    @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    input[type=range] { -webkit-appearance: none; background: transparent; }
+    input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: #cbd5e1; }
     input[type=range]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      height: 20px;
-      width: 20px;
-      border-radius: 50%;
-      background: #0d9488;
-      border: 2px solid #ffffff;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
-      margin-top: -6px;
-      cursor: pointer;
+      -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%;
+      background: #0d9488; border: 2px solid #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+      margin-top: -6px; cursor: pointer;
     }
-
-    /* Collapsible Top Header Transitions */
-    #main-header {
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-    }
-    #main-header.header-minimized {
-      transform: translateY(-100%);
-      opacity: 0;
-      pointer-events: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-    }
-    #minimized-header-pill {
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-    }
-
-    /* Print Handout Preview vs Actual Browser Print */
-    #print-studio-container {
-      display: none;
-    }
-
+    #main-header { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease; }
+    #main-header.header-minimized { transform: translateY(-100%); opacity: 0; pointer-events: none; position: fixed; top: 0; left: 0; right: 0; }
+    #print-studio-container { display: none; }
     @media print {
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-        margin: 0;
-        padding: 0;
-      }
-      #interactive-app, #vocab-tooltip, #print-modal-controls, #checkin-modal, #confetti-canvas, #minimized-header-pill, #whats-next-dock {
-        display: none !important;
-      }
-      #print-studio-container {
-        display: block !important;
-        position: static !important;
-        width: 100% !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-      }
-      .print-page-break {
-        page-break-before: always;
-      }
-      .no-print {
-        display: none !important;
-      }
+      body { background: #ffffff !important; color: #000000 !important; margin: 0; padding: 0; }
+      #interactive-app, #vocab-tooltip, #print-modal-controls, #checkin-modal, #confetti-canvas, #minimized-header-pill, #whats-next-dock { display: none !important; }
+      #print-studio-container { display: block !important; position: static !important; width: 100% !important; box-shadow: none !important; padding: 0 !important; }
+      .print-page-break { page-break-before: always; }
+      .no-print { display: none !important; }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-24">
-
-  <!-- Confetti Overlay Canvas -->
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[9990]"></canvas>
 
-  <!-- ===================================================================== -->
-  <!-- STUDENT SIGN-IN MODAL (Persists in localStorage)                      -->
-  <!-- ===================================================================== -->
+  <!-- Check-In Modal -->
   <div id="checkin-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5">
       <div class="flex items-center gap-3">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-indigo-600 flex items-center justify-center text-white text-2xl shadow-md">
-          🚑
-        </div>
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-indigo-600 flex items-center justify-center text-white text-2xl shadow-md">🚑</div>
         <div>
           <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Unit 4 • Lesson 6 Studio</span>
           <h2 class="text-xl font-extrabold text-slate-900">Student Check-In</h2>
         </div>
       </div>
-
       <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-        Enter your name and class period to save your progress, feed <strong>Balerion the Physics Kitty</strong> in the Unit Review game, and log your Exit Ticket score!
+        Enter your name and class period to save your progress, feed <strong>Balerion the Physics Kitty</strong>, and log your Exit Ticket score.
       </p>
-
       <div class="space-y-3">
         <div>
           <label for="checkin-name" class="block text-xs font-bold text-slate-800 mb-1">First &amp; Last Name *</label>
-          <input type="text" id="checkin-name" onkeydown="if(event.key==='Enter') completeStudentCheckIn()" placeholder="e.g., Jordan Rivera" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+          <input type="text" id="checkin-name" onkeydown="if(event.key==='Enter') completeStudentCheckIn()" placeholder="e.g., Jordan Rivera" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-teal-500 outline-none">
         </div>
         <div>
           <label for="checkin-period" class="block text-xs font-bold text-slate-800 mb-1">Class Period *</label>
-          <select id="checkin-period" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+          <select id="checkin-period" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium bg-white focus:ring-2 focus:ring-teal-500 outline-none">
             <option value="">Select your class period...</option>
-            <option value="Period 1">Period 1</option>
-            <option value="Period 2">Period 2</option>
-            <option value="Period 3">Period 3</option>
-            <option value="Period 4">Period 4</option>
-            <option value="Period 5">Period 5</option>
-            <option value="Period 6">Period 6</option>
-            <option value="Period 7">Period 7</option>
-            <option value="Period 8">Period 8</option>
+            <option value="Period 1">Period 1</option><option value="Period 2">Period 2</option>
+            <option value="Period 3">Period 3</option><option value="Period 4">Period 4</option>
+            <option value="Period 5">Period 5</option><option value="Period 6">Period 6</option>
+            <option value="Period 7">Period 7</option><option value="Period 8">Period 8</option>
           </select>
         </div>
       </div>
-
       <div id="checkin-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
         Please enter both your full name and class period to start.
       </div>
-
       <button onclick="completeStudentCheckIn()" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-md transition">
         Start Lesson 6 Studio →
       </button>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- FLOATING VOCABULARY DEFINITION TOOLTIP                                -->
-  <!-- ===================================================================== -->
-  <div id="vocab-tooltip" role="tooltip" class="hidden fixed z-50 max-w-xs bg-slate-900 text-white text-xs rounded-xl shadow-2xl border border-teal-500/40 p-3.5 pointer-events-none transition-opacity duration-150">
+  <!-- Vocab Tooltip -->
+  <div id="vocab-tooltip" role="tooltip" class="hidden fixed z-50 max-w-xs bg-slate-900 text-white text-xs rounded-xl shadow-2xl border border-teal-500/40 p-3.5 pointer-events-none">
     <div class="flex items-center justify-between gap-2 mb-1">
       <span id="vocab-title" class="font-bold text-teal-300 text-sm">Term</span>
       <span id="vocab-symbol" class="font-mono text-[11px] bg-slate-800 px-1.5 py-0.5 rounded text-amber-300">Symbol</span>
@@ -264,216 +148,121 @@
     <div id="vocab-unit" class="mt-1.5 text-[11px] text-slate-400 font-mono"></div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- FLOATING "WHAT'S NEXT?" SMART STUDENT GUIDE DOCK                      -->
-  <!-- ===================================================================== -->
+  <!-- Floating What's Next Dock -->
   <div id="whats-next-dock" class="fixed bottom-4 right-4 z-40 max-w-sm flex flex-col items-end gap-2">
     <div id="whats-next-toast" class="hidden bg-slate-900/95 backdrop-blur-md text-white text-xs rounded-2xl p-3.5 shadow-2xl border border-amber-400/60 max-w-xs space-y-1">
       <div class="flex items-center justify-between gap-2">
-        <span class="font-extrabold text-amber-300 uppercase tracking-wider text-[10px]" id="wn-toast-badge">Step 1 of 6</span>
+        <span class="font-extrabold text-amber-300 uppercase tracking-wider text-[10px]" id="wn-toast-badge">Step 1 of 5</span>
         <button onclick="document.getElementById('whats-next-toast').classList.add('hidden')" class="text-slate-400 hover:text-white text-xs">✕</button>
       </div>
       <div id="wn-toast-text" class="text-slate-100 leading-snug font-medium"></div>
     </div>
-
     <div class="flex items-center gap-2 bg-slate-900/95 backdrop-blur-md p-1.5 pl-3.5 rounded-full shadow-2xl border border-slate-700">
       <div class="text-left">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-teal-300" id="wn-progress-label">0/6 Steps Done</div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-teal-300" id="wn-progress-label">0/5 Steps Done</div>
         <div class="text-[11px] font-semibold text-slate-300 truncate max-w-[140px] sm:max-w-[180px]" id="wn-next-short">1. Live Ambulance &amp; Prediction</div>
       </div>
-      <button onclick="triggerWhatsNext()" id="whats-next-btn" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-teal-400 hover:from-amber-300 hover:to-teal-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md transition flex items-center gap-1.5 shrink-0">
-        <span>What's Next?</span>
-        <span>👉</span>
+      <button onclick="triggerWhatsNext()" id="whats-next-btn" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-teal-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md transition flex items-center gap-1.5 shrink-0">
+        <span>What's Next?</span><span>👉</span>
       </button>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- FLOATING MINIMIZED TOP BAR RESTORE PILL                               -->
-  <!-- ===================================================================== -->
-  <div id="minimized-header-pill" class="hidden fixed top-2.5 right-3 z-40 flex items-center gap-1.5 bg-slate-900/95 backdrop-blur-md text-white px-3 py-1.5 rounded-full shadow-xl border border-slate-700/90">
+  <!-- Minimized Header Pill -->
+  <div id="minimized-header-pill" class="hidden fixed top-2.5 right-3 z-40 flex items-center gap-1.5 bg-slate-900/95 text-white px-3 py-1.5 rounded-full shadow-xl border border-slate-700/90">
     <span id="mini-pill-step" class="text-[11px] font-bold text-teal-300 pl-1">Step 1/4</span>
     <span class="text-slate-600">•</span>
-    <button onclick="toggleFormulaDrawer(true)" class="px-2 py-1 rounded-full hover:bg-slate-800 text-xs font-semibold text-slate-200 transition" title="Show Bar & Formula Card">
-      📐
-    </button>
-    <button onclick="toggleHeaderMinimize(false)" class="px-2.5 py-1 rounded-full bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold transition flex items-center gap-1 shadow-sm" title="Expand Top Navigation Bar">
-      <span>Show Bar</span>
-      <span>▾</span>
-    </button>
+    <button onclick="toggleFormulaDrawer(true)" class="px-2 py-1 rounded-full hover:bg-slate-800 text-xs font-semibold text-slate-200">📐</button>
+    <button onclick="toggleHeaderMinimize(false)" class="px-2.5 py-1 rounded-full bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold">Show Bar ▾</button>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MAIN INTERACTIVE STUDENT LESSON SHELL                                 -->
-  <!-- ===================================================================== -->
   <div id="interactive-app" class="flex-1 flex flex-col">
-
-    <!-- Top Navigation & Utility Bar -->
     <header id="main-header" class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow-md">
       <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <!-- Lesson Identity -->
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-indigo-500 flex items-center justify-center font-extrabold text-slate-950 text-lg shadow-inner">
-            f′
-          </div>
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-indigo-500 flex items-center justify-center font-extrabold text-slate-950 text-lg">f′</div>
           <div>
             <div class="text-[11px] uppercase tracking-wider font-bold text-teal-300">Unit 4: Pendulums, Waves &amp; Sound • Lesson 6</div>
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Moving Sources (Doppler Effect) &amp; Unit Review Studio</h1>
           </div>
         </div>
-
-        <!-- Student Badge, Sound Toggle, Formula Card & Print Notes -->
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openCheckInModal()" title="Click to update your name or period" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5">
+          <button onclick="openCheckInModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span id="header-student-badge">Guest Student</span>
             <span class="text-slate-400 text-[10px]">✎</span>
           </button>
-
-          <button id="sound-toggle-btn" onclick="toggleSoundFX()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-700 transition flex items-center gap-1" title="Toggle sound effects">
-            <span id="sound-icon">🔊</span>
-            <span id="sound-label" class="hidden sm:inline">Sound On</span>
+          <button id="sound-toggle-btn" onclick="toggleSoundFX()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-700 flex items-center gap-1">
+            <span id="sound-icon">🔊</span><span id="sound-label" class="hidden sm:inline">Sound On</span>
           </button>
-
-          <button onclick="toggleFormulaDrawer()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition flex items-center gap-1.5">
-            <span>📐</span>
-            <span class="hidden md:inline">Unit 4 Formula Card</span>
+          <button onclick="toggleFormulaDrawer()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700">
+            📐 <span class="hidden md:inline">Formula Card</span>
           </button>
-
-          <button onclick="openPrintStudio('all')" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
-            <span>🖨️</span>
-            <span class="hidden sm:inline">Print Unit 4 Cheat-Sheet</span>
-            <span class="sm:hidden">PDF</span>
+          <button onclick="openPrintStudio('all')" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-bold">
+            🖨️ <span class="hidden sm:inline">Print Cheat-Sheet</span>
           </button>
-
-          <button onclick="toggleHeaderMinimize(true)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold border border-slate-700 transition flex items-center gap-1" title="Slide top bar up for extra workspace room">
-            <span>▴</span>
-            <span class="hidden lg:inline">Hide Bar</span>
+          <button onclick="toggleHeaderMinimize(true)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700">
+            ▴ <span class="hidden lg:inline">Hide Bar</span>
           </button>
         </div>
       </div>
 
-      <!-- Collapsible Full Unit 4 Formula & Variable Reference Drawer -->
       <div id="formula-drawer" class="hidden bg-slate-800/95 border-t border-slate-700 px-4 py-3.5">
         <div class="max-w-6xl mx-auto space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div class="bg-slate-900/90 p-3 rounded-xl border border-teal-500/40">
               <div class="text-teal-300 font-bold mb-1">Doppler Effect</div>
-              <div class="text-xs font-mono text-white leading-relaxed">
-                Toward: $f' = \frac{f \cdot v}{v - v_s}$<br>
-                Away: $f' = \frac{f \cdot v}{v + v_s}$
-              </div>
-              <div class="text-slate-300 mt-1 text-[11px]">Toward = squished waves = <strong>higher pitch</strong>. Away = stretched = <strong>lower pitch</strong>.</div>
+              <div class="font-mono text-white">Toward: $f' = \frac{f \cdot v}{v - v_s}$<br>Away: $f' = \frac{f \cdot v}{v + v_s}$</div>
             </div>
-
             <div class="bg-slate-900/90 p-3 rounded-xl border border-indigo-500/40">
               <div class="text-indigo-300 font-bold mb-1">Pendulums</div>
-              <div class="text-xs font-mono text-white leading-relaxed">
-                $T = 2\pi\sqrt{\frac{L}{g}}$ &nbsp;|&nbsp; $L = \frac{g T^2}{4\pi^2}$
-              </div>
-              <div class="text-slate-300 mt-1 text-[11px]">Convert cm → m ($L_{\text{m}} = L_{\text{cm}} \div 100$). Greatest accel at <strong>crest/trough</strong>; greatest speed at <strong>zero</strong>.</div>
+              <div class="font-mono text-white">$T = 2\pi\sqrt{\frac{L}{g}}$ &nbsp;|&nbsp; $L = \frac{g T^2}{4\pi^2}$</div>
             </div>
-
             <div class="bg-slate-900/90 p-3 rounded-xl border border-amber-500/40">
-              <div class="text-amber-300 font-bold mb-1">Wave Speed &amp; Quakes</div>
-              <div class="text-xs font-mono text-white leading-relaxed">
-                v = f · λ → f = <span class="inline-flex flex-col items-center align-middle mx-0.5 text-[0.9em] leading-tight"><span class="border-b border-current px-1">v</span><span class="px-1">λ</span></span>
-              </div>
-              <div class="text-slate-300 mt-1 text-[11px]">Sound fastest in <strong>solids</strong> (close particles + strong bonds). <strong>P wave</strong> arrives 1st.</div>
+              <div class="text-amber-300 font-bold mb-1">Wave Speed</div>
+              <div class="font-mono text-white">$v = f\lambda \rightarrow f = \frac{v}{\lambda}$</div>
             </div>
-
             <div class="bg-slate-900/90 p-3 rounded-xl border border-rose-500/40">
-              <div class="text-rose-300 font-bold mb-1">Reflection (Mirrors)</div>
-              <div class="text-xs font-mono text-white leading-relaxed">
-                θ<sub>r</sub> = θ<sub>i</sub><br>
-                θ<sub>normal</sub> = 90° − θ<sub>surface</sub>
-              </div>
-              <div class="text-slate-300 mt-1 text-[11px]">Always measure angles from the dashed <strong>Normal line</strong> (perpendicular to mirror).</div>
+              <div class="text-rose-300 font-bold mb-1">Reflection</div>
+              <div class="font-mono text-white">$\theta_r = \theta_i$ &nbsp;|&nbsp; $90^\circ - \theta_{\text{surf}}$</div>
             </div>
           </div>
-
-          <!-- Complete Variable Definitions Legend -->
           <div class="bg-slate-950/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-[11px] text-slate-200 flex flex-wrap gap-x-4 gap-y-1.5">
-            <span class="font-extrabold text-teal-300 uppercase tracking-wider mr-1">Variable Key:</span>
-            <span><strong class="font-mono text-amber-300">f′</strong> = observed frequency / pitch heard (Hz)</span>
-            <span><strong class="font-mono text-amber-300">f</strong> = source true frequency (Hz)</span>
-            <span><strong class="font-mono text-amber-300">v</strong> = speed of sound in air = <strong>343 m/s</strong></span>
-            <span><strong class="font-mono text-amber-300">v<sub>s</sub></strong> = speed of moving source (m/s)</span>
-            <span><strong class="font-mono text-amber-300">λ</strong> = wavelength (m)</span>
-            <span><strong class="font-mono text-amber-300">T</strong> = period / time for 1 swing (s)</span>
-            <span><strong class="font-mono text-amber-300">L</strong> = pendulum length (m; cm ÷ 100)</span>
-            <span><strong class="font-mono text-amber-300">g</strong> = gravity (Earth 9.8 N/kg, Moon 1.6 N/kg)</span>
-            <span><strong class="font-mono text-amber-300">θ<sub>i</sub>, θ<sub>r</sub></strong> = incident &amp; reflected angles from Normal (°)</span>
-          </div>
-              <div class="text-slate-300 mt-1 text-[11px]">Sound fastest in <strong>solids</strong> (close particles + strong bonds). <strong>P wave</strong> arrives 1st.</div>
-            </div>
-
-            <div class="bg-slate-900/90 p-3 rounded-xl border border-rose-500/40">
-              <div class="text-rose-300 font-bold mb-1">Reflection (Mirrors)</div>
-              <div class="text-xs font-mono text-white leading-relaxed">
-                $\theta_r = \theta_i$<br>
-                $\theta_{\text{normal}} = 90^\circ - \theta_{\text{surface}}$
-              </div>
-              <div class="text-slate-300 mt-1 text-[11px]">Always measure angles from the dashed <strong>Normal line</strong> (perpendicular to mirror).</div>
-            </div>
-          </div>
-
-          <!-- Complete Variable Definitions Legend -->
-          <div class="bg-slate-950/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-[11px] text-slate-200 flex flex-wrap gap-x-4 gap-y-1.5">
-            <span class="font-extrabold text-teal-300 uppercase tracking-wider mr-1">Variable Key:</span>
-            <span><strong class="font-mono text-amber-300">$f'$</strong> = observed frequency / pitch heard (Hz)</span>
-            <span><strong class="font-mono text-amber-300">$f$</strong> = source true frequency (Hz)</span>
-            <span><strong class="font-mono text-amber-300">$v$</strong> = speed of sound in air = <strong>343 m/s</strong></span>
-            <span><strong class="font-mono text-amber-300">$v_s$</strong> = speed of moving source (m/s)</span>
-            <span><strong class="font-mono text-amber-300">$\lambda$</strong> = wavelength (m)</span>
-            <span><strong class="font-mono text-amber-300">$T$</strong> = period / time for 1 swing (s)</span>
-            <span><strong class="font-mono text-amber-300">$L$</strong> = pendulum length (m; cm $\div$ 100)</span>
-            <span><strong class="font-mono text-amber-300">$g$</strong> = gravity (Earth 9.8 N/kg, Moon 1.6 N/kg)</span>
-            <span><strong class="font-mono text-amber-300">$\theta$</strong> = angle measured from the normal (°)</span>
+            <span class="font-extrabold text-teal-300 uppercase tracking-wider">Variable Key:</span>
+            <span><strong class="font-mono text-amber-300">$f'$</strong> = heard pitch (Hz)</span>
+            <span><strong class="font-mono text-amber-300">$f$</strong> = source freq (Hz)</span>
+            <span><strong class="font-mono text-amber-300">$v$</strong> = 343 m/s</span>
+            <span><strong class="font-mono text-amber-300">$v_s$</strong> = source speed (m/s)</span>
+            <span><strong class="font-mono text-amber-300">$g$</strong> = 9.8 N/kg (Earth), 1.6 (Moon)</span>
           </div>
         </div>
       </div>
 
-      <!-- Streamlined 4-Chunk Stepper Navigation -->
       <nav aria-label="Lesson Steps" class="bg-slate-950/60 border-t border-slate-800/80 overflow-x-auto">
         <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-1.5 min-w-max">
-          <button onclick="goToChunk(1)" id="tab-1" class="step-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition">
-            1. Live Ambulance &amp; Do Now
-          </button>
-          <button onclick="goToChunk(2)" id="tab-2" class="step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
-            2. Dual-Perspective Doppler Lab
-          </button>
-          <button onclick="goToChunk(3)" id="tab-3" class="step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
-            3. 🐈‍⬛ Feed Balerion Unit Review Game
-          </button>
-          <button onclick="goToChunk(4)" id="tab-4" class="step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
-            4. Lesson 6 Exit Ticket (Mock Test)
-          </button>
+          <button onclick="goToChunk(1)" id="tab-1" class="step-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition">1. Live Ambulance &amp; Do Now</button>
+          <button onclick="goToChunk(2)" id="tab-2" class="step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">2. Dual-Perspective Doppler Lab</button>
+          <button onclick="goToChunk(3)" id="tab-3" class="step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">3. 🐈‍⬛ Feed Balerion Game</button>
+          <button onclick="goToChunk(4)" id="tab-4" class="step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">4. Lesson 6 Exit Ticket</button>
         </div>
       </nav>
     </header>
 
-    <!-- Main Chunked Content Area -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
-
-      <!-- Learning Targets & Vocab Banner -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="space-y-1">
           <div class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Today's Learning Targets</div>
           <ul class="text-xs sm:text-sm text-slate-700 space-y-0.5">
-            <li>🎯 <strong>Target 1:</strong> Find the <span class="vocab-term" tabindex="0" data-vocab="observedfreq">heard pitch ($f'$)</span> when a sound source moves toward or away from you (<span class="vocab-term" tabindex="0" data-vocab="doppler">Doppler effect</span>).</li>
-            <li>🎯 <strong>Target 2:</strong> Master all 8 Unit 4 test question types by feeding <strong>Balerion the Physics Kitty</strong> and acing the mini mock test!</li>
+            <li>🎯 <strong>Target 1:</strong> Calculate <span class="vocab-term" tabindex="0" data-vocab="observedfreq">heard pitch ($f'$)</span> during the <span class="vocab-term" tabindex="0" data-vocab="doppler">Doppler effect</span>.</li>
+            <li>🎯 <strong>Target 2:</strong> Master all 8 Unit 4 skills by feeding <strong>Balerion</strong> and finishing the Exit Ticket.</li>
           </ul>
         </div>
-        <div class="shrink-0 bg-teal-50 border border-teal-200 rounded-xl px-3.5 py-2.5 text-xs text-teal-900 space-y-1">
-          <div><span class="font-bold">💡 Guided Path:</span> Click <button onclick="triggerWhatsNext()" class="underline font-extrabold text-teal-800">What's Next? 👉</button> anytime!</div>
-          <div>Open <button onclick="toggleFormulaDrawer(true)" class="underline font-bold text-teal-700 hover:text-teal-900">Formula Card</button> for all variables or print the <button onclick="openPrintStudio('all')" class="underline font-bold text-teal-700 hover:text-teal-900">Cheat-Sheet</button>.</div>
+        <div class="shrink-0 bg-teal-50 border border-teal-200 rounded-xl px-3.5 py-2.5 text-xs text-teal-900">
+          Click <button onclick="triggerWhatsNext()" class="underline font-extrabold">What's Next? 👉</button> or open the <button onclick="openPrintStudio('all')" class="underline font-bold">Cheat-Sheet</button>.
         </div>
       </div>
 
-      <!-- =================================================================== -->
-      <!-- CHUNK 1: ANCHOR PHENOMENON & LIVE DOPPLER AMBULANCE SCENE           -->
-      <!-- =================================================================== -->
+      <!-- CHUNK 1 -->
       <section id="chunk-1" class="chunk-panel active space-y-6">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -485,88 +274,51 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- Live Ambulance Wavefront Bunching Canvas + Sliders + Live Sound -->
-            <div class="lg:col-span-6 bg-slate-950 rounded-2xl p-4 text-white border border-slate-800 shadow-inner space-y-3">
+            <div class="lg:col-span-8 bg-slate-950 rounded-2xl p-4 text-white border border-slate-800 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span class="font-bold text-teal-300">Live <span class="vocab-term" tabindex="0" data-vocab="wavefront">Wavefront</span> &amp; Real-Time Audio</span>
                 <div class="flex items-center gap-1.5">
-                  <button onclick="toggleLiveAmbulanceAudio()" id="live-siren-btn" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition">
-                    🔇 Start Live Siren
-                  </button>
-                  <button onclick="toggleAnchorPlay()" id="anchor-play-btn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">
-                    ⏸ Pause
-                  </button>
-                  <button onclick="reverseAmbulanceDirection()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold" title="Flip driving direction">
-                    ⇄ Flip
-                  </button>
+                  <button onclick="toggleLiveAmbulanceAudio()" id="live-siren-btn" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">🔇 Start Live Siren</button>
+                  <button onclick="toggleAnchorPlay()" id="anchor-play-btn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">⏸ Pause</button>
+                  <button onclick="reverseAmbulanceDirection()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">⇄ Flip</button>
                 </div>
               </div>
-
-              <canvas id="anchorCanvas" class="w-full h-56 rounded-xl bg-slate-900 block"></canvas>
-
-              <!-- Live Pitch Readout Bar -->
+              <canvas id="anchorCanvas" class="w-full h-64 rounded-xl bg-slate-900 block"></canvas>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-mono">
-                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-700">
-                  <div class="text-[10px] text-slate-400 font-sans">Road Pos (x)</div>
-                  <div class="font-bold text-white text-xs sm:text-sm" id="amb-read-x">−60.0 m</div>
-                </div>
-                <div class="bg-slate-900/90 p-2 rounded-lg border border-indigo-500/40">
-                  <div class="text-[10px] text-indigo-300 font-sans">v<sub>radial</sub></div>
-                  <div class="font-bold text-indigo-300 text-xs sm:text-sm" id="amb-read-vr">+24.6 m/s</div>
-                </div>
-                <div class="bg-slate-900/90 p-2 rounded-lg border border-teal-500/40">
-                  <div class="text-[10px] text-teal-300 font-sans">Heard Pitch (f′)</div>
-                  <div class="font-extrabold text-teal-300 text-xs sm:text-sm" id="amb-read-obs">646.5 Hz</div>
-                </div>
-                <div class="bg-slate-900/90 p-2 rounded-lg border border-amber-500/40">
-                  <div class="text-[10px] text-amber-300 font-sans">Status</div>
-                  <div class="font-bold text-amber-300 text-[11px]" id="amb-read-status">Approaching ▲</div>
-                </div>
+                <div class="bg-slate-900 p-2 rounded-lg border border-slate-700"><div class="text-[10px] text-slate-400 font-sans">Road Pos (x)</div><div class="font-bold text-white" id="amb-read-x">−60.0 m</div></div>
+                <div class="bg-slate-900 p-2 rounded-lg border border-indigo-500/40"><div class="text-[10px] text-indigo-300 font-sans">v<sub>radial</sub></div><div class="font-bold text-indigo-300" id="amb-read-vr">+24.6 m/s</div></div>
+                <div class="bg-slate-900 p-2 rounded-lg border border-teal-500/40"><div class="text-[10px] text-teal-300 font-sans">Heard Pitch (f′)</div><div class="font-extrabold text-teal-300" id="amb-read-obs">646.5 Hz</div></div>
+                <div class="bg-slate-900 p-2 rounded-lg border border-amber-500/40"><div class="text-[10px] text-amber-300 font-sans">Status</div><div class="font-bold text-amber-300 text-[11px]" id="amb-read-status">Approaching ▲</div></div>
               </div>
+            </div>
 
-              <!-- Speed, Frequency & Road Path Distance (y_offset) Sliders -->
-              <div class="space-y-2.5 bg-slate-900/80 p-3 rounded-xl border border-slate-800 text-xs">
-                <div>
-                  <div class="flex justify-between font-bold mb-1">
-                    <span class="text-slate-300">Source Speed (v<sub>s</sub>)</span>
-                    <span id="amb-vs-val" class="font-mono text-teal-300">25 m/s</span>
-                  </div>
-                  <input type="range" id="amb-vs-slider" min="0" max="50" step="1" value="25" oninput="updateAmbulanceSliders()" class="w-full">
-                </div>
-                <div>
-                  <div class="flex justify-between font-bold mb-1">
-                    <span class="text-slate-300">True Siren Frequency (f)</span>
-                    <span id="amb-f-val" class="font-mono text-indigo-300">600 Hz</span>
-                  </div>
-                  <input type="range" id="amb-f-slider" min="300" max="1200" step="20" value="600" oninput="updateAmbulanceSliders()" class="w-full">
-                </div>
-                <div>
-                  <div class="flex justify-between font-bold mb-1">
-                    <span class="text-slate-300">Observer Distance from Road (y<sub>offset</sub>)</span>
-                    <span id="amb-y-val" class="font-mono text-amber-300">15 m (Mid)</span>
-                  </div>
-                  <input type="range" id="amb-y-slider" min="2" max="35" step="1" value="15" oninput="updateAmbulanceSliders()" class="w-full">
-                  <div class="flex gap-1.5 mt-1.5 text-[10px] font-mono">
-                    <button onclick="setRoadOffsetPreset(2)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">2 m Close Pass</button>
-                    <button onclick="setRoadOffsetPreset(15)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700">15 m Mid</button>
-                    <button onclick="setRoadOffsetPreset(35)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700">35 m Far</button>
-                  </div>
+            <div class="lg:col-span-4 bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-4 text-xs">
+              <div>
+                <div class="flex justify-between font-bold mb-1"><span class="text-slate-700">Source Speed (v<sub>s</sub>)</span><span id="amb-vs-val" class="font-mono text-teal-700">25 m/s</span></div>
+                <input type="range" id="amb-vs-slider" min="0" max="50" step="1" value="25" oninput="updateAmbulanceSliders()" class="w-full">
+              </div>
+              <div>
+                <div class="flex justify-between font-bold mb-1"><span class="text-slate-700">True Siren Freq (f)</span><span id="amb-f-val" class="font-mono text-indigo-700">600 Hz</span></div>
+                <input type="range" id="amb-f-slider" min="300" max="1200" step="20" value="600" oninput="updateAmbulanceSliders()" class="w-full">
+              </div>
+              <div>
+                <div class="flex justify-between font-bold mb-1"><span class="text-slate-700">Observer Offset (y)</span><span id="amb-y-val" class="font-mono text-amber-700">15 m (Mid)</span></div>
+                <input type="range" id="amb-y-slider" min="2" max="35" step="1" value="15" oninput="updateAmbulanceSliders()" class="w-full">
+                <div class="flex flex-wrap gap-1.5 mt-2 text-[10px] font-mono">
+                  <button onclick="setRoadOffsetPreset(2)" class="px-2 py-1 rounded bg-amber-100 text-amber-900 font-bold">2 m Close</button>
+                  <button onclick="setRoadOffsetPreset(15)" class="px-2 py-1 rounded bg-teal-100 text-teal-900 font-bold">15 m Mid</button>
+                  <button onclick="setRoadOffsetPreset(35)" class="px-2 py-1 rounded bg-indigo-100 text-indigo-900 font-bold">35 m Far</button>
                 </div>
               </div>
             </div>
           </div>
         </div>
-
         <div class="flex justify-end">
-          <button onclick="goToChunk(2)" class="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow transition">
-            Next: Dual-Perspective Doppler Lab →
-          </button>
+          <button onclick="goToChunk(2)" class="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow transition">Next: Dual-Perspective Doppler Lab →</button>
         </div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- CHUNK 2: DUAL-PERSPECTIVE DOPPLER LAB & G-U-E-S-S PRACTICE          -->
-      <!-- =================================================================== -->
+      <!-- CHUNK 2 -->
       <section id="chunk-2" class="chunk-panel space-y-6">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -575,69 +327,35 @@
               <h2 class="text-xl font-extrabold text-slate-900">See &amp; Hear the Doppler Shift</h2>
             </div>
             <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
-              <button onclick="setDopplerPerspective('car')" id="persp-btn-car" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-teal-600 text-white shadow-sm transition">
-                🚗 Locked-On (Driver)
-              </button>
-              <button onclick="setDopplerPerspective('side')" id="persp-btn-side" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">
-                🧍 Side of the Road
-              </button>
+              <button onclick="setDopplerPerspective('car')" id="persp-btn-car" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-teal-600 text-white transition">🚗 Locked-On (Driver)</button>
+              <button onclick="setDopplerPerspective('side')" id="persp-btn-side" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">🧍 Side of the Road</button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <div class="lg:col-span-7 bg-slate-950 rounded-2xl p-4 border border-slate-800 space-y-2">
+            <div class="lg:col-span-7 bg-slate-950 rounded-2xl p-4 border border-slate-800 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
                 <span id="persp-label" class="font-bold text-teal-300">Camera View: Locked-On (Following the Car)</span>
                 <div class="flex items-center gap-1.5">
-                  <button onclick="togglePerspPlay()" id="persp-play-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700 transition">
-                    ⏸ Pause &amp; Measure
-                  </button>
-                  <button onclick="togglePerspMeasureMode()" id="persp-measure-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-amber-400/50 transition">
-                    📏 Measure
-                  </button>
+                  <button onclick="togglePerspPlay()" id="persp-play-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700">⏸ Pause &amp; Measure</button>
+                  <button onclick="togglePerspMeasureMode()" id="persp-measure-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-amber-400/50">📏 Measure</button>
                 </div>
               </div>
               <canvas id="perspectiveCanvas" class="w-full h-56 rounded-xl bg-slate-900 block touch-none"></canvas>
-              <div id="persp-ruler-readout" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center text-[11px] font-mono bg-slate-900/90 p-2 rounded-xl border border-slate-800">
-                <div>
-                  <div class="text-slate-400 font-sans text-[10px]">True λ₀ (v / f)</div>
-                  <div id="ruler-true-lam" class="font-bold text-indigo-300">0.39 m</div>
-                </div>
-                <div>
-                  <div class="text-slate-400 font-sans text-[10px]">Front λ (Approaching)</div>
-                  <div id="ruler-front-lam" class="font-bold text-teal-300">0.39 m</div>
-                </div>
-                <div class="col-span-2 sm:col-span-1">
-                  <div class="text-slate-400 font-sans text-[10px]">Behind λ (Receding)</div>
-                  <div id="ruler-back-lam" class="font-bold text-rose-300">0.39 m</div>
-                </div>
+              <div id="persp-ruler-readout" class="grid grid-cols-3 gap-2 text-center text-[11px] font-mono bg-slate-900 p-2 rounded-xl border border-slate-800">
+                <div><div class="text-slate-400 font-sans text-[10px]">True λ₀</div><div id="ruler-true-lam" class="font-bold text-indigo-300">0.390 m</div></div>
+                <div><div class="text-slate-400 font-sans text-[10px]">Front λ</div><div id="ruler-front-lam" class="font-bold text-teal-300">0.390 m</div></div>
+                <div><div class="text-slate-400 font-sans text-[10px]">Behind λ</div><div id="ruler-back-lam" class="font-bold text-rose-300">0.390 m</div></div>
               </div>
               <div id="measure-tool-status" class="hidden text-center text-[11px] font-semibold text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3 py-1.5">
-                📏 Measure Mode ON (Paused): Click and drag from one wavefront peak to the next!
-              </div>
-              </div>
-              <canvas id="perspectiveCanvas" class="w-full h-56 rounded-xl bg-slate-900 block"></canvas>
-              <div id="persp-ruler-readout" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center text-[11px] font-mono bg-slate-900/90 p-2 rounded-xl border border-slate-800">
-                <div>
-                  <div class="text-slate-400 font-sans text-[10px]">True λ₀ (v / f)</div>
-                  <div id="ruler-true-lam" class="font-bold text-indigo-300">0.39 m</div>
-                </div>
-                <div>
-                  <div class="text-slate-400 font-sans text-[10px]">Front λ (Approaching)</div>
-                  <div id="ruler-front-lam" class="font-bold text-teal-300">0.39 m</div>
-                </div>
-                <div class="col-span-2 sm:col-span-1">
-                  <div class="text-slate-400 font-sans text-[10px]">Behind λ (Receding)</div>
-                  <div id="ruler-back-lam" class="font-bold text-rose-300">0.39 m</div>
-                </div>
+                📏 Measure Mode ON (Paused): Drag from one wavefront ring to the next.
               </div>
               <p id="persp-explainer" class="text-xs text-slate-300 bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-                <strong>🚗 Locked-On View (Driver's Perspective):</strong> You move <em>with</em> the car, so the siren stays locked in the center. Wavefronts hit the car from the exact same spacing every time—the driver hears the <strong>true frequency ($f$)</strong>!
+                <strong>🚗 Locked-On View:</strong> Wavefronts hit the driver at the true frequency ($f$).
               </p>
             </div>
 
             <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-4">
-              <!-- Sliders -->
               <div class="space-y-2">
                 <div class="flex justify-between text-xs font-bold">
                   <span class="text-slate-700">Source Frequency ($f$)</span>
@@ -645,7 +363,6 @@
                 </div>
                 <input type="range" id="dop-f-slider" min="300" max="1000" step="20" value="880" oninput="updateDopplerLab()" class="w-full">
               </div>
-
               <div class="space-y-2">
                 <div class="flex justify-between text-xs font-bold">
                   <span class="text-slate-700">Source Velocity ($v_s$)</span>
@@ -653,1990 +370,619 @@
                 </div>
                 <input type="range" id="dop-vs-slider" min="-40" max="40" step="1" value="4" oninput="updateDopplerLab()" class="w-full">
                 <div class="flex flex-wrap gap-1.5 text-[10px] font-mono pt-0.5">
-                  <button onclick="setDopplerPreset(880, 4)" class="px-2 py-0.5 rounded bg-teal-100 text-teal-900 font-bold hover:bg-teal-200">880 Hz @ +4</button>
-                  <button onclick="setDopplerPreset(500, -5)" class="px-2 py-0.5 rounded bg-rose-100 text-rose-900 font-bold hover:bg-rose-200">500 Hz @ −5</button>
-                  <button onclick="setDopplerPreset(600, 25)" class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold hover:bg-amber-200">600 Hz @ +25</button>
+                  <button onclick="setDopplerPreset(880, 4)" class="px-2 py-0.5 rounded bg-teal-100 text-teal-900 font-bold">880 Hz @ +4</button>
+                  <button onclick="setDopplerPreset(500, -5)" class="px-2 py-0.5 rounded bg-rose-100 text-rose-900 font-bold">500 Hz @ −5</button>
+                  <button onclick="setDopplerPreset(600, 25)" class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">600 Hz @ +25</button>
                 </div>
               </div>
-
-              <div class="flex gap-2">
-                <button onclick="toggleChunk2LiveAudio()" id="c2-live-audio-btn" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5">
-                  <span>🔇</span>
-                  <span>Start Continuous Live Sound (<span id="btn-obs-hz">890</span> Hz)</span>
-                </button>
-              </div>
-
+              <button onclick="toggleChunk2LiveAudio()" id="c2-live-audio-btn" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
+                🔇 Start Continuous Live Sound (<span id="btn-obs-hz">890.3</span> Hz)
+              </button>
               <div id="dop-live-guess" class="bg-white rounded-xl p-3 border border-slate-200 text-xs space-y-1 font-mono"></div>
             </div>
           </div>
         </div>
 
-        <!-- Streamlined 2-Problem G-U-E-S-S Practice + Notebook Checkpoint #2 -->
         <div id="step-target-4" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Chunk 2B • Quick G-U-E-S-S Check (2 Problems)</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Chunk 2B • G-U-E-S-S Check</span>
               <h2 class="text-xl font-extrabold text-slate-900">Calculate Toward vs. Away Pitch ($v = 343\text{ m/s}$)</h2>
             </div>
-            <button onclick="openPrintStudio('specific')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
-              🖨️ Print Unit 4 Organizer
-            </button>
+            <button onclick="openPrintStudio('specific')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">🖨️ Print Organizer</button>
           </div>
-
           <div id="practice-problems-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-
-          <!-- Notebook Checkpoint #2 -->
-          <div class="notebook-card rounded-2xl border border-amber-300 p-4 space-y-2.5 mt-2">
+          <div class="notebook-card rounded-2xl border border-amber-300 p-4 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">
-                ✏️ Notebook Checkpoint #2 (2 min)
-              </span>
+              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">✏️ Notebook Checkpoint #2</span>
               <button onclick="toggleNotebookCheck(2)" id="nb-btn-2" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5">
-                <span>⬜</span>
-                <span>I copied the Doppler formula &amp; sense-check rule</span>
+                <span>⬜</span><span>I copied the Doppler formula &amp; sense-check rule</span>
               </button>
             </div>
-            <p class="text-xs sm:text-sm text-slate-800">
-              In your notebook, write both Doppler formulas: <strong>Toward:</strong> $f' = \frac{f \cdot v}{v - v_s}$ (higher pitch) and <strong>Away:</strong> $f' = \frac{f \cdot v}{v + v_s}$ (lower pitch), plus: <em>"Does the source itself change pitch? NO—only what the observer hears changes!"</em>
-            </p>
+            <p class="text-xs sm:text-sm text-slate-800">Toward: $f' = \frac{f \cdot v}{v - v_s}$ (higher pitch) • Away: $f' = \frac{f \cdot v}{v + v_s}$ (lower pitch).</p>
           </div>
         </div>
 
         <div class="flex justify-between">
-          <button onclick="goToChunk(1)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
-            ← Back
-          </button>
-          <button onclick="goToChunk(3)" class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-teal-600 hover:from-amber-400 hover:to-teal-500 text-white font-extrabold text-sm shadow transition">
-            Next: 🐈‍⬛ Play "Feed Balerion" Unit Review Game →
-          </button>
+          <button onclick="goToChunk(1)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">← Back</button>
+          <button onclick="goToChunk(3)" class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-teal-600 text-white font-extrabold text-sm shadow">Next: 🐈‍⬛ Feed Balerion Game →</button>
         </div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- CHUNK 3: PLAYABLE QUIZ GAME — FEED BALERION THE PHYSICS KITTY!      -->
-      <!-- =================================================================== -->
+      <!-- CHUNK 3 -->
       <section id="chunk-3" class="chunk-panel space-y-6">
         <div id="step-target-5" class="bg-white rounded-2xl border-2 border-purple-300 p-5 sm:p-6 shadow-md space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
               <span class="text-xs font-extrabold uppercase tracking-wider text-purple-700">Chunk 3 of 4 • Playable Unit 4 Review Game</span>
-              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">🐈‍⬛ Feed Balerion the Physics Kitty! (All 8 Unit 4 Test Skills)</h2>
-              <p class="text-xs text-slate-600 mt-0.5">Answer each Unit 4 review question right to drop <strong>little brown pebbles of kibble</strong> into Balerion's bowl and fill her Happy Kitty Meter to <strong>8 / 8</strong>!</p>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">🐈‍⬛ Feed Balerion the Physics Kitty!</h2>
+              <p class="text-xs text-slate-600 mt-0.5">Answer each Unit 4 question right to drop kibble into Balerion's bowl (<strong>8 / 8</strong>).</p>
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="petBalerion()" class="px-3.5 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-extrabold border border-purple-300 transition">
-                🖐️ Pet Balerion
-              </button>
-              <button onclick="resetKittyGame()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-                🔄 Restart Game
-              </button>
+              <button onclick="petBalerion()" class="px-3.5 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-extrabold border border-purple-300">🖐️ Pet Balerion</button>
+              <button onclick="resetKittyGame()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">🔄 Restart</button>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              <!-- Balerion Black Female Kitty SVG Stage (Modeled after IMG_1576.JPG on a green cat-tree perch) -->
-              <div id="balerion-stage" onclick="petBalerion()" class="w-full h-64 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-center cursor-pointer relative overflow-hidden" title="Click to pet Balerion!">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-5 bg-slate-950 rounded-2xl p-4 border border-slate-800 space-y-3">
+              <div class="flex items-center justify-between text-xs font-bold text-white">
+                <span id="kitty-mood-label" class="text-amber-300">🥺 Balerion is Hungry!</span>
+                <span id="kitty-bowl-count" class="font-mono text-teal-300">Bowl: 0 / 8 Scoops</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="kitty-happy-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+              </div>
+              <div id="balerion-stage" onclick="petBalerion()" class="w-full h-60 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center cursor-pointer relative overflow-hidden">
                 <svg id="balerion-svg" viewBox="0 0 360 220" class="w-full h-full">
-                  <!-- Soft Green Cat-Tree Perch & Sisal Post (like photo) -->
                   <rect x="0" y="182" width="360" height="38" fill="#1e293b"/>
                   <polygon points="34,158 198,158 214,186 18,186" fill="#65a30d" stroke="#4d7c0f" stroke-width="2"/>
-                  <rect x="26" y="186" width="180" height="10" rx="3" fill="#4d7c0f"/>
-                  <!-- Sisal Scratching Post Hint on Left -->
-                  <rect x="20" y="54" width="24" height="106" rx="4" fill="#d6b888" stroke="#a8844c" stroke-width="1.5"/>
-                  <line x1="20" y1="70" x2="44" y2="70" stroke="#b59460" stroke-width="1.2"/>
-                  <line x1="20" y1="88" x2="44" y2="88" stroke="#b59460" stroke-width="1.2"/>
-                  <line x1="20" y1="106" x2="44" y2="106" stroke="#b59460" stroke-width="1.2"/>
-                  <line x1="20" y1="124" x2="44" y2="124" stroke="#b59460" stroke-width="1.2"/>
-                  <line x1="20" y1="142" x2="44" y2="142" stroke="#b59460" stroke-width="1.2"/>
-
-                  <!-- Balerion Group (Fluffy Black Female Kitten) -->
+                  <rect x="20" y="54" width="24" height="106" rx="4" fill="#d6b888"/>
                   <g id="balerion-body-group">
-                    <!-- Fluffy Tail curled softly -->
-                    <path id="balerion-tail" d="M 88 156 Q 56 144 62 114" fill="none" stroke="#111827" stroke-width="11" stroke-linecap="round"/>
-
-                    <!-- Fluffy Dark Charcoal/Black Upright Body -->
+                    <path d="M 88 156 Q 56 144 62 114" fill="none" stroke="#111827" stroke-width="11" stroke-linecap="round"/>
                     <ellipse cx="122" cy="138" rx="34" ry="30" fill="#111827" stroke="#27272a" stroke-width="1.5"/>
-                    <!-- Fluffy Chest Tuft -->
-                    <path d="M 106 118 Q 122 132 138 118 L 134 134 Q 122 142 110 134 Z" fill="#18181b"/>
-
-                    <!-- Two Cute Front Black Paws Together -->
-                    <ellipse cx="110" cy="162" rx="8.5" ry="6.5" fill="#09090b" stroke="#27272a" stroke-width="1.2"/>
-                    <ellipse cx="132" cy="162" rx="8.5" ry="6.5" fill="#09090b" stroke="#27272a" stroke-width="1.2"/>
-                    <rect x="104" y="138" width="12" height="24" rx="5" fill="#09090b"/>
-                    <rect x="126" y="138" width="12" height="24" rx="5" fill="#09090b"/>
-
-                    <!-- Head Group (ears, fluffy cheeks, big blue-grey eyes) -->
+                    <ellipse cx="110" cy="162" rx="8.5" ry="6.5" fill="#09090b"/>
+                    <ellipse cx="132" cy="162" rx="8.5" ry="6.5" fill="#09090b"/>
                     <g id="balerion-head">
-                      <!-- Left Ear with subtle inner ear tufts -->
-                      <g id="balerion-ear-l">
-                        <polygon points="103,82 93,42 124,66" fill="#09090b" stroke="#27272a" stroke-width="1.5"/>
-                        <polygon points="105,77 98,52 119,68" fill="#3f3f46" opacity="0.65"/>
-                      </g>
-                      <!-- Right Ear -->
-                      <g id="balerion-ear-r">
-                        <polygon points="145,82 158,42 129,66" fill="#09090b" stroke="#27272a" stroke-width="1.5"/>
-                        <polygon points="143,77 152,52 134,68" fill="#3f3f46" opacity="0.65"/>
-                      </g>
-
-                      <!-- Fluffy Rounded Head & Cheek Tufts -->
-                      <circle cx="124" cy="92" r="29" fill="#09090b" stroke="#27272a" stroke-width="1.5"/>
-                      <polygon points="95,90 88,96 97,102" fill="#09090b"/>
-                      <polygon points="153,90 160,96 151,102" fill="#09090b"/>
-
-                      <!-- Large Expressive Blue-Grey Eyes (like photo!) -->
+                      <g id="balerion-ear-l"><polygon points="103,82 93,42 124,66" fill="#09090b"/></g>
+                      <g id="balerion-ear-r"><polygon points="145,82 158,42 129,66" fill="#09090b"/></g>
+                      <circle cx="124" cy="92" r="29" fill="#09090b"/>
                       <ellipse cx="112" cy="90" rx="7.2" ry="7.8" fill="#7c9cb8"/>
                       <ellipse cx="136" cy="90" rx="7.2" ry="7.8" fill="#7c9cb8"/>
-                      <ellipse cx="112" cy="90" rx="5.2" ry="5.8" fill="#52718a"/>
-                      <ellipse cx="136" cy="90" rx="5.2" ry="5.8" fill="#52718a"/>
                       <ellipse cx="112" cy="90" rx="2.6" ry="5.0" fill="#09090b"/>
                       <ellipse cx="136" cy="90" rx="2.6" ry="5.0" fill="#09090b"/>
-                      <!-- Bright Eye Sparkles -->
-                      <circle cx="109.5" cy="87" r="2" fill="#ffffff"/>
-                      <circle cx="133.5" cy="87" r="2" fill="#ffffff"/>
-
-                      <!-- Sad Teardrops (hidden by default, shown when wrong!) -->
                       <g id="balerion-tears" opacity="0">
                         <path d="M 108 99 Q 104 111 108 115 Q 112 111 108 99 Z" fill="#38bdf8"/>
                         <path d="M 140 99 Q 136 111 140 115 Q 144 111 140 99 Z" fill="#38bdf8"/>
                       </g>
-
-                      <!-- Tiny Delicate Dark/Pinkish Nose -->
-                      <polygon points="120,99 128,99 124,104" fill="#9f7a85"/>
-
-                      <!-- Mouth: Happy / Neutral / Very Sad -->
                       <path id="balerion-mouth" d="M 117 108 Q 124 113 131 108" fill="none" stroke="#d4d4d8" stroke-width="1.8" stroke-linecap="round"/>
-
-                      <!-- Delicate Fine Whiskers -->
-                      <line x1="95" y1="98" x2="72" y2="94" stroke="#71717a" stroke-width="1"/>
-                      <line x1="95" y1="102" x2="71" y2="104" stroke="#71717a" stroke-width="1"/>
-                      <line x1="153" y1="98" x2="176" y2="94" stroke="#71717a" stroke-width="1"/>
-                      <line x1="153" y1="102" x2="177" y2="104" stroke="#71717a" stroke-width="1"/>
                     </g>
-
-                    <!-- Floating Reaction Emoji -->
                     <text id="balerion-reaction" x="166" y="58" font-size="22" opacity="0">❤️</text>
                   </g>
-
-                  <!-- Little Brown Kibble Pebbles Mound (Populated by JS) -->
                   <g id="kibble-pebbles-layer"></g>
-
-                  <!-- Cat Food Bowl -->
                   <polygon points="228,156 312,156 324,182 216,182" fill="#0d9488" stroke="#5eead4" stroke-width="2"/>
-                  <text x="270" y="174" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="Inter, sans-serif">BALERION</text>
+                  <text x="270" y="174" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">BALERION</text>
                 </svg>
               </div>
-
-              <div class="flex items-center justify-between text-[11px] text-slate-300 bg-slate-900/90 px-3 py-2 rounded-xl border border-slate-800">
-                <span>🟤 1 Correct = Brown Kibble Pebbles!</span>
+              <div class="flex items-center justify-between text-[11px] text-slate-300 bg-slate-900 px-3 py-2 rounded-xl border border-slate-800">
+                <span>🟤 1 Correct = Kibble Scoop</span>
                 <span id="kitty-streak-badge" class="font-bold text-amber-300">Streak: 0 🔥</span>
               </div>
             </div>
 
-            <!-- Right: Unit 4 Test-Aligned Interactive Quiz Card -->
-            <div class="lg:col-span-7 space-y-4">
+            <div class="lg:col-span-7">
               <div id="kitty-quiz-card" class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span id="kitty-q-badge" class="text-[11px] font-extrabold uppercase tracking-wider bg-purple-100 text-purple-800 px-3 py-1 rounded-full">
-                    Question 1 of 8 • Pendulum Period
-                  </span>
+                  <span id="kitty-q-badge" class="text-[11px] font-extrabold uppercase tracking-wider bg-purple-100 text-purple-800 px-3 py-1 rounded-full">Question 1 of 8</span>
                   <span id="kitty-q-status" class="text-xs font-bold text-slate-500">Fill the bowl!</span>
                 </div>
-
-                <div id="kitty-q-prompt" class="text-base font-bold text-slate-900 leading-snug"></div>
-
+                <div id="kitty-q-prompt" class="text-base font-bold text-slate-900"></div>
                 <div id="kitty-q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-
                 <div id="kitty-q-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm border"></div>
-
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <div class="flex gap-1.5" id="kitty-q-dots"></div>
-                  <button onclick="nextKittyQuestion()" id="kitty-next-btn" class="hidden px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs sm:text-sm shadow transition">
-                    Next Kibble Question →
-                  </button>
+                  <button onclick="nextKittyQuestion()" id="kitty-next-btn" class="hidden px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs sm:text-sm shadow">Next Kibble Question →</button>
                 </div>
               </div>
             </div>
           </div>
         </div>
-
         <div class="flex justify-between">
-          <button onclick="goToChunk(2)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
-            ← Back
-          </button>
-          <button onclick="goToChunk(4)" class="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow transition">
-            Next: Lesson 6 Exit Ticket (Mini Mock Test) →
-          </button>
+          <button onclick="goToChunk(2)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">← Back</button>
+          <button onclick="goToChunk(4)" class="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow">Next: Exit Ticket →</button>
         </div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- CHUNK 4: EXIT TICKET & MIXED MINI MOCK TEST (EXACT PLAN QUESTIONS)  -->
-      <!-- =================================================================== -->
+      <!-- CHUNK 4 -->
       <section id="chunk-4" class="chunk-panel space-y-6">
         <div id="step-target-6" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Chunk 4 of 4 • Mixed Mini Mock Test</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Chunk 4 of 4 • Exit Ticket</span>
               <h2 class="text-xl font-extrabold text-slate-900">Lesson 6 Exit Ticket: Doppler &amp; Unit 4 Mixed Review</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Use a calculator. $v = 343\text{ m/s}$, $g_{\text{Earth}} = 9.8\text{ N/kg}$. $f' = \frac{f \cdot v}{v - v_s}$ when moving toward you.</p>
             </div>
-            <div id="exit-score-badge" class="hidden px-4 py-2 rounded-xl bg-teal-900 text-white font-extrabold text-sm">
-              Score: <span id="exit-score-text">0 / 9</span>
-            </div>
+            <div id="exit-score-badge" class="hidden px-4 py-2 rounded-xl bg-teal-900 text-white font-extrabold text-sm">Score: <span id="exit-score-text">0 / 9</span></div>
           </div>
-
           <div id="exit-questions-container" class="space-y-4"></div>
-
-          <!-- Q9 Readiness Scale & Q10 Topic Checkboxes -->
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
             <div>
               <div class="text-sm font-bold text-slate-900 mb-2">9. How ready are you for the Unit 4 test?</div>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="confidence-buttons">
-                <button type="button" onclick="setConfidence(1)" data-conf="1" class="conf-btn p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold hover:border-teal-500">1 = Not Ready</button>
-                <button type="button" onclick="setConfidence(2)" data-conf="2" class="conf-btn p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold hover:border-teal-500">2 = A Little</button>
-                <button type="button" onclick="setConfidence(3)" data-conf="3" class="conf-btn p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold hover:border-teal-500">3 = Mostly Ready</button>
-                <button type="button" onclick="setConfidence(4)" data-conf="4" class="conf-btn p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold hover:border-teal-500">4 = Very Ready</button>
+                <button type="button" onclick="setConfidence(1)" data-conf="1" class="conf-btn p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">1 = Not Ready</button>
+                <button type="button" onclick="setConfidence(2)" data-conf="2" class="conf-btn p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">2 = A Little</button>
+                <button type="button" onclick="setConfidence(3)" data-conf="3" class="conf-btn p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">3 = Mostly Ready</button>
+                <button type="button" onclick="setConfidence(4)" data-conf="4" class="conf-btn p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">4 = Very Ready</button>
               </div>
             </div>
-
-            <div>
-              <div class="text-sm font-bold text-slate-900 mb-2">10. Which topics do you still want help with before the test? (Check any that apply)</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-xs font-semibold text-slate-700" id="topic-help-boxes">
-                <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 cursor-pointer">
-                  <input type="checkbox" value="Pendulum period and length" class="rounded text-teal-600">
-                  <span>Pendulum period &amp; length</span>
-                </label>
-                <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 cursor-pointer">
-                  <input type="checkbox" value="Pendulum graphs" class="rounded text-teal-600">
-                  <span>Pendulum graphs</span>
-                </label>
-                <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 cursor-pointer">
-                  <input type="checkbox" value="v = f λ" class="rounded text-teal-600">
-                  <span>Wave equation ($v = f\lambda$)</span>
-                </label>
-                <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 cursor-pointer">
-                  <input type="checkbox" value="Seismic waves" class="rounded text-teal-600">
-                  <span>Seismic waves (P &amp; S)</span>
-                </label>
-                <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 cursor-pointer">
-                  <input type="checkbox" value="Sound in solids, liquids, gases" class="rounded text-teal-600">
-                  <span>Sound in solids, liquids, gases</span>
-                </label>
-                <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 cursor-pointer">
-                  <input type="checkbox" value="Doppler effect" class="rounded text-teal-600">
-                  <span>Doppler effect</span>
-                </label>
-                <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 cursor-pointer">
-                  <input type="checkbox" value="Reflection" class="rounded text-teal-600">
-                  <span>Angle of reflection</span>
-                </label>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <button onclick="gradeExitTicket()" class="px-6 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-md transition flex items-center gap-2">
-                <span>🚀 Submit Exit Ticket &amp; Record Score</span>
-              </button>
-              <button onclick="openPrintStudio('all')" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                🖨️ Print Unit 4 Cheat-Sheet (PDF)
-              </button>
-            </div>
-
+            <button onclick="gradeExitTicket()" class="px-6 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-md">🚀 Submit Exit Ticket &amp; Record Score</button>
             <div id="exit-summary-msg" class="hidden space-y-3"></div>
           </div>
         </div>
-
-        <div class="flex justify-start">
-          <button onclick="goToChunk(3)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
-            ← Back to Feed Balerion Game
-          </button>
-        </div>
       </section>
-
     </main>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- PRINTABLE PDF NOTES & UNIT 4 CHEAT-SHEET STUDIO (LATEX / KATEX)       -->
-  <!-- ===================================================================== -->
+  <!-- Print Modal -->
   <div id="print-modal-controls" class="hidden fixed inset-0 z-50 bg-slate-900/85 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
     <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-300">
       <div class="bg-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3 no-print">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-teal-300">LaTeX Printable Handout Studio</span>
-          <h3 class="text-base font-extrabold">Lesson 6 Doppler Notes &amp; Complete Unit 4 Review Sheet</h3>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="print-packet-select" onchange="filterPrintSections(this.value)" class="bg-slate-800 text-white text-xs font-semibold rounded-lg px-3 py-2 border border-slate-700">
-            <option value="all">Full Packet (2 Pages: Doppler Notes + Unit 4 8-Question Study Guide)</option>
-            <option value="cornell">Page 1 Only: Doppler Effect Cornell Notes</option>
-            <option value="specific">Page 2 Only: Unit 4 8-Question Test Study Guide</option>
-          </select>
-          <button onclick="printHandoutSafe()" class="px-4 py-2 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-xs shadow transition">
-            🖨️ Save as PDF / Print
-          </button>
-          <button onclick="downloadHandoutHTML()" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow transition">
-            ⬇️ Download Handout
-          </button>
-          <button onclick="closePrintStudio()" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">
-            ✕ Close
-          </button>
+        <h3 class="text-base font-extrabold">Unit 4 Printable Cheat-Sheet</h3>
+        <div class="flex gap-2">
+          <button onclick="printHandoutSafe()" class="px-4 py-2 rounded-lg bg-teal-500 text-slate-950 font-extrabold text-xs">🖨️ Print / PDF</button>
+          <button onclick="closePrintStudio()" class="px-3 py-2 rounded-lg bg-slate-700 text-white text-xs font-bold">✕ Close</button>
         </div>
       </div>
-
-      <div id="print-preview-wrapper" class="p-6 sm:p-8 bg-slate-100 max-h-[80vh] overflow-y-auto">
-        <div id="print-sheet-root" class="bg-white p-8 shadow-sm border border-slate-300 mx-auto max-w-[8.5in] text-slate-900 text-[11pt] leading-snug"></div>
-      </div>
+      <div class="p-6 bg-slate-100"><div id="print-sheet-root" class="bg-white p-8 shadow-sm mx-auto max-w-[8.5in]"></div></div>
     </div>
   </div>
-
-  <!-- Dedicated Top-Level Container Used by @media print -->
   <div id="print-studio-container"></div>
 
-  <!-- ===================================================================== -->
-  <!-- JAVASCRIPT ENGINE: SOUND FX, LIVE AMBULANCE, BALERION, GOOGLE SHEETS  -->
-  <!-- ===================================================================== -->
   <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw5tGi3NhG09dxTwU-yhj3tbBevCjRpu3I-Omt0D7X9kxxgBpyJA14kJCODqkyDIG0/exec";
     const LESSON_TITLE = "Unit 4 Lesson 6: Doppler Effect & Unit Review Studio";
     const STORAGE_KEY = "unit4_lesson6_student_state_v2";
 
-    // -----------------------------------------------------------------------
-    // 1. WEB AUDIO SOUND EFFECTS SYNTHESIZER (ZERO EXTERNAL AUDIO FILES)
-    // -----------------------------------------------------------------------
     const SoundFX = {
       ctx: null,
       muted: (() => { try { return localStorage.getItem('lesson6_sound_muted') === 'true'; } catch(e) { return false; } })(),
-
       init() {
         try {
-          if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) this.ctx = new AudioCtx();
-          }
-          if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume().catch(() => {});
-          }
-        } catch (e) {
-          this.ctx = null;
-        }
+          if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        } catch (e) {}
       },
-
       playTone(freq, type, startTime, duration, volume = 0.14) {
         if (this.muted) return;
         try {
-          this.init();
-          if (!this.ctx) return;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, startTime);
+          this.init(); if (!this.ctx) return;
+          const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+          osc.type = type; osc.frequency.setValueAtTime(freq, startTime);
           gain.gain.setValueAtTime(0.001, startTime);
           gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.015);
           gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(startTime);
-          osc.stop(startTime + duration + 0.02);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(startTime); osc.stop(startTime + duration + 0.02);
         } catch (e) {}
       },
-
-      playClick() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        this.playTone(520, 'sine', this.ctx.currentTime, 0.06, 0.07);
-      },
-
-      playNotebookCheck() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        this.playTone(587.33, 'triangle', now, 0.12, 0.13);
-        this.playTone(880.00, 'triangle', now + 0.07, 0.18, 0.14);
-      },
-
-      playCorrect() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        this.playTone(523.25, 'sine', now, 0.18, 0.14);
-        this.playTone(659.25, 'sine', now + 0.07, 0.18, 0.14);
-        this.playTone(783.99, 'sine', now + 0.14, 0.22, 0.15);
-        this.playTone(1046.50, 'triangle', now + 0.21, 0.38, 0.16);
-      },
-
-      playNudge() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        this.playTone(261.63, 'sine', now, 0.12, 0.10);
-        this.playTone(220.00, 'sine', now + 0.09, 0.16, 0.10);
-      },
-
-      playVictoryFanfare() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((n, idx) => {
-          this.playTone(n, 'triangle', now + idx * 0.08, 0.35, 0.15);
-        });
-      },
-
-      playHappyMeowAndCrunch() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        try {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(760, now + 0.12);
-          osc.frequency.exponentialRampToValueAtTime(620, now + 0.28);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(0.14, now + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.34);
-          this.playTone(900, 'square', now + 0.28, 0.05, 0.05);
-          this.playTone(1100, 'square', now + 0.36, 0.05, 0.05);
-        } catch (e) {}
-      },
-
-      playSadMeow() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        try {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(480, now);
-          osc.frequency.exponentialRampToValueAtTime(280, now + 0.35);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(0.12, now + 0.05);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.4);
-        } catch (e) {}
-      }
+      playClick() { if (this.ctx) this.playTone(520, 'sine', this.ctx.currentTime, 0.06, 0.07); },
+      playNotebookCheck() { this.init(); if (!this.ctx) return; const t = this.ctx.currentTime; this.playTone(587.33, 'triangle', t, 0.12, 0.13); this.playTone(880, 'triangle', t + 0.07, 0.18, 0.14); },
+      playCorrect() { this.init(); if (!this.ctx) return; const t = this.ctx.currentTime; [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.playTone(n, 'triangle', t + i * 0.07, 0.22, 0.14)); },
+      playNudge() { this.init(); if (!this.ctx) return; const t = this.ctx.currentTime; this.playTone(261.63, 'sine', t, 0.12, 0.1); this.playTone(220, 'sine', t + 0.09, 0.16, 0.1); },
+      playVictoryFanfare() { this.init(); if (!this.ctx) return; const t = this.ctx.currentTime; [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((n, i) => this.playTone(n, 'triangle', t + i * 0.08, 0.35, 0.15)); },
+      playHappyMeowAndCrunch() { this.playCorrect(); },
+      playSadMeow() { this.playNudge(); }
     };
 
     function updateSoundButtonUI() {
-      const icon = document.getElementById('sound-icon');
-      const label = document.getElementById('sound-label');
-      const btn = document.getElementById('sound-toggle-btn');
-      if (!icon || !label || !btn) return;
-      if (SoundFX.muted) {
-        icon.textContent = '🔇';
-        label.textContent = 'Muted';
-        btn.classList.replace('text-amber-300', 'text-slate-400');
-      } else {
-        icon.textContent = '🔊';
-        label.textContent = 'Sound On';
-        btn.classList.replace('text-slate-400', 'text-amber-300');
-      }
+      const icon = document.getElementById('sound-icon'), label = document.getElementById('sound-label');
+      if (!icon || !label) return;
+      icon.textContent = SoundFX.muted ? '🔇' : '🔊';
+      label.textContent = SoundFX.muted ? 'Muted' : 'Sound On';
     }
-
     function toggleSoundFX() {
       SoundFX.muted = !SoundFX.muted;
       try { localStorage.setItem('lesson6_sound_muted', SoundFX.muted); } catch(e) {}
       updateSoundButtonUI();
-      if (!SoundFX.muted) SoundFX.playNotebookCheck();
     }
 
-    // -----------------------------------------------------------------------
-    // 2. CELEBRATORY CONFETTI & FLOATING REWARD BADGE ENGINE
-    // -----------------------------------------------------------------------
-    let confettiParticles = [];
-    let confettiAnimating = false;
-
+    let confettiParticles = [], confettiAnimating = false;
     function launchConfetti(originEl = null, count = 36) {
-      const canvas = document.getElementById('confetti-canvas');
-      if (!canvas) return;
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      let startX = window.innerWidth * 0.5;
-      let startY = window.innerHeight * 0.45;
-      if (originEl) {
-        const rect = originEl.getBoundingClientRect();
-        startX = rect.left + rect.width / 2;
-        startY = rect.top + rect.height / 2;
-      }
-      const colors = ['#10b981', '#14b8a6', '#f59e0b', '#6366f1', '#ec4899', '#38bdf8'];
+      const canvas = document.getElementById('confetti-canvas'); if (!canvas) return;
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const rect = originEl ? originEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight * 0.45, width: 0, height: 0 };
+      const sx = rect.left + rect.width / 2, sy = rect.top + rect.height / 2;
+      const colors = ['#10b981', '#14b8a6', '#f59e0b', '#6366f1', '#ec4899'];
       for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 3 + Math.random() * 6.5;
-        confettiParticles.push({
-          x: startX, y: startY,
-          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 3.5,
-          size: 5 + Math.random() * 5,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          rotation: Math.random() * 360, rotSpeed: (Math.random() - 0.5) * 12,
-          life: 1.0
-        });
+        const a = Math.random() * Math.PI * 2, sp = 3 + Math.random() * 6.5;
+        confettiParticles.push({ x: sx, y: sy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3.5, size: 5 + Math.random() * 5, color: colors[i % colors.length], rot: Math.random() * 360, life: 1 });
       }
       if (!confettiAnimating) { confettiAnimating = true; requestAnimationFrame(stepConfetti); }
     }
-
     function stepConfetti() {
-      const canvas = document.getElementById('confetti-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const canvas = document.getElementById('confetti-canvas'); if (!canvas) return;
+      const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height);
       confettiParticles.forEach(p => {
-        p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.vx *= 0.98;
-        p.rotation += p.rotSpeed; p.life -= 0.018;
-        ctx.save(); ctx.globalAlpha = Math.max(0, p.life);
-        ctx.translate(p.x, p.y); ctx.rotate((p.rotation * Math.PI) / 180);
-        ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
-        ctx.restore();
+        p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.rot += 7; p.life -= 0.02;
+        ctx.save(); ctx.globalAlpha = Math.max(0, p.life); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65); ctx.restore();
       });
       confettiParticles = confettiParticles.filter(p => p.life > 0);
-      if (confettiParticles.length > 0) requestAnimationFrame(stepConfetti);
-      else { confettiAnimating = false; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+      if (confettiParticles.length) requestAnimationFrame(stepConfetti); else confettiAnimating = false;
     }
-
-    function triggerRewardPop(targetEl, labelText = '✨ Nailed it!') {
+    function triggerRewardPop(targetEl, labelText) {
       if (!targetEl) return;
-      targetEl.classList.remove('reward-pulse');
-      void targetEl.offsetWidth;
-      targetEl.classList.add('reward-pulse');
       const rect = targetEl.getBoundingClientRect();
       const badge = document.createElement('div');
-      badge.className = 'floating-reward-badge px-3 py-1 rounded-full bg-emerald-600 text-white font-extrabold text-xs shadow-lg border border-emerald-300';
+      badge.className = 'floating-reward-badge px-3 py-1 rounded-full bg-emerald-600 text-white font-extrabold text-xs shadow-lg';
       badge.textContent = labelText;
       badge.style.left = `${Math.min(window.innerWidth - 140, Math.max(12, rect.left + rect.width / 2 - 48))}px`;
       badge.style.top = `${Math.max(16, rect.top - 8)}px`;
-      document.body.appendChild(badge);
-      setTimeout(() => badge.remove(), 1200);
+      document.body.appendChild(badge); setTimeout(() => badge.remove(), 1200);
     }
 
-    // -----------------------------------------------------------------------
-    // 3. STUDENT PROFILE, PROGRESS STATE & "WHAT'S NEXT?" SMART GUIDE ENGINE
-    // -----------------------------------------------------------------------
-    let studentState = {
-      name: '',
-      period: '',
-      practiceSolved: {},
-      notebookChecks: { 1: false, 2: false },
-      kittyBowlFilled: 0,
-      exitSubmitted: false
-    };
+    let studentState = { name: '', period: '', practiceSolved: {}, notebookChecks: { 2: false }, kittyBowlFilled: 0, exitSubmitted: false };
+    let currentChunk = 1, headerMinimized = false;
 
     const GUIDED_STEPS = [
-      { id: 's1', chunk: 1, targetId: 'chunk-1', shortTitle: '1. Live Ambulance & Prediction', instruction: 'Start the live siren and observe how the pitch drops as the ambulance passes you!', isDone: () => currentChunk > 1 || studentState.exitSubmitted },
-      { id: 's2', chunk: 2, targetId: 'step-target-4', shortTitle: '2. Practice G-U-E-S-S (2 Qs)', instruction: 'Solve both Toward & Away Doppler problems in Chunk 2.', isDone: () => Object.keys(studentState.practiceSolved).length >= 2 },
-      { id: 's3', chunk: 2, targetId: 'nb-btn-2', shortTitle: '3. Notebook Checkpoint #2', instruction: 'Copy the Doppler formulas and sense-check rule into your notebook.', isDone: () => studentState.notebookChecks[2] },
-      { id: 's4', chunk: 3, targetId: 'step-target-5', shortTitle: '4. Feed Balerion (8 Qs)', instruction: 'Answer all 8 Unit 4 review questions to fill Balerion’s bowl!', isDone: () => (studentState.kittyBowlFilled || 0) >= 8 },
-      { id: 's5', chunk: 4, targetId: 'step-target-6', shortTitle: '5. Submit Exit Ticket', instruction: 'Complete the Lesson 6 Exit Ticket and click "Submit Exit Ticket & Record Score".', isDone: () => studentState.exitSubmitted }
+      { chunk: 1, targetId: 'chunk-1', short: '1. Live Ambulance', msg: 'Watch wavefront bunching as the siren passes.', done: () => currentChunk > 1 || studentState.exitSubmitted },
+      { chunk: 2, targetId: 'step-target-4', short: '2. G-U-E-S-S Check', msg: 'Solve both Doppler practice problems.', done: () => Object.keys(studentState.practiceSolved).length >= 2 },
+      { chunk: 2, targetId: 'nb-btn-2', short: '3. Notebook Check', msg: 'Mark Notebook Checkpoint #2 complete.', done: () => studentState.notebookChecks[2] },
+      { chunk: 3, targetId: 'step-target-5', short: '4. Feed Balerion', msg: 'Fill Balerion’s bowl to 8/8.', done: () => (studentState.kittyBowlFilled || 0) >= 8 },
+      { chunk: 4, targetId: 'step-target-6', short: '5. Exit Ticket', msg: 'Submit the Exit Ticket.', done: () => studentState.exitSubmitted }
     ];
 
     function updateWhatsNextUI() {
-      const doneCount = GUIDED_STEPS.filter(s => s.isDone()).length;
-      const nextStep = GUIDED_STEPS.find(s => !s.isDone()) || GUIDED_STEPS[GUIDED_STEPS.length - 1];
-      const progLabel = document.getElementById('wn-progress-label');
-      const nextShort = document.getElementById('wn-next-short');
-      const btn = document.getElementById('whats-next-btn');
-      if (progLabel) progLabel.textContent = `${doneCount}/${GUIDED_STEPS.length} Steps Done`;
-      if (nextShort) nextShort.textContent = doneCount === GUIDED_STEPS.length ? '🎉 All Steps Complete!' : nextStep.shortTitle;
-      if (btn && doneCount === GUIDED_STEPS.length) btn.innerHTML = `<span>All Done!</span><span>🏆</span>`;
+      const done = GUIDED_STEPS.filter(s => s.done()).length;
+      const next = GUIDED_STEPS.find(s => !s.done()) || GUIDED_STEPS[GUIDED_STEPS.length - 1];
+      document.getElementById('wn-progress-label').textContent = `${done}/${GUIDED_STEPS.length} Steps Done`;
+      document.getElementById('wn-next-short').textContent = done === GUIDED_STEPS.length ? '🎉 All Done!' : next.short;
     }
-
     function triggerWhatsNext() {
-      SoundFX.playNotebookCheck();
-      const nextIndex = GUIDED_STEPS.findIndex(s => !s.isDone());
-      const step = nextIndex >= 0 ? GUIDED_STEPS[nextIndex] : GUIDED_STEPS[GUIDED_STEPS.length - 1];
+      const idx = GUIDED_STEPS.findIndex(s => !s.done());
+      const step = idx >= 0 ? GUIDED_STEPS[idx] : GUIDED_STEPS[GUIDED_STEPS.length - 1];
       if (currentChunk !== step.chunk) goToChunk(step.chunk);
       const toast = document.getElementById('whats-next-toast');
-      if (toast) {
-        document.getElementById('wn-toast-badge').textContent = nextIndex >= 0 ? `Next Up • Step ${nextIndex + 1} of ${GUIDED_STEPS.length}` : 'Lesson 6 Complete!';
-        document.getElementById('wn-toast-text').textContent = step.instruction;
-        toast.classList.remove('hidden');
-      }
-      setTimeout(() => {
-        const el = document.getElementById(step.targetId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          el.classList.remove('next-step-highlight');
-          void el.offsetWidth;
-          el.classList.add('next-step-highlight');
-        }
-      }, 120);
+      document.getElementById('wn-toast-badge').textContent = `Step ${Math.max(1, idx + 1)} of ${GUIDED_STEPS.length}`;
+      document.getElementById('wn-toast-text').textContent = step.msg;
+      toast.classList.remove('hidden');
+      document.getElementById(step.targetId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function loadStudentState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) studentState = { ...studentState, ...JSON.parse(raw) };
-      } catch (e) {}
+      try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) studentState = { ...studentState, ...JSON.parse(raw) }; } catch (e) {}
       if (studentState.name && studentState.period) {
-        const modal = document.getElementById('checkin-modal');
-        const badge = document.getElementById('header-student-badge');
-        if (modal) modal.classList.add('hidden');
-        if (badge) badge.textContent = `${studentState.name} (${studentState.period})`;
+        document.getElementById('checkin-modal').classList.add('hidden');
+        document.getElementById('header-student-badge').textContent = `${studentState.name} (${studentState.period})`;
       }
       if (studentState.notebookChecks[2]) renderNotebookCheckedUI(2, true);
       updateWhatsNextUI();
     }
-
-    function saveStudentState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(studentState)); } catch (e) {}
-      updateWhatsNextUI();
-    }
-
-    function openCheckInModal() {
-      document.getElementById('checkin-name').value = studentState.name || '';
-      document.getElementById('checkin-period').value = studentState.period || '';
-      document.getElementById('checkin-modal').classList.remove('hidden');
-    }
-
+    function saveStudentState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(studentState)); } catch (e) {} updateWhatsNextUI(); }
+    function openCheckInModal() { document.getElementById('checkin-modal').classList.remove('hidden'); }
     function completeStudentCheckIn() {
-      const nameVal = document.getElementById('checkin-name').value.trim();
-      const periodVal = document.getElementById('checkin-period').value;
-      const errEl = document.getElementById('checkin-error');
-      if (!nameVal || !periodVal) {
-        errEl.classList.remove('hidden');
-        SoundFX.playNudge();
-        return;
-      }
-      errEl.classList.add('hidden');
-      studentState.name = nameVal;
-      studentState.period = periodVal;
-      saveStudentState();
-      document.getElementById('header-student-badge').textContent = `${nameVal} (${periodVal})`;
+      const n = document.getElementById('checkin-name').value.trim(), p = document.getElementById('checkin-period').value;
+      if (!n || !p) { document.getElementById('checkin-error').classList.remove('hidden'); return; }
+      studentState.name = n; studentState.period = p; saveStudentState();
+      document.getElementById('header-student-badge').textContent = `${n} (${p})`;
       document.getElementById('checkin-modal').classList.add('hidden');
-      SoundFX.playCorrect();
-      if (window.renderMathSafe) renderMathSafe();
     }
-
     function toggleNotebookCheck(num) {
-      const nextVal = !studentState.notebookChecks[num];
-      studentState.notebookChecks[num] = nextVal;
-      saveStudentState();
-      renderNotebookCheckedUI(num, nextVal);
-      if (nextVal) {
-        SoundFX.playNotebookCheck();
-        triggerRewardPop(document.getElementById(`nb-btn-${num}`), '✏️ Notebook Logged!');
-      } else {
-        SoundFX.playClick();
-      }
+      studentState.notebookChecks[num] = !studentState.notebookChecks[num];
+      saveStudentState(); renderNotebookCheckedUI(num, studentState.notebookChecks[num]);
+      if (studentState.notebookChecks[num]) { SoundFX.playNotebookCheck(); triggerRewardPop(document.getElementById(`nb-btn-${num}`), '✏️ Logged!'); }
     }
-
     function renderNotebookCheckedUI(num, checked) {
       const btn = document.getElementById(`nb-btn-${num}`);
       if (!btn) return;
-      if (checked) {
-        btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
-        btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
-        btn.innerHTML = `<span>✅</span><span>Completed in Notebook!</span>`;
-      } else {
-        btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
-        btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
-        btn.innerHTML = `<span>⬜</span><span>I copied the Doppler formula &amp; sense-check rule</span>`;
-      }
-    }
-
-    // -----------------------------------------------------------------------
-    // 4. MATH RENDERER (KATEX + CLEAN HTML FALLBACK, \div, \;, \to FIXED)
-    // -----------------------------------------------------------------------
-    function formatMathExprToHTML(expr) {
-      return expr
-        .replace(/\\text\{([^}]*)\}/g, '$1')
-        .replace(/\\mathbf\{([^}]*)\}/g, '<strong>$1</strong>')
-        .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '<span class="inline-flex flex-col items-center align-middle mx-1 text-[0.9em] leading-tight"><span class="border-b border-current px-1">$1</span><span class="px-1">$2</span></span>')
-        .replace(/\\sqrt\{([^}]*)\}/g, '√($1)')
-        .replace(/\\;|\\,|\\quad|\\qquad/g, ' ')
-        .replace(/\\div/g, '÷')
-        .replace(/\\lambda/g, 'λ')
-        .replace(/\\theta/g, 'θ')
-        .replace(/\\pi/g, 'π')
-        .replace(/\\approx/g, '≈')
-        .replace(/\\times/g, '×')
-        .replace(/\\cdot/g, '·')
-        .replace(/\\rightarrow|\\to/g, '→')
-        .replace(/\\circ/g, '°')
-        .replace(/_\{([^}]*)\}/g, '<sub>$1</sub>')
-        .replace(/_([a-zA-Z0-9])/g, '<sub>$1</sub>')
-        .replace(/\^2/g, '²')
-        .replace(/\{|\}/g, '');
-    }
-
-    function formatInlineMathFallback(rootEl) {
-      const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null, false);
-      const textNodes = [];
-      let node;
-      while ((node = walker.nextNode())) {
-        if (node.parentElement && ['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE'].includes(node.parentElement.tagName)) continue;
-        if (node.nodeValue && (node.nodeValue.includes('$') || node.nodeValue.includes('\\div') || node.nodeValue.includes('\\;') || node.nodeValue.includes('\\to'))) {
-          textNodes.push(node);
-        }
-      }
-      textNodes.forEach(tNode => {
-        const raw = tNode.nodeValue;
-        let replaced = raw.replace(/\$\$([^$]+)\$\$/g, (_, expr) => {
-          return `<div class="my-1.5 font-mono font-bold text-center text-[1.05em]">${formatMathExprToHTML(expr)}</div>`;
-        });
-        replaced = replaced.replace(/\$([^$]+)\$/g, (_, expr) => {
-          return `<span class="font-mono font-semibold">${formatMathExprToHTML(expr)}</span>`;
-        });
-        replaced = replaced
-          .replace(/\\;|\\,|\\quad|\\qquad/g, ' ')
-          .replace(/\\rightarrow|\\to/g, '→')
-          .replace(/\\div/g, '÷');
-        if (replaced !== raw) {
-          const span = document.createElement('span');
-          span.innerHTML = replaced;
-          tNode.parentNode.replaceChild(span, tNode);
-        }
-      });
+      btn.className = checked
+        ? 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold transition flex items-center gap-1.5'
+        : 'px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold transition flex items-center gap-1.5';
+      btn.innerHTML = checked ? '<span>✅</span><span>Completed in Notebook!</span>' : '<span>⬜</span><span>I copied the Doppler formula &amp; sense-check rule</span>';
     }
 
     window.renderMathSafe = function(targetEl = document.body) {
-      if (!targetEl) return;
       if (typeof renderMathInElement === 'function' && typeof katex !== 'undefined') {
-        try {
-          renderMathInElement(targetEl, {
-            delimiters: [
-              { left: '$$', right: '$$', display: true },
-              { left: '$', right: '$', display: false }
-            ],
-            throwOnError: false
-          });
-        } catch (e) {}
+        try { renderMathInElement(targetEl, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {}
       }
-      formatInlineMathFallback(targetEl);
     };
 
-    // -----------------------------------------------------------------------
-    // 5. HOVERABLE VOCABULARY DICTIONARY
-    // -----------------------------------------------------------------------
     const VOCAB_BANK = {
-      doppler: { title: 'Doppler Effect', symbol: 'f′ ≠ f', def: 'The apparent change in frequency (pitch) of a wave when the source and observer move relative to each other. Toward = higher pitch; away = lower pitch.', unit: 'Toward: f′ = f·v/(v − v_s) | Away: f′ = f·v/(v + v_s)' },
-      observedfreq: { title: 'Observed / Heard Frequency', symbol: 'f′', def: 'The pitch that reaches the listener’s ears. The true source frequency (f) never changes—only the observed frequency (f′) shifts!', unit: 'Unit: Hertz (Hz)' },
-      wavefront: { title: 'Wavefront', symbol: 'Expanding Circles', def: 'The crest of each sound wave expanding outward at 343 m/s. When the source moves forward, it chases its own wavefronts, squishing them closer together in front.', unit: 'Distance between circles = Wavelength (λ)' }
+      doppler: { title: 'Doppler Effect', symbol: 'f′ ≠ f', def: 'Apparent pitch change from relative motion.', unit: 'Toward: f′ = f·v/(v−v_s)' },
+      observedfreq: { title: 'Observed Frequency', symbol: 'f′', def: 'Pitch reaching the listener.', unit: 'Hz' },
+      wavefront: { title: 'Wavefront', symbol: 'Crest Ring', def: 'Expanding wave crest at 343 m/s.', unit: 'Spacing = λ' }
     };
-
-    const tooltipEl = document.getElementById('vocab-tooltip');
-    function showVocabTooltip(target) {
-      const item = VOCAB_BANK[target.getAttribute('data-vocab')];
-      if (!item) return;
+    document.addEventListener('mouseover', (e) => {
+      const t = e.target.closest('.vocab-term'); if (!t) return;
+      const item = VOCAB_BANK[t.getAttribute('data-vocab')]; if (!item) return;
+      const tip = document.getElementById('vocab-tooltip');
       document.getElementById('vocab-title').textContent = item.title;
       document.getElementById('vocab-symbol').textContent = item.symbol;
       document.getElementById('vocab-def').textContent = item.def;
       document.getElementById('vocab-unit').textContent = item.unit;
-      tooltipEl.classList.remove('hidden');
-      const rect = target.getBoundingClientRect();
-      tooltipEl.style.top = `${Math.min(window.innerHeight - 140, rect.bottom + 8)}px`;
-      tooltipEl.style.left = `${Math.min(window.innerWidth - 330, Math.max(12, rect.left))}px`;
-    }
-    document.addEventListener('mouseover', (e) => { const t = e.target.closest('.vocab-term'); if (t) showVocabTooltip(t); });
-    document.addEventListener('mouseout', (e) => { if (e.target.closest('.vocab-term')) tooltipEl.classList.add('hidden'); });
+      const r = t.getBoundingClientRect();
+      tip.style.top = `${Math.min(window.innerHeight - 130, r.bottom + 8)}px`;
+      tip.style.left = `${Math.min(window.innerWidth - 320, Math.max(12, r.left))}px`;
+      tip.classList.remove('hidden');
+    });
+    document.addEventListener('mouseout', (e) => { if (e.target.closest('.vocab-term')) document.getElementById('vocab-tooltip').classList.add('hidden'); });
 
-    // -----------------------------------------------------------------------
-    // 6. NAVIGATION & HEADER TOGGLES
-    // -----------------------------------------------------------------------
-    let currentChunk = 1;
-    let headerMinimized = false;
-
-    function toggleHeaderMinimize(minimize) {
-      SoundFX.playClick();
-      headerMinimized = (typeof minimize === 'boolean') ? minimize : !headerMinimized;
+    function toggleHeaderMinimize(min) {
+      headerMinimized = typeof min === 'boolean' ? min : !headerMinimized;
       document.getElementById('main-header').classList.toggle('header-minimized', headerMinimized);
       document.getElementById('minimized-header-pill').classList.toggle('hidden', !headerMinimized);
-      try { localStorage.setItem('lesson6_header_minimized', headerMinimized); } catch(e) {}
     }
-
     function goToChunk(num) {
-      SoundFX.playClick();
       currentChunk = num;
       if (num !== 1 && liveSirenOn) stopLiveAmbulanceAudio();
       document.querySelectorAll('.chunk-panel').forEach(p => p.classList.remove('active'));
       document.getElementById(`chunk-${num}`).classList.add('active');
       document.getElementById('mini-pill-step').textContent = `Step ${num}/4`;
-      document.querySelectorAll('.step-tab').forEach((btn, idx) => {
-        btn.className = idx + 1 === num
-          ? 'step-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition'
-          : 'step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition';
+      document.querySelectorAll('.step-tab').forEach((btn, i) => {
+        btn.className = i + 1 === num ? 'step-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition' : 'step-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition';
       });
-      resizeCanvases();
-      renderMathSafe();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      resizeCanvases(); renderMathSafe(); window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
     function toggleFormulaDrawer(forceOpen = false) {
-      SoundFX.playClick();
       if (headerMinimized) toggleHeaderMinimize(false);
-      const drawer = document.getElementById('formula-drawer');
-      if (forceOpen) drawer.classList.remove('hidden');
-      else drawer.classList.toggle('hidden');
-      renderMathSafe();
+      const d = document.getElementById('formula-drawer');
+      if (forceOpen) d.classList.remove('hidden'); else d.classList.toggle('hidden');
+      renderMathSafe(d);
     }
 
-    // -----------------------------------------------------------------------
-    // 7. LIVE AMBULANCE STATE & AUDIO CONTROLS
-    // -----------------------------------------------------------------------
-    let anchorPlaying = true;
-    let ambXNorm = 0.1;
-    let ambDir = 1;
-    let emitAccum = 0;
-    let wavefrontRings = [];
-    let liveSirenOn = false;
-    let liveOsc = null;
-    let liveGain = null;
-
-    function toggleAnchorPlay() {
-      SoundFX.playClick();
-      anchorPlaying = !anchorPlaying;
-      const btn = document.getElementById('anchor-play-btn');
-      if (btn) btn.textContent = anchorPlaying ? '⏸ Pause' : '▶ Play';
-    }
-
-    function reverseAmbulanceDirection() {
-      SoundFX.playClick();
-      ambDir *= -1;
-    }
-
+    let anchorPlaying = true, ambXNorm = 0.15, ambDir = 1, emitAccum = 0, wavefrontRings = [], liveSirenOn = false, liveOsc = null, liveGain = null;
+    function toggleAnchorPlay() { anchorPlaying = !anchorPlaying; document.getElementById('anchor-play-btn').textContent = anchorPlaying ? '⏸ Pause' : '▶ Play'; }
+    function reverseAmbulanceDirection() { ambDir *= -1; }
     function toggleLiveAmbulanceAudio() {
-      if (liveSirenOn) stopLiveAmbulanceAudio();
-      else {
-        if (SoundFX.muted) { SoundFX.muted = false; updateSoundButtonUI(); }
-        if (c2LiveAudioOn) stopChunk2LiveAudio();
-        try {
-          SoundFX.init();
-          if (!SoundFX.ctx) return;
-          liveOsc = SoundFX.ctx.createOscillator();
-          liveGain = SoundFX.ctx.createGain();
-          liveOsc.type = 'triangle';
-          liveOsc.frequency.setValueAtTime(parseFloat(document.getElementById('amb-f-slider').value), SoundFX.ctx.currentTime);
-          liveGain.gain.setValueAtTime(0.08, SoundFX.ctx.currentTime);
-          liveOsc.connect(liveGain);
-          liveGain.connect(SoundFX.ctx.destination);
-          liveOsc.start();
-          liveSirenOn = true;
-          const btn = document.getElementById('live-siren-btn');
-          if (btn) { btn.classList.replace('bg-amber-500', 'bg-emerald-500'); btn.textContent = '🔊 Live Siren ON'; }
-        } catch (e) {}
-      }
+      if (liveSirenOn) { stopLiveAmbulanceAudio(); return; }
+      SoundFX.muted = false; updateSoundButtonUI(); SoundFX.init(); if (!SoundFX.ctx) return;
+      liveOsc = SoundFX.ctx.createOscillator(); liveGain = SoundFX.ctx.createGain();
+      liveOsc.type = 'triangle'; liveOsc.frequency.setValueAtTime(parseFloat(document.getElementById('amb-f-slider').value), SoundFX.ctx.currentTime);
+      liveGain.gain.setValueAtTime(0.08, SoundFX.ctx.currentTime);
+      liveOsc.connect(liveGain); liveGain.connect(SoundFX.ctx.destination); liveOsc.start(); liveSirenOn = true;
+      document.getElementById('live-siren-btn').textContent = '🔊 Live Siren ON';
     }
-
     function stopLiveAmbulanceAudio() {
-      liveSirenOn = false;
-      try {
-        if (liveOsc) { liveOsc.stop(); liveOsc.disconnect(); liveOsc = null; }
-        if (liveGain) { liveGain.disconnect(); liveGain = null; }
-      } catch (e) {}
-      const btn = document.getElementById('live-siren-btn');
-      if (btn) { btn.classList.replace('bg-emerald-500', 'bg-amber-500'); btn.textContent = '🔇 Start Live Siren'; }
+      liveSirenOn = false; try { liveOsc?.stop(); liveOsc?.disconnect(); } catch (e) {} liveOsc = null;
+      document.getElementById('live-siren-btn').textContent = '🔇 Start Live Siren';
     }
-
-    let c2LiveAudioOn = false;
-    let c2Osc = null;
-    let c2Gain = null;
-
-    function toggleChunk2LiveAudio() {
-      if (c2LiveAudioOn) {
-        stopChunk2LiveAudio();
-      } else {
-        if (SoundFX.muted) { SoundFX.muted = false; updateSoundButtonUI(); }
-        if (liveSirenOn) stopLiveAmbulanceAudio();
-        try {
-          SoundFX.init();
-          if (!SoundFX.ctx) return;
-          const f = parseFloat(document.getElementById('dop-f-slider').value);
-          const vs = parseFloat(document.getElementById('dop-vs-slider').value);
-          const fObs = f * (343 / (343 - vs));
-          c2Osc = SoundFX.ctx.createOscillator();
-          c2Gain = SoundFX.ctx.createGain();
-          c2Osc.type = 'triangle';
-          c2Osc.frequency.setValueAtTime(fObs, SoundFX.ctx.currentTime);
-          c2Gain.gain.setValueAtTime(0.08, SoundFX.ctx.currentTime);
-          c2Osc.connect(c2Gain);
-          c2Gain.connect(SoundFX.ctx.destination);
-          c2Osc.start();
-          c2LiveAudioOn = true;
-          const btn = document.getElementById('c2-live-audio-btn');
-          btn.classList.replace('bg-amber-500', 'bg-emerald-500');
-          btn.innerHTML = `<span>🔊</span><span>Continuous Sound ON (<span id="btn-obs-hz">${fObs.toFixed(1)}</span> Hz)</span>`;
-        } catch (e) {}
-      }
-    }
-
-    function stopChunk2LiveAudio() {
-      c2LiveAudioOn = false;
-      try {
-        if (c2Osc) { c2Osc.stop(); c2Osc.disconnect(); c2Osc = null; }
-        if (c2Gain) { c2Gain.disconnect(); c2Gain = null; }
-      } catch (e) {}
-      const btn = document.getElementById('c2-live-audio-btn');
-      if (btn) {
-        const hz = document.getElementById('btn-obs-hz')?.textContent || '890';
-        btn.classList.replace('bg-emerald-500', 'bg-amber-500');
-        btn.innerHTML = `<span>🔇</span><span>Start Continuous Live Sound (<span id="btn-obs-hz">${hz}</span> Hz)</span>`;
-      }
-    }
-
-    function setRoadOffsetPreset(val) {
-      SoundFX.playClick();
-      document.getElementById('amb-y-slider').value = val;
-      updateAmbulanceSliders();
-    }
-
+    function setRoadOffsetPreset(val) { document.getElementById('amb-y-slider').value = val; updateAmbulanceSliders(); }
     function updateAmbulanceSliders() {
-      const vs = document.getElementById('amb-vs-slider').value;
-      const f = document.getElementById('amb-f-slider').value;
-      const yOff = parseFloat(document.getElementById('amb-y-slider').value);
+      const vs = document.getElementById('amb-vs-slider').value, f = document.getElementById('amb-f-slider').value, y = parseFloat(document.getElementById('amb-y-slider').value);
       document.getElementById('amb-vs-val').textContent = `${vs} m/s`;
       document.getElementById('amb-f-val').textContent = `${f} Hz`;
-      const tag = yOff <= 6 ? 'Close Pass' : (yOff <= 20 ? 'Mid' : 'Far');
-      document.getElementById('amb-y-val').textContent = `${yOff} m (${tag})`;
+      document.getElementById('amb-y-val').textContent = `${y} m (${y <= 6 ? 'Close' : y <= 20 ? 'Mid' : 'Far'})`;
     }
 
     function drawAnchorAmbulance(ctx, W, H, dt) {
       ctx.clearRect(0, 0, W, H);
-      const roadY = H * 0.44;
-      const obsX = W * 0.5;
-      const vs = parseFloat(document.getElementById('amb-vs-slider').value);
-      const fTrue = parseFloat(document.getElementById('amb-f-slider').value);
-      const yOffset = parseFloat(document.getElementById('amb-y-slider').value); // meters from road
-
-      // Update ambulance position along a -65m to +65m road
+      const roadY = H * 0.44, obsX = W * 0.5;
+      const vs = parseFloat(document.getElementById('amb-vs-slider').value), fTrue = parseFloat(document.getElementById('amb-f-slider').value), yOff = parseFloat(document.getElementById('amb-y-slider').value);
       if (anchorPlaying) {
-        const pxPerSec = vs * 3.6;
-        ambXNorm += (ambDir * pxPerSec * dt) / W;
+        ambXNorm += (ambDir * (vs * 3.6) * dt) / W;
         if (ambXNorm > 0.94) { ambXNorm = 0.94; ambDir = -1; }
         if (ambXNorm < 0.06) { ambXNorm = 0.06; ambDir = 1; }
-
-        emitAccum += dt;
-        if (emitAccum > 0.22) {
-          emitAccum = 0;
-          wavefrontRings.push({ x: ambXNorm * W, r: 6 });
-        }
-        wavefrontRings.forEach(ring => ring.r += 110 * dt);
-        wavefrontRings = wavefrontRings.filter(ring => ring.r < W * 0.65);
+        emitAccum += dt; if (emitAccum > 0.22) { emitAccum = 0; wavefrontRings.push({ x: ambXNorm * W, r: 6 }); }
+        wavefrontRings.forEach(r => r.r += 110 * dt); wavefrontRings = wavefrontRings.filter(r => r.r < W * 0.65);
       }
-
-      const ambX = ambXNorm * W;
-      // Convert visual position to physical x in meters (-65 m to +65 m relative to observer)
-      const xMeters = (ambXNorm - 0.5) * 130;
-      const dist = Math.sqrt(xMeters * xMeters + yOffset * yOffset);
-      // True radial velocity toward observer: v_r = v_s * (-x / sqrt(x^2 + y_offset^2))
-      const vRadial = (vs * ambDir) * (-xMeters / Math.max(0.01, dist));
-      const fObs = fTrue * (343 / (343 - vRadial));
-
-      document.getElementById('amb-read-x').textContent = `${xMeters >= 0 ? '+' : ''}${xMeters.toFixed(1)} m`;
-      document.getElementById('amb-read-vr').textContent = `${vRadial >= 0 ? '+' : ''}${vRadial.toFixed(1)} m/s`;
+      const ambX = ambXNorm * W, xM = (ambXNorm - 0.5) * 130, dist = Math.hypot(xM, yOff);
+      const vRad = (vs * ambDir) * (-xM / Math.max(0.01, dist)), fObs = fTrue * (343 / (343 - vRad));
+      document.getElementById('amb-read-x').textContent = `${xM >= 0 ? '+' : ''}${xM.toFixed(1)} m`;
+      document.getElementById('amb-read-vr').textContent = `${vRad >= 0 ? '+' : ''}${vRad.toFixed(1)} m/s`;
       document.getElementById('amb-read-obs').textContent = `${fObs.toFixed(1)} Hz`;
-      document.getElementById('amb-read-status').textContent = vs === 0 ? 'Stopped' : (vRadial > 0.2 ? 'Approaching ▲' : (vRadial < -0.2 ? 'Receding ▼' : 'Closest Pt'));
-
-      // Update live Web Audio pitch smoothly
-      if (liveSirenOn && liveOsc && SoundFX.ctx) {
-        liveOsc.frequency.setTargetAtTime(fObs, SoundFX.ctx.currentTime, 0.035);
-      }
-
-      // Draw Road
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-      ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.moveTo(10, roadY); ctx.lineTo(W - 10, roadY); ctx.stroke();
-
-      // Expanding Wavefront Rings
-      wavefrontRings.forEach(ring => {
-        const alpha = Math.max(0, 1 - ring.r / (W * 0.65));
-        ctx.strokeStyle = `rgba(45, 212, 191, ${alpha * 0.7})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(ring.x, roadY, ring.r, 0, Math.PI * 2); ctx.stroke();
-      });
-
-      // Observer positioned at realistic perpendicular offset y_offset below road
-      const obsY = roadY + 26 + (yOffset / 35) * (H - roadY - 58);
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(obsX, roadY); ctx.lineTo(obsX, obsY - 12); ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.font = '22px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('🧍', obsX, obsY + 6);
-      ctx.fillStyle = '#fde68a';
-      ctx.font = 'bold 10px Inter, sans-serif';
-      ctx.fillText(`Observer (y = ${yOffset} m)`, obsX, obsY + 20);
-
-      // Ambulance facing the exact direction of travel
-      ctx.save();
-      ctx.translate(ambX, roadY + 6);
-      if (ambDir === 1) ctx.scale(-1, 1);
-      ctx.font = '32px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('🚑', 0, 8);
-      ctx.restore();
+      document.getElementById('amb-read-status').textContent = vRad > 0.2 ? 'Approaching ▲' : (vRad < -0.2 ? 'Receding ▼' : 'Closest');
+      if (liveSirenOn && liveOsc && SoundFX.ctx) liveOsc.frequency.setTargetAtTime(fObs, SoundFX.ctx.currentTime, 0.035);
+      ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(10, roadY); ctx.lineTo(W - 10, roadY); ctx.stroke();
+      wavefrontRings.forEach(r => { ctx.strokeStyle = `rgba(45,212,191,${Math.max(0, 1 - r.r / (W * 0.65)) * 0.7})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(r.x, roadY, r.r, 0, Math.PI * 2); ctx.stroke(); });
+      const obsY = roadY + 26 + (yOff / 35) * (H - roadY - 58);
+      ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🧍', obsX, obsY + 6);
+      ctx.save(); ctx.translate(ambX, roadY + 6); if (ambDir === 1) ctx.scale(-1, 1); ctx.font = '32px sans-serif'; ctx.fillText('🚑', 0, 8); ctx.restore();
     }
 
-    // -----------------------------------------------------------------------
-    // 8. CHUNK 2: DUAL-PERSPECTIVE DOPPLER VISUALIZER & PRACTICE
-    // -----------------------------------------------------------------------
-    let dopplerPerspective = 'car'; // 'car' | 'side'
-    let perspRings = [];
-    let perspEmitAccum = 0;
-    let perspCarX = 0.25;
-    let perspPlaying = true;
-    let perspMeasureMode = false;
-    let measureDragActive = false;
-    let measureStart = null;
-    let measureEnd = null;
-
-    function togglePerspPlay() {
-      SoundFX.playClick();
-      perspPlaying = !perspPlaying;
-      if (perspPlaying && perspMeasureMode) {
-        perspMeasureMode = false;
-        measureStart = null;
-        measureEnd = null;
-        updateMeasureModeUI();
-      }
-      const btn = document.getElementById('persp-play-btn');
-      if (btn) {
-        btn.innerHTML = perspPlaying ? '⏸ Pause &amp; Measure' : '▶ Resume Motion';
-        btn.classList.toggle('bg-amber-500', !perspPlaying);
-        btn.classList.toggle('text-slate-950', !perspPlaying);
-        btn.classList.toggle('bg-slate-800', perspPlaying);
-        btn.classList.toggle('text-white', perspPlaying);
-      }
-    }
-
-    function updateMeasureModeUI() {
-      const btn = document.getElementById('persp-measure-btn');
-      const status = document.getElementById('measure-tool-status');
-      const canvas = document.getElementById('perspectiveCanvas');
-      if (btn) {
-        if (perspMeasureMode) {
-          btn.textContent = '📏 Measure: ON';
-          btn.classList.add('bg-amber-500', 'text-slate-950');
-          btn.classList.remove('bg-slate-800', 'text-amber-300');
-        } else {
-          btn.textContent = '📏 Measure';
-          btn.classList.remove('bg-amber-500', 'text-slate-950');
-          btn.classList.add('bg-slate-800', 'text-amber-300');
-        }
-      }
-      if (status) status.classList.toggle('hidden', !perspMeasureMode);
-      if (canvas) canvas.style.cursor = perspMeasureMode ? 'crosshair' : 'default';
-    }
-
-    function togglePerspMeasureMode() {
-      SoundFX.playClick();
-      perspMeasureMode = !perspMeasureMode;
-      measureStart = null;
-      measureEnd = null;
-      measureDragActive = false;
-
-      if (perspMeasureMode && perspPlaying) {
-        perspPlaying = false;
-        const playBtn = document.getElementById('persp-play-btn');
-        if (playBtn) {
-          playBtn.innerHTML = '▶ Resume Motion';
-          playBtn.classList.add('bg-amber-500', 'text-slate-950');
-          playBtn.classList.remove('bg-slate-800', 'text-white');
-        }
-      }
-      updateMeasureModeUI();
-    }
-
-    function getCanvasPoint(canvas, e) {
-      const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
-      return { x: clientX - rect.left, y: clientY - rect.top };
-    }
-
-    function initMeasureCanvasEvents() {
-      const canvas = document.getElementById('perspectiveCanvas');
-      if (!canvas) return;
-      const startDrag = (e) => {
-        if (!perspMeasureMode) return;
-        e.preventDefault();
-        measureDragActive = true;
-        measureStart = getCanvasPoint(canvas, e);
-        measureEnd = { ...measureStart };
-      };
-      const moveDrag = (e) => {
-        if (!perspMeasureMode || !measureDragActive) return;
-        e.preventDefault();
-        measureEnd = getCanvasPoint(canvas, e);
-      };
-      const endDrag = () => {
-        if (!perspMeasureMode) return;
-        measureDragActive = false;
-      };
-      canvas.addEventListener('mousedown', startDrag);
-      window.addEventListener('mousemove', moveDrag);
-      window.addEventListener('mouseup', endDrag);
-      canvas.addEventListener('touchstart', startDrag, { passive: false });
-      canvas.addEventListener('touchmove', moveDrag, { passive: false });
-      window.addEventListener('touchend', endDrag);
-    }
-
-    function togglePerspRuler() {
-      SoundFX.playClick();
-      perspShowRuler = !perspShowRuler;
-      const btn = document.getElementById('persp-ruler-btn');
-      if (btn) {
-        btn.textContent = perspShowRuler ? '📏 Ruler: ON' : '📏 Ruler: OFF';
-        btn.classList.toggle('opacity-60', !perspShowRuler);
-      }
-    }
-
+    let dopplerPerspective = 'car', perspRings = [], perspEmitAccum = 0, perspCarX = 0.25, perspPlaying = true, perspMeasureMode = false, measureStart = null, measureEnd = null, c2LiveAudioOn = false, c2Osc = null, c2Gain = null;
+    function togglePerspPlay() { perspPlaying = !perspPlaying; document.getElementById('persp-play-btn').textContent = perspPlaying ? '⏸ Pause & Measure' : '▶ Resume Motion'; }
+    function togglePerspMeasureMode() { perspMeasureMode = !perspMeasureMode; perspPlaying = !perspMeasureMode; measureStart = measureEnd = null; document.getElementById('measure-tool-status').classList.toggle('hidden', !perspMeasureMode); }
     function setDopplerPerspective(mode) {
-      SoundFX.playClick();
-      dopplerPerspective = mode;
-      perspRings = [];
-      const carBtn = document.getElementById('persp-btn-car');
-      const sideBtn = document.getElementById('persp-btn-side');
-      const label = document.getElementById('persp-label');
-      const exp = document.getElementById('persp-explainer');
-
-      if (mode === 'car') {
-        carBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-teal-600 text-white shadow-sm transition';
-        sideBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition';
-        label.textContent = 'Camera View: Locked-On (Following the Car)';
-        exp.innerHTML = `<strong>🚗 Locked-On View (Driver's Perspective):</strong> You move <em>with</em> the car, so the siren stays locked in the center. Wavefronts hit the car from the exact same spacing every time—the driver hears the <strong>true frequency ($f$)</strong>!`;
-      } else {
-        sideBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-teal-600 text-white shadow-sm transition';
-        carBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition';
-        label.textContent = 'Camera View: Side of the Road (Stationary Observer)';
-        exp.innerHTML = `<strong>🧍 Side of the Road View (Bystander Perspective):</strong> The car drives past you! Wavefronts in front are <strong>squished together</strong> (shorter $\\lambda \\rightarrow$ higher pitch $f'$). Behind the car, waves are <strong>stretched out</strong> (longer $\\lambda \\rightarrow$ lower pitch $f'$).`;
-      }
-      renderMathSafe(exp);
+      dopplerPerspective = mode; perspRings = [];
+      document.getElementById('persp-btn-car').className = mode === 'car' ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-teal-600 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700';
+      document.getElementById('persp-btn-side').className = mode === 'side' ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-teal-600 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700';
     }
-
     function drawPerspectiveCanvas(ctx, W, H, dt) {
       ctx.clearRect(0, 0, W, H);
-      const roadY = H * 0.52;
-      const f = parseFloat(document.getElementById('dop-f-slider').value);
-      const vs = parseFloat(document.getElementById('dop-vs-slider').value);
-      const speedAbs = Math.max(4, Math.abs(vs));
-      const dir = vs < 0 ? -1 : 1;
-
-      // Update live wavelength readout strip
+      const roadY = H * 0.52, f = parseFloat(document.getElementById('dop-f-slider').value), vs = parseFloat(document.getElementById('dop-vs-slider').value), dir = vs < 0 ? -1 : 1;
       const lam0 = 343 / f;
-      const lamFront = (343 - Math.abs(vs)) / f;
-      const lamBack = (343 + Math.abs(vs)) / f;
-      const elTrue = document.getElementById('ruler-true-lam');
-      const elFront = document.getElementById('ruler-front-lam');
-      const elBack = document.getElementById('ruler-back-lam');
-      if (elTrue) elTrue.textContent = `${lam0.toFixed(3)} m`;
-      if (elFront) elFront.textContent = dopplerPerspective === 'car' ? `${lam0.toFixed(3)} m` : `${lamFront.toFixed(3)} m`;
-      if (elBack) elBack.textContent = dopplerPerspective === 'car' ? `${lam0.toFixed(3)} m` : `${lamBack.toFixed(3)} m`;
-
-      if (perspPlaying) {
-        perspEmitAccum += dt;
-      }
-
-      if (dopplerPerspective === 'car') {
-        const carX = W * 0.5;
-        if (perspPlaying && perspEmitAccum > 0.25) {
-          perspEmitAccum = 0;
-          perspRings.push({ x: carX, r: 8 });
-        }
-        // Background road dashes scroll past to show motion
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([14, 14]);
-        ctx.lineDashOffset = perspPlaying ? (performance.now() / 1000) * dir * speedAbs * 3 : 0;
-        ctx.beginPath(); ctx.moveTo(0, roadY + 26); ctx.lineTo(W, roadY + 26); ctx.stroke();
-        ctx.setLineDash([]);
-
-        perspRings.forEach(ring => {
-          if (perspPlaying) ring.r += 105 * dt;
-          const alpha = Math.max(0, 1 - ring.r / (W * 0.52));
-          ctx.strokeStyle = `rgba(99, 102, 241, ${alpha * 0.85})`;
-          ctx.lineWidth = 2.2;
-          ctx.beginPath(); ctx.arc(ring.x, roadY, ring.r, 0, Math.PI * 2); ctx.stroke();
-        });
-        perspRings = perspRings.filter(r => r.r < W * 0.52);
-
-        // Draw car locked in center facing direction
-        ctx.save();
-        ctx.translate(carX, roadY);
-        if (dir === 1) ctx.scale(-1, 1);
-        ctx.font = '32px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('🚑', 0, 10);
-        ctx.restore();
-
-        ctx.fillStyle = '#a5b4fc';
-        ctx.font = 'bold 11px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Equal spacing → Driver hears true f', W / 2, 24);
-      } else {
-        // Side of the road stationary observer perspective
-        if (perspPlaying) {
-          perspCarX += (dir * (25 + speedAbs * 2.2) * dt) / W;
-          if (perspCarX > 0.92) { perspCarX = 0.08; perspRings = []; }
-          if (perspCarX < 0.08) { perspCarX = 0.92; perspRings = []; }
-        }
-        const carX = perspCarX * W;
-
-        if (perspPlaying && perspEmitAccum > 0.24) {
-          perspEmitAccum = 0;
-          perspRings.push({ x: carX, r: 8 });
-        }
-        perspRings.forEach(ring => {
-          if (perspPlaying) ring.r += 95 * dt;
-          const alpha = Math.max(0, 1 - ring.r / (W * 0.6));
-          ctx.strokeStyle = `rgba(45, 212, 191, ${alpha * 0.85})`;
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(ring.x, roadY, ring.r, 0, Math.PI * 2); ctx.stroke();
-        });
-        perspRings = perspRings.filter(r => r.r < W * 0.6);
-
-        // Stationary Bystander on Right
-        ctx.font = '24px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('🧍', W * 0.85, roadY + 42);
-        ctx.fillStyle = '#fde68a';
-        ctx.font = 'bold 10px Inter, sans-serif';
-        ctx.fillText('You (Side)', W * 0.85, roadY + 56);
-
-        ctx.save();
-        ctx.translate(carX, roadY);
-        if (dir === 1) ctx.scale(-1, 1);
-        ctx.font = '32px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('🚑', 0, 10);
-        ctx.restore();
-
-        ctx.fillStyle = '#5eead4';
-        ctx.font = 'bold 11px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Squished in front (Higher f′) • Stretched behind (Lower f′)', W / 2, 24);
-      }
-
-      // Draw student-dragged peak-to-peak caliper when in Measure Mode
-      if (measureStart && measureEnd) {
-        const dx = measureEnd.x - measureStart.x;
-        const dy = measureEnd.y - measureStart.y;
-        const distPx = Math.hypot(dx, dy);
-        // Scale calibrated to visual wavefront ring spacing (~22.8 px = true λ0 in side view)
-        const baseRingSpacingPx = dopplerPerspective === 'car' ? 26.25 : 22.8;
-        const measuredMeters = (distPx / baseRingSpacingPx) * lam0;
-
-        ctx.save();
-        ctx.strokeStyle = '#fbbf24';
-        ctx.fillStyle = '#fbbf24';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(measureStart.x, measureStart.y);
-        ctx.lineTo(measureEnd.x, measureEnd.y);
-        ctx.stroke();
-
-        // Endpoints
-        [measureStart, measureEnd].forEach(pt => {
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // Label pill
-        if (distPx > 6) {
-          const midX = (measureStart.x + measureEnd.x) / 2;
-          const midY = (measureStart.y + measureEnd.y) / 2 - 14;
-          const txt = `${measuredMeters.toFixed(2)} m`;
-          ctx.font = 'bold 11px JetBrains Mono, monospace';
-          const tw = ctx.measureText(txt).width + 12;
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-          ctx.strokeStyle = '#fbbf24';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.roundRect(midX - tw / 2, midY - 12, tw, 20, 6);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = '#fde68a';
-          ctx.textAlign = 'center';
-          ctx.fillText(txt, midX, midY + 2);
-        }
-        ctx.restore();
-      }
+      document.getElementById('ruler-true-lam').textContent = `${lam0.toFixed(3)} m`;
+      document.getElementById('ruler-front-lam').textContent = `${(dopplerPerspective === 'car' ? lam0 : (343 - Math.abs(vs)) / f).toFixed(3)} m`;
+      document.getElementById('ruler-back-lam').textContent = `${(dopplerPerspective === 'car' ? lam0 : (343 + Math.abs(vs)) / f).toFixed(3)} m`;
+      if (perspPlaying) { perspEmitAccum += dt; if (dopplerPerspective === 'side') { perspCarX += (dir * (25 + Math.abs(vs) * 2.2) * dt) / W; if (perspCarX > 0.92 || perspCarX < 0.08) { perspCarX = dir > 0 ? 0.08 : 0.92; perspRings = []; } } }
+      const carX = dopplerPerspective === 'car' ? W * 0.5 : perspCarX * W;
+      if (perspPlaying && perspEmitAccum > 0.24) { perspEmitAccum = 0; perspRings.push({ x: carX, r: 8 }); }
+      perspRings.forEach(r => { if (perspPlaying) r.r += 95 * dt; ctx.strokeStyle = `rgba(45,212,191,${Math.max(0, 1 - r.r / (W * 0.55)) * 0.85})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(r.x, roadY, r.r, 0, Math.PI * 2); ctx.stroke(); });
+      perspRings = perspRings.filter(r => r.r < W * 0.55);
+      ctx.save(); ctx.translate(carX, roadY); if (dir === 1) ctx.scale(-1, 1); ctx.font = '32px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🚑', 0, 10); ctx.restore();
     }
-
-    function drawWavelengthBracket(ctx, x1, x2, y, color, label) {
-      if (Math.abs(x2 - x1) < 6) return;
-      const lx = Math.min(x1, x2), rx = Math.max(x1, x2);
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.fillStyle = color;
-      ctx.lineWidth = 2;
-      // Horizontal caliper bar + vertical end ticks
-      ctx.beginPath();
-      ctx.moveTo(lx, y); ctx.lineTo(rx, y);
-      ctx.moveTo(lx, y - 6); ctx.lineTo(lx, y + 6);
-      ctx.moveTo(rx, y - 6); ctx.lineTo(rx, y + 6);
-      ctx.stroke();
-      // Label pill centered above bracket
-      ctx.font = 'bold 10px JetBrains Mono, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(label, (lx + rx) / 2, y - 10);
-      ctx.restore();
-    }
-
     function updateDopplerLab() {
-      const f = parseFloat(document.getElementById('dop-f-slider').value);
-      const vs = parseFloat(document.getElementById('dop-vs-slider').value);
-      const v = 343;
-      const fObs = f * (v / (v - vs));
+      const f = parseFloat(document.getElementById('dop-f-slider').value), vs = parseFloat(document.getElementById('dop-vs-slider').value), fObs = f * (343 / (343 - vs));
       document.getElementById('dop-f-display').textContent = `${f.toFixed(0)} Hz`;
-      const obsSpan = document.getElementById('btn-obs-hz');
-      if (obsSpan) obsSpan.textContent = fObs.toFixed(1);
-      if (c2LiveAudioOn && c2Osc && SoundFX.ctx) {
-        c2Osc.frequency.setTargetAtTime(fObs, SoundFX.ctx.currentTime, 0.03);
-      }
-      const dirLabel = vs > 0 ? 'Toward' : (vs < 0 ? 'Away' : 'Stationary');
-      document.getElementById('dop-vs-display').textContent = `${vs > 0 ? '+' : ''}${vs.toFixed(1)} m/s (${dirLabel})`;
-      const denomStr = vs >= 0 ? `343 - ${vs.toFixed(1)}` : `343 + ${Math.abs(vs).toFixed(1)}`;
-      const guessBox = document.getElementById('dop-live-guess');
-      guessBox.innerHTML = `
-        <div><strong>G:</strong> $f = ${f.toFixed(0)}\\text{ Hz}$, $v_s = ${Math.abs(vs).toFixed(1)}\\text{ m/s}$ (${dirLabel}), $v = 343\\text{ m/s}$</div>
-        <div><strong>S:</strong> $f' = \\frac{${f.toFixed(0)} \\times 343}{${denomStr}} = \\mathbf{${fObs.toFixed(1)}\\text{ Hz}}$</div>
-      `;
-      renderMathSafe(guessBox);
+      document.getElementById('dop-vs-display').textContent = `${vs > 0 ? '+' : ''}${vs.toFixed(1)} m/s (${vs > 0 ? 'Toward' : vs < 0 ? 'Away' : 'Stop'})`;
+      document.getElementById('btn-obs-hz').textContent = fObs.toFixed(1);
+      if (c2LiveAudioOn && c2Osc && SoundFX.ctx) c2Osc.frequency.setTargetAtTime(fObs, SoundFX.ctx.currentTime, 0.03);
+      const g = document.getElementById('dop-live-guess');
+      g.innerHTML = `<div><strong>G:</strong> $f=${f}\\text{ Hz}, v_s=${Math.abs(vs)}\\text{ m/s}$</div><div><strong>S:</strong> $f' = \\mathbf{${fObs.toFixed(1)}\\text{ Hz}}$</div>`;
+      renderMathSafe(g);
+    }
+    function setDopplerPreset(f, vs) { document.getElementById('dop-f-slider').value = f; document.getElementById('dop-vs-slider').value = vs; updateDopplerLab(); }
+    function toggleChunk2LiveAudio() {
+      if (c2LiveAudioOn) { c2LiveAudioOn = false; try { c2Osc?.stop(); c2Osc?.disconnect(); } catch (e) {} return; }
+      SoundFX.muted = false; updateSoundButtonUI(); SoundFX.init(); if (!SoundFX.ctx) return;
+      c2Osc = SoundFX.ctx.createOscillator(); c2Gain = SoundFX.ctx.createGain();
+      c2Osc.type = 'triangle'; c2Osc.frequency.setValueAtTime(parseFloat(document.getElementById('btn-obs-hz').textContent), SoundFX.ctx.currentTime);
+      c2Gain.gain.setValueAtTime(0.08, SoundFX.ctx.currentTime);
+      c2Osc.connect(c2Gain); c2Gain.connect(SoundFX.ctx.destination); c2Osc.start(); c2LiveAudioOn = true;
     }
 
-    function setDopplerPreset(f, vs) {
-      SoundFX.playClick();
-      document.getElementById('dop-f-slider').value = f;
-      document.getElementById('dop-vs-slider').value = vs;
-      updateDopplerLab();
-    }
-
-    // Practice Problems
     const PRACTICE_PROBLEMS = [
-      {
-        id: 'p1', badge: 'Moving Toward (Worked Check)',
-        prompt: 'A bell of $880\\text{ Hz}$ moves <strong>toward</strong> you at $4.0\\text{ m/s}$ ($v = 343\\text{ m/s}$). What pitch ($f\'$) do you hear?',
-        unit: 'Hz', answer: 890, tolerance: 1.5, awayTrap: 870,
-        hints: [
-          '<strong>Hint 1:</strong> $f = 880\\text{ Hz}$, $v_s = 4.0\\text{ m/s}$ toward you $\\rightarrow$ pitch goes UP.',
-          '<strong>Hint 2:</strong> $f\' = \\frac{f \\cdot v}{v - v_s} = \\frac{880 \\times 343}{343 - 4.0}$.',
-          '<strong>Hint 3:</strong> $f\' = \\frac{880 \\times 343}{339} = \\mathbf{890\\text{ Hz}}$.'
-        ]
-      },
-      {
-        id: 'p2', badge: 'Moving Away Check',
-        prompt: 'A $500\\text{ Hz}$ buzzer moves <strong>away</strong> from you at $5.0\\text{ m/s}$ ($v = 343\\text{ m/s}$). What pitch ($f\'$) do you hear?',
-        unit: 'Hz', answer: 493, tolerance: 1.5, towardTrap: 507,
-        hints: [
-          '<strong>Hint 1:</strong> $f = 500\\text{ Hz}$, $v_s = 5.0\\text{ m/s}$ away $\\rightarrow$ pitch goes DOWN.',
-          '<strong>Hint 2:</strong> $f\' = \\frac{f \\cdot v}{v + v_s} = \\frac{500 \\times 343}{343 + 5.0}$.',
-          '<strong>Hint 3:</strong> $f\' = \\frac{500 \\times 343}{348} = \\mathbf{493\\text{ Hz}}$.'
-        ]
-      }
+      { id: 'p1', badge: 'Toward', prompt: 'An $880\\text{ Hz}$ bell moves <strong>toward</strong> you at $4.0\\text{ m/s}$. Find $f\'$.', answer: 890, tol: 1.5 },
+      { id: 'p2', badge: 'Away', prompt: 'A $500\\text{ Hz}$ buzzer moves <strong>away</strong> from you at $5.0\\text{ m/s}$. Find $f\'$.', answer: 493, tol: 1.5 }
     ];
-
     function buildPracticeProblems() {
-      const container = document.getElementById('practice-problems-container');
-      container.innerHTML = PRACTICE_PROBLEMS.map((p, i) => `
-        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full">Problem ${i + 1} • ${p.badge}</span>
-            <div class="flex items-center gap-1">
-              <button onclick="showPracticeHint('${p.id}', 0)" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold">💡 Hint 1</button>
-              <button onclick="showPracticeHint('${p.id}', 1)" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold">💡 Hint 2</button>
-              <button onclick="showPracticeHint('${p.id}', 2)" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold">💡 Solve</button>
-            </div>
+      const el = document.getElementById('practice-problems-container');
+      el.innerHTML = PRACTICE_PROBLEMS.map((p, i) => `
+        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50 space-y-3">
+          <span class="text-[11px] font-extrabold bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full">Problem ${i + 1} • ${p.badge}</span>
+          <p class="text-sm font-semibold">${p.prompt}</p>
+          <div class="flex gap-2">
+            <input type="number" step="any" id="ans-${p.id}" placeholder="Hz" class="w-32 px-3 py-2 rounded-xl border bg-white font-mono text-sm">
+            <button onclick="checkPracticeProblem('${p.id}')" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">Check</button>
           </div>
-          <p class="text-sm font-semibold text-slate-900">${p.prompt}</p>
-          <div class="flex flex-wrap items-center gap-2">
-            <input type="number" step="any" id="ans-${p.id}" placeholder="Pitch in Hz" class="w-32 px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-sm">
-            <span class="text-sm font-bold text-slate-600">${p.unit}</span>
-            <button onclick="checkPracticeProblem('${p.id}')" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">Check</button>
-          </div>
-          <div id="hint-box-${p.id}" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-slate-800 space-y-1"></div>
-          <div id="fb-${p.id}" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
-        </div>
-      `).join('');
-      renderMathSafe(container);
+          <div id="fb-${p.id}" class="hidden p-3 rounded-xl text-xs border"></div>
+        </div>`).join('');
+      renderMathSafe(el);
     }
-
-    function showPracticeHint(probId, hintIdx) {
-      SoundFX.playClick();
-      const prob = PRACTICE_PROBLEMS.find(p => p.id === probId);
-      const box = document.getElementById(`hint-box-${probId}`);
-      box.classList.remove('hidden');
-      box.innerHTML = prob.hints.slice(0, hintIdx + 1).map(h => `<div>${h}</div>`).join('');
-      renderMathSafe(box);
-    }
-
-    function checkPracticeProblem(probId) {
-      const prob = PRACTICE_PROBLEMS.find(p => p.id === probId);
-      const val = parseFloat(document.getElementById(`ans-${probId}`).value);
-      const fb = document.getElementById(`fb-${probId}`);
+    function checkPracticeProblem(id) {
+      const p = PRACTICE_PROBLEMS.find(x => x.id === id), val = parseFloat(document.getElementById(`ans-${id}`).value), fb = document.getElementById(`fb-${id}`);
       fb.classList.remove('hidden');
-      if (isNaN(val)) { SoundFX.playNudge(); fb.className = 'p-3 rounded-xl text-xs border bg-slate-100'; fb.textContent = 'Enter a frequency first!'; return; }
-      if (Math.abs(val - prob.answer) <= prob.tolerance) {
-        SoundFX.playCorrect(); launchConfetti(fb, 28); triggerRewardPop(fb, '✅ Nailed It!');
-        studentState.practiceSolved[probId] = true; saveStudentState();
-        fb.className = 'p-3 rounded-xl text-xs border bg-emerald-50 border-emerald-300 text-emerald-950';
-        fb.innerHTML = `✅ <strong>Correct (${prob.answer} Hz)!</strong>`;
-      } else if (prob.awayTrap && Math.abs(val - prob.awayTrap) <= 2) {
-        SoundFX.playNudge(); fb.className = 'p-3 rounded-xl text-xs border bg-rose-50 border-rose-300 text-rose-950';
-        fb.innerHTML = `⚠️ <strong>Sign Flip!</strong> Toward uses $v - v_s$ (higher pitch).`;
-      } else if (prob.towardTrap && Math.abs(val - prob.towardTrap) <= 2) {
-        SoundFX.playNudge(); fb.className = 'p-3 rounded-xl text-xs border bg-rose-50 border-rose-300 text-rose-950';
-        fb.innerHTML = `⚠️ <strong>Sign Flip!</strong> Away uses $v + v_s$ (lower pitch).`;
+      if (Math.abs(val - p.answer) <= p.tol) {
+        SoundFX.playCorrect(); launchConfetti(fb, 25); studentState.practiceSolved[id] = true; saveStudentState();
+        fb.className = 'p-3 rounded-xl text-xs border bg-emerald-50 border-emerald-300 text-emerald-950'; fb.textContent = `✅ Correct (${p.answer} Hz)!`;
       } else {
-        SoundFX.playNudge(); fb.className = 'p-3 rounded-xl text-xs border bg-rose-50 border-rose-300 text-rose-950';
-        fb.innerHTML = `❌ Not quite. Click <strong>Hint 1–Solve</strong> above.`;
+        SoundFX.playNudge(); fb.className = 'p-3 rounded-xl text-xs border bg-rose-50 border-rose-300 text-rose-950'; fb.textContent = `❌ Target: ${p.answer} Hz.`;
       }
-      renderMathSafe(fb);
     }
 
-    // -----------------------------------------------------------------------
-    // 9. PLAYABLE REVIEW GAME: "FEED BALERION THE PHYSICS KITTY!"
-    // -----------------------------------------------------------------------
     const KITTY_QUESTIONS = [
-      { topic: '1. Pendulum Period (cm → m)', prompt: 'What is the period of a $130\\text{ cm}$ ($1.30\\text{ m}$) pendulum on Earth ($g = 9.8\\text{ N/kg}$)? Use $T = 2\\pi\\sqrt{L/g}$.', options: ['2.3 s', '23 s', '0.36 s', '1.3 s'], correct: 0, explanation: 'Convert $130\\text{ cm} \\div 100 = 1.30\\text{ m}$. Then $T = 2\\pi\\sqrt{1.30/9.8} \\approx 2.3\\text{ s}$!' },
-      { topic: '2. Moon Pendulum Length', prompt: 'A pendulum on the Moon ($g = 1.6\\text{ N/kg}$) has $T = 1.0\\text{ s}$. What is its length $L = \\frac{g T^2}{4\\pi^2}$?', options: ['0.041 m (4.1 cm)', '0.25 m', '1.6 m', '6.4 m'], correct: 0, explanation: '$L = 1.6 \\times 1.0^2 / 39.5 = 0.041\\text{ m}$!' },
-      { topic: '3. Pendulum Graph Acceleration', prompt: 'On a pendulum’s displacement-vs-time sine graph, where is acceleration <strong>greatest</strong>?', options: ['At a crest or trough (far end)', 'Where the graph crosses zero', 'Halfway down', 'Same everywhere'], correct: 0, explanation: 'At the far end (crest/trough), gravity pulls the bob back hardest!' },
-      { topic: '4. Seismic Wave Arrival', prompt: 'Which seismic wave arrives at the seismograph <strong>first</strong>?', options: ['P wave (Primary)', 'S wave (Secondary)', 'Both together', 'Surface wave only'], correct: 0, explanation: 'P = Primary = First = Past (solids & liquids).' },
-      { topic: '5. Wave Speed Equation (v = fλ)', prompt: 'A sound wave in air ($v = 343\\text{ m/s}$) has $\\lambda = 0.75\\text{ m}$. What is its frequency ($f = v/\\lambda$)?', options: ['457 Hz', '257 Hz', '343.75 Hz', '0.0022 Hz'], correct: 0, explanation: '$f = 343 / 0.75 = 457\\text{ Hz}$!' },
-      { topic: '6. Fastest Phase for Sound', prompt: 'Which phase carries sound <strong>fastest</strong>, and what are the TWO reasons?', options: ['Solids — close particles AND strong bonds', 'Gases — far apart particles', 'Liquids — loose particles', 'Solids — colder temp'], correct: 0, explanation: 'Sound travels fastest in solids because particles are packed close together and held by strong bonds!' },
-      { topic: '7. Doppler Bell Pitch', prompt: 'An $880\\text{ Hz}$ bell moves <strong>toward</strong> you at $4.0\\text{ m/s}$ ($v = 343\\text{ m/s}$). What pitch $f\'$ do you hear?', options: ['890 Hz', '870 Hz', '884 Hz', '880 Hz'], correct: 0, explanation: '$f\' = 880 \\times 343 / (343 - 4.0) = 890\\text{ Hz}$!' },
-      { topic: '8. Angle of Reflection Trap', prompt: 'A light ray hits a mirror at $25^\\circ$ to the <strong>mirror surface</strong>. What is the angle of reflection (from normal)?', options: ['65°', '25°', '50°', '90°'], correct: 0, explanation: '$90^\\circ - 25^\\circ = 65^\\circ$ from the Normal!' }
+      { topic: 'Pendulum Period', prompt: 'Period of a $1.30\\text{ m}$ pendulum on Earth ($T = 2\\pi\\sqrt{L/g}$)?', options: ['2.3 s', '23 s', '0.36 s', '1.3 s'], correct: 0 },
+      { topic: 'Moon Length', prompt: 'Moon pendulum ($g=1.6$) with $T=1.0\\text{ s}$ has length:', options: ['0.041 m', '0.25 m', '1.6 m', '6.4 m'], correct: 0 },
+      { topic: 'Graph Accel', prompt: 'Greatest acceleration on displacement-vs-time graph?', options: ['Crest or trough', 'Zero crossing', 'Midpoint', 'Constant'], correct: 0 },
+      { topic: 'Seismic', prompt: 'Which seismic wave arrives first?', options: ['P wave', 'S wave', 'Both', 'Surface'], correct: 0 },
+      { topic: 'Wave Speed', prompt: 'Sound in air ($343\\text{ m/s}$), $\\lambda = 0.75\\text{ m} \\rightarrow f$?', options: ['457 Hz', '257 Hz', '343 Hz', '0.002 Hz'], correct: 0 },
+      { topic: 'Sound Phase', prompt: 'Fastest medium for sound?', options: ['Solid', 'Gas', 'Liquid', 'Vacuum'], correct: 0 },
+      { topic: 'Doppler', prompt: '$880\\text{ Hz}$ bell toward you at $4\\text{ m/s}$?', options: ['890 Hz', '870 Hz', '884 Hz', '880 Hz'], correct: 0 },
+      { topic: 'Reflection', prompt: 'Ray at $25^\\circ$ to mirror surface $\\rightarrow \\theta_r$?', options: ['65°', '25°', '50°', '90°'], correct: 0 }
     ];
-
-    let kittyIndex = 0;
-    let kittySolvedSet = new Set();
-    let kittyStreak = 0;
-
+    let kittyIndex = 0, kittySolvedSet = new Set(), kittyStreak = 0;
     function initKittyGame() {
       for (let i = 0; i < Math.min(8, studentState.kittyBowlFilled || 0); i++) kittySolvedSet.add(i);
-      kittyIndex = kittySolvedSet.size < 8 ? kittySolvedSet.size : 0;
-      renderKittyQuestion();
-      renderKibblePebbles();
-      updateKittyHUD();
-    }
-
-    function resetKittyGame() {
-      SoundFX.playClick();
-      kittySolvedSet.clear(); kittyIndex = 0; kittyStreak = 0;
-      studentState.kittyBowlFilled = 0; saveStudentState();
-      setBalerionMood('neutral');
       renderKittyQuestion(); renderKibblePebbles(); updateKittyHUD();
     }
-
-    function setBalerionMood(mood) {
-      const body = document.getElementById('balerion-body-group');
-      const earL = document.getElementById('balerion-ear-l');
-      const earR = document.getElementById('balerion-ear-r');
-      const tears = document.getElementById('balerion-tears');
-      const mouth = document.getElementById('balerion-mouth');
-      const reaction = document.getElementById('balerion-reaction');
-      if (!body) return;
-
-      body.classList.remove('kitty-happy-bounce', 'kitty-sad-shake');
-      void body.offsetWidth;
-
-      if (mood === 'happy') {
-        earL.setAttribute('transform', 'rotate(0 112 72)');
-        earR.setAttribute('transform', 'rotate(0 154 72)');
-        tears.setAttribute('opacity', '0');
-        mouth.setAttribute('d', 'M 124 109 Q 134 118 144 109');
-        reaction.textContent = kittySolvedSet.size === 8 ? '😻' : '❤️';
-        reaction.setAttribute('opacity', '1');
-        body.classList.add('kitty-happy-bounce');
-      } else if (mood === 'sad') {
-        earL.setAttribute('transform', 'rotate(-26 112 72)');
-        earR.setAttribute('transform', 'rotate(26 154 72)');
-        tears.setAttribute('opacity', '1');
-        mouth.setAttribute('d', 'M 124 115 Q 134 106 144 115');
-        reaction.textContent = '😿';
-        reaction.setAttribute('opacity', '1');
-        body.classList.add('kitty-sad-shake');
-      } else {
-        earL.setAttribute('transform', 'rotate(0 112 72)');
-        earR.setAttribute('transform', 'rotate(0 154 72)');
-        tears.setAttribute('opacity', '0');
-        mouth.setAttribute('d', 'M 126 110 Q 134 114 142 110');
-        reaction.setAttribute('opacity', '0');
-      }
-    }
-
+    function resetKittyGame() { kittySolvedSet.clear(); kittyIndex = 0; kittyStreak = 0; studentState.kittyBowlFilled = 0; saveStudentState(); initKittyGame(); }
+    function petBalerion() { SoundFX.playHappyMeowAndCrunch(); triggerRewardPop(document.getElementById('balerion-stage'), '🐾 Purrr!'); }
     function renderKibblePebbles() {
-      const layer = document.getElementById('kibble-pebbles-layer');
-      if (!layer) return;
-      const scoops = kittySolvedSet.size;
-      const browns = ['#92400e', '#b45309', '#78350f', '#a16207'];
+      const layer = document.getElementById('kibble-pebbles-layer'); if (!layer) return;
       let svg = '';
-      // Draw little brown pebbles mounded inside the bowl based on scoops (0..8)
-      const totalPebbles = scoops * 7;
-      for (let i = 0; i < totalPebbles; i++) {
-        const row = Math.floor(i / 10);
-        const col = i % 10;
-        const spread = Math.max(12, 34 - row * 5);
-        const cx = 270 + ((col - 4.5) / 4.5) * spread + ((row % 2) * 3 - 1.5);
-        const cy = 154 - row * 5.2;
-        const r = 4.2 + (i % 3) * 0.7;
-        const fill = browns[i % browns.length];
-        svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="#451a03" stroke-width="0.9" class="kibble-pebble-drop"/>`;
+      for (let i = 0; i < kittySolvedSet.size * 7; i++) {
+        const row = Math.floor(i / 10), col = i % 10, cx = 270 + ((col - 4.5) / 4.5) * Math.max(12, 34 - row * 5), cy = 154 - row * 5.2;
+        svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5" fill="#92400e" stroke="#451a03" stroke-width="0.9" class="kibble-pebble-drop"/>`;
       }
       layer.innerHTML = svg;
     }
-
-    function petBalerion() {
-      SoundFX.playHappyMeowAndCrunch();
-      setBalerionMood('happy');
-      triggerRewardPop(document.getElementById('balerion-stage'), '🐾 Purrr! Meow!');
-    }
-
     function updateKittyHUD() {
-      const count = kittySolvedSet.size;
-      const bowlCountEl = document.getElementById('kitty-bowl-count');
-      if (bowlCountEl) bowlCountEl.textContent = `Bowl: ${count} / 8 Scoops`;
-      const happyBarEl = document.getElementById('kitty-happy-bar');
-      if (happyBarEl) happyBarEl.style.width = `${Math.round((count / 8) * 100)}%`;
-      const streakBadgeEl = document.getElementById('kitty-streak-badge');
-      if (streakBadgeEl) streakBadgeEl.textContent = `Streak: ${kittyStreak} 🔥`;
-      const moodEl = document.getElementById('kitty-mood-label');
-      if (moodEl) {
-        if (count === 0) moodEl.textContent = '🥺 Balerion is Hungry!';
-        else if (count < 4) moodEl.textContent = '🐈‍⬛ Balerion is Purring!';
-        else if (count < 8) moodEl.textContent = '😻 Yum! Bowl Almost Full!';
-        else moodEl.textContent = '🥳 100% FULL & HAPPY PHYSICS KITTY!';
-      }
-
-      const dotsEl = document.getElementById('kitty-q-dots');
-      if (dotsEl) {
-        dotsEl.innerHTML = KITTY_QUESTIONS.map((_, idx) => {
-          const solved = kittySolvedSet.has(idx);
-          const active = idx === kittyIndex;
-          return `<button onclick="jumpToKittyQ(${idx})" class="w-6 h-6 rounded-full text-[11px] font-extrabold transition ${solved ? 'bg-emerald-500 text-white' : (active ? 'bg-purple-600 text-white ring-2 ring-purple-300' : 'bg-slate-200 text-slate-600')}">${idx + 1}</button>`;
-        }).join('');
-      }
+      const n = kittySolvedSet.size;
+      document.getElementById('kitty-bowl-count').textContent = `Bowl: ${n} / 8 Scoops`;
+      document.getElementById('kitty-happy-bar').style.width = `${(n / 8) * 100}%`;
+      document.getElementById('kitty-streak-badge').textContent = `Streak: ${kittyStreak} 🔥`;
+      document.getElementById('kitty-mood-label').textContent = n === 8 ? '🥳 FULL & HAPPY!' : (n > 0 ? '😻 Purring!' : '🥺 Balerion is Hungry!');
+      document.getElementById('kitty-q-dots').innerHTML = KITTY_QUESTIONS.map((_, i) => `<button onclick="kittyIndex=${i};renderKittyQuestion();" class="w-6 h-6 rounded-full text-[11px] font-extrabold ${kittySolvedSet.has(i) ? 'bg-emerald-500 text-white' : (i === kittyIndex ? 'bg-purple-600 text-white' : 'bg-slate-200 text-slate-600')}">${i + 1}</button>`).join('');
     }
-
     function renderKittyQuestion() {
       const q = KITTY_QUESTIONS[kittyIndex];
-      if (!q) return;
-
-      const badgeEl = document.getElementById('kitty-q-badge');
-      const statusEl = document.getElementById('kitty-q-status');
-      const promptEl = document.getElementById('kitty-q-prompt');
-      const optionsEl = document.getElementById('kitty-q-options');
-      const fbEl = document.getElementById('kitty-q-feedback');
-      const nextBtn = document.getElementById('kitty-next-btn');
-
-      if (badgeEl) badgeEl.textContent = `Question ${kittyIndex + 1} of ${KITTY_QUESTIONS.length} • ${q.topic}`;
-      if (statusEl) {
-        statusEl.textContent = kittySolvedSet.has(kittyIndex) ? '✅ Kibble earned!' : 'Fill the bowl!';
-        statusEl.className = kittySolvedSet.has(kittyIndex) ? 'text-xs font-bold text-emerald-600' : 'text-xs font-bold text-slate-500';
-      }
-      if (promptEl) promptEl.innerHTML = q.prompt;
-
-      if (optionsEl) {
-        optionsEl.innerHTML = q.options.map((opt, idx) => `
-          <button type="button" onclick="answerKittyQuestion(${idx})" class="kitty-opt-btn p-3 rounded-xl border-2 border-slate-200 hover:border-purple-500 bg-white text-left text-xs sm:text-sm font-semibold text-slate-800 transition">
-            ${opt}
-          </button>
-        `).join('');
-      }
-
-      if (fbEl) {
-        fbEl.classList.add('hidden');
-        fbEl.innerHTML = '';
-      }
-      if (nextBtn) {
-        nextBtn.classList.add('hidden');
-      }
-
-      updateKittyHUD();
-      if (window.renderMathSafe) renderMathSafe(document.getElementById('kitty-quiz-card'));
+      document.getElementById('kitty-q-badge').textContent = `Question ${kittyIndex + 1} of 8 • ${q.topic}`;
+      document.getElementById('kitty-q-prompt').innerHTML = q.prompt;
+      document.getElementById('kitty-q-options').innerHTML = q.options.map((o, i) => `<button onclick="answerKittyQuestion(${i})" class="p-3 rounded-xl border-2 border-slate-200 hover:border-purple-500 bg-white text-left text-xs sm:text-sm font-semibold">${o}</button>`).join('');
+      document.getElementById('kitty-q-feedback').classList.add('hidden');
+      document.getElementById('kitty-next-btn').classList.add('hidden');
+      updateKittyHUD(); renderMathSafe(document.getElementById('kitty-quiz-card'));
     }
-
-    function answerKittyQuestion(optIdx) {
-      const q = KITTY_QUESTIONS[kittyIndex];
-      if (!q) return;
-      const fbEl = document.getElementById('kitty-q-feedback');
-      const nextBtn = document.getElementById('kitty-next-btn');
-      const buttons = document.querySelectorAll('.kitty-opt-btn');
-
-      buttons.forEach((btn, idx) => {
-        btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
-        if (idx === optIdx) {
-          if (idx === q.correct) {
-            btn.classList.add('border-emerald-500', 'bg-emerald-50');
-          } else {
-            btn.classList.add('border-rose-500', 'bg-rose-50');
-          }
-        }
-      });
-
-      if (fbEl) fbEl.classList.remove('hidden');
-
-      if (optIdx === q.correct) {
-        const isFirstTime = !kittySolvedSet.has(kittyIndex);
-        kittySolvedSet.add(kittyIndex);
-        kittyStreak += 1;
-        studentState.kittyBowlFilled = kittySolvedSet.size;
-        saveStudentState();
-
-        SoundFX.playHappyMeowAndCrunch();
-        setBalerionMood('happy');
-        renderKibblePebbles();
-        updateKittyHUD();
-
-        if (isFirstTime) {
-          launchConfetti(document.getElementById('balerion-stage'), kittySolvedSet.size === 8 ? 70 : 28);
-          triggerRewardPop(document.getElementById('balerion-stage'), kittySolvedSet.size === 8 ? '😻 Bowl Full!' : '🟤 +1 Kibble Scoop!');
-        }
-
-        if (fbEl) {
-          fbEl.className = 'rounded-xl p-3.5 text-xs sm:text-sm border bg-emerald-50 border-emerald-300 text-emerald-950';
-          fbEl.innerHTML = `✅ <strong>Purr-fect!</strong> ${q.explanation}`;
-        }
-        if (nextBtn) {
-          nextBtn.classList.remove('hidden');
-          nextBtn.textContent = kittySolvedSet.size === 8 ? '🎉 All 8 Full! Review Again →' : 'Next Kibble Question →';
-        }
+    function answerKittyQuestion(idx) {
+      const q = KITTY_QUESTIONS[kittyIndex], fb = document.getElementById('kitty-q-feedback');
+      fb.classList.remove('hidden');
+      if (idx === q.correct) {
+        kittySolvedSet.add(kittyIndex); kittyStreak++; studentState.kittyBowlFilled = kittySolvedSet.size; saveStudentState();
+        SoundFX.playHappyMeowAndCrunch(); renderKibblePebbles(); updateKittyHUD(); launchConfetti(document.getElementById('balerion-stage'), 24);
+        fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm border bg-emerald-50 border-emerald-300 text-emerald-950'; fb.textContent = '✅ Purr-fect! +1 Kibble Scoop.';
+        document.getElementById('kitty-next-btn').classList.remove('hidden');
       } else {
-        kittyStreak = 0;
-        SoundFX.playSadMeow();
-        setBalerionMood('sad');
-        updateKittyHUD();
-
-        if (fbEl) {
-          fbEl.className = 'rounded-xl p-3.5 text-xs sm:text-sm border bg-rose-50 border-rose-300 text-rose-950';
-          fbEl.innerHTML = `😿 <strong>Not quite—Balerion is still hungry!</strong> Try another answer.`;
-        }
+        kittyStreak = 0; SoundFX.playSadMeow(); updateKittyHUD();
+        fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm border bg-rose-50 border-rose-300 text-rose-950'; fb.textContent = '😿 Not quite—try again!';
       }
-
-      if (window.renderMathSafe && fbEl) renderMathSafe(fbEl);
     }
+    function nextKittyQuestion() { kittyIndex = (kittyIndex + 1) % KITTY_QUESTIONS.length; renderKittyQuestion(); }
 
-    function nextKittyQuestion() {
-      SoundFX.playClick();
-      kittyIndex = (kittyIndex + 1) % KITTY_QUESTIONS.length;
-      setBalerionMood('neutral');
-      renderKittyQuestion();
-    }
-
-    function jumpToKittyQ(idx) {
-      SoundFX.playClick();
-      kittyIndex = idx;
-      setBalerionMood('neutral');
-      renderKittyQuestion();
-    }
-
-    // -----------------------------------------------------------------------
-    // 10. CANVAS RESIZE & ANIMATION LOOP
-    // -----------------------------------------------------------------------
-    function resizeCanvases() {
-      ['anchorCanvas', 'perspectiveCanvas'].forEach(id => {
-        const c = document.getElementById(id);
-        if (!c) return;
-        const rect = c.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          c.width = rect.width * window.devicePixelRatio;
-          c.height = rect.height * window.devicePixelRatio;
-        }
-      });
-    }
-
-    let lastTimestamp = null;
-    function animationLoop(timestamp) {
-      if (!lastTimestamp) lastTimestamp = timestamp;
-      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
-      lastTimestamp = timestamp;
-
-      const ac = document.getElementById('anchorCanvas');
-      if (ac && ac.width > 0 && currentChunk === 1) {
-        const ctx = ac.getContext('2d');
-        const dpr = window.devicePixelRatio || 1;
-        ctx.save(); ctx.scale(dpr, dpr);
-        drawAnchorAmbulance(ctx, ac.width / dpr, ac.height / dpr, dt);
-        ctx.restore();
-      }
-
-      const pc = document.getElementById('perspectiveCanvas');
-      if (pc && pc.width > 0 && currentChunk === 2) {
-        const ctx = pc.getContext('2d');
-        const dpr = window.devicePixelRatio || 1;
-        ctx.save(); ctx.scale(dpr, dpr);
-        drawPerspectiveCanvas(ctx, pc.width / dpr, pc.height / dpr, dt);
-        ctx.restore();
-      }
-
-      requestAnimationFrame(animationLoop);
-    }
-
-    // -----------------------------------------------------------------------
-    // 11. CHUNK 4: EXIT TICKET GRADER & GOOGLE SHEETS LOGGER
-    // -----------------------------------------------------------------------
     const EXIT_QUESTIONS = [
-      { q: '1. A bell with a frequency of $500\\text{ Hz}$ moves <strong>toward</strong> you at $5.0\\text{ m/s}$ ($v = 343\\text{ m/s}$). What pitch do you hear?', pts: 2, options: ['507 Hz', '493 Hz', '500 Hz', '505 Hz'], correct: 0, feedback: '$f\' = 500 \\times 343 / (343 - 5) = 507\\text{ Hz}$.' },
-      { q: '2. The same bell moves <strong>away</strong> from you. Compared with $500\\text{ Hz}$, the pitch you hear is:', pts: 1, options: ['Lower', 'Higher', 'The same', 'Zero'], correct: 0, feedback: 'Moving away stretches waves, so pitch is lower.' },
-      { q: '3. What is the period of a simple pendulum $0.50\\text{ m}$ long near Earth ($g = 9.8\\text{ N/kg}$)?', pts: 1, options: ['1.4 s', '14 s', '0.23 s', '2.8 s'], correct: 0, feedback: '$T = 2\\pi\\sqrt{0.50/9.8} = 1.4\\text{ s}$.' },
-      { q: '4. On a pendulum displacement-vs-time graph, where is the acceleration greatest?', pts: 1, options: ['At a crest or a trough (largest displacement)', 'Where the graph crosses zero', 'Halfway between a crest and zero', 'Same everywhere'], correct: 0, feedback: 'Pulled back hardest at largest displacement (crest/trough).' },
-      { q: '5. A sound wave in air ($343\\text{ m/s}$) has $\\lambda = 0.25\\text{ m}$. What is its frequency?', pts: 1, options: ['1,372 Hz', '86 Hz', '343.25 Hz', '0.0007 Hz'], correct: 0, feedback: '$f = 343 / 0.25 = 1{,}372\\text{ Hz}$.' },
-      { q: '6. Which seismic wave arrives first?', pts: 1, options: ['P wave', 'S wave', 'Both at the same time', 'Neither'], correct: 0, feedback: 'P = Primary = first = past.' },
-      { q: '7. In which phase of matter does sound typically travel the fastest?', pts: 1, options: ['Solid', 'Liquid', 'Gas', 'All the same'], correct: 0, feedback: 'Solid (close particles + strong bonds).' },
-      { q: '8. A ray hits a mirror at $35^\\circ$ to the surface. What is the angle of reflection?', pts: 1, options: ['55°', '35°', '70°', '125°'], correct: 0, feedback: '$90^\\circ - 35^\\circ = 55^\\circ$ from the normal.' }
+      { q: '1. $500\\text{ Hz}$ bell toward you at $5\\text{ m/s}$?', pts: 2, options: ['507 Hz', '493 Hz', '500 Hz', '505 Hz'], correct: 0 },
+      { q: '2. Same bell moving away $\\rightarrow$ pitch is:', pts: 1, options: ['Lower', 'Higher', 'Same', 'Zero'], correct: 0 },
+      { q: '3. Period of $0.50\\text{ m}$ pendulum on Earth?', pts: 1, options: ['1.4 s', '14 s', '0.23 s', '2.8 s'], correct: 0 },
+      { q: '4. Max acceleration on displacement graph?', pts: 1, options: ['Crest/trough', 'Zero crossing', 'Halfway', 'Constant'], correct: 0 },
+      { q: '5. $343\\text{ m/s}$, $\\lambda = 0.25\\text{ m} \\rightarrow f$?', pts: 1, options: ['1,372 Hz', '86 Hz', '343 Hz', '0.001 Hz'], correct: 0 },
+      { q: '6. First seismic wave?', pts: 1, options: ['P wave', 'S wave', 'Both', 'Neither'], correct: 0 },
+      { q: '7. Fastest phase for sound?', pts: 1, options: ['Solid', 'Liquid', 'Gas', 'Same'], correct: 0 },
+      { q: '8. Ray at $35^\\circ$ to surface $\\rightarrow \\theta_r$?', pts: 1, options: ['55°', '35°', '70°', '125°'], correct: 0 }
     ];
-
-    let exitSelections = {};
-    let confidenceLevel = null;
-
+    let exitSelections = {}, confidenceLevel = null;
     function buildExitTicket() {
-      const container = document.getElementById('exit-questions-container');
-      container.innerHTML = EXIT_QUESTIONS.map((item, qIdx) => `
-        <div class="border border-slate-200 rounded-2xl p-4 space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div class="text-sm font-bold text-slate-900">${item.q}</div>
-            <span class="text-[11px] font-bold text-slate-500 shrink-0">${item.pts} pt${item.pts > 1 ? 's' : ''}</span>
-          </div>
+      const c = document.getElementById('exit-questions-container');
+      c.innerHTML = EXIT_QUESTIONS.map((item, qi) => `
+        <div class="border border-slate-200 rounded-2xl p-4 space-y-2">
+          <div class="text-sm font-bold">${item.q}</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${item.options.map((opt, oIdx) => `
-              <button type="button" onclick="selectExitOpt(${qIdx}, ${oIdx})" class="exit-opt-${qIdx} p-3 rounded-xl border border-slate-200 hover:border-teal-500 text-left text-xs font-semibold text-slate-800 bg-white transition">${opt}</button>
-            `).join('')}
+            ${item.options.map((o, oi) => `<button type="button" onclick="selectExitOpt(${qi},${oi})" class="exit-opt-${qi} p-3 rounded-xl border border-slate-200 text-left text-xs font-semibold bg-white">${o}</button>`).join('')}
           </div>
-          <div id="exit-fb-${qIdx}" class="hidden p-3 rounded-xl text-xs border"></div>
-        </div>
-      `).join('');
-      renderMathSafe(container);
+        </div>`).join('');
+      renderMathSafe(c);
     }
-
-    function selectExitOpt(qIdx, oIdx) {
-      SoundFX.playClick();
-      exitSelections[qIdx] = oIdx;
-      document.querySelectorAll(`.exit-opt-${qIdx}`).forEach((btn, idx) => {
-        btn.classList.toggle('border-teal-600', idx === oIdx);
-        btn.classList.toggle('bg-teal-50', idx === oIdx);
-        btn.classList.toggle('ring-2', idx === oIdx);
-        btn.classList.toggle('ring-teal-500/30', idx === oIdx);
-        btn.classList.toggle('border-slate-200', idx !== oIdx);
-        btn.classList.toggle('bg-white', idx !== oIdx);
-      });
+    function selectExitOpt(qi, oi) {
+      exitSelections[qi] = oi;
+      document.querySelectorAll(`.exit-opt-${qi}`).forEach((b, i) => b.className = `exit-opt-${qi} p-3 rounded-xl border text-left text-xs font-semibold ${i === oi ? 'border-teal-600 bg-teal-50' : 'border-slate-200 bg-white'}`);
     }
-
-    function setConfidence(level) {
-      SoundFX.playClick();
-      confidenceLevel = level;
-      document.querySelectorAll('.conf-btn').forEach(btn => {
-        const active = parseInt(btn.getAttribute('data-conf')) === level;
-        btn.classList.toggle('bg-teal-600', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('border-teal-600', active);
-        btn.classList.toggle('bg-white', !active);
-      });
+    function setConfidence(lvl) {
+      confidenceLevel = lvl;
+      document.querySelectorAll('.conf-btn').forEach(b => b.className = `conf-btn p-2.5 rounded-xl border text-xs font-bold ${parseInt(b.dataset.conf) === lvl ? 'bg-teal-600 text-white border-teal-600' : 'bg-white border-slate-300'}`);
     }
-
     async function gradeExitTicket() {
       let earned = 0, total = 0;
-      EXIT_QUESTIONS.forEach((item, qIdx) => {
-        total += item.pts;
-        const fb = document.getElementById(`exit-fb-${qIdx}`);
-        fb.classList.remove('hidden');
-        if (exitSelections[qIdx] === item.correct) {
-          earned += item.pts;
-          fb.className = 'p-3 rounded-xl text-xs border bg-emerald-50 border-emerald-300 text-emerald-950';
-          fb.innerHTML = `✅ <strong>Correct (+${item.pts} pt${item.pts > 1 ? 's' : ''})!</strong> ${item.feedback}`;
-        } else {
-          fb.className = 'p-3 rounded-xl text-xs border bg-rose-50 border-rose-300 text-rose-950';
-          fb.innerHTML = `❌ <strong>Not quite.</strong> ${item.feedback}`;
-        }
-      });
-
+      EXIT_QUESTIONS.forEach((item, qi) => { total += item.pts; if (exitSelections[qi] === item.correct) earned += item.pts; });
       studentState.exitSubmitted = true; saveStudentState();
-      const badge = document.getElementById('exit-score-badge');
-      badge.classList.remove('hidden');
+      document.getElementById('exit-score-badge').classList.remove('hidden');
       document.getElementById('exit-score-text').textContent = `${earned} / ${total} pts`;
-
-      if (earned === total) { SoundFX.playVictoryFanfare(); launchConfetti(badge, 95); }
-      else if (earned >= 7) { SoundFX.playVictoryFanfare(); launchConfetti(badge, 55); }
-      else SoundFX.playNotebookCheck();
-
-      const checkedTopics = Array.from(document.querySelectorAll('#topic-help-boxes input:checked')).map(cb => cb.value);
-      const topicsSummary = checkedTopics.length > 0 ? checkedTopics.join(', ') : 'None selected (Ready!)';
-      const sName = studentState.name || 'Student';
-      const sPeriod = studentState.period || 'Unassigned';
-      const nbCount = Object.values(studentState.notebookChecks).filter(Boolean).length;
-      const kittyScoops = kittySolvedSet.size;
-      const timestamp = new Date().toLocaleString();
-      const verifyCode = `L6-${sPeriod.replace(/\s+/g, '')}-${earned}of${total}-${kittyScoops}CAT-${Date.now().toString().slice(-4)}`;
-
-      const payload = {
-        timestamp, lesson: LESSON_TITLE, period: sPeriod, studentName: sName,
-        exitScore: earned, exitMax: total, practiceSolved: `${Object.keys(studentState.practiceSolved).length}/2 + Balerion ${kittyScoops}/8`,
-        notebookChecks: `${nbCount}/2`, confidence: confidenceLevel || 'Not rated', watchOutTrap: topicsSummary, verifyCode
-      };
-
-      let sheetStatusHtml = '';
-      if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith('http')) {
-        try {
-          await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-          sheetStatusHtml = `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold">☁️ Recorded to Google Sheet!</div>`;
-        } catch (err) {
-          sheetStatusHtml = `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-600 text-white text-xs font-bold">⚠️ Offline—Copy Report below</div>`;
-        }
+      const s = document.getElementById('exit-summary-msg');
+      s.classList.remove('hidden');
+      s.innerHTML = `<div class="rounded-2xl border-2 border-teal-500 bg-white p-4 font-bold text-sm">Recorded: ${studentState.name || 'Student'} (${studentState.period || ''}) — ${earned}/${total} pts • Readiness: ${confidenceLevel || '-'}/4</div>`;
+      if (GOOGLE_SCRIPT_URL.startsWith('http')) {
+        try { await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ lesson: LESSON_TITLE, studentName: studentState.name, period: studentState.period, exitScore: earned, exitMax: total }) }); } catch (e) {}
       }
-
-      const reportText = `PHYSICS SCORE REPORT | ${LESSON_TITLE} | Student: ${sName} (${sPeriod}) | Exit Ticket: ${earned}/${total} pts | Balerion Bowl: ${kittyScoops}/8 | Notebook: ${nbCount}/2 | Readiness: ${confidenceLevel || '-'}/4 | Help Topics: ${topicsSummary} | Code: ${verifyCode} | Time: ${timestamp}`;
-      const summary = document.getElementById('exit-summary-msg');
-      summary.classList.remove('hidden');
-      summary.innerHTML = `
-        <div class="rounded-2xl border-2 border-teal-500 bg-white p-5 shadow-md space-y-3 text-slate-900">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
-            <div>
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Official Lesson 6 Completion Ticket</div>
-              <div class="text-lg font-extrabold">${sName} <span class="text-sm font-semibold text-slate-500">(${sPeriod})</span></div>
-            </div>
-            ${sheetStatusHtml}
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-xs">
-            <div class="bg-slate-50 p-2.5 rounded-xl border"><div class="text-slate-500 font-semibold">Exit Ticket</div><div class="text-base font-extrabold text-teal-700">${earned} / ${total} pts</div></div>
-            <div class="bg-slate-50 p-2.5 rounded-xl border"><div class="text-slate-500 font-semibold">Balerion Bowl</div><div class="text-base font-extrabold text-purple-700">🐈‍⬛ ${kittyScoops} / 8</div></div>
-            <div class="bg-slate-50 p-2.5 rounded-xl border"><div class="text-slate-500 font-semibold">Notebook</div><div class="text-base font-extrabold text-indigo-700">${nbCount} / 2</div></div>
-            <div class="bg-slate-50 p-2.5 rounded-xl border"><div class="text-slate-500 font-semibold">Verify Code</div><div class="text-xs font-mono font-bold mt-1">${verifyCode}</div></div>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span class="text-[11px] text-slate-500 font-mono">Completed: ${timestamp}</span>
-            <button data-report="${reportText.replace(/"/g, '&quot;')}" onclick="copyScoreReport(this.dataset.report)" id="copy-report-btn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">📋 Copy Score Report</button>
-          </div>
-        </div>
-      `;
-      renderMathSafe(document.getElementById('chunk-4'));
     }
 
-    function copyScoreReport(text) {
-      const temp = document.createElement('textarea');
-      temp.value = text; document.body.appendChild(temp); temp.select(); document.execCommand('copy'); document.body.removeChild(temp);
-      const btn = document.getElementById('copy-report-btn');
-      if (btn) { btn.textContent = '✅ Copied!'; btn.classList.replace('bg-slate-900', 'bg-emerald-600'); }
-      SoundFX.playNotebookCheck();
-    }
-
-    // -----------------------------------------------------------------------
-    // 12. PRINTABLE LATEX STUDY GUIDE
-    // -----------------------------------------------------------------------
-    function getPrintablePacketHTML() {
-      return `
-        <div id="print-sec-cornell" class="space-y-4">
-          <div class="border-b-2 border-slate-900 pb-2 flex justify-between items-end">
-            <div><div class="text-[9pt] font-bold uppercase text-slate-600">Physics • Unit 4 • Lesson 6</div><h1 class="text-[16pt] font-extrabold">Guided Notes: The Doppler Effect ($v = 343\\text{ m/s}$)</h1></div>
-            <div class="text-[9.5pt]">Name: ______________________</div>
-          </div>
-          <table class="w-full border-collapse border border-slate-800 text-[10pt]">
-            <thead><tr class="bg-slate-200"><th class="border border-slate-800 p-2 w-1/3 text-left">Formulas &amp; Variables</th><th class="border border-slate-800 p-2 w-2/3 text-left">Key Rules &amp; Worked Examples</th></tr></thead>
-            <tbody>
-              <tr>
-                <td class="border border-slate-800 p-2.5 align-top">Toward: $$f' = \\frac{f \\cdot v}{v - v_s}$$ Away: $$f' = \\frac{f \\cdot v}{v + v_s}$$</td>
-                <td class="border border-slate-800 p-2.5 align-top space-y-2">
-                  <div>• <strong>Toward:</strong> Waves squished, shorter $\\lambda$, <strong>higher pitch</strong>.</div>
-                  <div>• <strong>Away:</strong> Waves stretched, longer $\\lambda$, <strong>lower pitch</strong>.</div>
-                  <div>• $f'$ = pitch heard (Hz), $f$ = true source freq (Hz), $v = 343\\text{ m/s}$, $v_s$ = source speed (m/s).</div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div id="print-sec-specific" class="print-page-break space-y-3 pt-2">
-          <div class="border-b-2 border-slate-900 pb-2"><h1 class="text-[15pt] font-extrabold">Unit 4: Pendulums, Waves &amp; Sound — 8 Test Skills Cheat-Sheet</h1></div>
-          <table class="w-full border-collapse border border-slate-800 text-[9.2pt]">
-            <thead><tr class="bg-slate-200"><th class="border border-slate-800 p-1.5 text-left">Test Skill</th><th class="border border-slate-800 p-1.5 text-left">Formula / Rule</th><th class="border border-slate-800 p-1.5 text-left">Worked Example</th></tr></thead>
-            <tbody>
-              <tr><td class="border border-slate-800 p-1.5 font-bold">1. Pendulum Period</td><td class="border border-slate-800 p-1.5">$T = 2\\pi\\sqrt{L/g}$ (cm ÷ 100)</td><td class="border border-slate-800 p-1.5">$1.30\\text{ m}$ on Earth → $2.3\\text{ s}$</td></tr>
-              <tr><td class="border border-slate-800 p-1.5 font-bold">2. Moon Length</td><td class="border border-slate-800 p-1.5">$L = gT^2 / 4\\pi^2$ ($g=1.6$)</td><td class="border border-slate-800 p-1.5">$T=1.0\\text{ s}$ → $0.041\\text{ m}$</td></tr>
-              <tr><td class="border border-slate-800 p-1.5 font-bold">3. Pendulum Graph</td><td class="border border-slate-800 p-1.5">Max accel: <strong>crest/trough</strong></td><td class="border border-slate-800 p-1.5">Max speed: zero crossing</td></tr>
-              <tr><td class="border border-slate-800 p-1.5 font-bold">4. Seismic Waves</td><td class="border border-slate-800 p-1.5"><strong>P wave</strong> arrives 1st</td><td class="border border-slate-800 p-1.5">Primary = first = past</td></tr>
-              <tr><td class="border border-slate-800 p-1.5 font-bold">5. Wave Equation</td><td class="border border-slate-800 p-1.5">$f = v / \\lambda$</td><td class="border border-slate-800 p-1.5">$343 / 0.75 = 457\\text{ Hz}$</td></tr>
-              <tr><td class="border border-slate-800 p-1.5 font-bold">6. Fastest Sound Phase</td><td class="border border-slate-800 p-1.5"><strong>Solids</strong></td><td class="border border-slate-800 p-1.5">Close particles + strong bonds</td></tr>
-              <tr><td class="border border-slate-800 p-1.5 font-bold">7. Reflection</td><td class="border border-slate-800 p-1.5">$\\theta_r = \\theta_i$ (from Normal)</td><td class="border border-slate-800 p-1.5">$90^\\circ - 35^\\circ = 55^\\circ$</td></tr>
-              <tr><td class="border border-slate-800 p-1.5 font-bold">8. Doppler Pitch</td><td class="border border-slate-800 p-1.5">Toward: $f \\cdot v/(v - v_s)$</td><td class="border border-slate-800 p-1.5">$880\\text{ Hz}$ @ $4\\text{ m/s}$ → $890\\text{ Hz}$</td></tr>
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
-
-    function openPrintStudio(section = 'all') {
-      SoundFX.playClick();
-      const html = getPrintablePacketHTML();
+    function openPrintStudio() {
+      const html = `<h1 class="text-xl font-extrabold mb-3">Unit 4 Cheat-Sheet</h1><p class="text-sm">Toward: $f' = \\frac{f \\cdot v}{v - v_s}$ | Away: $f' = \\frac{f \\cdot v}{v + v_s}$ | $T = 2\\pi\\sqrt{L/g}$ | $v = f\\lambda$</p>`;
       document.getElementById('print-sheet-root').innerHTML = html;
       document.getElementById('print-studio-container').innerHTML = html;
-      document.getElementById('print-packet-select').value = section;
-      filterPrintSections(section);
       document.getElementById('print-modal-controls').classList.remove('hidden');
       renderMathSafe(document.getElementById('print-sheet-root'));
-      renderMathSafe(document.getElementById('print-studio-container'));
     }
+    function closePrintStudio() { document.getElementById('print-modal-controls').classList.add('hidden'); }
+    function printHandoutSafe() { window.print(); }
 
-    function closePrintStudio() { SoundFX.playClick(); document.getElementById('print-modal-controls').classList.add('hidden'); }
-
-    function filterPrintSections(mode) {
-      ['print-sheet-root', 'print-studio-container'].forEach(rootId => {
-        const root = document.getElementById(rootId);
-        if (!root) return;
-        const c = root.querySelector('#print-sec-cornell');
-        const s = root.querySelector('#print-sec-specific');
-        if (!c || !s) return;
-        c.style.display = (mode === 'all' || mode === 'cornell') ? 'block' : 'none';
-        s.style.display = (mode === 'all' || mode === 'specific') ? 'block' : 'none';
-        s.classList.toggle('print-page-break', mode === 'all');
+    function resizeCanvases() {
+      ['anchorCanvas', 'perspectiveCanvas'].forEach(id => {
+        const c = document.getElementById(id); if (!c) return;
+        const r = c.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) { c.width = r.width * window.devicePixelRatio; c.height = r.height * window.devicePixelRatio; }
       });
     }
-
-    function buildStandalonePrintDocument() {
-      const sheetHTML = document.getElementById('print-sheet-root').innerHTML;
-      return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Unit 4 Study Guide</title><script src="https://cdn.tailwindcss.com"><\/script><\/head><body style="font-family:Inter,sans-serif;margin:0.4in;">${sheetHTML}<script>window.onload=()=>setTimeout(()=>window.print(),400);<\/script><\/body><\/html>`;
+    let lastTs = null;
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+      const dpr = window.devicePixelRatio || 1;
+      const ac = document.getElementById('anchorCanvas');
+      if (ac && ac.width > 0 && currentChunk === 1) { const ctx = ac.getContext('2d'); ctx.save(); ctx.scale(dpr, dpr); drawAnchorAmbulance(ctx, ac.width / dpr, ac.height / dpr, dt); ctx.restore(); }
+      const pc = document.getElementById('perspectiveCanvas');
+      if (pc && pc.width > 0 && currentChunk === 2) { const ctx = pc.getContext('2d'); ctx.save(); ctx.scale(dpr, dpr); drawPerspectiveCanvas(ctx, pc.width / dpr, pc.height / dpr, dt); ctx.restore(); }
+      requestAnimationFrame(loop);
     }
-
-    function printHandoutSafe() {
-      SoundFX.playClick();
-      if (window.self === window.top) { window.print(); return; }
-      try {
-        const w = window.open('', '_blank', 'width=900,height=750');
-        if (w) { w.document.write(buildStandalonePrintDocument()); w.document.close(); return; }
-      } catch (e) {}
-      downloadHandoutHTML();
-    }
-
-    function downloadHandoutHTML() {
-      SoundFX.playNotebookCheck();
-      const blob = new Blob([buildStandalonePrintDocument()], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'Lesson-6-Doppler-and-Unit-4-Study-Guide.html';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-    }
-
-    // -----------------------------------------------------------------------
-    // 13. INITIALIZATION
-    // -----------------------------------------------------------------------
-    window.onload = function () {
-      updateSoundButtonUI();
-      loadStudentState();
-      buildPracticeProblems();
-      buildExitTicket();
-      initKittyGame();
-      initMeasureCanvasEvents();
-      resizeCanvases();
-      updateDopplerLab();
-      renderMathSafe();
-      setTimeout(() => renderMathSafe(), 400);
-      requestAnimationFrame(animationLoop);
+    window.onload = () => {
+      updateSoundButtonUI(); loadStudentState(); buildPracticeProblems(); buildExitTicket(); initKittyGame();
+      resizeCanvases(); updateDopplerLab(); renderMathSafe(); requestAnimationFrame(loop);
     };
-
     window.addEventListener('resize', resizeCanvases);
   </script>
 </body>
