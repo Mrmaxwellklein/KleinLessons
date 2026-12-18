@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 5 Lesson 1: Light as a Wave, EM Spectrum &amp; c = &lambda;f Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" onload="if(window.renderMathSafe) renderMathSafe()"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="if(window.renderMathSafe) renderMathSafe()"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background-color: #f8fafc; color: #0f172a; overflow-x: hidden; }
+    .chunk-panel { display: none; animation: fadeSlideIn 0.25s ease-out; }
+    .chunk-panel.active { display: block; }
+    @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes kittyBounce { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-10px); } }
+    .kitty-bounce { animation: kittyBounce 0.45s ease-in-out 2; }
+    @keyframes kittySadDroop {
+      0%,100% { transform: translateY(4px) rotate(0deg); }
+      25% { transform: translateY(9px) rotate(-4deg); }
+      75% { transform: translateY(9px) rotate(4deg); }
+    }
+    .kitty-sad { animation: kittySadDroop 0.48s ease-in-out 2; }
+    @keyframes kibbleDrop { 0% { opacity: 0; transform: translateY(-28px) scale(0.6); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .kibble-drop { animation: kibbleDrop 0.35s ease-out forwards; }
+    .vocab-term { border-bottom: 2px dashed #0d9488; color: #0f766e; font-weight: 700; cursor: help; padding: 0 2px; border-radius: 3px; }
+    .vocab-term:hover { background: #0d9488; color: #fff; }
+    input[type=range] { -webkit-appearance: none; background: transparent; }
+    input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: #cbd5e1; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: #0d9488; border: 2px solid #fff; margin-top: -6px; cursor: pointer; }
+    .eq-var { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; transition: transform 0.25s cubic-bezier(0.22,1,0.36,1), background-color 0.25s ease; transform-origin: center; }
+    @media print { .no-print { display: none !important; } body { background: #fff !important; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24">
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Check-In Modal -->
+  <div id="checkin-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 via-amber-400 to-indigo-600 flex items-center justify-center text-white text-2xl">🌈</div>
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Unit 5 • Lesson 1 Studio</span>
+          <h2 class="text-xl font-extrabold text-slate-900">Quick Check-In</h2>
+        </div>
+      </div>
+      <div class="space-y-3">
+        <input type="text" id="checkin-name" placeholder="Your Name (e.g., Jordan Rivera)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-teal-500">
+        <select id="checkin-period" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium bg-white outline-none focus:ring-2 focus:ring-teal-500">
+          <option value="">Select Class Period...</option>
+          <option>Period 1</option><option>Period 2</option><option>Period 3</option><option>Period 4</option>
+          <option>Period 5</option><option>Period 6</option><option>Period 7</option><option>Period 8</option>
+        </select>
+      </div>
+      <div id="checkin-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">Enter both your name and period.</div>
+      <button onclick="completeCheckIn()" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow">Start Lesson 1 →</button>
+    </div>
+  </div>
+
+  <!-- Tooltip -->
+  <div id="vocab-tooltip" class="hidden fixed z-50 max-w-xs bg-slate-900 text-white text-xs rounded-xl shadow-2xl border border-teal-500/40 p-3 pointer-events-none">
+    <div id="vocab-title" class="font-bold text-teal-300 text-sm"></div>
+    <p id="vocab-def" class="text-slate-200 mt-1"></p>
+  </div>
+
+  <!-- Header (matches image_4b8549.png style + Equation Sheet Dropdown) -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 via-amber-400 to-indigo-600 flex items-center justify-center font-extrabold text-slate-950 text-base">λf</div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider font-bold text-teal-300">Unit 5: Optics &amp; Waves • Lesson 1</div>
+          <h1 class="text-base sm:text-lg font-extrabold">Light as a Wave, EM Spectrum &amp; $c = \lambda f$</h1>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 relative">
+        <button onclick="openCheckIn()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-semibold border border-slate-700 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="student-badge">Guest Student</span> ✎
+        </button>
+        <button onclick="toggleSound()" id="sound-btn" class="px-3 py-1.5 rounded-xl bg-slate-800 text-amber-300 text-xs font-bold border border-slate-700">🔊 Sound On</button>
+        <button onclick="toggleEqDropdown()" id="eq-dropdown-btn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-slate-600">📐 Equation Sheet ▾</button>
+        <button onclick="toggleGeniusVault()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold">🧠 Genius Vault</button>
+        <button onclick="openPrintModal('all')" class="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold">🖨️ Print Notes &amp; Organizers</button>
+      </div>
+    </div>
+
+    <!-- Openable Equation Sheet Dropdown -->
+    <div id="eq-dropdown-panel" class="hidden bg-slate-800/95 border-t border-slate-700 px-4 py-3.5">
+      <div class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="bg-slate-900 p-3 rounded-xl border border-teal-500/40">
+          <div class="text-teal-300 font-bold mb-1">Speed of Light</div>
+          <div class="font-mono text-white">$c = \lambda f \quad (c = 3.00 \times 10^8\text{ m/s})$</div>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-xl border border-amber-500/40">
+          <div class="text-amber-300 font-bold mb-1">Unit Conversion</div>
+          <div class="font-mono text-white">$1\text{ nm} = 10^{-9}\text{ m}$</div>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-xl border border-indigo-500/40">
+          <div class="text-indigo-300 font-bold mb-1">Refraction (Vault)</div>
+          <div class="font-mono text-white">$v = \frac{c}{n}, \quad \lambda' = \frac{\lambda_0}{n}$</div>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-xl border border-rose-500/40">
+          <div class="text-rose-300 font-bold mb-1">Photon Energy (Vault)</div>
+          <div class="font-mono text-white">$E = hf = \frac{hc}{\lambda}$</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bg-slate-950/70 border-t border-slate-800 overflow-x-auto">
+      <div class="max-w-6xl mx-auto px-4 py-2 flex gap-1.5 min-w-max">
+        <button onclick="goChunk(1)" id="tab-1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white">1. Neon Hook</button>
+        <button onclick="goChunk(2)" id="tab-2" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800">2. Coupled Wave Lab &amp; Reps</button>
+        <button onclick="goChunk(3)" id="tab-3" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800">3. 🐈‍⬛ Feed Balerion</button>
+        <button onclick="goChunk(4)" id="tab-4" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800">4. Notes, Organizers &amp; Exit</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Genius Vault Modal -->
+  <div id="genius-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-3.5">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Optional Overachiever Extension</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">🧠 Genius Vault: Boundary Invariance &amp; Photons</h2>
+        </div>
+        <button onclick="toggleGeniusVault()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 font-bold text-xs text-slate-800 shrink-0">✕ Close</button>
+      </div>
+
+      <div class="p-4 sm:p-5 rounded-2xl bg-indigo-50/80 border border-indigo-200 space-y-3">
+        <div class="font-extrabold text-indigo-950 text-sm sm:text-base">1. Why Frequency Never Changes Across Glass (Interactive Boundary Lab)</div>
+        <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+          Boundary conditions require oscillating charges at the interface to match frequency $f$. In glass ($n = 1.5$), speed drops to $v = c/n$ and wavelength shrinks to $\lambda' = \lambda_0 / n$.
+        </p>
+        <div class="bg-white/90 rounded-xl p-3 border border-indigo-200 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="gv-n-slider" class="font-bold text-indigo-950">Refractive Index $n$: <span id="gv-n-val" class="font-mono text-indigo-700">1.50</span></label>
+            <div class="font-mono text-slate-800">
+              $f = $ <span id="gv-f-lock">4.62e14 Hz</span> (locked) &nbsp;|&nbsp;
+              $v = $ <span id="gv-v-out">2.00e8 m/s</span> &nbsp;|&nbsp;
+              $\lambda' = $ <span id="gv-lam-out">433 nm</span>
+            </div>
+          </div>
+          <input type="range" id="gv-n-slider" min="1.0" max="2.5" step="0.05" value="1.5" oninput="updateGeniusLabs()" class="w-full">
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-3">
+        <div class="font-extrabold text-amber-950 text-sm sm:text-base">2. Photon Energy Check ($E = hf$) &amp; Threshold Experiment</div>
+        <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+          At $650\text{ nm}$ (red neon), $f = 4.62 \times 10^{14}\text{ Hz} \Rightarrow E \approx 1.91\text{ eV}$. At $380\text{ nm}$ (UV), $E \approx 3.26\text{ eV}$—high enough to break chemical bonds.
+        </p>
+        <div class="bg-white/90 rounded-xl p-3 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2">
+            <label for="gv-e-nm" class="font-bold text-amber-950">Test $\lambda$ (nm):</label>
+            <input type="number" id="gv-e-nm" value="380" min="100" max="1500" step="10" oninput="updateGeniusLabs()" class="w-24 px-2.5 py-1.5 rounded-lg border border-amber-300 font-mono">
+          </div>
+          <div id="gv-e-result" class="font-mono font-bold text-slate-900">E = 3.26 eV (UV / Bond-Breaking Range)</div>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-3">
+        <div class="font-extrabold text-emerald-950 text-sm sm:text-base">3. Pulse Cycle Count Experiment</div>
+        <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+          A $1.0\text{ }\mu\text{m}$ ($1000\text{ nm}$) pulse of $650\text{ nm}$ light contains $1000 / 650 \approx \mathbf{1.54\text{ cycles}}$.
+        </p>
+        <div class="bg-white/90 rounded-xl p-3 border border-emerald-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2">
+            <label for="gv-pulse-nm" class="font-bold text-emerald-950">Pulse Width (nm):</label>
+            <input type="number" id="gv-pulse-nm" value="1000" min="100" max="10000" step="50" oninput="updateGeniusLabs()" class="w-24 px-2.5 py-1.5 rounded-lg border border-emerald-300 font-mono">
+          </div>
+          <div id="gv-pulse-result" class="font-mono font-bold text-emerald-950">Cycles = 1.54 cycles</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print / Organizers Modal -->
+  <div id="print-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-3 no-print">
+        <h2 class="text-lg font-extrabold">Printable Guided Notes &amp; Graphic Organizers</h2>
+        <div class="flex gap-2">
+          <button onclick="window.print()" class="px-4 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold">🖨️ Print / Save PDF</button>
+          <button onclick="closePrintModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold">✕ Close</button>
+        </div>
+      </div>
+      <div id="print-body" class="space-y-5 text-sm text-slate-800"></div>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+    <!-- Learning Goals Banner -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700">🎯 Lesson 1 Learning Goals</span>
+        <span class="text-xs font-semibold text-slate-500">Aligned: MU5 Q4 • EOU Q2 Prep</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm text-slate-700">
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200"><strong>1. Convert Units Cleanly:</strong> Turn $\text{nm}$ into $\text{m}$ ($\times 10^{-9}$) without dropping the exponent.</div>
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200"><strong>2. Solve $c = \lambda f$:</strong> Compute light frequency from wavelength and predict inverse shifts.</div>
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200"><strong>3. Connect to Optics:</strong> Predict how lowering $f$ (raising $\lambda$) spreads grating patterns.</div>
+      </div>
+    </section>
+
+    <!-- CHUNK 1: NEON HOOK -->
+    <section id="chunk-1" class="chunk-panel active space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600">Chunk 1 • 1-Tap Hook + Spectrum Check</span>
+            <h2 class="text-xl font-extrabold">Neon Red (650 nm) vs. Blue Light (450 nm)</h2>
+          </div>
+          <span class="text-xs font-bold bg-slate-100 px-3 py-1 rounded-full">80-Min Block • Part 1</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 bg-slate-950 rounded-2xl p-4 text-white space-y-3">
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button onclick="setWavelength(650)" class="px-3 py-1.5 rounded-lg bg-rose-600 font-bold">Neon Red (650 nm)</button>
+              <button onclick="setWavelength(532)" class="px-3 py-1.5 rounded-lg bg-emerald-600 font-bold">Green (532 nm)</button>
+              <button onclick="setWavelength(450)" class="px-3 py-1.5 rounded-lg bg-blue-600 font-bold">Blue (450 nm)</button>
+              <button onclick="setWavelength(380)" class="px-3 py-1.5 rounded-lg bg-purple-600 font-bold">UV (380 nm)</button>
+            </div>
+            <canvas id="hookCanvas" class="w-full h-56 rounded-xl bg-slate-900 block"></canvas>
+            <div class="grid grid-cols-3 gap-2 text-center font-mono text-xs">
+              <div class="bg-slate-900 p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Wavelength</div><div id="hook-nm" class="font-bold text-amber-300">650 nm</div></div>
+              <div class="bg-slate-900 p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Meters</div><div id="hook-m" class="font-bold text-teal-300">6.50e-7 m</div></div>
+              <div class="bg-slate-900 p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Frequency</div><div id="hook-f" class="font-bold text-indigo-300">4.62e14 Hz</div></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+            <div class="text-sm font-extrabold text-slate-900">1-Tap Prediction (MU5 Q4 Prep)</div>
+            <p class="text-xs text-slate-600">A neon sign glows red at <strong>650 nm</strong>. Compared to <strong>450 nm</strong> blue light, its frequency is:</p>
+            <div class="space-y-2">
+              <button onclick="answerHook('lower')" class="w-full p-3 rounded-xl border-2 border-slate-200 hover:border-teal-500 bg-white text-left text-sm font-bold">A. Lower frequency (longer λ)</button>
+              <button onclick="answerHook('higher')" class="w-full p-3 rounded-xl border-2 border-slate-200 hover:border-teal-500 bg-white text-left text-sm font-bold">B. Higher frequency</button>
+              <button onclick="answerHook('same')" class="w-full p-3 rounded-xl border-2 border-slate-200 hover:border-teal-500 bg-white text-left text-sm font-bold">C. Equal frequency</button>
+            </div>
+            <div id="hook-fb" class="hidden p-3 rounded-xl text-xs font-semibold border"></div>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="goChunk(2)" class="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow">Next: Coupled Wave Lab &amp; Reps →</button>
+      </div>
+    </section>
+
+    <!-- CHUNK 2: COUPLED WAVE LAB (NO DESMOS) + DYNAMIC EQUATION + REPS -->
+    <section id="chunk-2" class="chunk-panel space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Chunk 2 • Coupled Wave Lab &amp; Dynamic Equation</span>
+            <h2 class="text-xl font-extrabold">Drag Either Slider &amp; Watch <span class="vocab-term" onclick="showTip('c=λf','In vacuum, c is locked at 3.00×10⁸ m/s. Raising f forces λ down; raising λ forces f down.')">$c = \lambda f$</span> Scale</h2>
+          </div>
+          <span id="band-pill" class="text-xs font-extrabold px-3 py-1 rounded-full bg-rose-100 text-rose-800">Visible Red</span>
+        </div>
+
+        <!-- Dynamic Scaling Equation Banner -->
+        <div class="bg-slate-950 text-white rounded-2xl p-5 border border-slate-800 space-y-4">
+          <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-7 py-2 min-h-[118px]">
+            <div id="eq-c" class="eq-var px-4 py-2 rounded-xl bg-slate-900 border border-slate-700">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Constant</span>
+              <span class="font-mono text-2xl font-extrabold text-white">c</span>
+              <span class="font-mono text-[11px] text-slate-300">3.00×10⁸</span>
+            </div>
+            <span class="font-mono text-3xl font-extrabold text-slate-400">=</span>
+            <div id="eq-lam" class="eq-var px-4 py-2 rounded-xl bg-slate-900 border border-amber-400/60">
+              <span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Wavelength</span>
+              <span class="font-mono text-2xl font-extrabold text-amber-300">λ</span>
+              <span id="eq-lam-val" class="font-mono text-[11px] text-amber-200">650 nm</span>
+            </div>
+            <span class="font-mono text-3xl font-extrabold text-slate-400">×</span>
+            <div id="eq-f" class="eq-var px-4 py-2 rounded-xl bg-slate-900 border border-indigo-400/60">
+              <span class="text-[10px] uppercase tracking-wider text-indigo-300 font-bold">Frequency</span>
+              <span class="font-mono text-2xl font-extrabold text-indigo-300">f</span>
+              <span id="eq-f-val" class="font-mono text-[11px] text-indigo-200">4.62×10¹⁴</span>
+            </div>
+          </div>
+
+          <canvas id="coupledCanvas" class="w-full h-56 rounded-xl bg-slate-900 block"></canvas>
+
+          <!-- Two Coupled Sliders -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            <div class="bg-slate-900 p-3.5 rounded-xl border border-amber-400/40 space-y-1.5">
+              <div class="flex justify-between text-xs font-bold">
+                <span class="text-amber-300">Wavelength Slider ($\lambda$)</span>
+                <span id="lab-lam-label" class="font-mono text-white">650 nm (6.50e-7 m)</span>
+              </div>
+              <input type="range" id="lab-lam-slider" min="380" max="1000" step="2" value="650" oninput="syncFromWavelength(this.value)" class="w-full">
+            </div>
+            <div class="bg-slate-900 p-3.5 rounded-xl border border-indigo-400/40 space-y-1.5">
+              <div class="flex justify-between text-xs font-bold">
+                <span class="text-indigo-300">Frequency Slider ($f$)</span>
+                <span id="lab-f-label" class="font-mono text-white">4.62 × 10¹⁴ Hz</span>
+              </div>
+              <input type="range" id="lab-f-slider" min="3.0" max="7.89" step="0.01" value="4.62" oninput="syncFromFrequency(this.value)" class="w-full">
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Structured Reps -->
+        <div id="reps-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <!-- Quick Justification -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+          <label for="cer-input" class="block text-xs font-extrabold uppercase tracking-wider text-indigo-700">✍️ Quick Justification (1 Sentence)</label>
+          <p class="text-xs text-slate-700">Why does a 650 nm neon sign have a <strong>lower</strong> frequency than 450 nm blue light, even though both travel at $c$ in a vacuum?</p>
+          <input type="text" id="cer-input" placeholder="Because c = λf, so a larger wavelength requires a smaller frequency..." class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-500">
+        </div>
+
+        <div class="rounded-2xl border-2 border-amber-300 bg-amber-50/70 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm font-semibold text-slate-900">
+            ✏️ <strong>1-Line Stamp:</strong> <span class="font-mono">nm × 10⁻⁹ = m</span> &nbsp;|&nbsp; <span class="font-mono">f = c / λ</span> &nbsp;|&nbsp; <span class="font-mono">↓ f ⇒ ↑ λ</span>
+          </div>
+          <button id="stamp-btn" onclick="toggleStamp()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold">⬜ Stamp Done</button>
+        </div>
+      </div>
+      <div class="flex justify-between">
+        <button onclick="goChunk(1)" class="px-5 py-2.5 rounded-xl bg-slate-200 font-bold text-sm">← Back</button>
+        <button onclick="goChunk(3)" class="px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-sm shadow">Next: 🐈‍⬛ Feed Balerion →</button>
+      </div>
+    </section>
+
+    <!-- CHUNK 3: BALERION GAME (VERY SAD ON WRONG ANSWER) -->
+    <section id="chunk-3" class="chunk-panel space-y-5">
+      <div class="bg-white rounded-2xl border-2 border-purple-300 p-5 sm:p-6 shadow-md space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-purple-700">Chunk 3 • Review Sprint</span>
+            <h2 class="text-xl font-extrabold">🐈‍⬛ Feed Balerion: Spectrum &amp; Speed (8/8)</h2>
+          </div>
+          <button onclick="resetKitty()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold">🔄 Reset</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 bg-slate-950 rounded-2xl p-4 text-white space-y-3">
+            <div class="flex justify-between text-xs font-bold">
+              <span id="kitty-mood" class="text-amber-300">🥺 Hungry!</span>
+              <span id="kitty-count" class="font-mono text-teal-300">0 / 8</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="kitty-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all" style="width:0%"></div>
+            </div>
+            <svg viewBox="0 0 360 210" class="w-full h-56 rounded-xl bg-slate-900">
+              <rect x="0" y="172" width="360" height="38" fill="#1e293b"/>
+              <polygon points="30,150 190,150 205,176 15,176" fill="#65a30d"/>
+              <g id="kitty-body">
+                <ellipse cx="118" cy="132" rx="33" ry="29" fill="#111827"/>
+                <polygon id="ear-l" points="98,78 88,40 119,64" fill="#09090b"/>
+                <polygon id="ear-r" points="140,78 152,40 124,64" fill="#09090b"/>
+                <circle cx="119" cy="88" r="28" fill="#09090b"/>
+                <ellipse cx="108" cy="86" rx="6.5" ry="7.2" fill="#7c9cb8"/>
+                <ellipse cx="130" cy="86" rx="6.5" ry="7.2" fill="#7c9cb8"/>
+                <ellipse cx="108" cy="86" rx="2.4" ry="4.8" fill="#09090b"/>
+                <ellipse cx="130" cy="86" rx="2.4" ry="4.8" fill="#09090b"/>
+                <g id="kitty-tears" opacity="0">
+                  <path d="M 105 95 Q 100 109 105 116 Q 110 109 105 95 Z" fill="#38bdf8"/>
+                  <path d="M 133 95 Q 128 109 133 116 Q 138 109 133 95 Z" fill="#38bdf8"/>
+                </g>
+                <path id="kitty-mouth" d="M 113 102 Q 119 107 125 102" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g id="kibble-layer"></g>
+              <polygon points="225,148 310,148 322,175 213,175" fill="#0d9488" stroke="#5eead4" stroke-width="2"/>
+              <text x="267" y="166" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">BALERION</text>
+            </svg>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+            <div class="flex justify-between items-center">
+              <span id="kq-badge" class="text-xs font-extrabold bg-purple-100 text-purple-800 px-3 py-1 rounded-full">Q1 of 8</span>
+              <div id="kq-dots" class="flex gap-1"></div>
+            </div>
+            <div id="kq-prompt" class="text-base font-bold text-slate-900"></div>
+            <div id="kq-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            <div id="kq-fb" class="hidden p-3 rounded-xl text-xs font-semibold border"></div>
+            <button id="kq-next" onclick="nextKitty()" class="hidden px-5 py-2.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold">Next Question →</button>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-between">
+        <button onclick="goChunk(2)" class="px-5 py-2.5 rounded-xl bg-slate-200 font-bold text-sm">← Back</button>
+        <button onclick="goChunk(4)" class="px-6 py-3 rounded-xl bg-teal-600 text-white font-extrabold text-sm shadow">Next: Notes, Organizers &amp; Exit →</button>
+      </div>
+    </section>
+
+    <!-- CHUNK 4: GUIDED NOTES, GENERIC & SPECIFIC ORGANIZERS + EXIT TICKET -->
+    <section id="chunk-4" class="chunk-panel space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-teal-700">📝 Guided Cornell Notes</div>
+          <p class="text-xs text-slate-600">Cues, $c=\lambda f$ &amp; nm-trap formulas, fill-in benchmarks, 3-trap self-check, and summary box.</p>
+          <button onclick="openPrintModal('notes')" class="text-xs font-bold text-teal-700 underline">Open Printable Cornell Notes →</button>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-rose-700">🎯 Specific Organizer (EM Matrix)</div>
+          <p class="text-xs text-slate-600">Part A band comparison table (UV, Green, Neon Red) + Part B unit-trap &amp; frequency grid.</p>
+          <button onclick="openPrintModal('specific')" class="text-xs font-bold text-rose-700 underline">Open Printable Specific Matrix →</button>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">🗂️ Generic Investigation Organizer</div>
+          <p class="text-xs text-slate-600">Independent / Dependent / Controlled variable map, mathematical pattern, and CER boxes.</p>
+          <button onclick="openPrintModal('generic')" class="text-xs font-bold text-indigo-700 underline">Open Printable CER Organizer →</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex justify-between items-center border-b pb-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Chunk 4 • Exit Ticket</span>
+            <h2 class="text-xl font-extrabold">Lesson 1 Quick Check (6 Items)</h2>
+          </div>
+          <div id="exit-badge" class="hidden px-4 py-1.5 rounded-xl bg-teal-900 text-white font-extrabold text-sm"></div>
+        </div>
+        <div id="exit-list" class="space-y-3"></div>
+        <button onclick="gradeExit()" class="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow">Submit Exit Ticket</button>
+        <div id="exit-summary" class="hidden p-4 rounded-2xl bg-teal-50 border border-teal-300 text-sm font-bold text-teal-950"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const C_LIGHT = 3.0e8, H_PLANCK_EV_S = 4.135667696e-15;
+    let currentNm = 650, audioCtx = null, muted = false;
+    let state = { name:'', period:'', reps:{}, stamp:false, kitty:new Set(), exit:{} };
+
+    function sound(freq, dur=0.12) {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = freq; g.gain.value = 0.08; o.connect(g); g.connect(audioCtx.destination);
+        o.start(); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur); o.stop(audioCtx.currentTime + dur + 0.02);
+      } catch(e){}
+    }
+    function toggleSound() { muted = !muted; document.getElementById('sound-btn').textContent = muted ? '🔇 Muted' : '🔊 Sound On'; }
+    function toggleEqDropdown() { const p = document.getElementById('eq-dropdown-panel'); p.classList.toggle('hidden'); renderMathSafe(p); }
+    function toggleGeniusVault() { const m = document.getElementById('genius-modal'); m.classList.toggle('hidden'); updateGeniusLabs(); renderMathSafe(m); }
+
+    function updateGeniusLabs() {
+      const n = parseFloat(document.getElementById('gv-n-slider').value) || 1.5;
+      const f = C_LIGHT / (currentNm * 1e-9);
+      const v = C_LIGHT / n;
+      const lamGlass = currentNm / n;
+      document.getElementById('gv-n-val').textContent = n.toFixed(2);
+      document.getElementById('gv-f-lock').textContent = `${f.toExponential(2)} Hz`;
+      document.getElementById('gv-v-out').textContent = `${v.toExponential(2)} m/s`;
+      document.getElementById('gv-lam-out').textContent = `${lamGlass.toFixed(0)} nm`;
+
+      const eNm = Math.max(1, parseFloat(document.getElementById('gv-e-nm').value) || 380);
+      const eEv = H_PLANCK_EV_S * (C_LIGHT / (eNm * 1e-9));
+      const band = eNm < 400 ? 'UV / Bond-Breaking Range' : (eNm <= 750 ? 'Visible Range' : 'Infrared / Thermal');
+      document.getElementById('gv-e-result').textContent = `E = ${eEv.toFixed(2)} eV (${band})`;
+
+      const pulseNm = Math.max(1, parseFloat(document.getElementById('gv-pulse-nm').value) || 1000);
+      document.getElementById('gv-pulse-result').textContent = `Cycles = ${(pulseNm / currentNm).toFixed(2)} cycles (at ${currentNm} nm)`;
+    }
+
+    function openPrintModal(mode) {
+      const body = document.getElementById('print-body');
+      const student = state.name || '______________________';
+      const period = state.period || '________';
+      const today = new Date().toLocaleDateString();
+
+      const cornellNotes = `
+        <div class="border-2 border-slate-900 rounded-xl p-5 bg-white space-y-4 break-after-page">
+          <div class="flex flex-wrap justify-between items-start border-b-2 border-slate-900 pb-2 text-xs">
+            <div>
+              <div class="uppercase font-extrabold tracking-wider text-teal-800">Physics Unit 5: Optics &amp; Waves • Lesson 1</div>
+              <h3 class="text-lg font-extrabold text-slate-950">Guided Cornell Notes: Light Waves, EM Spectrum &amp; c = λf</h3>
+            </div>
+            <div class="text-right font-mono">
+              <div>Name: ${student}</div>
+              <div>Period: ${period} &nbsp;|&nbsp; Date: ${today}</div>
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs">
+            <strong>Essential Question:</strong> How do wavelength (λ) and frequency (f) relate for light in a vacuum, and how do we avoid the nanometer (nm) unit trap when solving c = λf?
+          </div>
+          <div class="grid grid-cols-12 border border-slate-900 text-xs">
+            <div class="col-span-4 border-r border-slate-900 p-3 space-y-3 bg-slate-50/60">
+              <div class="font-extrabold uppercase text-[11px] text-slate-900 border-b border-slate-300 pb-1">Cues, Vocabulary &amp; Formulas</div>
+              <div><strong>Speed of Light (c):</strong><br><span class="font-mono">3.00 × 10⁸ m/s</span></div>
+              <div><strong>nm Trap Formula:</strong><br><span class="font-mono">λ(m) = λ(nm) × 10⁻⁹</span></div>
+              <div><strong>Wave Equation:</strong><br><span class="font-mono">c = λf &nbsp;⇒&nbsp; f = c / λ</span></div>
+              <div><strong>Inverse Coupling:</strong><br>↑ λ ⇒ ↓ f &nbsp;|&nbsp; ↓ f ⇒ ↑ λ</div>
+              <div class="pt-2 border-t border-slate-300">
+                <div class="font-extrabold text-[11px] mb-1">Three Ways to Be Wrong</div>
+                <ol class="list-decimal ml-4 space-y-1">
+                  <li>Plugging nm directly into c = λf without × 10⁻⁹.</li>
+                  <li>Thinking red (650 nm) has higher f than blue (450 nm).</li>
+                  <li>Changing f when light enters glass (f stays locked).</li>
+                </ol>
+              </div>
+            </div>
+            <div class="col-span-8 p-3 space-y-3">
+              <div class="font-extrabold uppercase text-[11px] text-slate-900 border-b border-slate-300 pb-1">Guided Notes, Benchmarks &amp; Worked Examples</div>
+              <p><strong>Vacuum Speed:</strong> All EM waves in a vacuum travel at ____________ m/s.</p>
+              <p><strong>Unit Conversion:</strong> 1 nanometer (nm) equals ____________ meters. Neon red (650 nm) = ____________ m.</p>
+              <p><strong>Inverse Relationship:</strong> Because c is constant, doubling λ causes f to ____________.</p>
+              <p><strong>Grating Connection:</strong> Lowering frequency (longer λ) causes diffraction fringes to ____________.</p>
+              <div class="bg-amber-50 border border-amber-300 rounded-lg p-2.5">
+                <strong>Worked Example (MU5 Q4):</strong> For 650 nm neon light, f = (3.00 × 10⁸) / (__________) = __________ × 10¹⁴ Hz.
+              </div>
+            </div>
+          </div>
+          <div class="border border-slate-900 rounded-lg p-3 text-xs">
+            <div class="font-extrabold uppercase text-[11px] mb-1">Lesson Summary (2–3 sentences summarizing c = λf, the nm trap, and spectrum trends)</div>
+            <div class="h-14 border-b border-dashed border-slate-400"></div>
+          </div>
+        </div>`;
+
+      const specificGO = `
+        <div class="border-2 border-slate-900 rounded-xl p-5 bg-white space-y-4 break-after-page">
+          <div class="flex flex-wrap justify-between items-center border-b-2 border-slate-900 pb-2">
+            <div>
+              <div class="uppercase font-extrabold text-[11px] text-rose-700">Lesson 1 Specific Graphic Organizer</div>
+              <h3 class="text-lg font-extrabold text-slate-950">EM Spectrum Comparison Matrix &amp; nm-Trap Calculation Grid</h3>
+            </div>
+            <div class="text-xs font-mono">Name: ${student}</div>
+          </div>
+          <div>
+            <h4 class="font-extrabold text-xs uppercase mb-2">Part A: Electromagnetic Band Comparison Chart</h4>
+            <table class="w-full border-collapse border border-slate-900 text-xs">
+              <thead>
+                <tr class="bg-slate-100">
+                  <th class="border border-slate-900 p-2 text-left">Feature</th>
+                  <th class="border border-slate-900 p-2 text-left">UV (380 nm)</th>
+                  <th class="border border-slate-900 p-2 text-left">Green (532 nm)</th>
+                  <th class="border border-slate-900 p-2 text-left">Neon Red (650 nm)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="border border-slate-900 p-2 font-semibold">Wavelength (m)</td><td class="border border-slate-900 p-2">3.80 × 10⁻⁷ m</td><td class="border border-slate-900 p-2"></td><td class="border border-slate-900 p-2"></td></tr>
+                <tr><td class="border border-slate-900 p-2 font-semibold">Frequency (×10¹⁴ Hz)</td><td class="border border-slate-900 p-2"></td><td class="border border-slate-900 p-2">5.64 × 10¹⁴ Hz</td><td class="border border-slate-900 p-2"></td></tr>
+                <tr><td class="border border-slate-900 p-2 font-semibold">Relative Photon Energy</td><td class="border border-slate-900 p-2"></td><td class="border border-slate-900 p-2">Medium</td><td class="border border-slate-900 p-2"></td></tr>
+                <tr><td class="border border-slate-900 p-2 font-semibold">Grating Fringe Spacing</td><td class="border border-slate-900 p-2">Narrowest</td><td class="border border-slate-900 p-2"></td><td class="border border-slate-900 p-2"></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h4 class="font-extrabold text-xs uppercase mb-2">Part B: Unit-Trap &amp; Frequency Practice Grid</h4>
+            <table class="w-full border-collapse border border-slate-900 text-xs">
+              <thead>
+                <tr class="bg-slate-100">
+                  <th class="border border-slate-900 p-2 text-left">Trial / Case</th>
+                  <th class="border border-slate-900 p-2 text-left">Given λ</th>
+                  <th class="border border-slate-900 p-2 text-left">Show ×10⁻⁹ Step</th>
+                  <th class="border border-slate-900 p-2 text-left">f (×10¹⁴ Hz)</th>
+                  <th class="border border-slate-900 p-2 text-left">Check Trap</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="border border-slate-900 p-2">1. Benchmark Neon</td><td class="border border-slate-900 p-2">650 nm</td><td class="border border-slate-900 p-2">6.50 × 10⁻⁷ m</td><td class="border border-slate-900 p-2">4.62</td><td class="border border-slate-900 p-2">✓</td></tr>
+                <tr><td class="border border-slate-900 p-2">2. Blue Laser</td><td class="border border-slate-900 p-2">450 nm</td><td class="border border-slate-900 p-2"></td><td class="border border-slate-900 p-2"></td><td class="border border-slate-900 p-2"></td></tr>
+                <tr><td class="border border-slate-900 p-2">3. Near-IR</td><td class="border border-slate-900 p-2">900 nm</td><td class="border border-slate-900 p-2"></td><td class="border border-slate-900 p-2"></td><td class="border border-slate-900 p-2"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+
+      const genericGO = `
+        <div class="border-2 border-slate-900 rounded-xl p-5 bg-white space-y-4">
+          <div class="flex flex-wrap justify-between items-center border-b-2 border-slate-900 pb-2">
+            <div>
+              <div class="uppercase font-extrabold text-[11px] text-indigo-700">Generic Physics Investigation Graphic Organizer</div>
+              <h3 class="text-lg font-extrabold text-slate-950">Variable Relationship Map &amp; Claim-Evidence-Reasoning (CER)</h3>
+            </div>
+            <div class="text-xs font-mono">Name: ${student}</div>
+          </div>
+          <div class="border border-slate-900 rounded-lg p-3 text-xs space-y-2">
+            <div><strong>1. Phenomenon / Investigation Question:</strong> ______________________________________________________</div>
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <div class="border border-slate-400 rounded p-2"><strong>Independent Variable:</strong><br><span class="text-slate-500">What we changed:</span><br><br></div>
+              <div class="border border-slate-400 rounded p-2"><strong>Dependent Variable:</strong><br><span class="text-slate-500">What responded:</span><br><br></div>
+              <div class="border border-slate-400 rounded p-2"><strong>Controlled Variables:</strong><br><span class="text-slate-500">Held constant:</span><br><br></div>
+            </div>
+          </div>
+          <div class="border border-slate-900 rounded-lg p-3 text-xs space-y-1.5">
+            <div class="font-extrabold uppercase text-[11px]">2. Mathematical &amp; Graphical Pattern</div>
+            <p>When ____________ changes, ____________ (increases / decreases / stays equal). Equation / Rule: ____________</p>
+          </div>
+          <div class="border border-slate-900 rounded-lg p-3 text-xs space-y-2.5">
+            <div class="font-extrabold uppercase text-[11px]">3. Scientific Argument (CER)</div>
+            <div><strong>CLAIM (1 sentence):</strong> _______________________________________________________________________</div>
+            <div><strong>EVIDENCE (numbers/lab data):</strong> _____________________________________________________________</div>
+            <div><strong>REASONING (c = λf / physics rule):</strong> ________________________________________________________</div>
+          </div>
+        </div>`;
+
+      body.innerHTML = mode === 'notes' ? cornellNotes : mode === 'generic' ? genericGO : mode === 'specific' ? specificGO : cornellNotes + specificGO + genericGO;
+      document.getElementById('print-modal').classList.remove('hidden');
+      renderMathSafe(body);
+    }
+    function closePrintModal() { document.getElementById('print-modal').classList.add('hidden'); }
+
+    function openCheckIn() { document.getElementById('checkin-modal').classList.remove('hidden'); }
+    function completeCheckIn() {
+      const n = document.getElementById('checkin-name').value.trim(), p = document.getElementById('checkin-period').value;
+      if (!n || !p) { document.getElementById('checkin-error').classList.remove('hidden'); return; }
+      state.name = n; state.period = p;
+      document.getElementById('student-badge').textContent = `${n} (${p})`;
+      document.getElementById('checkin-modal').classList.add('hidden');
+      sound(660, 0.14);
+    }
+    function showTip(title, def) {
+      const t = document.getElementById('vocab-tooltip');
+      document.getElementById('vocab-title').textContent = title;
+      document.getElementById('vocab-def').textContent = def;
+      t.style.top = '110px'; t.style.left = '24px'; t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+    function goChunk(n) {
+      document.querySelectorAll('.chunk-panel').forEach((s,i) => s.classList.toggle('active', i+1===n));
+      for (let i=1;i<=4;i++) document.getElementById(`tab-${i}`).className = i===n ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800';
+      renderMathSafe();
+    }
+    function nmToColor(nm) {
+      if (nm < 410) return '#9333ea';
+      if (nm < 490) return '#3b82f6';
+      if (nm < 570) return '#22c55e';
+      if (nm < 600) return '#eab308';
+      if (nm <= 750) return '#ef4444';
+      return '#fb7185';
+    }
+    function nmToBand(nm) {
+      if (nm < 400) return 'Ultraviolet (UV)';
+      if (nm < 450) return 'Violet';
+      if (nm < 495) return 'Blue';
+      if (nm < 570) return 'Green';
+      if (nm < 590) return 'Yellow';
+      if (nm <= 750) return 'Visible Red';
+      return 'Near-Infrared (IR)';
+    }
+
+    function applyCoupledState(nm, f14) {
+      currentNm = nm;
+      const m = nm * 1e-9;
+      const fHz = f14 * 1e14;
+      document.getElementById('hook-nm').textContent = `${nm.toFixed(0)} nm`;
+      document.getElementById('hook-m').textContent = `${m.toExponential(2)} m`;
+      document.getElementById('hook-f').textContent = `${f14.toFixed(2)}e14 Hz`;
+
+      document.getElementById('lab-lam-slider').value = nm;
+      document.getElementById('lab-f-slider').value = Math.min(7.89, Math.max(3.0, f14)).toFixed(2);
+      document.getElementById('lab-lam-label').textContent = `${nm.toFixed(0)} nm (${m.toExponential(2)} m)`;
+      document.getElementById('lab-f-label').textContent = `${f14.toFixed(2)} × 10¹⁴ Hz`;
+
+      const pill = document.getElementById('band-pill');
+      pill.textContent = nmToBand(nm);
+      pill.style.backgroundColor = nmToColor(nm) + '28';
+      pill.style.color = nmToColor(nm);
+
+      // Physically scale equation variables to visually show inverse coupling
+      const lamScale = 0.72 + ((nm - 380) / 620) * 0.78;   // ~0.72x to 1.50x
+      const fScale   = 1.48 - ((nm - 380) / 620) * 0.74;   // ~1.48x to 0.74x
+      document.getElementById('eq-lam').style.transform = `scale(${lamScale.toFixed(2)})`;
+      document.getElementById('eq-f').style.transform   = `scale(${fScale.toFixed(2)})`;
+      document.getElementById('eq-lam-val').textContent = `${nm.toFixed(0)} nm`;
+      document.getElementById('eq-f-val').textContent   = `${f14.toFixed(2)}×10¹⁴`;
+      updateGeniusLabs();
+    }
+
+    function setWavelength(nm) {
+      const val = Number(nm);
+      const f14 = (C_LIGHT / (val * 1e-9)) / 1e14;
+      applyCoupledState(val, f14);
+    }
+    function syncFromWavelength(nm) { setWavelength(nm); }
+    function syncFromFrequency(f14) {
+      const fVal = Math.max(0.5, Number(f14));
+      const nm = (C_LIGHT / (fVal * 1e14)) * 1e9;
+      applyCoupledState(nm, fVal);
+    }
+
+    function answerHook(choice) {
+      const fb = document.getElementById('hook-fb'); fb.classList.remove('hidden');
+      if (choice === 'lower') { sound(784, 0.18); fb.className='p-3 rounded-xl text-xs font-semibold border bg-emerald-50 border-emerald-300 text-emerald-900'; fb.textContent='✅ Yes! Longer λ (650 nm) = lower f (4.62×10¹⁴ Hz) than blue (450 nm).'; }
+      else { sound(240, 0.15); fb.className='p-3 rounded-xl text-xs font-semibold border bg-rose-50 border-rose-300 text-rose-900'; fb.textContent='❌ Flip it: λ and f are inversely related (c = λf).'; }
+    }
+
+    const REPS = [
+      { id:'r1', title:'MU5 Q4 Twin', q:'Neon emits 650 nm light. What is f (in ×10¹⁴ Hz)?', ans:4.62, tol:0.08, hint:'650 nm = 6.50×10⁻⁷ m → 3.00×10⁸ / 6.50×10⁻⁷' },
+      { id:'r2', title:'Trap Check', q:'Plug 650 directly without ×10⁻⁹. Exponent is off by:', ans:9, tol:0.5, hint:'1 nm = 10⁻⁹ m' },
+      { id:'r3', title:'Doubled λ', q:'If λ doubles, f is multiplied by:', ans:0.5, tol:0.05, hint:'Half as many waves per second' },
+      { id:'r4', title:'Green Laser Rep', q:'Green laser at 532 nm has f (in ×10¹⁴ Hz):', ans:5.64, tol:0.09, hint:'3.00×10⁸ / 5.32×10⁻⁷' }
+    ];
+    function buildReps() {
+      document.getElementById('reps-container').innerHTML = REPS.map(r => `
+        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50 space-y-2">
+          <div class="text-[11px] font-extrabold text-teal-700 uppercase">${r.title}</div>
+          <div class="text-xs font-bold text-slate-900">${r.q}</div>
+          <div class="flex gap-2">
+            <input type="number" step="any" id="rep-${r.id}" class="w-28 px-3 py-1.5 rounded-xl border bg-white font-mono text-sm" placeholder="value">
+            <button onclick="checkRep('${r.id}')" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-bold">Check</button>
+          </div>
+          <div id="rep-fb-${r.id}" class="hidden text-xs font-semibold"></div>
+        </div>`).join('');
+    }
+    function checkRep(id) {
+      const r = REPS.find(x=>x.id===id), v = parseFloat(document.getElementById(`rep-${id}`).value), fb = document.getElementById(`rep-fb-${id}`);
+      fb.classList.remove('hidden');
+      if (Math.abs(v - r.ans) <= r.tol) { sound(880,0.16); state.reps[id]=true; fb.className='text-xs font-bold text-emerald-700'; fb.textContent=`✅ ${r.ans}`; }
+      else { sound(240,0.14); fb.className='text-xs font-bold text-rose-700'; fb.textContent=`Hint: ${r.hint}`; }
+    }
+    function toggleStamp() { state.stamp = !state.stamp; sound(600,0.1); document.getElementById('stamp-btn').textContent = state.stamp ? '✅ Stamped!' : '⬜ Stamp Done'; }
+
+    const KQ = [
+      { q:'650 nm in meters is:', opts:['6.50 × 10⁻⁷ m','650 m','6.50 × 10⁻⁹ m','6.50 × 10⁷ m'], a:0 },
+      { q:'Frequency of 650 nm neon light:', opts:['4.62 × 10¹⁴ Hz','4.62 × 10⁵ Hz','1.95 × 10²³ Hz','650 Hz'], a:0 },
+      { q:'Speed of light c in vacuum:', opts:['3.00 × 10⁸ m/s','343 m/s','9.8 m/s','1.5 × 10⁶ m/s'], a:0 },
+      { q:'Shorter λ means:', opts:['Higher f','Lower f','Zero speed','No crests'], a:0 },
+      { q:'EOU Q2: Lower f on a grating causes lines to:', opts:['Spread farther','Vanish','Shrink to 0','Stay fixed'], a:0 },
+      { q:'Highest frequency band shown:', opts:['UV (380 nm)','Red (650 nm)','IR (1000 nm)','Radio'], a:0 },
+      { q:'Equation linking c, λ, and f:', opts:['c = λf','c = f/λ','c = λ/f','c = f + λ'], a:0 },
+      { q:'Refraction into glass keeps ___ constant:', opts:['Frequency f','Wavelength λ','Speed v','Angle θ'], a:0 }
+    ];
+    let kIdx = 0;
+    function renderKitty() {
+      const q = KQ[kIdx];
+      document.getElementById('kq-badge').textContent = `Q${kIdx+1} of 8`;
+      document.getElementById('kq-prompt').textContent = q.q;
+      document.getElementById('kq-options').innerHTML = q.opts.map((o,i)=>`<button onclick="ansKitty(${i})" class="p-3 rounded-xl border-2 border-slate-200 hover:border-purple-500 bg-white text-left text-xs font-bold">${o}</button>`).join('');
+      document.getElementById('kq-fb').classList.add('hidden'); document.getElementById('kq-next').classList.add('hidden');
+      document.getElementById('kq-dots').innerHTML = KQ.map((_,i)=>`<button onclick="kIdx=${i};renderKitty()" class="w-5 h-5 rounded-full text-[10px] font-extrabold ${state.kitty.has(i)?'bg-emerald-500 text-white':(i===kIdx?'bg-purple-600 text-white':'bg-slate-200')}">${i+1}</button>`).join('');
+      const n = state.kitty.size;
+      document.getElementById('kitty-count').textContent = `${n} / 8`;
+      document.getElementById('kitty-bar').style.width = `${(n/8)*100}%`;
+      document.getElementById('kitty-mood').textContent = n===8 ? '🥳 FULL!' : (n>0 ? '😻 Purring!' : '🥺 Hungry!');
+      let svg = '';
+      for (let i=0;i<n*6;i++) {
+        const r = Math.floor(i/9), c = i%9;
+        svg += `<circle cx="${267+(c-4)*5.5}" cy="${146-r*4.5}" r="3.8" fill="#92400e" class="kibble-drop"/>`;
+      }
+      document.getElementById('kibble-layer').innerHTML = svg;
+    }
+    function ansKitty(i) {
+      const fb = document.getElementById('kq-fb'), body = document.getElementById('kitty-body'), tears = document.getElementById('kitty-tears'), mouth = document.getElementById('kitty-mouth');
+      fb.classList.remove('hidden');
+      if (i===KQ[kIdx].a) {
+        state.kitty.add(kIdx); sound(980,0.18);
+        tears.setAttribute('opacity', '0');
+        mouth.setAttribute('d', 'M 112 101 Q 119 111 126 101');
+        body.classList.remove('kitty-sad'); body.classList.add('kitty-bounce');
+        setTimeout(()=>body.classList.remove('kitty-bounce'),900);
+        fb.className='p-3 rounded-xl text-xs font-bold border bg-emerald-50 border-emerald-300 text-emerald-900'; fb.textContent='✅ Purr-fect! +1 Kibble!';
+        document.getElementById('kq-next').classList.remove('hidden'); renderKitty();
+      } else {
+        sound(185,0.28);
+        tears.setAttribute('opacity', '1');
+        mouth.setAttribute('d', 'M 112 109 Q 119 99 126 109');
+        document.getElementById('kitty-mood').textContent = '😭 Devastated! No kibble!';
+        body.classList.remove('kitty-bounce'); body.classList.add('kitty-sad');
+        setTimeout(()=>{ body.classList.remove('kitty-sad'); }, 1050);
+        fb.className='p-3 rounded-xl text-xs font-bold border bg-rose-50 border-rose-300 text-rose-900'; fb.textContent='😭 Balerion is heartbroken! Check c = λf and try again.';
+      }
+    }
+    function nextKitty() { kIdx = (kIdx+1)%KQ.length; renderKitty(); }
+    function resetKitty() { state.kitty.clear(); kIdx=0; document.getElementById('kitty-tears').setAttribute('opacity','0'); renderKitty(); }
+
+    const EQ = [
+      { q:'1. 650 nm neon frequency:', opts:['4.62×10¹⁴ Hz','6.50×10¹⁴ Hz','3.00×10⁸ Hz'], a:0 },
+      { q:'2. Convert 532 nm to meters:', opts:['5.32×10⁻⁷ m','532×10⁻³ m','5.32×10⁹ m'], a:0 },
+      { q:'3. Shorter wavelength means:', opts:['Higher frequency','Lower frequency','No change'], a:0 },
+      { q:'4. Decreasing frequency on a grating:', opts:['Increases spacing','Decreases spacing','No effect'], a:0 },
+      { q:'5. Entering glass changes:', opts:['λ and v (f stays)','Only f','Nothing'], a:0 },
+      { q:'6. If λ doubles in vacuum, f is:', opts:['Halved','Doubled','Unchanged'], a:0 }
+    ];
+    function buildExit() {
+      document.getElementById('exit-list').innerHTML = EQ.map((item,qi)=>`
+        <div class="border rounded-2xl p-3.5 space-y-2">
+          <div class="text-sm font-bold">${item.q}</div>
+          <div class="flex flex-wrap gap-2">${item.opts.map((o,oi)=>`<button onclick="pickExit(${qi},${oi})" class="eq-${qi} px-3 py-2 rounded-xl border text-xs font-bold bg-white">${o}</button>`).join('')}</div>
+        </div>`).join('');
+    }
+    function pickExit(qi,oi) {
+      state.exit[qi]=oi;
+      document.querySelectorAll(`.eq-${qi}`).forEach((b,i)=>b.className=`eq-${qi} px-3 py-2 rounded-xl border text-xs font-bold ${i===oi?'bg-teal-600 text-white border-teal-600':'bg-white'}`);
+    }
+    function gradeExit() {
+      let s=0; EQ.forEach((item,qi)=>{ if(state.exit[qi]===item.a) s++; });
+      const cer = (document.getElementById('cer-input')?.value || '').trim();
+      document.getElementById('exit-badge').classList.remove('hidden');
+      document.getElementById('exit-badge').textContent = `Score: ${s} / 6`;
+      document.getElementById('exit-summary').classList.remove('hidden');
+      document.getElementById('exit-summary').textContent = `${state.name||'Student'} (${state.period||''}) • ${s}/6 • Reps ${Object.keys(state.reps).length}/4 • Balerion ${state.kitty.size}/8 • CER ${cer ? 'Logged' : 'Blank'}`;
+      sound(1046,0.22);
+    }
+
+    function renderMathSafe(el=document.body) {
+      if (typeof renderMathInElement==='function' && typeof katex!=='undefined') {
+        try { renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false}); } catch(e){}
+      }
+    }
+
+    let phase = 0;
+    function drawCanvasWave(id, speedMult) {
+      const c = document.getElementById(id); if (!c) return;
+      const r = c.getBoundingClientRect(); if (r.width>0 && (c.width!==r.width||c.height!==r.height)){ c.width=r.width; c.height=r.height; }
+      const ctx = c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
+      const col = nmToColor(currentNm), pxLen = Math.max(22, (currentNm - 300) * 0.24);
+      ctx.strokeStyle = 'rgba(148,163,184,0.25)'; ctx.beginPath(); ctx.moveTo(0,c.height/2); ctx.lineTo(c.width,c.height/2); ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineWidth = 3.5; ctx.beginPath();
+      for (let x=0;x<c.width;x++) {
+        const y = c.height/2 + Math.sin((x/pxLen)*Math.PI*2 - phase * speedMult)*48;
+        if (x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    }
+    function loop() {
+      const fRatio = 650 / Math.max(200, currentNm);
+      drawCanvasWave('hookCanvas', fRatio);
+      drawCanvasWave('coupledCanvas', fRatio);
+      phase += 0.06;
+      requestAnimationFrame(loop);
+    }
+
+    window.onload = () => { buildReps(); renderKitty(); buildExit(); setWavelength(650); renderMathSafe(); requestAnimationFrame(loop); };
+  </script>
+</body>
+</html>
